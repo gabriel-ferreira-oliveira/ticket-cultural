@@ -14,3 +14,7 @@ apps/backend/*.log
 apps/backend/.env
 .env
 packages/typescript-config/dist/*
+
+# Ferramentas locais de agentes/skills
+.agents/
+skills-lock.json
