@@ -14,6 +14,7 @@ interface ErrorResponse {
   message: string;
   path: string;
   timestamp: string;
+  details?: { field: string; message: string }[];
   stack?: unknown;
 }
 
@@ -21,14 +22,21 @@ interface LoginResponse {
   access_token: string;
 }
 
+interface RegisterResponse {
+  id: string;
+  email: string;
+  nome: string;
+  ativo: boolean;
+}
+
 /**
- * Caracterização do contrato HTTP de autenticação no estado anterior à
- * refatoração. A aplicação é criada sem `ValidationPipe` global, exatamente
- * como em `main.ts`, para que os defeitos atuais não sejam mascarados.
+ * Caracterização do contrato HTTP de autenticação. A aplicação é criada a
+ * partir do `AppModule`, que concentra a configuração de validação usada
+ * também em produção. Nenhum pipe é adicionado manualmente aqui.
  *
- * Os casos marcados com "bug atual" devem mudar para 400 na Fase 1.
+ * Os casos que retornavam 500 na Fase 0 passam a exigir 400 na Fase 1.
  */
-describe('Auth HTTP characterization (baseline Fase 0)', () => {
+describe('Auth HTTP characterization (Fase 1)', () => {
   let app: INestApplication;
   let server: Parameters<typeof request>[0];
   let dbPath: string;
@@ -94,47 +102,130 @@ describe('Auth HTTP characterization (baseline Fase 0)', () => {
     expect((res.body as ErrorResponse).error).toBe('UNAUTHORIZED');
   });
 
-  it('POST /auth/login com tipos inválidos retorna 500 INTERNAL_ERROR (bug atual)', async () => {
+  it('POST /auth/login com tipos inválidos retorna 400 VALIDATION_ERROR', async () => {
     const res = await request(server)
       .post('/auth/login')
       .send({ email: 123, senha: 123 })
-      .expect(500);
+      .expect(400);
 
-    expect((res.body as ErrorResponse).error).toBe('INTERNAL_ERROR');
-    expect((res.body as ErrorResponse).stack).toBeUndefined();
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.stack).toBeUndefined();
+    expect(body.details?.map((detail) => detail.field)).toEqual(
+      expect.arrayContaining(['email', 'senha']),
+    );
   });
 
-  it('POST /auth/register sem campos retorna 500 INTERNAL_ERROR (bug atual)', async () => {
+  it('POST /auth/register sem campos retorna 400 VALIDATION_ERROR', async () => {
     const res = await request(server)
       .post('/auth/register')
       .send({})
-      .expect(500);
+      .expect(400);
 
-    expect((res.body as ErrorResponse).error).toBe('INTERNAL_ERROR');
-    expect((res.body as ErrorResponse).stack).toBeUndefined();
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.stack).toBeUndefined();
+    expect(body.details?.map((detail) => detail.field)).toEqual(
+      expect.arrayContaining(['email', 'nome', 'senha']),
+    );
   });
 
-  it('POST /auth/forgot-password sem e-mail retorna 500 INTERNAL_ERROR (bug atual)', async () => {
+  it('POST /auth/register com tipos inválidos retorna 400 VALIDATION_ERROR', async () => {
+    const res = await request(server)
+      .post('/auth/register')
+      .send({ email: 123, nome: 456, senha: 789 })
+      .expect(400);
+
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.details?.map((detail) => detail.field)).toEqual(
+      expect.arrayContaining(['email', 'nome', 'senha']),
+    );
+  });
+
+  it('POST /auth/register com dados válidos mantém 201 e ativo=false', async () => {
+    const email = `fase1-${Date.now()}@ueg.br`;
+    const res = await request(server)
+      .post('/auth/register')
+      .send({ email, nome: 'Usuário Fase 1', senha: 'senha123' })
+      .expect(201);
+
+    const body = res.body as RegisterResponse;
+    expect(body).toEqual(
+      expect.objectContaining({
+        email,
+        nome: 'Usuário Fase 1',
+        ativo: false,
+      }),
+    );
+    expect(body.id).toEqual(expect.any(String));
+  });
+
+  it('POST /auth/forgot-password sem e-mail retorna 400 VALIDATION_ERROR', async () => {
     const res = await request(server)
       .post('/auth/forgot-password')
       .send({})
-      .expect(500);
+      .expect(400);
 
-    expect((res.body as ErrorResponse).error).toBe('INTERNAL_ERROR');
-    expect((res.body as ErrorResponse).stack).toBeUndefined();
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.stack).toBeUndefined();
+    expect(body.details?.map((detail) => detail.field)).toContain('email');
   });
 
-  it('POST /auth/reset-password com token válido e sem nova senha retorna 500 INTERNAL_ERROR (bug atual)', async () => {
+  it('POST /auth/forgot-password com e-mail não textual retorna 400 VALIDATION_ERROR', async () => {
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({ email: 123 })
+      .expect(400);
+
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.details?.map((detail) => detail.field)).toContain('email');
+  });
+
+  it('POST /auth/forgot-password com e-mail inexistente mantém resposta genérica 201', async () => {
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({ email: 'nao-existe@ueg.br' })
+      .expect(201);
+
+    expect(res.body).toEqual({
+      message: 'Se o e-mail existir, um link de recuperação será enviado.',
+    });
+  });
+
+  it('POST /auth/reset-password com token válido e sem nova senha retorna 400 VALIDATION_ERROR', async () => {
     const recoveryService = app.get(RecoveryService);
     const token = recoveryService.generateToken('admin@ueg.br');
 
     const res = await request(server)
       .post('/auth/reset-password')
       .send({ token })
-      .expect(500);
+      .expect(400);
 
-    expect((res.body as ErrorResponse).error).toBe('INTERNAL_ERROR');
-    expect((res.body as ErrorResponse).stack).toBeUndefined();
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.stack).toBeUndefined();
+    expect(body.details?.map((detail) => detail.field)).toContain(
+      'newPassword',
+    );
+  });
+
+  it('POST /auth/reset-password com nova senha curta retorna 400 VALIDATION_ERROR', async () => {
+    const recoveryService = app.get(RecoveryService);
+    const token = recoveryService.generateToken('admin@ueg.br');
+
+    const res = await request(server)
+      .post('/auth/reset-password')
+      .send({ token, newPassword: '123' })
+      .expect(400);
+
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('VALIDATION_ERROR');
+    expect(body.details?.map((detail) => detail.field)).toContain(
+      'newPassword',
+    );
   });
 
   it('POST /auth/reset-password com token inválido retorna 400 AUTH_INVALID_TOKEN', async () => {

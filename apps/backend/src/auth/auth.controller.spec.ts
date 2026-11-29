@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { HttpStatus, INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -10,7 +10,10 @@ import { MailerService } from '../mailer/mailer.service';
 import { RecoveryService } from './recovery.service';
 import { PermissionsService } from './permissions/permissions.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { LocalStrategy } from './strategies/local.strategy';
 import { ConfigService } from '@nestjs/config';
+import { AppValidationPipe } from '../common/pipes/app-validation.pipe';
+import { BusinessException } from '../common/exceptions/business.exception';
 
 describe('AuthController (integration)', () => {
   let app: INestApplication;
@@ -27,6 +30,14 @@ describe('AuthController (integration)', () => {
   let authServiceMock: {
     login: jest.Mock;
     validateUser: jest.Mock;
+  };
+  let mailerServiceMock: {
+    sendPasswordResetEmail: jest.Mock;
+  };
+  let recoveryServiceMock: {
+    generateToken: jest.Mock;
+    validateToken: jest.Mock;
+    deleteToken: jest.Mock;
   };
 
   const JWT_SECRET = 'test_jwt_secret_12345';
@@ -57,6 +68,16 @@ describe('AuthController (integration)', () => {
       validateUser: jest.fn(),
     };
 
+    mailerServiceMock = {
+      sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
+    };
+
+    recoveryServiceMock = {
+      generateToken: jest.fn().mockReturnValue('token-123'),
+      validateToken: jest.fn(),
+      deleteToken: jest.fn(),
+    };
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
         PassportModule.register({ defaultStrategy: 'jwt' }),
@@ -69,8 +90,8 @@ describe('AuthController (integration)', () => {
       providers: [
         { provide: AuthService, useValue: authServiceMock },
         { provide: UsersService, useValue: usersServiceMock },
-        { provide: MailerService, useValue: {} },
-        { provide: RecoveryService, useValue: {} },
+        { provide: MailerService, useValue: mailerServiceMock },
+        { provide: RecoveryService, useValue: recoveryServiceMock },
         { provide: PermissionsService, useValue: permissionsServiceMock },
         {
           provide: ConfigService,
@@ -82,17 +103,12 @@ describe('AuthController (integration)', () => {
           },
         },
         JwtStrategy,
+        LocalStrategy,
       ],
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(new AppValidationPipe());
     await app.init();
 
     jwtService = moduleFixture.get<JwtService>(JwtService);
@@ -128,6 +144,112 @@ describe('AuthController (integration)', () => {
       nome: 'Novo Usuario',
       ativo: false,
     });
+  });
+
+  it('register should reject an empty body with 400 VALIDATION_ERROR', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/register')
+      .send({})
+      .expect(400);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+      }),
+    );
+    expect(usersServiceMock.registerSelf).not.toHaveBeenCalled();
+  });
+
+  it('login should reject non-string credentials with 400 VALIDATION_ERROR', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/login')
+      .send({ email: 123, senha: 123 })
+      .expect(400);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+      }),
+    );
+    expect(authServiceMock.validateUser).not.toHaveBeenCalled();
+  });
+
+  it('forgot-password should reject a missing email with 400 VALIDATION_ERROR', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({})
+      .expect(400);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+      }),
+    );
+    expect(mailerServiceMock.sendPasswordResetEmail).not.toHaveBeenCalled();
+  });
+
+  it('forgot-password should keep the generic 201 response when the mailer fails', async () => {
+    usersServiceMock.findByEmail.mockResolvedValue({
+      id: '22222222-2222-2222-2222-222222222222',
+      email: 'novo@ueg.br',
+    });
+    mailerServiceMock.sendPasswordResetEmail.mockRejectedValue(
+      new BusinessException(
+        'Não foi possível enviar o e-mail de recuperação',
+        'EMAIL_SEND_FAILED',
+        HttpStatus.SERVICE_UNAVAILABLE,
+      ),
+    );
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({ email: 'novo@ueg.br' })
+      .expect(201);
+
+    expect(res.body).toEqual({
+      message: 'Se o e-mail existir, um link de recuperação será enviado.',
+    });
+    expect(recoveryServiceMock.deleteToken).toHaveBeenCalledWith('token-123');
+  });
+
+  it('reset-password should reject a missing new password with 400 VALIDATION_ERROR', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/reset-password')
+      .send({ token: 'token-123' })
+      .expect(400);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 400,
+        error: 'VALIDATION_ERROR',
+      }),
+    );
+    expect(recoveryServiceMock.validateToken).not.toHaveBeenCalled();
+  });
+
+  it('reset-password should return 400 AUTH_INVALID_TOKEN for an invalid token', async () => {
+    recoveryServiceMock.validateToken.mockReturnValue(null);
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/reset-password')
+      .send({ token: 'token-invalido', newPassword: '123456' })
+      .expect(400);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 400,
+        error: 'AUTH_INVALID_TOKEN',
+      }),
+    );
   });
 
   it('GET /auth/me/roles should return 401 without token', async () => {

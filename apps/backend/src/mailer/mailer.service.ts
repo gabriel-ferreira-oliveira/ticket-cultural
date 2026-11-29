@@ -1,7 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import * as fs from 'fs';
+import { BusinessException } from '../common/exceptions/business.exception';
 
 @Injectable()
 export class MailerService {
@@ -43,10 +44,24 @@ export class MailerService {
     const isEmailDisabled =
       this.configService.get<string>('EMAIL_DISABLED') === 'true';
 
-    if (isEmailDisabled) {
-      await this.simulateEmail(to, from, subject, text, html, resetLink);
-    } else {
-      await this.sendRealEmail(to, from, subject, text, html);
+    try {
+      if (isEmailDisabled) {
+        await this.simulateEmail(to, from, subject, text, html, resetLink);
+      } else {
+        await this.sendRealEmail(to, from, subject, text, html);
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Falha ao enviar e-mail de recuperação para ${to}: ${errorMessage}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+      throw new BusinessException(
+        'Não foi possível enviar o e-mail de recuperação',
+        'EMAIL_SEND_FAILED',
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
     }
   }
 
@@ -94,10 +109,7 @@ ${html}
     html: string,
   ): Promise<void> {
     if (!this.transporter) {
-      this.logger.error(
-        'Erro: Transporter do nodemailer não foi inicializado.',
-      );
-      return;
+      throw new Error('Transporter do nodemailer não foi inicializado.');
     }
 
     await this.transporter.sendMail({

@@ -6,6 +6,7 @@ import {
   Request,
   Body,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -28,12 +29,15 @@ import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { User } from '../users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
@@ -135,19 +139,7 @@ export class AuthController {
     description:
       'Dispara e-mail com token temporário para redefinição de senha.',
   })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['email'],
-      properties: {
-        email: {
-          type: 'string',
-          format: 'email',
-          example: 'usuario@ueg.br',
-        },
-      },
-    },
-  })
+  @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Mensagem genérica confirmando o processamento do pedido.',
@@ -160,12 +152,27 @@ export class AuthController {
       },
     },
   })
-  async forgotPassword(@Body('email') email: string) {
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    const { email } = forgotPasswordDto;
     const user = await this.usersService.findByEmail(email);
     // Generic response for security
     if (user) {
       const token = this.recoveryService.generateToken(email);
-      await this.mailerService.sendPasswordResetEmail(email, token);
+      try {
+        await this.mailerService.sendPasswordResetEmail(email, token);
+      } catch (error) {
+        if (
+          error instanceof BusinessException &&
+          error.code === 'EMAIL_SEND_FAILED'
+        ) {
+          this.recoveryService.deleteToken(token);
+          this.logger.warn(
+            `Falha ao enviar e-mail de recuperação para ${email}: ${error.message}`,
+          );
+        } else {
+          throw error;
+        }
+      }
     }
     return {
       message: 'Se o e-mail existir, um link de recuperação será enviado.',

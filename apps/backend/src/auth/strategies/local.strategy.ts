@@ -1,8 +1,10 @@
 import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ApiErrorDetail } from '@repo/utils';
 import { AuthService } from '../auth.service';
 import { User } from '../../users/entities/user.entity';
+import { ValidationException } from '../../common/exceptions/validation.exception';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
@@ -10,7 +12,24 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     super({ usernameField: 'email', passwordField: 'senha' });
   }
 
-  async validate(email: string, senha: string): Promise<Omit<User, 'senha'>> {
+  async validate(email: unknown, senha: unknown): Promise<Omit<User, 'senha'>> {
+    if (typeof email !== 'string' || typeof senha !== 'string') {
+      const details: ApiErrorDetail[] = [];
+      if (typeof email !== 'string') {
+        details.push({
+          field: 'email',
+          message: 'O e-mail deve ser uma string válida',
+        });
+      }
+      if (typeof senha !== 'string') {
+        details.push({
+          field: 'senha',
+          message: 'A senha deve ser uma string válida',
+        });
+      }
+      throw new ValidationException(details, 'Dados inválidos');
+    }
+
     const user = await this.authService.validateUser(email, senha);
     if (!user) {
       throw new UnauthorizedException();
