@@ -58,14 +58,12 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
     {
       provide: ConsultarCrud,
       useFactory: (
-        service: PerfisService,
         registro: CrudRegistroLeituraPort<Perfil>,
         lista: CrudListaLeituraPort<Perfil>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<Perfil>,
       ) =>
         new ConsultarCrud(
-          service,
           registro,
           lista,
           permissoes,
@@ -73,7 +71,6 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
           perfilCrudConfig,
         ),
       inject: [
-        PerfisService,
         CRUD_REGISTRO_LEITURA_PORT,
         CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,

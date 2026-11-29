@@ -40,14 +40,12 @@ import { categoriaCrudConfig } from './categoria.config';
     {
       provide: ConsultarCrud,
       useFactory: (
-        service: CategoriasService,
         registro: CrudRegistroLeituraPort<Categoria>,
         lista: CrudListaLeituraPort<Categoria>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<Categoria>,
       ) =>
         new ConsultarCrud(
-          service,
           registro,
           lista,
           permissoes,
@@ -55,7 +53,6 @@ import { categoriaCrudConfig } from './categoria.config';
           categoriaCrudConfig,
         ),
       inject: [
-        CategoriasService,
         CRUD_REGISTRO_LEITURA_PORT,
         CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,

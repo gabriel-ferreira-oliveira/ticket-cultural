@@ -39,14 +39,12 @@ import { filmeCrudConfig } from './filme.config';
     {
       provide: ConsultarCrud,
       useFactory: (
-        service: FilmesService,
         registro: CrudRegistroLeituraPort<Filme>,
         lista: CrudListaLeituraPort<Filme>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<Filme>,
       ) =>
         new ConsultarCrud(
-          service,
           registro,
           lista,
           permissoes,
@@ -54,7 +52,6 @@ import { filmeCrudConfig } from './filme.config';
           filmeCrudConfig,
         ),
       inject: [
-        FilmesService,
         CRUD_REGISTRO_LEITURA_PORT,
         CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,

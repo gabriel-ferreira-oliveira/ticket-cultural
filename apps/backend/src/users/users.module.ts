@@ -50,22 +50,13 @@ import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm
     {
       provide: ConsultarCrud,
       useFactory: (
-        service: UsersService,
         registro: CrudRegistroLeituraPort<User>,
         lista: CrudListaLeituraPort<User>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<User>,
       ) =>
-        new ConsultarCrud(
-          service,
-          registro,
-          lista,
-          permissoes,
-          mascara,
-          userCrudConfig,
-        ),
+        new ConsultarCrud(registro, lista, permissoes, mascara, userCrudConfig),
       inject: [
-        UsersService,
         CRUD_REGISTRO_LEITURA_PORT,
         CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,

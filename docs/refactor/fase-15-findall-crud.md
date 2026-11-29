@@ -117,3 +117,5 @@ Modificados:
 ## 9. Próximos passos
 
 A Fase 16 pode mover metadados e escrita; a Fase 17 faz a consolidação. O balanço atualizado está em [progresso-hexagonal.md](./progresso-hexagonal.md).
+
+> Nota: os metadados foram movidos para o caso de uso na [Fase 16](./fase-16-metadados-crud.md).

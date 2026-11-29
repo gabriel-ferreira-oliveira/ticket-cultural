@@ -6,15 +6,16 @@ class TestEntity extends BaseEntity {
   nome!: string;
 }
 
+class CreateTestDto {
+  nome!: string;
+}
+
+class UpdateTestDto extends CreateTestDto {
+  version!: number;
+}
+
 describe('ConsultarCrud', () => {
   let useCase: ConsultarCrud<TestEntity>;
-  let leitura: {
-    findAll: jest.Mock;
-    findOne: jest.Mock;
-    getMeta: jest.Mock;
-    getFilterMeta: jest.Mock;
-    getFormMeta: jest.Mock;
-  };
   let registro: {
     buscarPorId: jest.Mock;
   };
@@ -36,16 +37,15 @@ describe('ConsultarCrud', () => {
   };
 
   const entity = { id: 'registro-1', nome: 'Teste', deletedAt: null };
-  const config = { entity: TestEntity };
+  const config = {
+    resource: 'tests',
+    entity: TestEntity,
+    createDto: CreateTestDto,
+    updateDto: UpdateTestDto,
+    filters: {},
+  };
 
   beforeEach(() => {
-    leitura = {
-      findAll: jest.fn(),
-      findOne: jest.fn(),
-      getMeta: jest.fn(),
-      getFilterMeta: jest.fn(),
-      getFormMeta: jest.fn(),
-    };
     registro = {
       buscarPorId: jest.fn(),
     };
@@ -60,7 +60,6 @@ describe('ConsultarCrud', () => {
       applyMany: jest.fn().mockImplementation((values: TestEntity[]) => values),
     };
     useCase = new ConsultarCrud<TestEntity>(
-      leitura,
       registro,
       lista,
       permissoes,
@@ -104,23 +103,27 @@ describe('ConsultarCrud', () => {
     expect(mascara.applyMany).toHaveBeenCalledWith([entity], expect.any(Set));
   });
 
-  it('delega metadados à porta de leitura', async () => {
-    const meta = { resource: 'tests' };
-    const filters = { resource: 'tests', fields: [] };
-    const form = {
-      createForm: { mode: 'create', fields: [] },
-      updateForm: { mode: 'update', fields: [] },
-    };
-    leitura.getMeta.mockResolvedValue(meta);
-    leitura.getFilterMeta.mockResolvedValue(filters);
-    leitura.getFormMeta.mockResolvedValue(form);
+  it('monta metadados de filtros e formulários no caso de uso', async () => {
+    permissoes.obterRoles.mockResolvedValue(new Set());
 
-    await expect(useCase.getMeta(user)).resolves.toBe(meta);
-    await expect(useCase.getFilterMeta(user)).resolves.toBe(filters);
-    await expect(useCase.getFormMeta(user)).resolves.toBe(form);
-    expect(leitura.getMeta).toHaveBeenCalledWith(user);
-    expect(leitura.getFilterMeta).toHaveBeenCalledWith(user);
-    expect(leitura.getFormMeta).toHaveBeenCalledWith(user);
+    await expect(useCase.getFilterMeta(user)).resolves.toEqual({
+      resource: 'tests',
+      fields: [],
+    });
+
+    const form = await useCase.getFormMeta(user);
+    expect(form.createForm.mode).toBe('create');
+    expect(form.updateForm.mode).toBe('update');
+
+    const meta = await useCase.getMeta(user);
+    expect(meta).toEqual(
+      expect.objectContaining({
+        resource: 'tests',
+        filters: { resource: 'tests', fields: [] },
+      }),
+    );
+    expect(meta.createForm.mode).toBe('create');
+    expect(meta.updateForm.mode).toBe('update');
   });
 
   it('busca o registro por id, aplica roles e máscara', async () => {
