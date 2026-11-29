@@ -110,3 +110,5 @@ Modificados:
 ## 9. Próximos passos
 
 O próximo incremento pode mover o algoritmo de sincronização para `application` com portas de repositório/transação, ou iniciar a leitura do CRUD genérico. Cada incremento deve manter a caracterização HTTP e repetir os quatro gates antes do commit.
+
+> Nota: a porta do controller genérico de CRUD foi criada na [Fase 11](./fase-11-porta-controller-crud.md).

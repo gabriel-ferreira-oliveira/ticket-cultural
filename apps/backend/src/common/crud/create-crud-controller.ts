@@ -26,7 +26,7 @@ import {
 } from '@repo/utils';
 import { BaseEntity } from './base.entity';
 import { AuthenticatedUser, CrudConfig } from './crud.types';
-import { CrudService } from './crud.service';
+import type { CrudControllerPort } from './application/ports/crud-controller.port';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { DtoValidationPipe } from './pipes/dto-validation.pipe';
 import { Operation } from '../../auth/permissions/operation.decorator';
@@ -63,7 +63,7 @@ export function createCrudController<
   U extends { version: number },
 >(
   config: CrudConfig<E, C, U>,
-): new (service: CrudService<E, C, U>) => ICrudController<E, C, U> {
+): new (service: CrudControllerPort<E, C, U>) => ICrudController<E, C, U> {
   const resource = config.resource;
 
   const uuidPipe = new ParseUUIDPipe({
@@ -77,7 +77,7 @@ export function createCrudController<
   @ApiBearerAuth('JWT-auth')
   @ApiTags(resource)
   class CrudControllerBase implements ICrudController<E, C, U> {
-    constructor(protected readonly service: CrudService<E, C, U>) {}
+    constructor(protected readonly service: CrudControllerPort<E, C, U>) {}
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
