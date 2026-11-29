@@ -1,35 +1,41 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AuthService } from './auth.service';
-import { UsersService } from '../users/users.service';
-import { JwtService } from '@nestjs/jwt';
 import { BusinessException } from '../common/exceptions/business.exception';
-import * as bcrypt from 'bcrypt';
-import { User } from '../users/entities/user.entity';
-
-jest.mock('bcrypt');
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
+import { AuthService } from './auth.service';
+import { CredenciaisInvalidasError } from './domain/errors/credenciais-invalidas.error';
+import { UsuarioInativoError } from './domain/errors/usuario-inativo.error';
+import { UsuarioAutenticado } from './domain/usuario-autenticavel';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let usersService: {
-    findByEmailWithPassword: jest.Mock;
+  let validarCredenciais: {
+    executar: jest.Mock;
   };
-  let jwtService: {
-    signAsync: jest.Mock;
+  let gerarToken: {
+    executar: jest.Mock;
+  };
+
+  const usuario: UsuarioAutenticado = {
+    id: '1',
+    email: 'test@test.com',
+    nome: 'Test',
+    ativo: true,
   };
 
   beforeEach(async () => {
-    usersService = {
-      findByEmailWithPassword: jest.fn(),
+    validarCredenciais = {
+      executar: jest.fn(),
     };
-    jwtService = {
-      signAsync: jest.fn().mockResolvedValue('token_xyz'),
+    gerarToken = {
+      executar: jest.fn().mockResolvedValue({ access_token: 'token_xyz' }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
-        { provide: UsersService, useValue: usersService },
-        { provide: JwtService, useValue: jwtService },
+        { provide: ValidarCredenciais, useValue: validarCredenciais },
+        { provide: GerarToken, useValue: gerarToken },
       ],
     }).compile();
 
@@ -41,94 +47,59 @@ describe('AuthService', () => {
   });
 
   describe('validateUser', () => {
-    it('should use findByEmailWithPassword in validateUser and throw if user not found', async () => {
-      usersService.findByEmailWithPassword.mockResolvedValue(null);
+    it('delega a validação ao caso de uso ValidarCredenciais', async () => {
+      validarCredenciais.executar.mockResolvedValue(usuario);
 
       await expect(
         service.validateUser('test@test.com', '123456'),
-      ).rejects.toThrow(
-        new BusinessException(
-          'E-mail/senha não confere',
-          'AUTH_INVALID_CREDENTIALS',
-        ),
-      );
-      expect(usersService.findByEmailWithPassword).toHaveBeenCalledWith(
+      ).resolves.toBe(usuario);
+      expect(validarCredenciais.executar).toHaveBeenCalledWith(
         'test@test.com',
+        '123456',
       );
     });
 
-    it('should throw an error if password does not match', async () => {
-      usersService.findByEmailWithPassword.mockResolvedValue({
-        senha: 'hashedPassword',
-      });
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+    it('mapeia CredenciaisInvalidasError para AUTH_INVALID_CREDENTIALS', async () => {
+      validarCredenciais.executar.mockRejectedValue(
+        new CredenciaisInvalidasError(),
+      );
 
       await expect(
         service.validateUser('test@test.com', '123456'),
-      ).rejects.toThrow(
-        new BusinessException(
-          'E-mail/senha não confere',
-          'AUTH_INVALID_CREDENTIALS',
-        ),
-      );
+      ).rejects.toMatchObject({
+        message: 'E-mail/senha não confere',
+        code: 'AUTH_INVALID_CREDENTIALS',
+      });
     });
 
-    it('should throw an error if user is inactive', async () => {
-      usersService.findByEmailWithPassword.mockResolvedValue({
-        senha: 'hashedPassword',
-        ativo: false,
+    it('mapeia UsuarioInativoError para AUTH_USER_INACTIVE', async () => {
+      validarCredenciais.executar.mockRejectedValue(new UsuarioInativoError());
+
+      const promise = service.validateUser('test@test.com', '123456');
+
+      await expect(promise).rejects.toBeInstanceOf(BusinessException);
+      await expect(promise).rejects.toMatchObject({
+        message: 'Conta aguardando liberação do administrador',
+        code: 'AUTH_USER_INACTIVE',
       });
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+    });
+
+    it('propaga erros inesperados sem alteração', async () => {
+      const erro = new Error('falha de banco');
+      validarCredenciais.executar.mockRejectedValue(erro);
 
       await expect(
         service.validateUser('test@test.com', '123456'),
-      ).rejects.toThrow(
-        new BusinessException(
-          'Conta aguardando liberação do administrador',
-          'AUTH_USER_INACTIVE',
-        ),
-      );
-    });
-
-    it('should return user without password if validation succeeds', async () => {
-      usersService.findByEmailWithPassword.mockResolvedValue({
-        id: '1',
-        email: 'test@test.com',
-        senha: 'hashedPassword',
-        ativo: true,
-      });
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-
-      const result = await service.validateUser('test@test.com', '123456');
-      expect(result).toEqual({ id: '1', email: 'test@test.com', ativo: true });
+      ).rejects.toBe(erro);
     });
   });
 
   describe('login', () => {
-    it('should sign a JWT payload with sub, email and nome and without role', async () => {
-      const user: Omit<User, 'senha'> = {
-        email: 'test@test.com',
-        id: '1',
-        nome: 'Test',
-        ativo: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        version: 1,
-        deletedAt: null,
-        ultimoUsuarioId: null,
-        perfis: [],
-      };
-      const result = await service.login(user);
-      expect(result).toEqual({ access_token: 'token_xyz' });
-      expect(jwtService.signAsync).toHaveBeenCalledWith({
-        email: user.email,
-        sub: user.id,
-        nome: user.nome,
+    it('delega a geração do token ao caso de uso GerarToken', async () => {
+      await expect(service.login(usuario)).resolves.toEqual({
+        access_token: 'token_xyz',
       });
-      const payloadCalls = jwtService.signAsync.mock.calls as Array<
-        [Record<string, unknown>]
-      >;
-      expect(payloadCalls[0][0].role).toBeUndefined();
+      expect(gerarToken.executar).toHaveBeenCalledWith(usuario);
     });
   });
 });

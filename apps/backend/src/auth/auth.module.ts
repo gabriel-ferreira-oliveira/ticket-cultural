@@ -9,6 +9,23 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
 import { RecoveryService } from './recovery.service';
+import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import {
+  COMPARADOR_SENHA_PORT,
+  ComparadorSenhaPort,
+} from './application/ports/comparador-senha.port';
+import {
+  GERADOR_TOKEN_PORT,
+  GeradorTokenPort,
+} from './application/ports/gerador-token.port';
+import {
+  USUARIO_CREDENCIAIS_PORT,
+  UsuarioCredenciaisPort,
+} from './application/ports/usuario-credenciais.port';
+import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
+import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
+import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
 
 @Module({
   imports: [
@@ -25,7 +42,38 @@ import { RecoveryService } from './recovery.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy, RecoveryService],
+  providers: [
+    AuthService,
+    LocalStrategy,
+    JwtStrategy,
+    RecoveryService,
+    {
+      provide: USUARIO_CREDENCIAIS_PORT,
+      useClass: TypeOrmUsuarioCredenciaisAdapter,
+    },
+    {
+      provide: COMPARADOR_SENHA_PORT,
+      useClass: BcryptComparadorSenhaAdapter,
+    },
+    {
+      provide: GERADOR_TOKEN_PORT,
+      useClass: JwtGeradorTokenAdapter,
+    },
+    {
+      provide: ValidarCredenciais,
+      useFactory: (
+        usuarios: UsuarioCredenciaisPort,
+        comparadorSenha: ComparadorSenhaPort,
+      ) => new ValidarCredenciais(usuarios, comparadorSenha),
+      inject: [USUARIO_CREDENCIAIS_PORT, COMPARADOR_SENHA_PORT],
+    },
+    {
+      provide: GerarToken,
+      useFactory: (geradorToken: GeradorTokenPort) =>
+        new GerarToken(geradorToken),
+      inject: [GERADOR_TOKEN_PORT],
+    },
+  ],
   exports: [AuthService, RecoveryService],
 })
 export class AuthModule {}

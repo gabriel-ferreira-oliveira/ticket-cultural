@@ -1,57 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
-import { JwtService } from '@nestjs/jwt';
-import { BusinessException } from '../common/exceptions/business.exception';
-import { User } from '../users/entities/user.entity';
-import * as bcrypt from 'bcrypt';
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
+import { UsuarioAutenticado } from './domain/usuario-autenticavel';
+import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
 
+/**
+ * Fachada temporária do módulo de autenticação. Mantém os métodos usados
+ * pelo controller e pela `LocalStrategy` enquanto o restante do fluxo é
+ * migrado para casos de uso.
+ */
 @Injectable()
 export class AuthService {
   constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
+    private readonly validarCredenciais: ValidarCredenciais,
+    private readonly gerarToken: GerarToken,
   ) {}
 
   async validateUser(
     email: string,
-    pass: string,
-  ): Promise<Omit<User, 'senha'> | null> {
-    const user = await this.usersService.findByEmailWithPassword(email);
-    if (!user) {
-      throw new BusinessException(
-        'E-mail/senha não confere',
-        'AUTH_INVALID_CREDENTIALS',
-      );
+    senha: string,
+  ): Promise<UsuarioAutenticado | null> {
+    try {
+      return await this.validarCredenciais.executar(email, senha);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
     }
-
-    const isMatch = await bcrypt.compare(pass, user.senha);
-    if (!isMatch) {
-      throw new BusinessException(
-        'E-mail/senha não confere',
-        'AUTH_INVALID_CREDENTIALS',
-      );
-    }
-
-    if (!user.ativo) {
-      throw new BusinessException(
-        'Conta aguardando liberação do administrador',
-        'AUTH_USER_INACTIVE',
-      );
-    }
-
-    const result = { ...user } as Partial<User>;
-    delete result.senha;
-    return result as Omit<User, 'senha'>;
   }
 
-  async login(user: Omit<User, 'senha'>): Promise<{ access_token: string }> {
-    const payload = {
-      email: user.email,
-      sub: user.id,
-      nome: user.nome,
-    };
-    return {
-      access_token: await this.jwtService.signAsync(payload),
-    };
+  async login(usuario: UsuarioAutenticado): Promise<{ access_token: string }> {
+    return this.gerarToken.executar(usuario);
   }
 }

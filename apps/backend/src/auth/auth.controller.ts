@@ -30,7 +30,7 @@ import { BusinessException } from '../common/exceptions/business.exception';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
-import { User } from '../users/entities/user.entity';
+import { UsuarioAutenticado } from './domain/usuario-autenticavel';
 import * as bcrypt from 'bcrypt';
 
 @ApiTags('auth')
@@ -130,7 +130,7 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.authService.login(req.user as Omit<User, 'senha'>);
+    return this.authService.login(req.user as UsuarioAutenticado);
   }
 
   @Post('forgot-password')

@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ApiErrorDetail } from '@repo/utils';
 import { AuthService } from '../auth.service';
-import { User } from '../../users/entities/user.entity';
+import { UsuarioAutenticado } from '../domain/usuario-autenticavel';
 import { ValidationException } from '../../common/exceptions/validation.exception';
 
 @Injectable()
@@ -12,7 +12,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     super({ usernameField: 'email', passwordField: 'senha' });
   }
 
-  async validate(email: unknown, senha: unknown): Promise<Omit<User, 'senha'>> {
+  async validate(email: unknown, senha: unknown): Promise<UsuarioAutenticado> {
     if (typeof email !== 'string' || typeof senha !== 'string') {
       const details: ApiErrorDetail[] = [];
       if (typeof email !== 'string') {
