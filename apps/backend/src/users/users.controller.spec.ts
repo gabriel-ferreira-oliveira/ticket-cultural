@@ -6,11 +6,15 @@ import {
 } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { AuthenticatedUser } from '../common/crud/crud.types';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { UsuarioAtivado } from './domain/usuario-ativado';
+import {
+  CreateManagedUserDto,
+  UpdateManagedUserDto,
+} from './dto/managed-user.dto';
 import { User } from './entities/user.entity';
 import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
 
 describe('UsersController', () => {
   const userId = '22222222-2222-2222-2222-222222222222';
@@ -31,7 +35,11 @@ describe('UsersController', () => {
     ultimoUsuarioId: actor.id,
   };
 
-  let usersServiceMock: { findById: jest.Mock };
+  let executarEscritaCrudMock: {
+    create: jest.Mock;
+    update: jest.Mock;
+    remove: jest.Mock;
+  };
   let consultarCrudMock: {
     findAll: jest.Mock;
     findOne: jest.Mock;
@@ -44,8 +52,10 @@ describe('UsersController', () => {
   let controller: UsersController;
 
   beforeEach(() => {
-    usersServiceMock = {
-      findById: jest.fn(),
+    executarEscritaCrudMock = {
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: jest.fn(),
     };
     consultarCrudMock = {
       findAll: jest.fn(),
@@ -64,7 +74,11 @@ describe('UsersController', () => {
     };
 
     controller = new UsersController(
-      usersServiceMock as unknown as UsersService,
+      executarEscritaCrudMock as unknown as ExecutarEscritaCrud<
+        User,
+        CreateManagedUserDto,
+        UpdateManagedUserDto
+      >,
       consultarCrudMock as unknown as ConsultarCrud<User>,
       ativarUsuarioMock as unknown as AtivarUsuario,
       solicitarRecuperacaoMock as unknown as SolicitarRecuperacaoSenhaAdministrativa,
@@ -92,7 +106,6 @@ describe('UsersController', () => {
       message: MENSAGEM_RECUPERACAO_ADMINISTRATIVA,
     });
     expect(solicitarRecuperacaoMock.executar).toHaveBeenCalledWith(userId);
-    expect(usersServiceMock.findById).not.toHaveBeenCalled();
   });
 
   it('propaga erros do caso de uso sem alteração', async () => {

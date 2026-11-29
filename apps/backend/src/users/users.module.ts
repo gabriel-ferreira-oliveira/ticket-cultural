@@ -11,6 +11,7 @@ import {
 } from './application/ports/ativacao-usuario.port';
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm-ativacao-usuario.adapter';
 
 @Module({
@@ -21,6 +22,11 @@ import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm
   controllers: [UsersController],
   providers: [
     UsersService,
+    {
+      provide: ExecutarEscritaCrud,
+      useFactory: (service: UsersService) => new ExecutarEscritaCrud(service),
+      inject: [UsersService],
+    },
     {
       provide: ConsultarCrud,
       useFactory: (service: UsersService) => new ConsultarCrud(service),

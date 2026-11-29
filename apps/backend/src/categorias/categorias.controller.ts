@@ -2,7 +2,8 @@ import { Controller } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { createCrudController } from '../common/crud/create-crud-controller';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
-import { CategoriasService } from './categorias.service';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
+import { CreateCategoriaDto, UpdateCategoriaDto } from './dto/categoria.dto';
 import { Categoria } from './entities/categoria.entity';
 import { categoriaCrudConfig } from './categoria.config';
 
@@ -13,9 +14,13 @@ const BaseCrudController = createCrudController(categoriaCrudConfig);
 @Controller('categorias')
 export class CategoriasController extends BaseCrudController {
   constructor(
-    service: CategoriasService,
+    executarEscritaCrud: ExecutarEscritaCrud<
+      Categoria,
+      CreateCategoriaDto,
+      UpdateCategoriaDto
+    >,
     consultarCrud: ConsultarCrud<Categoria>,
   ) {
-    super(service, consultarCrud);
+    super(executarEscritaCrud, consultarCrud);
   }
 }

@@ -14,6 +14,7 @@ import {
 import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
 import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
   SINCRONIZACAO_ROLES_PORT,
   SincronizacaoRolesPort,
@@ -29,6 +30,11 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
   providers: [
     PerfisService,
     RolesSyncService,
+    {
+      provide: ExecutarEscritaCrud,
+      useFactory: (service: PerfisService) => new ExecutarEscritaCrud(service),
+      inject: [PerfisService],
+    },
     {
       provide: ConsultarCrud,
       useFactory: (service: PerfisService) => new ConsultarCrud(service),

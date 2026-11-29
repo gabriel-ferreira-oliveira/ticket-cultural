@@ -15,12 +15,16 @@ import {
 } from '@nestjs/swagger';
 import { createCrudController } from '../common/crud/create-crud-controller';
 import { User } from './entities/user.entity';
-import { UsersService } from './users.service';
+import {
+  CreateManagedUserDto,
+  UpdateManagedUserDto,
+} from './dto/managed-user.dto';
 import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
 import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 
@@ -31,12 +35,16 @@ const BaseCrudController = createCrudController(userCrudConfig);
 @Controller('users')
 export class UsersController extends BaseCrudController {
   constructor(
-    usersService: UsersService,
+    executarEscritaCrud: ExecutarEscritaCrud<
+      User,
+      CreateManagedUserDto,
+      UpdateManagedUserDto
+    >,
     consultarCrud: ConsultarCrud<User>,
     private readonly ativarUsuario: AtivarUsuario,
     private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
   ) {
-    super(usersService, consultarCrud);
+    super(executarEscritaCrud, consultarCrud);
   }
 
   @Patch(':id/activate')

@@ -136,3 +136,5 @@ Modificados:
 ## 9. Próximos passos
 
 A Fase 13 pode criar a costura de escrita (`create`/`update`/`remove`) com casos de uso próprios. A Fase 14 pode mover a lógica de leitura para `ConsultarCrud` com portas de repositório. O balanço atualizado está em [progresso-hexagonal.md](./progresso-hexagonal.md).
+
+> Nota: a costura de escrita foi criada na [Fase 13](./fase-13-escrita-crud.md).
