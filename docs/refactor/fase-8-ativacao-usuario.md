@@ -116,3 +116,5 @@ Modificados:
 ## 9. Próximos passos
 
 O próximo incremento natural é iniciar a leitura do CRUD genérico (`GET` de listagem e detalhe) ou extrair outro fluxo customizado, como a sincronização de roles de perfis. Cada incremento deve manter a caracterização HTTP e repetir os quatro gates antes do commit.
+
+> Nota: a leitura do catálogo de roles foi migrada na [Fase 9](./fase-9-catalogo-roles.md).

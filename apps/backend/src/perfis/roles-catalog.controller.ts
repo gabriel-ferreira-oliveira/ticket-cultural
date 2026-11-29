@@ -1,6 +1,4 @@
 import { Controller, Get, Post, HttpCode, HttpStatus } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull } from 'typeorm';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -9,16 +7,15 @@ import {
 } from '@nestjs/swagger';
 import { FuncionalidadeGroupDto, RolesSyncResultDto } from '@repo/utils';
 import { Operation } from '../auth/permissions/operation.decorator';
+import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
 import { RolesSyncService } from './roles-sync.service';
-import { Funcionalidade } from './entities/funcionalidade.entity';
 
 @ApiBearerAuth('JWT-auth')
 @ApiTags('roles')
 @Controller('roles')
 export class RolesCatalogController {
   constructor(
-    @InjectRepository(Funcionalidade)
-    private readonly funcRepo: Repository<Funcionalidade>,
+    private readonly consultarCatalogoRoles: ConsultarCatalogoRoles,
     private readonly rolesSyncService: RolesSyncService,
   ) {}
 
@@ -34,32 +31,7 @@ export class RolesCatalogController {
     description: 'Catálogo de funcionalidades e ações retornado com sucesso.',
   })
   async getRoles(): Promise<{ funcionalidades: FuncionalidadeGroupDto[] }> {
-    const funcs = await this.funcRepo.find({
-      where: { deletedAt: IsNull() },
-      relations: ['acoes'],
-      order: { nome: 'ASC' },
-    });
-
-    const funcionalidades: FuncionalidadeGroupDto[] = [...funcs]
-      .sort((a, b) => a.nome.localeCompare(b.nome))
-      .map((f) => {
-        const activeAcoes = (f.acoes || [])
-          .filter((a) => a.deletedAt === null)
-          .sort((a, b) => a.acao.localeCompare(b.acao))
-          .map((a) => ({
-            id: a.id,
-            acao: a.acao,
-            role: `${f.nome}:${a.acao}`,
-          }));
-
-        return {
-          id: f.id,
-          nome: f.nome,
-          acoes: activeAcoes,
-        };
-      });
-
-    return { funcionalidades };
+    return this.consultarCatalogoRoles.executar();
   }
 
   @Post('sync')
