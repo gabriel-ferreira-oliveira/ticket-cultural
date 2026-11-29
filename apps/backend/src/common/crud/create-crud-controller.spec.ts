@@ -48,7 +48,7 @@ class TestItemController extends createCrudController(testConfig) {
   constructor(
     service: CrudService<TestItem, CreateTestItemDto, UpdateTestItemType>,
   ) {
-    super(service);
+    super(service, service);
   }
 
   @Get('custom')

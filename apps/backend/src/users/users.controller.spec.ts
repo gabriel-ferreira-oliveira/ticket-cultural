@@ -5,8 +5,10 @@ import {
   SolicitarRecuperacaoSenhaAdministrativa,
 } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { AuthenticatedUser } from '../common/crud/crud.types';
+import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { UsuarioAtivado } from './domain/usuario-ativado';
+import { User } from './entities/user.entity';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
@@ -30,6 +32,13 @@ describe('UsersController', () => {
   };
 
   let usersServiceMock: { findById: jest.Mock };
+  let consultarCrudMock: {
+    findAll: jest.Mock;
+    findOne: jest.Mock;
+    getMeta: jest.Mock;
+    getFilterMeta: jest.Mock;
+    getFormMeta: jest.Mock;
+  };
   let ativarUsuarioMock: { executar: jest.Mock };
   let solicitarRecuperacaoMock: { executar: jest.Mock };
   let controller: UsersController;
@@ -37,6 +46,13 @@ describe('UsersController', () => {
   beforeEach(() => {
     usersServiceMock = {
       findById: jest.fn(),
+    };
+    consultarCrudMock = {
+      findAll: jest.fn(),
+      findOne: jest.fn(),
+      getMeta: jest.fn(),
+      getFilterMeta: jest.fn(),
+      getFormMeta: jest.fn(),
     };
     ativarUsuarioMock = {
       executar: jest.fn().mockResolvedValue(ativado),
@@ -49,6 +65,7 @@ describe('UsersController', () => {
 
     controller = new UsersController(
       usersServiceMock as unknown as UsersService,
+      consultarCrudMock as unknown as ConsultarCrud<User>,
       ativarUsuarioMock as unknown as AtivarUsuario,
       solicitarRecuperacaoMock as unknown as SolicitarRecuperacaoSenhaAdministrativa,
     );

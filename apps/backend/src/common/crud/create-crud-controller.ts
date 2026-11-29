@@ -26,7 +26,8 @@ import {
 } from '@repo/utils';
 import { BaseEntity } from './base.entity';
 import { AuthenticatedUser, CrudConfig } from './crud.types';
-import type { CrudControllerPort } from './application/ports/crud-controller.port';
+import type { CrudEscritaPort } from './application/ports/crud-escrita.port';
+import type { CrudLeituraPort } from './application/ports/crud-leitura.port';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { DtoValidationPipe } from './pipes/dto-validation.pipe';
 import { Operation } from '../../auth/permissions/operation.decorator';
@@ -63,7 +64,10 @@ export function createCrudController<
   U extends { version: number },
 >(
   config: CrudConfig<E, C, U>,
-): new (service: CrudControllerPort<E, C, U>) => ICrudController<E, C, U> {
+): new (
+  escrita: CrudEscritaPort<E, C, U>,
+  leitura: CrudLeituraPort<E>,
+) => ICrudController<E, C, U> {
   const resource = config.resource;
 
   const uuidPipe = new ParseUUIDPipe({
@@ -77,7 +81,10 @@ export function createCrudController<
   @ApiBearerAuth('JWT-auth')
   @ApiTags(resource)
   class CrudControllerBase implements ICrudController<E, C, U> {
-    constructor(protected readonly service: CrudControllerPort<E, C, U>) {}
+    constructor(
+      protected readonly escrita: CrudEscritaPort<E, C, U>,
+      protected readonly leitura: CrudLeituraPort<E>,
+    ) {}
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
@@ -112,7 +119,7 @@ export function createCrudController<
       @Body(new DtoValidationPipe(config.createDto)) dto: C,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.create(dto, user);
+      return this.escrita.create(dto, user);
     }
 
     @Get()
@@ -169,7 +176,7 @@ export function createCrudController<
       @Query() query: Record<string, unknown>,
       @CurrentUser() user: AuthenticatedUser | null,
     ) {
-      return this.service.findAll(query, user);
+      return this.leitura.findAll(query, user);
     }
 
     @Get('meta')
@@ -186,7 +193,7 @@ export function createCrudController<
     public async getMeta(
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<CrudResourceMetaDto> {
-      return this.service.getMeta(user);
+      return this.leitura.getMeta(user);
     }
 
     @Get('meta/filters')
@@ -203,7 +210,7 @@ export function createCrudController<
     public async getFilterMeta(
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<SearchFilterConfigDto> {
-      return this.service.getFilterMeta(user);
+      return this.leitura.getFilterMeta(user);
     }
 
     @Get('meta/form')
@@ -223,7 +230,7 @@ export function createCrudController<
       createForm: CrudFormSchemaDto;
       updateForm: CrudFormSchemaDto;
     }> {
-      return this.service.getFormMeta(user);
+      return this.leitura.getFormMeta(user);
     }
 
     @Get(':id')
@@ -264,7 +271,7 @@ export function createCrudController<
       @Param('id', uuidPipe) id: string,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.findOne(id, user);
+      return this.leitura.findOne(id, user);
     }
 
     @Patch(':id')
@@ -311,7 +318,7 @@ export function createCrudController<
       @Body(new DtoValidationPipe(config.updateDto)) dto: U,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.update(id, dto, user);
+      return this.escrita.update(id, dto, user);
     }
 
     @Delete(':id')
@@ -392,7 +399,7 @@ export function createCrudController<
         );
       }
 
-      await this.service.remove(id, version, user);
+      await this.escrita.remove(id, version, user);
     }
   }
 

@@ -13,6 +13,7 @@ import {
 } from './application/ports/catalogo-roles.port';
 import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
 import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
+import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import {
   SINCRONIZACAO_ROLES_PORT,
   SincronizacaoRolesPort,
@@ -28,6 +29,11 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
   providers: [
     PerfisService,
     RolesSyncService,
+    {
+      provide: ConsultarCrud,
+      useFactory: (service: PerfisService) => new ConsultarCrud(service),
+      inject: [PerfisService],
+    },
     {
       provide: CATALOGO_ROLES_PORT,
       useClass: TypeOrmCatalogoRolesAdapter,

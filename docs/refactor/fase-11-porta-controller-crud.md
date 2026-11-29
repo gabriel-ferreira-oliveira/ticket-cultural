@@ -110,3 +110,5 @@ Modificados:
 ## 9. Próximos passos
 
 As próximas fases devem migrar o motor de CRUD por operação, começando pela leitura (`findAll`/`findOne`) e depois escrita, mantendo os hooks e regras atuais intactos. O balanço detalhado está em [progresso-hexagonal.md](./progresso-hexagonal.md).
+
+> Nota: a costura de leitura foi criada na [Fase 12](./fase-12-leitura-crud.md).

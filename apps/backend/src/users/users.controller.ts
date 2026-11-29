@@ -20,6 +20,7 @@ import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
 import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
+import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 
@@ -31,10 +32,11 @@ const BaseCrudController = createCrudController(userCrudConfig);
 export class UsersController extends BaseCrudController {
   constructor(
     usersService: UsersService,
+    consultarCrud: ConsultarCrud<User>,
     private readonly ativarUsuario: AtivarUsuario,
     private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
   ) {
-    super(usersService);
+    super(usersService, consultarCrud);
   }
 
   @Patch(':id/activate')
