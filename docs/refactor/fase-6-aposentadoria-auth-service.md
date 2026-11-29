@@ -115,3 +115,5 @@ Removidos:
 ## 9. Próximos passos
 
 O módulo de autenticação não possui mais fachada legada. O próximo candidato natural é a fronteira do CRUD genérico/RBAC, que ainda concentra `CrudService`, controllers gerados e guards. A migração deve ser fatiada por fluxo, mantendo a caracterização HTTP e repetindo os quatro gates antes de cada commit.
+
+> Nota: a fronteira RBAC foi iniciada na [Fase 7](./fase-7-rbac-guard-port.md).

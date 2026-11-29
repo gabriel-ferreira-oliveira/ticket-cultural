@@ -59,7 +59,6 @@ import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/type
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
 import { TypeOrmCadastroUsuarioAdapter } from './infrastructure/adapters/typeorm-cadastro-usuario.adapter';
-import { PermissionsServiceUsuarioAdapter } from './infrastructure/adapters/permissions-service-usuario.adapter';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
 import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
@@ -115,10 +114,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
     {
       provide: CADASTRO_USUARIO_PORT,
       useClass: TypeOrmCadastroUsuarioAdapter,
-    },
-    {
-      provide: PERMISSOES_USUARIO_PORT,
-      useClass: PermissionsServiceUsuarioAdapter,
     },
     {
       provide: USUARIO_ADMINISTRATIVO_PORT,
