@@ -12,7 +12,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { PermissionsService } from '../auth/permissions/permissions.service';
 import { BusinessException } from '../common/exceptions/business.exception';
-import { AuthenticatedUser, CrudContext } from '../common/crud/crud.types';
+import { CrudContext } from '../common/crud/crud.types';
 import { userCrudConfig } from './user.config';
 
 @Injectable()
@@ -265,7 +265,7 @@ export class UsersService extends CrudService<
     });
   }
 
-  async activate(id: string, actor?: AuthenticatedUser | null): Promise<User> {
+  async activate(id: string, actor?: { id: string } | null): Promise<User> {
     return this.deps.runner.runInTransaction(async (manager) => {
       const user = await manager.getRepository(User).findOne({
         where: { id },

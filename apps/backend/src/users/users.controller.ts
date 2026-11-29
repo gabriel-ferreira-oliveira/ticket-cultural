@@ -19,6 +19,7 @@ import { UsersService } from './users.service';
 import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
 import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
+import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 
@@ -29,7 +30,8 @@ const BaseCrudController = createCrudController(userCrudConfig);
 @Controller('users')
 export class UsersController extends BaseCrudController {
   constructor(
-    private readonly usersService: UsersService,
+    usersService: UsersService,
+    private readonly ativarUsuario: AtivarUsuario,
     private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
   ) {
     super(usersService);
@@ -69,7 +71,7 @@ export class UsersController extends BaseCrudController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() actor: AuthenticatedUser,
   ) {
-    return this.usersService.activate(id, actor);
+    return this.ativarUsuario.executar(id, actor?.id ?? null);
   }
 
   @Post(':id/reset-password')

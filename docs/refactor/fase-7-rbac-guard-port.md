@@ -94,3 +94,5 @@ Os avisos de build são os mesmos das fases anteriores: orçamento do bundle ini
 ## 9. Próximos passos
 
 Com o guard dependendo da porta, o próximo incremento pode extrair o fluxo customizado `PATCH /users/:id/activate` para um caso de uso, seguindo o padrão das Fases 4 e 5, ou iniciar uma fatia de leitura do CRUD genérico. Cada incremento deve manter a caracterização HTTP e repetir os quatro gates antes do commit.
+
+> Nota: a ativação de usuário foi migrada na [Fase 8](./fase-8-ativacao-usuario.md).

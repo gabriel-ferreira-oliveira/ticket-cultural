@@ -4,18 +4,42 @@ import {
   MENSAGEM_RECUPERACAO_ADMINISTRATIVA,
   SolicitarRecuperacaoSenhaAdministrativa,
 } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
+import { AuthenticatedUser } from '../common/crud/crud.types';
+import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
+import { UsuarioAtivado } from './domain/usuario-ativado';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 describe('UsersController', () => {
   const userId = '22222222-2222-2222-2222-222222222222';
+  const actor: AuthenticatedUser = {
+    id: '11111111-1111-1111-1111-111111111111',
+    email: 'admin@ueg.br',
+    nome: 'Admin',
+  };
+  const ativado: UsuarioAtivado = {
+    id: userId,
+    email: 'usuario@ueg.br',
+    nome: 'Usuario',
+    ativo: true,
+    version: 2,
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+    deletedAt: null,
+    ultimoUsuarioId: actor.id,
+  };
+
   let usersServiceMock: { findById: jest.Mock };
+  let ativarUsuarioMock: { executar: jest.Mock };
   let solicitarRecuperacaoMock: { executar: jest.Mock };
   let controller: UsersController;
 
   beforeEach(() => {
     usersServiceMock = {
       findById: jest.fn(),
+    };
+    ativarUsuarioMock = {
+      executar: jest.fn().mockResolvedValue(ativado),
     };
     solicitarRecuperacaoMock = {
       executar: jest.fn().mockResolvedValue({
@@ -25,8 +49,25 @@ describe('UsersController', () => {
 
     controller = new UsersController(
       usersServiceMock as unknown as UsersService,
+      ativarUsuarioMock as unknown as AtivarUsuario,
       solicitarRecuperacaoMock as unknown as SolicitarRecuperacaoSenhaAdministrativa,
     );
+  });
+
+  it('delega a ativação ao caso de uso com o id do ator', async () => {
+    await expect(controller.activate(userId, actor)).resolves.toBe(ativado);
+    expect(ativarUsuarioMock.executar).toHaveBeenCalledWith(userId, actor.id);
+  });
+
+  it('propaga erros do caso de uso de ativação sem alteração', async () => {
+    const erro = new BusinessException(
+      'Usuário não encontrado',
+      'USER_NOT_FOUND',
+      HttpStatus.NOT_FOUND,
+    );
+    ativarUsuarioMock.executar.mockRejectedValue(erro);
+
+    await expect(controller.activate(userId, actor)).rejects.toBe(erro);
   });
 
   it('delega o reset administrativo ao caso de uso e retorna a mensagem', async () => {
