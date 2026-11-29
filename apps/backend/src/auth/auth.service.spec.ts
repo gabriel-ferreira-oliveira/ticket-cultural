@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BusinessException } from '../common/exceptions/business.exception';
+import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
+import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
@@ -8,6 +10,7 @@ import { AuthService } from './auth.service';
 import { CredenciaisInvalidasError } from './domain/errors/credenciais-invalidas.error';
 import { TokenRecuperacaoInvalidoError } from './domain/errors/token-recuperacao-invalido.error';
 import { UsuarioInativoError } from './domain/errors/usuario-inativo.error';
+import { NovoUsuario, UsuarioCadastrado } from './domain/usuario-cadastro';
 import { UsuarioAutenticado } from './domain/usuario-autenticavel';
 
 describe('AuthService', () => {
@@ -16,6 +19,12 @@ describe('AuthService', () => {
     executar: jest.Mock;
   };
   let gerarToken: {
+    executar: jest.Mock;
+  };
+  let cadastrarUsuario: {
+    executar: jest.Mock;
+  };
+  let consultarRolesUsuario: {
     executar: jest.Mock;
   };
   let solicitarRecuperacaoSenha: {
@@ -32,12 +41,31 @@ describe('AuthService', () => {
     ativo: true,
   };
 
+  const novoUsuario: NovoUsuario = {
+    email: 'novo@ueg.br',
+    nome: 'Novo Usuario',
+    senha: 'senha123',
+  };
+
+  const usuarioCadastrado: UsuarioCadastrado = {
+    id: '2',
+    email: 'novo@ueg.br',
+    nome: 'Novo Usuario',
+    ativo: false,
+  };
+
   beforeEach(async () => {
     validarCredenciais = {
       executar: jest.fn(),
     };
     gerarToken = {
       executar: jest.fn().mockResolvedValue({ access_token: 'token_xyz' }),
+    };
+    cadastrarUsuario = {
+      executar: jest.fn().mockResolvedValue(usuarioCadastrado),
+    };
+    consultarRolesUsuario = {
+      executar: jest.fn().mockResolvedValue({ roles: ['users:read'] }),
     };
     solicitarRecuperacaoSenha = {
       executar: jest.fn().mockResolvedValue({
@@ -55,6 +83,11 @@ describe('AuthService', () => {
         AuthService,
         { provide: ValidarCredenciais, useValue: validarCredenciais },
         { provide: GerarToken, useValue: gerarToken },
+        { provide: CadastrarUsuario, useValue: cadastrarUsuario },
+        {
+          provide: ConsultarRolesUsuario,
+          useValue: consultarRolesUsuario,
+        },
         {
           provide: SolicitarRecuperacaoSenha,
           useValue: solicitarRecuperacaoSenha,
@@ -124,6 +157,42 @@ describe('AuthService', () => {
         access_token: 'token_xyz',
       });
       expect(gerarToken.executar).toHaveBeenCalledWith(usuario);
+    });
+  });
+
+  describe('registrar', () => {
+    it('delega o cadastro ao caso de uso CadastrarUsuario', async () => {
+      await expect(service.registrar(novoUsuario)).resolves.toBe(
+        usuarioCadastrado,
+      );
+      expect(cadastrarUsuario.executar).toHaveBeenCalledWith(novoUsuario);
+    });
+
+    it('propaga erros de cadastro sem alteração', async () => {
+      const erro = new BusinessException(
+        'E-mail já está em uso',
+        'AUTH_EMAIL_EXISTS',
+        400,
+      );
+      cadastrarUsuario.executar.mockRejectedValue(erro);
+
+      await expect(service.registrar(novoUsuario)).rejects.toBe(erro);
+    });
+  });
+
+  describe('obterRoles', () => {
+    it('delega a consulta ao caso de uso ConsultarRolesUsuario', async () => {
+      await expect(service.obterRoles('2')).resolves.toEqual({
+        roles: ['users:read'],
+      });
+      expect(consultarRolesUsuario.executar).toHaveBeenCalledWith('2');
+    });
+
+    it('propaga erros da consulta sem alteração', async () => {
+      const erro = new Error('falha de banco');
+      consultarRolesUsuario.executar.mockRejectedValue(erro);
+
+      await expect(service.obterRoles('2')).rejects.toBe(erro);
     });
   });
 

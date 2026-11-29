@@ -19,9 +19,7 @@ import * as express from 'express';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { UsersService } from '../users/users.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
-import { PermissionsService } from './permissions/permissions.service';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -36,11 +34,7 @@ import { MENSAGEM_RECUPERACAO_GENERICA } from './application/use-cases/solicitar
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
-  constructor(
-    private readonly authService: AuthService,
-    private readonly usersService: UsersService,
-    private readonly permissionsService: PermissionsService,
-  ) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Post('register')
   @ApiOperation({
@@ -59,7 +53,7 @@ export class AuthController {
       'E-mail já cadastrado (AUTH_EMAIL_EXISTS) ou dados inválidos (VALIDATION_ERROR).',
   })
   async register(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.registerSelf(createUserDto);
+    return this.authService.registrar(createUserDto);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -90,8 +84,7 @@ export class AuthController {
   async getMyRoles(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ roles: string[] }> {
-    const rolesSet = await this.permissionsService.getEffectiveRoles(user.id);
-    return { roles: Array.from(rolesSet).sort() };
+    return this.authService.obterRoles(user.id);
   }
 
   @UseGuards(LocalAuthGuard)

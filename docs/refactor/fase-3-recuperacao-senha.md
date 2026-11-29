@@ -153,6 +153,8 @@ Modificados:
 - CRUD genérico, RBAC, schema SQLite e frontend.
 - Regras de negócio e decisões de produto do Ticket Cultural.
 
+> Nota: `register` e `me/roles` foram migrados na [Fase 4](./fase-4-cadastro-roles.md).
+
 ## 9. Próximos passos
 
 Migrar um fluxo por vez, mantendo a caracterização HTTP como rede de segurança. Candidatos naturais são `register`/`me/roles` e o fluxo administrativo de reset de senha, reutilizando as portas já criadas. Cada incremento deve repetir os quatro gates antes do commit.

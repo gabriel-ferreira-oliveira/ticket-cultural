@@ -9,6 +9,8 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
 import { RecoveryService } from './infrastructure/recovery.service';
+import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
+import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
@@ -41,9 +43,19 @@ import {
   GERADOR_HASH_SENHA_PORT,
   GeradorHashSenhaPort,
 } from './application/ports/gerador-hash-senha.port';
+import {
+  CADASTRO_USUARIO_PORT,
+  CadastroUsuarioPort,
+} from './application/ports/cadastro-usuario.port';
+import {
+  PERMISSOES_USUARIO_PORT,
+  PermissoesUsuarioPort,
+} from './application/ports/permissoes-usuario.port';
 import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
+import { TypeOrmCadastroUsuarioAdapter } from './infrastructure/adapters/typeorm-cadastro-usuario.adapter';
+import { PermissionsServiceUsuarioAdapter } from './infrastructure/adapters/permissions-service-usuario.adapter';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
@@ -97,6 +109,14 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       useClass: BcryptGeradorHashSenhaAdapter,
     },
     {
+      provide: CADASTRO_USUARIO_PORT,
+      useClass: TypeOrmCadastroUsuarioAdapter,
+    },
+    {
+      provide: PERMISSOES_USUARIO_PORT,
+      useClass: PermissionsServiceUsuarioAdapter,
+    },
+    {
       provide: ValidarCredenciais,
       useFactory: (
         usuarios: UsuarioCredenciaisPort,
@@ -109,6 +129,18 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       useFactory: (geradorToken: GeradorTokenPort) =>
         new GerarToken(geradorToken),
       inject: [GERADOR_TOKEN_PORT],
+    },
+    {
+      provide: CadastrarUsuario,
+      useFactory: (cadastro: CadastroUsuarioPort) =>
+        new CadastrarUsuario(cadastro),
+      inject: [CADASTRO_USUARIO_PORT],
+    },
+    {
+      provide: ConsultarRolesUsuario,
+      useFactory: (permissoes: PermissoesUsuarioPort) =>
+        new ConsultarRolesUsuario(permissoes),
+      inject: [PERMISSOES_USUARIO_PORT],
     },
     {
       provide: SolicitarRecuperacaoSenha,

@@ -161,6 +161,24 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect(body.id).toEqual(expect.any(String));
   });
 
+  it('POST /auth/register com e-mail já cadastrado retorna 400 AUTH_EMAIL_EXISTS', async () => {
+    const email = `duplicado-${Date.now()}@ueg.br`;
+
+    await request(server)
+      .post('/auth/register')
+      .send({ email, nome: 'Usuário Duplicado', senha: 'senha123' })
+      .expect(201);
+
+    const res = await request(server)
+      .post('/auth/register')
+      .send({ email, nome: 'Outro Nome', senha: 'outraSenha123' })
+      .expect(400);
+
+    const body = res.body as ErrorResponse;
+    expect(body.error).toBe('AUTH_EMAIL_EXISTS');
+    expect(body.message).toBe('E-mail já está em uso');
+  });
+
   it('POST /auth/forgot-password sem e-mail retorna 400 VALIDATION_ERROR', async () => {
     const res = await request(server)
       .post('/auth/forgot-password')

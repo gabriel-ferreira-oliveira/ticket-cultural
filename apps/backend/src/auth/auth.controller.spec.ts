@@ -5,8 +5,6 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { UsersService } from '../users/users.service';
-import { PermissionsService } from './permissions/permissions.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { ConfigService } from '@nestjs/config';
@@ -16,15 +14,11 @@ import { BusinessException } from '../common/exceptions/business.exception';
 describe('AuthController (integration)', () => {
   let app: INestApplication;
   let jwtService: JwtService;
-  let permissionsServiceMock: {
-    getEffectiveRoles: jest.Mock;
-  };
-  let usersServiceMock: {
-    registerSelf: jest.Mock;
-  };
   let authServiceMock: {
     login: jest.Mock;
     validateUser: jest.Mock;
+    registrar: jest.Mock;
+    obterRoles: jest.Mock;
     solicitarRecuperacao: jest.Mock;
     redefinirSenha: jest.Mock;
   };
@@ -32,26 +26,18 @@ describe('AuthController (integration)', () => {
   const JWT_SECRET = 'test_jwt_secret_12345';
 
   beforeEach(async () => {
-    permissionsServiceMock = {
-      getEffectiveRoles: jest
-        .fn()
-        .mockResolvedValue(
-          new Set(['users:read', 'categorias:read', 'perfis:read']),
-        ),
-    };
-
-    usersServiceMock = {
-      registerSelf: jest.fn().mockResolvedValue({
+    authServiceMock = {
+      login: jest.fn(),
+      validateUser: jest.fn(),
+      registrar: jest.fn().mockResolvedValue({
         id: '22222222-2222-2222-2222-222222222222',
         email: 'novo@ueg.br',
         nome: 'Novo Usuario',
         ativo: false,
       }),
-    };
-
-    authServiceMock = {
-      login: jest.fn(),
-      validateUser: jest.fn(),
+      obterRoles: jest.fn().mockResolvedValue({
+        roles: ['categorias:read', 'perfis:read', 'users:read'],
+      }),
       solicitarRecuperacao: jest.fn().mockResolvedValue({
         message: 'Se o e-mail existir, um link de recuperação será enviado.',
       }),
@@ -71,8 +57,6 @@ describe('AuthController (integration)', () => {
       controllers: [AuthController],
       providers: [
         { provide: AuthService, useValue: authServiceMock },
-        { provide: UsersService, useValue: usersServiceMock },
-        { provide: PermissionsService, useValue: permissionsServiceMock },
         {
           provide: ConfigService,
           useValue: {
@@ -98,7 +82,7 @@ describe('AuthController (integration)', () => {
     await app.close();
   });
 
-  it('register should delegate to registerSelf', async () => {
+  it('register should delegate to AuthService', async () => {
     const payload = {
       email: 'novo@ueg.br',
       nome: 'Novo Usuario',
@@ -111,7 +95,7 @@ describe('AuthController (integration)', () => {
       .send(payload)
       .expect(201);
 
-    expect(usersServiceMock.registerSelf).toHaveBeenCalledWith(
+    expect(authServiceMock.registrar).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'novo@ueg.br',
         nome: 'Novo Usuario',
@@ -139,7 +123,7 @@ describe('AuthController (integration)', () => {
         error: 'VALIDATION_ERROR',
       }),
     );
-    expect(usersServiceMock.registerSelf).not.toHaveBeenCalled();
+    expect(authServiceMock.registrar).not.toHaveBeenCalled();
   });
 
   it('login should reject non-string credentials with 400 VALIDATION_ERROR', async () => {
@@ -293,7 +277,7 @@ describe('AuthController (integration)', () => {
     await request(server).get('/auth/me/roles').expect(401);
   });
 
-  it('GET /auth/me/roles should return sorted effective roles of the token user', async () => {
+  it('GET /auth/me/roles should delegate to AuthService for the token user', async () => {
     const token = jwtService.sign({
       sub: '22222222-2222-2222-2222-222222222222',
       email: 'user@ueg.br',
@@ -306,7 +290,7 @@ describe('AuthController (integration)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(permissionsServiceMock.getEffectiveRoles).toHaveBeenCalledWith(
+    expect(authServiceMock.obterRoles).toHaveBeenCalledWith(
       '22222222-2222-2222-2222-222222222222',
     );
     expect(res.body).toEqual({
