@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import * as crypto from 'crypto';
+import { TokenRecuperacaoPort } from '../application/ports/token-recuperacao.port';
 
 @Injectable()
-export class RecoveryService {
+export class RecoveryService implements TokenRecuperacaoPort {
   private tokens: Map<string, { email: string; expires: number }> = new Map();
 
   generateToken(email: string): string {
@@ -26,7 +27,7 @@ export class RecoveryService {
     return data.email;
   }
 
-  deleteToken(token: string) {
+  deleteToken(token: string): void {
     this.tokens.delete(token);
   }
 }

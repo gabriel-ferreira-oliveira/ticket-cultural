@@ -8,9 +8,11 @@ import { JwtModule } from '@nestjs/jwt';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
-import { RecoveryService } from './recovery.service';
+import { RecoveryService } from './infrastructure/recovery.service';
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import {
   COMPARADOR_SENHA_PORT,
   ComparadorSenhaPort,
@@ -23,9 +25,28 @@ import {
   USUARIO_CREDENCIAIS_PORT,
   UsuarioCredenciaisPort,
 } from './application/ports/usuario-credenciais.port';
+import {
+  USUARIO_RECUPERACAO_PORT,
+  UsuarioRecuperacaoPort,
+} from './application/ports/usuario-recuperacao.port';
+import {
+  TOKEN_RECUPERACAO_PORT,
+  TokenRecuperacaoPort,
+} from './application/ports/token-recuperacao.port';
+import {
+  EMAIL_RECUPERACAO_PORT,
+  EmailRecuperacaoPort,
+} from './application/ports/email-recuperacao.port';
+import {
+  GERADOR_HASH_SENHA_PORT,
+  GeradorHashSenhaPort,
+} from './application/ports/gerador-hash-senha.port';
 import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
+import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
+import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
+import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 
 @Module({
   imports: [
@@ -60,6 +81,22 @@ import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-to
       useClass: JwtGeradorTokenAdapter,
     },
     {
+      provide: USUARIO_RECUPERACAO_PORT,
+      useClass: TypeOrmUsuarioRecuperacaoAdapter,
+    },
+    {
+      provide: TOKEN_RECUPERACAO_PORT,
+      useExisting: RecoveryService,
+    },
+    {
+      provide: EMAIL_RECUPERACAO_PORT,
+      useClass: MailerEmailRecuperacaoAdapter,
+    },
+    {
+      provide: GERADOR_HASH_SENHA_PORT,
+      useClass: BcryptGeradorHashSenhaAdapter,
+    },
+    {
       provide: ValidarCredenciais,
       useFactory: (
         usuarios: UsuarioCredenciaisPort,
@@ -72,6 +109,32 @@ import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-to
       useFactory: (geradorToken: GeradorTokenPort) =>
         new GerarToken(geradorToken),
       inject: [GERADOR_TOKEN_PORT],
+    },
+    {
+      provide: SolicitarRecuperacaoSenha,
+      useFactory: (
+        usuarios: UsuarioRecuperacaoPort,
+        tokens: TokenRecuperacaoPort,
+        email: EmailRecuperacaoPort,
+      ) => new SolicitarRecuperacaoSenha(usuarios, tokens, email),
+      inject: [
+        USUARIO_RECUPERACAO_PORT,
+        TOKEN_RECUPERACAO_PORT,
+        EMAIL_RECUPERACAO_PORT,
+      ],
+    },
+    {
+      provide: RedefinirSenha,
+      useFactory: (
+        tokens: TokenRecuperacaoPort,
+        usuarios: UsuarioRecuperacaoPort,
+        geradorHash: GeradorHashSenhaPort,
+      ) => new RedefinirSenha(tokens, usuarios, geradorHash),
+      inject: [
+        TOKEN_RECUPERACAO_PORT,
+        USUARIO_RECUPERACAO_PORT,
+        GERADOR_HASH_SENHA_PORT,
+      ],
     },
   ],
   exports: [AuthService, RecoveryService],

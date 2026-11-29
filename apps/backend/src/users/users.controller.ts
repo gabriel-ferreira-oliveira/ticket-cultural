@@ -18,7 +18,7 @@ import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
 import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
-import { RecoveryService } from '../auth/recovery.service';
+import { RecoveryService } from '../auth/infrastructure/recovery.service';
 import { MailerService } from '../mailer/mailer.service';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';

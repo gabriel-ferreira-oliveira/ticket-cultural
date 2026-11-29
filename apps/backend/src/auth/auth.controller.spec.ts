@@ -6,8 +6,6 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
-import { MailerService } from '../mailer/mailer.service';
-import { RecoveryService } from './recovery.service';
 import { PermissionsService } from './permissions/permissions.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
@@ -23,21 +21,12 @@ describe('AuthController (integration)', () => {
   };
   let usersServiceMock: {
     registerSelf: jest.Mock;
-    findByEmail: jest.Mock;
-    findByEmailWithPassword: jest.Mock;
-    updatePassword: jest.Mock;
   };
   let authServiceMock: {
     login: jest.Mock;
     validateUser: jest.Mock;
-  };
-  let mailerServiceMock: {
-    sendPasswordResetEmail: jest.Mock;
-  };
-  let recoveryServiceMock: {
-    generateToken: jest.Mock;
-    validateToken: jest.Mock;
-    deleteToken: jest.Mock;
+    solicitarRecuperacao: jest.Mock;
+    redefinirSenha: jest.Mock;
   };
 
   const JWT_SECRET = 'test_jwt_secret_12345';
@@ -58,24 +47,17 @@ describe('AuthController (integration)', () => {
         nome: 'Novo Usuario',
         ativo: false,
       }),
-      findByEmail: jest.fn(),
-      findByEmailWithPassword: jest.fn(),
-      updatePassword: jest.fn(),
     };
 
     authServiceMock = {
       login: jest.fn(),
       validateUser: jest.fn(),
-    };
-
-    mailerServiceMock = {
-      sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
-    };
-
-    recoveryServiceMock = {
-      generateToken: jest.fn().mockReturnValue('token-123'),
-      validateToken: jest.fn(),
-      deleteToken: jest.fn(),
+      solicitarRecuperacao: jest.fn().mockResolvedValue({
+        message: 'Se o e-mail existir, um link de recuperação será enviado.',
+      }),
+      redefinirSenha: jest.fn().mockResolvedValue({
+        message: 'Senha redefinida com sucesso.',
+      }),
     };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -90,8 +72,6 @@ describe('AuthController (integration)', () => {
       providers: [
         { provide: AuthService, useValue: authServiceMock },
         { provide: UsersService, useValue: usersServiceMock },
-        { provide: MailerService, useValue: mailerServiceMock },
-        { provide: RecoveryService, useValue: recoveryServiceMock },
         { provide: PermissionsService, useValue: permissionsServiceMock },
         {
           provide: ConfigService,
@@ -191,15 +171,26 @@ describe('AuthController (integration)', () => {
         error: 'VALIDATION_ERROR',
       }),
     );
-    expect(mailerServiceMock.sendPasswordResetEmail).not.toHaveBeenCalled();
+    expect(authServiceMock.solicitarRecuperacao).not.toHaveBeenCalled();
+  });
+
+  it('forgot-password should delegate and return the generic message', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({ email: 'novo@ueg.br' })
+      .expect(201);
+
+    expect(res.body).toEqual({
+      message: 'Se o e-mail existir, um link de recuperação será enviado.',
+    });
+    expect(authServiceMock.solicitarRecuperacao).toHaveBeenCalledWith(
+      'novo@ueg.br',
+    );
   });
 
   it('forgot-password should keep the generic 201 response when the mailer fails', async () => {
-    usersServiceMock.findByEmail.mockResolvedValue({
-      id: '22222222-2222-2222-2222-222222222222',
-      email: 'novo@ueg.br',
-    });
-    mailerServiceMock.sendPasswordResetEmail.mockRejectedValue(
+    authServiceMock.solicitarRecuperacao.mockRejectedValue(
       new BusinessException(
         'Não foi possível enviar o e-mail de recuperação',
         'EMAIL_SEND_FAILED',
@@ -216,7 +207,32 @@ describe('AuthController (integration)', () => {
     expect(res.body).toEqual({
       message: 'Se o e-mail existir, um link de recuperação será enviado.',
     });
-    expect(recoveryServiceMock.deleteToken).toHaveBeenCalledWith('token-123');
+    expect(authServiceMock.solicitarRecuperacao).toHaveBeenCalledWith(
+      'novo@ueg.br',
+    );
+  });
+
+  it('forgot-password should propagate unexpected errors', async () => {
+    authServiceMock.solicitarRecuperacao.mockRejectedValue(
+      new BusinessException(
+        'Falha inesperada',
+        'UNEXPECTED_ERROR',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      ),
+    );
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/forgot-password')
+      .send({ email: 'novo@ueg.br' })
+      .expect(500);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        statusCode: 500,
+        error: 'UNEXPECTED_ERROR',
+      }),
+    );
   });
 
   it('reset-password should reject a missing new password with 400 VALIDATION_ERROR', async () => {
@@ -232,11 +248,13 @@ describe('AuthController (integration)', () => {
         error: 'VALIDATION_ERROR',
       }),
     );
-    expect(recoveryServiceMock.validateToken).not.toHaveBeenCalled();
+    expect(authServiceMock.redefinirSenha).not.toHaveBeenCalled();
   });
 
   it('reset-password should return 400 AUTH_INVALID_TOKEN for an invalid token', async () => {
-    recoveryServiceMock.validateToken.mockReturnValue(null);
+    authServiceMock.redefinirSenha.mockRejectedValue(
+      new BusinessException('Token inválido ou expirado', 'AUTH_INVALID_TOKEN'),
+    );
 
     const server = app.getHttpServer() as Parameters<typeof request>[0];
     const res = await request(server)
@@ -249,6 +267,24 @@ describe('AuthController (integration)', () => {
         statusCode: 400,
         error: 'AUTH_INVALID_TOKEN',
       }),
+    );
+    expect(authServiceMock.redefinirSenha).toHaveBeenCalledWith(
+      'token-invalido',
+      '123456',
+    );
+  });
+
+  it('reset-password should delegate and return the success message', async () => {
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    const res = await request(server)
+      .post('/auth/reset-password')
+      .send({ token: 'token-123', newPassword: '123456' })
+      .expect(201);
+
+    expect(res.body).toEqual({ message: 'Senha redefinida com sucesso.' });
+    expect(authServiceMock.redefinirSenha).toHaveBeenCalledWith(
+      'token-123',
+      '123456',
     );
   });
 

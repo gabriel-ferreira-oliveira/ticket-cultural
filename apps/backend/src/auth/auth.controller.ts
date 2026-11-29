@@ -21,8 +21,6 @@ import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { UsersService } from '../users/users.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
-import { MailerService } from '../mailer/mailer.service';
-import { RecoveryService } from './recovery.service';
 import { PermissionsService } from './permissions/permissions.service';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
@@ -31,7 +29,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { UsuarioAutenticado } from './domain/usuario-autenticavel';
-import * as bcrypt from 'bcrypt';
+import { MENSAGEM_RECUPERACAO_GENERICA } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -41,8 +39,6 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
-    private readonly mailerService: MailerService,
-    private readonly recoveryService: RecoveryService,
     private readonly permissionsService: PermissionsService,
   ) {}
 
@@ -154,29 +150,20 @@ export class AuthController {
   })
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     const { email } = forgotPasswordDto;
-    const user = await this.usersService.findByEmail(email);
-    // Generic response for security
-    if (user) {
-      const token = this.recoveryService.generateToken(email);
-      try {
-        await this.mailerService.sendPasswordResetEmail(email, token);
-      } catch (error) {
-        if (
-          error instanceof BusinessException &&
-          error.code === 'EMAIL_SEND_FAILED'
-        ) {
-          this.recoveryService.deleteToken(token);
-          this.logger.warn(
-            `Falha ao enviar e-mail de recuperação para ${email}: ${error.message}`,
-          );
-        } else {
-          throw error;
-        }
+    try {
+      return await this.authService.solicitarRecuperacao(email);
+    } catch (error) {
+      if (
+        error instanceof BusinessException &&
+        error.code === 'EMAIL_SEND_FAILED'
+      ) {
+        this.logger.warn(
+          `Falha ao enviar e-mail de recuperação para ${email}: ${error.message}`,
+        );
+        return { message: MENSAGEM_RECUPERACAO_GENERICA };
       }
+      throw error;
     }
-    return {
-      message: 'Se o e-mail existir, um link de recuperação será enviado.',
-    };
   }
 
   @Post('reset-password')
@@ -204,20 +191,6 @@ export class AuthController {
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     const { token, newPassword } = resetPasswordDto;
-    const email = this.recoveryService.validateToken(token);
-    if (!email) {
-      throw new BusinessException(
-        'Token inválido ou expirado',
-        'AUTH_INVALID_TOKEN',
-      );
-    }
-
-    const user = await this.usersService.findByEmail(email);
-    if (user) {
-      const hash = await bcrypt.hash(newPassword, 10);
-      await this.usersService.updatePassword(user.id, hash);
-      this.recoveryService.deleteToken(token);
-    }
-    return { message: 'Senha redefinida com sucesso.' };
+    return this.authService.redefinirSenha(token, newPassword);
   }
 }

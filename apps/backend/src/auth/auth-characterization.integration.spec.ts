@@ -6,7 +6,7 @@ import { join } from 'path';
 import request from 'supertest';
 import { AppModule } from '../app.module';
 import { dataSourceOptions } from '../database/data-source';
-import { RecoveryService } from './recovery.service';
+import { RecoveryService } from './infrastructure/recovery.service';
 
 interface ErrorResponse {
   statusCode: number;
@@ -235,5 +235,35 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       .expect(400);
 
     expect((res.body as ErrorResponse).error).toBe('AUTH_INVALID_TOKEN');
+  });
+
+  it('POST /auth/reset-password com token válido redefine a senha e consome o token', async () => {
+    const recoveryService = app.get(RecoveryService);
+    const token = recoveryService.generateToken('admin@ueg.br');
+
+    const res = await request(server)
+      .post('/auth/reset-password')
+      .send({ token, newPassword: 'novaSenhaAdmin123' })
+      .expect(201);
+
+    expect(res.body).toEqual({ message: 'Senha redefinida com sucesso.' });
+
+    const login = await request(server)
+      .post('/auth/login')
+      .send({ email: 'admin@ueg.br', senha: 'novaSenhaAdmin123' })
+      .expect(201);
+
+    expect((login.body as LoginResponse).access_token).toEqual(
+      expect.any(String),
+    );
+
+    const reutilizacao = await request(server)
+      .post('/auth/reset-password')
+      .send({ token, newPassword: 'outraSenha123' })
+      .expect(400);
+
+    expect((reutilizacao.body as ErrorResponse).error).toBe(
+      'AUTH_INVALID_TOKEN',
+    );
   });
 });

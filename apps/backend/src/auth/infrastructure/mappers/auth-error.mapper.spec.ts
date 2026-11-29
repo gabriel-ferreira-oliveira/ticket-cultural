@@ -1,5 +1,6 @@
 import { BusinessException } from '../../../common/exceptions/business.exception';
 import { CredenciaisInvalidasError } from '../../domain/errors/credenciais-invalidas.error';
+import { TokenRecuperacaoInvalidoError } from '../../domain/errors/token-recuperacao-invalido.error';
 import { UsuarioInativoError } from '../../domain/errors/usuario-inativo.error';
 import { mapearErroDeAutenticacao } from './auth-error.mapper';
 
@@ -21,6 +22,16 @@ describe('mapearErroDeAutenticacao', () => {
     expect(erro).toMatchObject({
       message: 'Conta aguardando liberação do administrador',
       code: 'AUTH_USER_INACTIVE',
+    });
+  });
+
+  it('mapeia TokenRecuperacaoInvalidoError para AUTH_INVALID_TOKEN', () => {
+    const erro = mapearErroDeAutenticacao(new TokenRecuperacaoInvalidoError());
+
+    expect(erro).toBeInstanceOf(BusinessException);
+    expect(erro).toMatchObject({
+      message: 'Token inválido ou expirado',
+      code: 'AUTH_INVALID_TOKEN',
     });
   });
 

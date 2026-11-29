@@ -1,9 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BusinessException } from '../common/exceptions/business.exception';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
+import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { AuthService } from './auth.service';
 import { CredenciaisInvalidasError } from './domain/errors/credenciais-invalidas.error';
+import { TokenRecuperacaoInvalidoError } from './domain/errors/token-recuperacao-invalido.error';
 import { UsuarioInativoError } from './domain/errors/usuario-inativo.error';
 import { UsuarioAutenticado } from './domain/usuario-autenticavel';
 
@@ -13,6 +16,12 @@ describe('AuthService', () => {
     executar: jest.Mock;
   };
   let gerarToken: {
+    executar: jest.Mock;
+  };
+  let solicitarRecuperacaoSenha: {
+    executar: jest.Mock;
+  };
+  let redefinirSenha: {
     executar: jest.Mock;
   };
 
@@ -30,12 +39,27 @@ describe('AuthService', () => {
     gerarToken = {
       executar: jest.fn().mockResolvedValue({ access_token: 'token_xyz' }),
     };
+    solicitarRecuperacaoSenha = {
+      executar: jest.fn().mockResolvedValue({
+        message: 'Se o e-mail existir, um link de recuperação será enviado.',
+      }),
+    };
+    redefinirSenha = {
+      executar: jest.fn().mockResolvedValue({
+        message: 'Senha redefinida com sucesso.',
+      }),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: ValidarCredenciais, useValue: validarCredenciais },
         { provide: GerarToken, useValue: gerarToken },
+        {
+          provide: SolicitarRecuperacaoSenha,
+          useValue: solicitarRecuperacaoSenha,
+        },
+        { provide: RedefinirSenha, useValue: redefinirSenha },
       ],
     }).compile();
 
@@ -100,6 +124,68 @@ describe('AuthService', () => {
         access_token: 'token_xyz',
       });
       expect(gerarToken.executar).toHaveBeenCalledWith(usuario);
+    });
+  });
+
+  describe('solicitarRecuperacao', () => {
+    it('delega a solicitação ao caso de uso SolicitarRecuperacaoSenha', async () => {
+      await expect(
+        service.solicitarRecuperacao('test@test.com'),
+      ).resolves.toEqual({
+        message: 'Se o e-mail existir, um link de recuperação será enviado.',
+      });
+      expect(solicitarRecuperacaoSenha.executar).toHaveBeenCalledWith(
+        'test@test.com',
+      );
+    });
+
+    it('propaga EMAIL_SEND_FAILED sem alteração', async () => {
+      const erro = new BusinessException(
+        'Não foi possível enviar o e-mail de recuperação',
+        'EMAIL_SEND_FAILED',
+        503,
+      );
+      solicitarRecuperacaoSenha.executar.mockRejectedValue(erro);
+
+      await expect(service.solicitarRecuperacao('test@test.com')).rejects.toBe(
+        erro,
+      );
+    });
+  });
+
+  describe('redefinirSenha', () => {
+    it('delega a redefinição ao caso de uso RedefinirSenha', async () => {
+      await expect(
+        service.redefinirSenha('token-123', 'novaSenha123'),
+      ).resolves.toEqual({
+        message: 'Senha redefinida com sucesso.',
+      });
+      expect(redefinirSenha.executar).toHaveBeenCalledWith(
+        'token-123',
+        'novaSenha123',
+      );
+    });
+
+    it('mapeia TokenRecuperacaoInvalidoError para AUTH_INVALID_TOKEN', async () => {
+      redefinirSenha.executar.mockRejectedValue(
+        new TokenRecuperacaoInvalidoError(),
+      );
+
+      await expect(
+        service.redefinirSenha('token-123', 'novaSenha123'),
+      ).rejects.toMatchObject({
+        message: 'Token inválido ou expirado',
+        code: 'AUTH_INVALID_TOKEN',
+      });
+    });
+
+    it('propaga erros inesperados sem alteração', async () => {
+      const erro = new Error('falha de banco');
+      redefinirSenha.executar.mockRejectedValue(erro);
+
+      await expect(
+        service.redefinirSenha('token-123', 'novaSenha123'),
+      ).rejects.toBe(erro);
     });
   });
 });

@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { BusinessException } from '../common/exceptions/business.exception';
-import { RecoveryService } from '../auth/recovery.service';
+import { RecoveryService } from '../auth/infrastructure/recovery.service';
 import { MailerService } from '../mailer/mailer.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
