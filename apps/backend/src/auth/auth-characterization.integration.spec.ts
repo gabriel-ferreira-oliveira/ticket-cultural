@@ -255,6 +255,45 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect((res.body as ErrorResponse).error).toBe('AUTH_INVALID_TOKEN');
   });
 
+  it('POST /users/:id/reset-password com admin autenticado dispara a recuperação', async () => {
+    const login = await request(server)
+      .post('/auth/login')
+      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .expect(201);
+    const adminToken = (login.body as LoginResponse).access_token;
+
+    const email = `reset-admin-${Date.now()}@ueg.br`;
+    const registro = await request(server)
+      .post('/auth/register')
+      .send({ email, nome: 'Usuário Reset', senha: 'senha123' })
+      .expect(201);
+    const usuarioId = (registro.body as RegisterResponse).id;
+
+    const res = await request(server)
+      .post(`/users/${usuarioId}/reset-password`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(201);
+
+    expect(res.body).toEqual({
+      message: 'E-mail de recuperação de senha enviado com sucesso.',
+    });
+  });
+
+  it('POST /users/:id/reset-password com usuário inexistente retorna 404 USER_NOT_FOUND', async () => {
+    const login = await request(server)
+      .post('/auth/login')
+      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .expect(201);
+    const adminToken = (login.body as LoginResponse).access_token;
+
+    const res = await request(server)
+      .post('/users/33333333-3333-3333-3333-333333333333/reset-password')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(404);
+
+    expect((res.body as ErrorResponse).error).toBe('USER_NOT_FOUND');
+  });
+
   it('POST /auth/reset-password com token válido redefine a senha e consome o token', async () => {
     const recoveryService = app.get(RecoveryService);
     const token = recoveryService.generateToken('admin@ueg.br');

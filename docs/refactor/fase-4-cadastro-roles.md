@@ -129,6 +129,8 @@ Modificados:
 - CRUD genérico, RBAC, schema SQLite e frontend.
 - Regras de negócio e decisões de produto do Ticket Cultural.
 
+> Nota: o fluxo administrativo foi migrado na [Fase 5](./fase-5-reset-administrativo.md).
+
 ## 9. Próximos passos
 
 Migrar um fluxo por vez, mantendo a caracterização HTTP como rede de segurança. O candidato natural é o fluxo administrativo de reset de senha, reutilizando as portas já criadas. Cada incremento deve repetir os quatro gates antes do commit.

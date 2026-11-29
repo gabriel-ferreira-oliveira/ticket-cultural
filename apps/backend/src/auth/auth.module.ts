@@ -14,6 +14,7 @@ import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-u
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import { SolicitarRecuperacaoSenhaAdministrativa } from './application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import {
   COMPARADOR_SENHA_PORT,
@@ -51,12 +52,17 @@ import {
   PERMISSOES_USUARIO_PORT,
   PermissoesUsuarioPort,
 } from './application/ports/permissoes-usuario.port';
+import {
+  USUARIO_ADMINISTRATIVO_PORT,
+  UsuarioAdministrativoPort,
+} from './application/ports/usuario-administrativo.port';
 import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
 import { TypeOrmCadastroUsuarioAdapter } from './infrastructure/adapters/typeorm-cadastro-usuario.adapter';
 import { PermissionsServiceUsuarioAdapter } from './infrastructure/adapters/permissions-service-usuario.adapter';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
+import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 
@@ -117,6 +123,10 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       useClass: PermissionsServiceUsuarioAdapter,
     },
     {
+      provide: USUARIO_ADMINISTRATIVO_PORT,
+      useClass: TypeOrmUsuarioAdministrativoAdapter,
+    },
+    {
       provide: ValidarCredenciais,
       useFactory: (
         usuarios: UsuarioCredenciaisPort,
@@ -168,7 +178,24 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
         GERADOR_HASH_SENHA_PORT,
       ],
     },
+    {
+      provide: SolicitarRecuperacaoSenhaAdministrativa,
+      useFactory: (
+        usuarios: UsuarioAdministrativoPort,
+        tokens: TokenRecuperacaoPort,
+        email: EmailRecuperacaoPort,
+      ) => new SolicitarRecuperacaoSenhaAdministrativa(usuarios, tokens, email),
+      inject: [
+        USUARIO_ADMINISTRATIVO_PORT,
+        TOKEN_RECUPERACAO_PORT,
+        EMAIL_RECUPERACAO_PORT,
+      ],
+    },
   ],
-  exports: [AuthService, RecoveryService],
+  exports: [
+    AuthService,
+    RecoveryService,
+    SolicitarRecuperacaoSenhaAdministrativa,
+  ],
 })
 export class AuthModule {}

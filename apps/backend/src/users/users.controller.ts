@@ -18,8 +18,7 @@ import { User } from './entities/user.entity';
 import { UsersService } from './users.service';
 import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
-import { RecoveryService } from '../auth/infrastructure/recovery.service';
-import { MailerService } from '../mailer/mailer.service';
+import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 
@@ -31,8 +30,7 @@ const BaseCrudController = createCrudController(userCrudConfig);
 export class UsersController extends BaseCrudController {
   constructor(
     private readonly usersService: UsersService,
-    private readonly recoveryService: RecoveryService,
-    private readonly mailerService: MailerService,
+    private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
   ) {
     super(usersService);
   }
@@ -112,9 +110,6 @@ export class UsersController extends BaseCrudController {
     description: 'Usuário não encontrado.',
   })
   async resetPassword(@Param('id', ParseUUIDPipe) id: string) {
-    const user = await this.usersService.findById(id);
-    const token = this.recoveryService.generateToken(user.email);
-    await this.mailerService.sendPasswordResetEmail(user.email, token);
-    return { message: 'E-mail de recuperação de senha enviado com sucesso.' };
+    return this.solicitarRecuperacaoSenhaAdministrativa.executar(id);
   }
 }
