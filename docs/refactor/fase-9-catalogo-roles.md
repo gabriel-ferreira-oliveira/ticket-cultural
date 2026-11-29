@@ -114,3 +114,5 @@ Modificados:
 ## 9. Próximos passos
 
 O próximo incremento pode extrair o `POST /roles/sync` para um caso de uso com portas de transação e repositórios, ou iniciar a leitura do CRUD genérico (`GET` de listagem e detalhe). Cada incremento deve manter a caracterização HTTP e repetir os quatro gates antes do commit.
+
+> Nota: o disparo da sincronização foi migrado na [Fase 10](./fase-10-sincronizacao-roles.md).

@@ -5,14 +5,14 @@ import { RolesCatalog } from '../auth/permissions/roles-catalog';
 import { OPERATION_KEY } from '../auth/permissions/operation.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { RolesSyncService } from './roles-sync.service';
 import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
+import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
 import { FuncionalidadeCatalogo } from './domain/catalogo-roles';
 
 describe('RolesCatalogController', () => {
   let controller: RolesCatalogController;
   let consultarCatalogoRolesMock: { executar: jest.Mock };
-  let rolesSyncServiceMock: Partial<RolesSyncService>;
+  let sincronizarCatalogoRolesMock: { executar: jest.Mock };
 
   const funcionalidades: FuncionalidadeCatalogo[] = [
     {
@@ -39,8 +39,8 @@ describe('RolesCatalogController', () => {
     consultarCatalogoRolesMock = {
       executar: jest.fn().mockResolvedValue({ funcionalidades }),
     };
-    rolesSyncServiceMock = {
-      sync: jest.fn().mockResolvedValue({
+    sincronizarCatalogoRolesMock = {
+      executar: jest.fn().mockResolvedValue({
         addedActions: 2,
         removedActions: 0,
         totalActiveActions: 3,
@@ -49,7 +49,7 @@ describe('RolesCatalogController', () => {
 
     controller = new RolesCatalogController(
       consultarCatalogoRolesMock as unknown as ConsultarCatalogoRoles,
-      rolesSyncServiceMock as RolesSyncService,
+      sincronizarCatalogoRolesMock as unknown as SincronizarCatalogoRoles,
     );
   });
 
@@ -75,7 +75,7 @@ describe('RolesCatalogController', () => {
     expect(guards).toContain(RolesGuard);
   });
 
-  it('POST /roles/sync should require perfis:sync, apply guards and invoke RolesSyncService.sync()', async () => {
+  it('POST /roles/sync should require perfis:sync, apply guards and invoke SincronizarCatalogoRoles.executar()', async () => {
     const reflector = new Reflector();
     const handler = Reflect.get(
       RolesCatalogController.prototype,
@@ -90,7 +90,7 @@ describe('RolesCatalogController', () => {
     expect(guards).toContain(RolesGuard);
 
     const result = await controller.syncRoles();
-    expect(rolesSyncServiceMock.sync).toHaveBeenCalled();
+    expect(sincronizarCatalogoRolesMock.executar).toHaveBeenCalledWith();
     expect(result).toEqual({
       addedActions: 2,
       removedActions: 0,

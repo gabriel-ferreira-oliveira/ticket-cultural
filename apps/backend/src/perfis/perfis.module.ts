@@ -12,7 +12,13 @@ import {
   CatalogoRolesPort,
 } from './application/ports/catalogo-roles.port';
 import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
+import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
+import {
+  SINCRONIZACAO_ROLES_PORT,
+  SincronizacaoRolesPort,
+} from './application/ports/sincronizacao-roles.port';
 import { TypeOrmCatalogoRolesAdapter } from './infrastructure/adapters/typeorm-catalogo-roles.adapter';
+import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-service.adapter';
 
 @Module({
   imports: [
@@ -31,6 +37,16 @@ import { TypeOrmCatalogoRolesAdapter } from './infrastructure/adapters/typeorm-c
       useFactory: (catalogo: CatalogoRolesPort) =>
         new ConsultarCatalogoRoles(catalogo),
       inject: [CATALOGO_ROLES_PORT],
+    },
+    {
+      provide: SINCRONIZACAO_ROLES_PORT,
+      useClass: RolesSyncServiceAdapter,
+    },
+    {
+      provide: SincronizarCatalogoRoles,
+      useFactory: (sincronizacao: SincronizacaoRolesPort) =>
+        new SincronizarCatalogoRoles(sincronizacao),
+      inject: [SINCRONIZACAO_ROLES_PORT],
     },
   ],
   exports: [PerfisService, RolesSyncService],

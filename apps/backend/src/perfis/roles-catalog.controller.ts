@@ -8,7 +8,7 @@ import {
 import { FuncionalidadeGroupDto, RolesSyncResultDto } from '@repo/utils';
 import { Operation } from '../auth/permissions/operation.decorator';
 import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
-import { RolesSyncService } from './roles-sync.service';
+import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
 
 @ApiBearerAuth('JWT-auth')
 @ApiTags('roles')
@@ -16,7 +16,7 @@ import { RolesSyncService } from './roles-sync.service';
 export class RolesCatalogController {
   constructor(
     private readonly consultarCatalogoRoles: ConsultarCatalogoRoles,
-    private readonly rolesSyncService: RolesSyncService,
+    private readonly sincronizarCatalogoRoles: SincronizarCatalogoRoles,
   ) {}
 
   @Get()
@@ -47,6 +47,6 @@ export class RolesCatalogController {
     description: 'Sincronização executada com sucesso.',
   })
   async syncRoles(): Promise<RolesSyncResultDto> {
-    return this.rolesSyncService.sync();
+    return this.sincronizarCatalogoRoles.executar();
   }
 }
