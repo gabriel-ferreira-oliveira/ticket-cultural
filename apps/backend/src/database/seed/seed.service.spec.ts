@@ -11,7 +11,9 @@ import { Categoria } from '../../categorias/entities/categoria.entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { RolesCatalog } from '../../auth/permissions/roles-catalog';
-import { RolesSyncService } from '../../perfis/roles-sync.service';
+import { SincronizarCatalogoRoles } from '../../perfis/application/use-cases/sincronizar-catalogo-roles.use-case';
+import { TypeOrmSincronizacaoRolesAdapter } from '../../perfis/infrastructure/adapters/typeorm-sincronizacao-roles.adapter';
+import { PermissionsServiceCacheAdapter } from '../../perfis/infrastructure/adapters/permissions-service-cache.adapter';
 import { ADMIN_PERFIL_NOME, SENSITIVE_DATA_ROLE } from '@repo/utils';
 
 describe('SeedService', () => {
@@ -58,12 +60,20 @@ describe('SeedService', () => {
       get: jest.fn((key: string) => envConfig[key]),
     } as unknown as ConfigService;
 
-    const rolesSyncService = new RolesSyncService(
+    const sincronizacao = new TypeOrmSincronizacaoRolesAdapter(
       transactionRunner,
+    );
+    const cache = new PermissionsServiceCacheAdapter(
       permissionsServiceMock as PermissionsService,
     );
+    const registrador = { log: jest.fn() };
+    const useCase = new SincronizarCatalogoRoles(
+      sincronizacao,
+      cache,
+      registrador,
+    );
 
-    return new SeedService(rolesSyncService, transactionRunner, configService);
+    return new SeedService(useCase, transactionRunner, configService);
   };
 
   it('should populate funcionalidades and funcionalidades_acoes from RolesCatalog and link all active actions to Administrador perfil', async () => {

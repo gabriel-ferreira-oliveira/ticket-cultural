@@ -6,7 +6,6 @@ import { FuncionalidadeAcao } from './entities/funcionalidade-acao.entity';
 import { PerfisService } from './perfis.service';
 import { PerfisController } from './perfis.controller';
 import { RolesCatalogController } from './roles-catalog.controller';
-import { RolesSyncService } from './roles-sync.service';
 import {
   CATALOGO_ROLES_PORT,
   CatalogoRolesPort,
@@ -36,11 +35,21 @@ import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/ad
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { perfilCrudConfig } from './perfil.config';
 import {
-  SINCRONIZACAO_ROLES_PORT,
-  SincronizacaoRolesPort,
-} from './application/ports/sincronizacao-roles.port';
+  CACHE_PERMISSOES_PORT,
+  CachePermissoesPort,
+} from './application/ports/cache-permissoes.port';
+import {
+  REGISTRADOR_SINCRONIZACAO_PORT,
+  RegistradorSincronizacaoPort,
+} from './application/ports/registrador-sincronizacao.port';
+import {
+  SINCRONIZACAO_ROLES_TRANSACAO_PORT,
+  SincronizacaoRolesTransacaoPort,
+} from './application/ports/sincronizacao-roles-transacao.port';
 import { TypeOrmCatalogoRolesAdapter } from './infrastructure/adapters/typeorm-catalogo-roles.adapter';
-import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-service.adapter';
+import { TypeOrmSincronizacaoRolesAdapter } from './infrastructure/adapters/typeorm-sincronizacao-roles.adapter';
+import { PermissionsServiceCacheAdapter } from './infrastructure/adapters/permissions-service-cache.adapter';
+import { NestRegistradorSincronizacaoAdapter } from './infrastructure/adapters/nest-registrador-sincronizacao.adapter';
 
 @Module({
   imports: [
@@ -49,7 +58,6 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
   controllers: [PerfisController, RolesCatalogController],
   providers: [
     PerfisService,
-    RolesSyncService,
     {
       provide: ExecutarEscritaCrud,
       useFactory: (service: PerfisService) => new ExecutarEscritaCrud(service),
@@ -108,16 +116,31 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
       inject: [CATALOGO_ROLES_PORT],
     },
     {
-      provide: SINCRONIZACAO_ROLES_PORT,
-      useClass: RolesSyncServiceAdapter,
+      provide: SINCRONIZACAO_ROLES_TRANSACAO_PORT,
+      useClass: TypeOrmSincronizacaoRolesAdapter,
+    },
+    {
+      provide: CACHE_PERMISSOES_PORT,
+      useClass: PermissionsServiceCacheAdapter,
+    },
+    {
+      provide: REGISTRADOR_SINCRONIZACAO_PORT,
+      useClass: NestRegistradorSincronizacaoAdapter,
     },
     {
       provide: SincronizarCatalogoRoles,
-      useFactory: (sincronizacao: SincronizacaoRolesPort) =>
-        new SincronizarCatalogoRoles(sincronizacao),
-      inject: [SINCRONIZACAO_ROLES_PORT],
+      useFactory: (
+        transacao: SincronizacaoRolesTransacaoPort,
+        cache: CachePermissoesPort,
+        registrador: RegistradorSincronizacaoPort,
+      ) => new SincronizarCatalogoRoles(transacao, cache, registrador),
+      inject: [
+        SINCRONIZACAO_ROLES_TRANSACAO_PORT,
+        CACHE_PERMISSOES_PORT,
+        REGISTRADOR_SINCRONIZACAO_PORT,
+      ],
     },
   ],
-  exports: [PerfisService, RolesSyncService],
+  exports: [PerfisService, SincronizarCatalogoRoles],
 })
 export class PerfisModule {}

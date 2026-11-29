@@ -111,4 +111,6 @@ Modificados:
 
 O próximo incremento pode mover o algoritmo de sincronização para `application` com portas de repositório/transação, ou iniciar a leitura do CRUD genérico. Cada incremento deve manter a caracterização HTTP e repetir os quatro gates antes do commit.
 
+> Nota: o algoritmo foi movido para `application` na [Fase 17](./fase-17-sincronizacao-roles-application.md).
+
 > Nota: a porta do controller genérico de CRUD foi criada na [Fase 11](./fase-11-porta-controller-crud.md).

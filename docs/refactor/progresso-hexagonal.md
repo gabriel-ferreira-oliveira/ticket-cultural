@@ -2,7 +2,7 @@
 
 Data: 29/11/2026  
 Branch: `refactor/hexagonal-architecture`  
-Último commit: Fase 16 (`refactor(crud): move metadata logic to read use case`)
+Último commit: Fase 17 (`refactor(perfis): move roles sync algorithm to application`)
 
 ## 1. Como medir
 
@@ -33,6 +33,7 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | 14 | `findOne` movido para `ConsultarCrud` com portas de repositório/permissões/máscara |
 | 15 | `findAll` movido para `ConsultarCrud` com parsing/máscara no caso de uso |
 | 16 | Metadados (`meta`, `filters`, `form`) movidos para `ConsultarCrud` |
+| 17 | Algoritmo de sincronização de roles movido para `SincronizarCatalogoRoles` |
 
 ## 3. O que já está na hexagonal
 
@@ -49,7 +50,7 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | Borda HTTP do CRUD genérico | 100% (leitura e escrita via casos de uso) |
 | Leitura do CRUD genérico | 100% (`findAll`, `findOne` e metadados no caso de uso) |
 | Escrita do CRUD genérico | Costura criada; lógica ainda no `CrudService` |
-| Algoritmo interno do `RolesSyncService` | Pendente (fica em infraestrutura) |
+| Algoritmo de sincronização de roles | 100% (`application`, com portas de transação/repositório/cache/log) |
 
 ## 4. O que falta
 
@@ -57,8 +58,7 @@ O bloco restante é a **escrita do CRUD genérico**:
 
 - mover `create`/`update`/`remove` para `ExecutarEscritaCrud` com portas de repositório e transação;
 - mover hooks, validadores e sincronização de relações;
-- concorrência otimista e soft-delete;
-- consolidar o algoritmo do `RolesSyncService` em `application`.
+- concorrência otimista e soft-delete.
 
 Esse motor atende `users`, `perfis`, `categorias` e `filmes` e concentra as regras de escrita dos casos de uso de CRUD do Ticket Cultural.
 
@@ -76,16 +76,15 @@ Esse motor atende `users`, `perfis`, `categorias` e `filmes` e concentra as regr
 
 ### Estimativa global ponderada
 
-Considerando a borda HTTP pronta, os fluxos customizados concluídos, a leitura completa no caso de uso e a escrita ainda legada, a estimativa é de **~88% da migração hexagonal concluída** e **~12% restante**.
+Considerando a borda HTTP pronta, os fluxos customizados concluídos, a leitura completa e o sync de roles em `application`, restando apenas a escrita do CRUD genérico, a estimativa é de **~92% da migração hexagonal concluída** e **~8% restante**.
 
 ## 6. Fases restantes estimadas
 
 | Fase | Escopo |
 |---|---|
-| 17 | CRUD: mover a escrita para portas de repositório/transação |
-| 18 | Consolidação: algoritmo do sync em `application`, limpeza de legado e docs finais |
+| 18 | CRUD: consolidar a escrita como adapter de infraestrutura atrás de `CrudEscritaPort`, sem reescrever os hooks do Ticket Cultural; limpeza e docs finais |
 
-Estimativa: **2 fases** (17–18). A Fase 17 pode ser dividida se transação/hooks exigirem mais granularidade.
+Estimativa: **1 fase** (18). Se a escrita for migrada para dentro do caso de uso, a fase pode ser subdividida.
 
 ## 7. O que não entra na porcentagem
 
