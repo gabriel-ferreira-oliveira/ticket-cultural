@@ -133,3 +133,5 @@ Modificados:
 A Fase 14 pode mover a lógica de leitura para `ConsultarCrud` com portas de repositório. A Fase 15 pode mover a escrita/metadados/hooks e a Fase 16 faz a consolidação. O balanço atualizado está em [progresso-hexagonal.md](./progresso-hexagonal.md).
 
 > Nota: o `findOne` foi movido para o caso de uso na [Fase 14](./fase-14-findone-crud.md).
+
+> Nota: a escrita foi consolidada como adapter de infraestrutura atrás de `CrudEscritaPort` na [Fase 18](./fase-18-consolidacao-escrita-crud.md).

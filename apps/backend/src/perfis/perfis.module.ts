@@ -15,6 +15,10 @@ import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-ca
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
+  CRUD_ESCRITA_PORT,
+  CrudEscritaPort,
+} from '../common/crud/application/ports/crud-escrita.port';
+import {
   CRUD_PERMISSOES_PORT,
   CrudPermissoesPort,
 } from '../common/crud/application/ports/crud-permissoes.port';
@@ -34,6 +38,7 @@ import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure
 import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { perfilCrudConfig } from './perfil.config';
+import { CreatePerfilDto, UpdatePerfilDto } from './dto/perfil.dto';
 import {
   CACHE_PERMISSOES_PORT,
   CachePermissoesPort,
@@ -59,9 +64,15 @@ import { NestRegistradorSincronizacaoAdapter } from './infrastructure/adapters/n
   providers: [
     PerfisService,
     {
+      provide: CRUD_ESCRITA_PORT,
+      useExisting: PerfisService,
+    },
+    {
       provide: ExecutarEscritaCrud,
-      useFactory: (service: PerfisService) => new ExecutarEscritaCrud(service),
-      inject: [PerfisService],
+      useFactory: (
+        escrita: CrudEscritaPort<Perfil, CreatePerfilDto, UpdatePerfilDto>,
+      ) => new ExecutarEscritaCrud(escrita),
+      inject: [CRUD_ESCRITA_PORT],
     },
     {
       provide: ConsultarCrud,

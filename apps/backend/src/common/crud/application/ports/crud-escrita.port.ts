@@ -1,6 +1,8 @@
 import { BaseEntity } from '../../base.entity';
 import { AuthenticatedUser } from '../../crud.types';
 
+export const CRUD_ESCRITA_PORT = Symbol('CRUD_ESCRITA_PORT');
+
 export interface CrudEscritaPort<
   E extends BaseEntity,
   C extends object,

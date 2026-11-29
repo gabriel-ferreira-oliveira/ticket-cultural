@@ -26,6 +26,10 @@ Regras:
 - O CRUD não será usado como modelo de domínio do Ticket Cultural.
 - Ports só serão introduzidos onde houver uma fronteira real a isolar; não será criada uma interface para cada método por cerimônia.
 
+## Implementação (Fase 18)
+
+A escrita do CRUD é exposta pela porta `CrudEscritaPort`, com token `CRUD_ESCRITA_PORT`. O `CrudService` implementa essa porta e permanece como adapter compartilhado de infraestrutura; cada módulo liga o token ao service do recurso e `ExecutarEscritaCrud` recebe apenas a abstração. Hooks e validadores específicos continuam nos services de cada recurso, sem reescrita das regras do Ticket Cultural. Detalhes em [fase-18](../refactor/fase-18-consolidacao-escrita-crud.md).
+
 ## Alternativas consideradas
 
 ### Reescrever o CRUD como domínio puro

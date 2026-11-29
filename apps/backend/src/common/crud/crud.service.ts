@@ -36,6 +36,7 @@ import {
   ISmartFilterConfigProvider,
 } from './metadata/smart-filter-metadata.service';
 import { DtoMetadataExplorer } from './metadata/dto-metadata.explorer';
+import { CrudEscritaPort } from './application/ports/crud-escrita.port';
 
 @Injectable()
 export class CrudDeps {
@@ -50,7 +51,9 @@ export abstract class CrudService<
   E extends BaseEntity,
   C extends object,
   U extends { version: number },
-> implements ISmartFilterConfigProvider {
+>
+  implements CrudEscritaPort<E, C, U>, ISmartFilterConfigProvider
+{
   protected readonly logger = new Logger(this.constructor.name);
   private readonly dtoExplorer = new DtoMetadataExplorer();
 

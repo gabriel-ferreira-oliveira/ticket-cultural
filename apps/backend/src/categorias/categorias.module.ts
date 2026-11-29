@@ -6,6 +6,10 @@ import { CategoriasController } from './categorias.controller';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
+  CRUD_ESCRITA_PORT,
+  CrudEscritaPort,
+} from '../common/crud/application/ports/crud-escrita.port';
+import {
   CRUD_PERMISSOES_PORT,
   CrudPermissoesPort,
 } from '../common/crud/application/ports/crud-permissoes.port';
@@ -25,6 +29,7 @@ import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure
 import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { categoriaCrudConfig } from './categoria.config';
+import { CreateCategoriaDto, UpdateCategoriaDto } from './dto/categoria.dto';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Categoria])],
@@ -32,10 +37,19 @@ import { categoriaCrudConfig } from './categoria.config';
   providers: [
     CategoriasService,
     {
+      provide: CRUD_ESCRITA_PORT,
+      useExisting: CategoriasService,
+    },
+    {
       provide: ExecutarEscritaCrud,
-      useFactory: (service: CategoriasService) =>
-        new ExecutarEscritaCrud(service),
-      inject: [CategoriasService],
+      useFactory: (
+        escrita: CrudEscritaPort<
+          Categoria,
+          CreateCategoriaDto,
+          UpdateCategoriaDto
+        >,
+      ) => new ExecutarEscritaCrud(escrita),
+      inject: [CRUD_ESCRITA_PORT],
     },
     {
       provide: ConsultarCrud,

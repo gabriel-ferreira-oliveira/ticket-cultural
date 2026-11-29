@@ -13,6 +13,10 @@ import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
+  CRUD_ESCRITA_PORT,
+  CrudEscritaPort,
+} from '../common/crud/application/ports/crud-escrita.port';
+import {
   CRUD_PERMISSOES_PORT,
   CrudPermissoesPort,
 } from '../common/crud/application/ports/crud-permissoes.port';
@@ -33,6 +37,10 @@ import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/ad
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { userCrudConfig } from './user.config';
 import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm-ativacao-usuario.adapter';
+import {
+  CreateManagedUserDto,
+  UpdateManagedUserDto,
+} from './dto/managed-user.dto';
 
 @Module({
   imports: [
@@ -43,9 +51,19 @@ import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm
   providers: [
     UsersService,
     {
+      provide: CRUD_ESCRITA_PORT,
+      useExisting: UsersService,
+    },
+    {
       provide: ExecutarEscritaCrud,
-      useFactory: (service: UsersService) => new ExecutarEscritaCrud(service),
-      inject: [UsersService],
+      useFactory: (
+        escrita: CrudEscritaPort<
+          User,
+          CreateManagedUserDto,
+          UpdateManagedUserDto
+        >,
+      ) => new ExecutarEscritaCrud(escrita),
+      inject: [CRUD_ESCRITA_PORT],
     },
     {
       provide: ConsultarCrud,

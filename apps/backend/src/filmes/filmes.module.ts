@@ -6,6 +6,10 @@ import { FilmesController } from './filmes.controller';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
+  CRUD_ESCRITA_PORT,
+  CrudEscritaPort,
+} from '../common/crud/application/ports/crud-escrita.port';
+import {
   CRUD_PERMISSOES_PORT,
   CrudPermissoesPort,
 } from '../common/crud/application/ports/crud-permissoes.port';
@@ -25,6 +29,7 @@ import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure
 import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { filmeCrudConfig } from './filme.config';
+import { CreateFilmeDto, UpdateFilmeDto } from './dto/filme.dto';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Filme])],
@@ -32,9 +37,15 @@ import { filmeCrudConfig } from './filme.config';
   providers: [
     FilmesService,
     {
+      provide: CRUD_ESCRITA_PORT,
+      useExisting: FilmesService,
+    },
+    {
       provide: ExecutarEscritaCrud,
-      useFactory: (service: FilmesService) => new ExecutarEscritaCrud(service),
-      inject: [FilmesService],
+      useFactory: (
+        escrita: CrudEscritaPort<Filme, CreateFilmeDto, UpdateFilmeDto>,
+      ) => new ExecutarEscritaCrud(escrita),
+      inject: [CRUD_ESCRITA_PORT],
     },
     {
       provide: ConsultarCrud,

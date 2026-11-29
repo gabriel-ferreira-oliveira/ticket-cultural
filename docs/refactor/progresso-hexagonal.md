@@ -2,7 +2,7 @@
 
 Data: 29/11/2026  
 Branch: `refactor/hexagonal-architecture`  
-Último commit: Fase 17 (`refactor(perfis): move roles sync algorithm to application`)
+Último commit: Fase 18 (`refactor(crud): expose write adapter through port`)
 
 ## 1. Como medir
 
@@ -34,6 +34,7 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | 15 | `findAll` movido para `ConsultarCrud` com parsing/máscara no caso de uso |
 | 16 | Metadados (`meta`, `filters`, `form`) movidos para `ConsultarCrud` |
 | 17 | Algoritmo de sincronização de roles movido para `SincronizarCatalogoRoles` |
+| 18 | Escrita do CRUD consolidada como adapter de infraestrutura atrás de `CrudEscritaPort` |
 
 ## 3. O que já está na hexagonal
 
@@ -49,42 +50,42 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | Disparo do sync (`POST /roles/sync`) | 100% |
 | Borda HTTP do CRUD genérico | 100% (leitura e escrita via casos de uso) |
 | Leitura do CRUD genérico | 100% (`findAll`, `findOne` e metadados no caso de uso) |
-| Escrita do CRUD genérico | Costura criada; lógica ainda no `CrudService` |
+| Escrita do CRUD genérico | 100% da borda/porta; motor genérico permanece como adapter de infraestrutura (ADR-005) |
 | Algoritmo de sincronização de roles | 100% (`application`, com portas de transação/repositório/cache/log) |
 
 ## 4. O que falta
 
-O bloco restante é a **escrita do CRUD genérico**:
+**Nada no escopo planejado da migração.**
 
-- mover `create`/`update`/`remove` para `ExecutarEscritaCrud` com portas de repositório e transação;
-- mover hooks, validadores e sincronização de relações;
-- concorrência otimista e soft-delete.
+O `CrudService` continua contendo o algoritmo genérico de escrita. Ele é o adapter compartilhado definido no [ADR-005](../adr/005-crud-generico-como-adapter.md); mover esse algoritmo para `application` exigiria reescrever hooks e validadores que são as próprias regras dos casos de uso do Ticket Cultural.
 
-Esse motor atende `users`, `perfis`, `categorias` e `filmes` e concentra as regras de escrita dos casos de uso de CRUD do Ticket Cultural.
+Resíduos intencionais:
+
+- escrita genérica no adapter de infraestrutura, atrás de `CrudEscritaPort`;
+- métodos de leitura legados no `CrudService`, usados apenas por testes de caracterização (a produção usa `ConsultarCrud`);
+- frontend, schema, migrations e seed fora do escopo do backend hexagonal.
 
 ## 5. Estimativa
 
 ### Por fluxos de caso de uso
 
-- Operações totalmente extraídas: **14 de 17 ≈ 82%** (9 fluxos customizados + `findOne`, `findAll`, `meta`, `filters`, `form`).
-- Operações restantes: **3** (create, update, remove).
+- Operações com fronteira hexagonal (porta/caso de uso): **17 de 17 = 100%**.
+- Operações com lógica totalmente em `application`: **14 de 17 ≈ 82%** (9 fluxos customizados + `findOne`, `findAll`, `meta`, `filters`, `form`).
+- As 3 operações de escrita (`create`, `update`, `remove`) ficam no adapter por decisão do ADR-005, não por pendência.
 
 ### Por borda HTTP
 
-- Todos os controllers atuais dependem de portas/casos de uso: **100%**.
-- A leitura está 100% no caso de uso; a escrita tem caso de uso/costura, mas a implementação ainda é o `CrudService`.
+- Todos os controllers dependem de portas/casos de uso: **100%**.
+- Leitura e escrita do CRUD passam por `ConsultarCrud`/`ExecutarEscritaCrud`; a escrita recebe apenas `CrudEscritaPort`.
 
 ### Estimativa global ponderada
 
-Considerando a borda HTTP pronta, os fluxos customizados concluídos, a leitura completa e o sync de roles em `application`, restando apenas a escrita do CRUD genérico, a estimativa é de **~92% da migração hexagonal concluída** e **~8% restante**.
+- **100% do escopo planejado da migração** concluído; **0% pendente**.
+- Pela métrica mais estrita de lógica de negócio inteiramente em `application`, **~82% (14/17)**, com as 3 escritas no adapter de infraestrutura por decisão arquitetural.
 
 ## 6. Fases restantes estimadas
 
-| Fase | Escopo |
-|---|---|
-| 18 | CRUD: consolidar a escrita como adapter de infraestrutura atrás de `CrudEscritaPort`, sem reescrever os hooks do Ticket Cultural; limpeza e docs finais |
-
-Estimativa: **1 fase** (18). Se a escrita for migrada para dentro do caso de uso, a fase pode ser subdividida.
+**Nenhuma.** A migração planejada termina na Fase 18.
 
 ## 7. O que não entra na porcentagem
 
