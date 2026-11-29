@@ -12,6 +12,21 @@ import {
 import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
+import {
+  CRUD_PERMISSOES_PORT,
+  CrudPermissoesPort,
+} from '../common/crud/application/ports/crud-permissoes.port';
+import {
+  CRUD_REGISTRO_LEITURA_PORT,
+  CrudRegistroLeituraPort,
+} from '../common/crud/application/ports/crud-registro-leitura.port';
+import {
+  MASCARA_CRUD_PORT,
+  MascaraCrudPort,
+} from '../common/crud/application/ports/mascara-crud.port';
+import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TransactionRunner } from '../common/crud/transaction-runner';
+import { userCrudConfig } from './user.config';
 import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm-ativacao-usuario.adapter';
 
 @Module({
@@ -29,8 +44,28 @@ import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm
     },
     {
       provide: ConsultarCrud,
-      useFactory: (service: UsersService) => new ConsultarCrud(service),
-      inject: [UsersService],
+      useFactory: (
+        service: UsersService,
+        registro: CrudRegistroLeituraPort<User>,
+        permissoes: CrudPermissoesPort,
+        mascara: MascaraCrudPort<User>,
+      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      inject: [
+        UsersService,
+        CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_PERMISSOES_PORT,
+        MASCARA_CRUD_PORT,
+      ],
+    },
+    {
+      provide: CRUD_REGISTRO_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          User,
+          userCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
     },
     {
       provide: ATIVACAO_USUARIO_PORT,

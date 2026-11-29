@@ -2,7 +2,7 @@
 
 Data: 29/11/2026  
 Branch: `refactor/hexagonal-architecture`  
-Último commit: Fase 13 (`refactor(crud): add write use case seam to generic controller`)
+Último commit: Fase 14 (`refactor(crud): move findOne logic to read use case`)
 
 ## 1. Como medir
 
@@ -30,6 +30,7 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | 11 | Controller genérico de CRUD dependente de porta |
 | 12 | Separação leitura/escrita e caso de uso `ConsultarCrud` |
 | 13 | Caso de uso `ExecutarEscritaCrud` e controllers sem services concretos |
+| 14 | `findOne` movido para `ConsultarCrud` com portas de repositório/permissões/máscara |
 
 ## 3. O que já está na hexagonal
 
@@ -44,7 +45,7 @@ Não existe uma porcentagem única e objetiva de "código hexagonal": infraestru
 | Catálogo de roles (`GET /roles`) | 100% |
 | Disparo do sync (`POST /roles/sync`) | 100% |
 | Borda HTTP do CRUD genérico | 100% (leitura e escrita via casos de uso) |
-| Leitura do CRUD genérico | Costura criada; lógica ainda no `CrudService` |
+| Leitura do CRUD genérico | `findOne` movido; `findAll`/metadados delegados |
 | Escrita do CRUD genérico | Costura criada; lógica ainda no `CrudService` |
 | Algoritmo interno do `RolesSyncService` | Pendente (fica em infraestrutura) |
 
@@ -67,27 +68,25 @@ Esse motor atende `users`, `perfis`, `categorias` e `filmes`. Ele concentra as r
 - Fluxos totalmente extraídos: **9**.
 - Operações genéricas pendentes: **8**.
 - Total: **17**.
-- Percentual totalmente extraído: **9/17 ≈ 53%**.
-- As costuras de leitura e escrita adicionam fronteiras, mas ainda não movem a lógica.
+- Percentual totalmente extraído: **10/17 ≈ 59%** (`findOne` foi movido; as demais operações de CRUD ainda são costuras/delegação).
 
 ### Por borda HTTP
 
 - Todos os controllers atuais dependem de portas/casos de uso: **100%**.
-- O CRUD genérico tem casos de uso e portas separadas de leitura e escrita; a implementação ainda é o `CrudService`.
+- O CRUD genérico tem casos de uso e portas separadas; `findOne` já executa a lógica no caso de uso, as demais operações ainda usam o `CrudService`.
 
 ### Estimativa global ponderada
 
-Considerando a borda HTTP pronta, os fluxos customizados concluídos, as costuras de leitura/escrita e o motor de CRUD ainda legado, a estimativa é de **~68% da migração hexagonal concluída** e **~32% restante**.
+Considerando a borda HTTP pronta, os fluxos customizados concluídos, as costuras de leitura/escrita e o motor de CRUD ainda legado, a estimativa é de **~73% da migração hexagonal concluída** e **~27% restante**.
 
 ## 6. Fases restantes estimadas
 
 | Fase | Escopo |
 |---|---|
-| 14 | CRUD: mover lógica de leitura para `ConsultarCrud` com portas de repositório |
-| 15 | CRUD: mover escrita, metadados, query, filtros, mascaramento e hooks |
+| 15 | CRUD: mover `findAll`/metadados e a escrita para portas de repositório |
 | 16 | Consolidação: algoritmo do sync em `application`, limpeza de legado e docs finais |
 
-Estimativa: **3 fases** (14–16). A Fase 15 pode ser dividida se a query e os hooks exigirem mais granularidade.
+Estimativa: **2 fases** (15–16). A Fase 15 pode ser dividida se a query e os hooks exigirem mais granularidade.
 
 ## 7. O que não entra na porcentagem
 

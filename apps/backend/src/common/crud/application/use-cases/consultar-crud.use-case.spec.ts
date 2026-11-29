@@ -15,6 +15,15 @@ describe('ConsultarCrud', () => {
     getFilterMeta: jest.Mock;
     getFormMeta: jest.Mock;
   };
+  let registro: {
+    buscarPorId: jest.Mock;
+  };
+  let permissoes: {
+    obterRoles: jest.Mock;
+  };
+  let mascara: {
+    apply: jest.Mock;
+  };
 
   const user: AuthenticatedUser = {
     id: 'usuario-1',
@@ -22,7 +31,7 @@ describe('ConsultarCrud', () => {
     nome: 'Usuario',
   };
 
-  const entity = { id: 'registro-1', nome: 'Teste' };
+  const entity = { id: 'registro-1', nome: 'Teste', deletedAt: null };
   const page = { items: [entity], total: 1, page: 1, limit: 10 };
 
   beforeEach(() => {
@@ -33,42 +42,92 @@ describe('ConsultarCrud', () => {
       getFilterMeta: jest.fn(),
       getFormMeta: jest.fn(),
     };
-    useCase = new ConsultarCrud(leitura);
+    registro = {
+      buscarPorId: jest.fn(),
+    };
+    permissoes = {
+      obterRoles: jest.fn(),
+    };
+    mascara = {
+      apply: jest.fn().mockImplementation((value: TestEntity) => value),
+    };
+    useCase = new ConsultarCrud<TestEntity>(
+      leitura,
+      registro,
+      permissoes,
+      mascara,
+    );
   });
 
-  it('delega listagem e consulta à porta', async () => {
-    leitura.findAll.mockResolvedValue(page);
-    leitura.findOne.mockResolvedValue(entity);
-
-    await expect(useCase.findAll({ page: 1 }, user)).resolves.toBe(page);
-    await expect(useCase.findOne('registro-1', user)).resolves.toBe(entity);
-    expect(leitura.findAll).toHaveBeenCalledWith({ page: 1 }, user);
-    expect(leitura.findOne).toHaveBeenCalledWith('registro-1', user);
-  });
-
-  it('delega metadados à porta', async () => {
+  it('delega listagem e metadados à porta de leitura', async () => {
     const meta = { resource: 'tests' };
     const filters = { resource: 'tests', fields: [] };
     const form = {
       createForm: { mode: 'create', fields: [] },
       updateForm: { mode: 'update', fields: [] },
     };
+    leitura.findAll.mockResolvedValue(page);
     leitura.getMeta.mockResolvedValue(meta);
     leitura.getFilterMeta.mockResolvedValue(filters);
     leitura.getFormMeta.mockResolvedValue(form);
 
+    await expect(useCase.findAll({ page: 1 }, user)).resolves.toBe(page);
     await expect(useCase.getMeta(user)).resolves.toBe(meta);
     await expect(useCase.getFilterMeta(user)).resolves.toBe(filters);
     await expect(useCase.getFormMeta(user)).resolves.toBe(form);
+    expect(leitura.findAll).toHaveBeenCalledWith({ page: 1 }, user);
     expect(leitura.getMeta).toHaveBeenCalledWith(user);
     expect(leitura.getFilterMeta).toHaveBeenCalledWith(user);
     expect(leitura.getFormMeta).toHaveBeenCalledWith(user);
   });
 
-  it('propaga erros da porta sem alteração', async () => {
-    const erro = new Error('falha de banco');
-    leitura.findAll.mockRejectedValue(erro);
+  it('busca o registro por id, aplica roles e máscara', async () => {
+    const roles = new Set(['global:dados-sensiveis']);
+    const mascarado = { ...entity, nome: '********' };
+    registro.buscarPorId.mockResolvedValue(entity);
+    permissoes.obterRoles.mockResolvedValue(roles);
+    mascara.apply.mockReturnValue(mascarado);
 
-    await expect(useCase.findAll({}, user)).rejects.toBe(erro);
+    await expect(useCase.findOne('registro-1', user)).resolves.toBe(mascarado);
+    expect(registro.buscarPorId).toHaveBeenCalledWith('registro-1');
+    expect(permissoes.obterRoles).toHaveBeenCalledWith('usuario-1');
+    expect(mascara.apply).toHaveBeenCalledWith(entity, roles);
+  });
+
+  it('usa conjunto vazio de roles quando não há usuário autenticado', async () => {
+    registro.buscarPorId.mockResolvedValue(entity);
+
+    await expect(useCase.findOne('registro-1', null)).resolves.toBe(entity);
+    expect(permissoes.obterRoles).not.toHaveBeenCalled();
+    expect(mascara.apply).toHaveBeenCalledWith(entity, expect.any(Set));
+  });
+
+  it('lança RESOURCE_NOT_FOUND quando o registro não existe', async () => {
+    registro.buscarPorId.mockResolvedValue(null);
+
+    await expect(useCase.findOne('registro-1', user)).rejects.toMatchObject({
+      code: 'RESOURCE_NOT_FOUND',
+      message: 'Registro não encontrado',
+    });
+    expect(mascara.apply).not.toHaveBeenCalled();
+  });
+
+  it('lança RESOURCE_NOT_FOUND quando o registro está soft-deleted', async () => {
+    registro.buscarPorId.mockResolvedValue({
+      ...entity,
+      deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    await expect(useCase.findOne('registro-1', user)).rejects.toMatchObject({
+      code: 'RESOURCE_NOT_FOUND',
+    });
+    expect(mascara.apply).not.toHaveBeenCalled();
+  });
+
+  it('propaga erros do repositório sem alteração', async () => {
+    const erro = new Error('falha de banco');
+    registro.buscarPorId.mockRejectedValue(erro);
+
+    await expect(useCase.findOne('registro-1', user)).rejects.toBe(erro);
   });
 });

@@ -5,6 +5,21 @@ import { CategoriasService } from './categorias.service';
 import { CategoriasController } from './categorias.controller';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
+import {
+  CRUD_PERMISSOES_PORT,
+  CrudPermissoesPort,
+} from '../common/crud/application/ports/crud-permissoes.port';
+import {
+  CRUD_REGISTRO_LEITURA_PORT,
+  CrudRegistroLeituraPort,
+} from '../common/crud/application/ports/crud-registro-leitura.port';
+import {
+  MASCARA_CRUD_PORT,
+  MascaraCrudPort,
+} from '../common/crud/application/ports/mascara-crud.port';
+import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TransactionRunner } from '../common/crud/transaction-runner';
+import { categoriaCrudConfig } from './categoria.config';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Categoria])],
@@ -19,8 +34,28 @@ import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/execut
     },
     {
       provide: ConsultarCrud,
-      useFactory: (service: CategoriasService) => new ConsultarCrud(service),
-      inject: [CategoriasService],
+      useFactory: (
+        service: CategoriasService,
+        registro: CrudRegistroLeituraPort<Categoria>,
+        permissoes: CrudPermissoesPort,
+        mascara: MascaraCrudPort<Categoria>,
+      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      inject: [
+        CategoriasService,
+        CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_PERMISSOES_PORT,
+        MASCARA_CRUD_PORT,
+      ],
+    },
+    {
+      provide: CRUD_REGISTRO_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          Categoria,
+          categoriaCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
     },
   ],
   exports: [CategoriasService],

@@ -5,6 +5,21 @@ import { FilmesService } from './filmes.service';
 import { FilmesController } from './filmes.controller';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
+import {
+  CRUD_PERMISSOES_PORT,
+  CrudPermissoesPort,
+} from '../common/crud/application/ports/crud-permissoes.port';
+import {
+  CRUD_REGISTRO_LEITURA_PORT,
+  CrudRegistroLeituraPort,
+} from '../common/crud/application/ports/crud-registro-leitura.port';
+import {
+  MASCARA_CRUD_PORT,
+  MascaraCrudPort,
+} from '../common/crud/application/ports/mascara-crud.port';
+import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TransactionRunner } from '../common/crud/transaction-runner';
+import { filmeCrudConfig } from './filme.config';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Filme])],
@@ -18,8 +33,28 @@ import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/execut
     },
     {
       provide: ConsultarCrud,
-      useFactory: (service: FilmesService) => new ConsultarCrud(service),
-      inject: [FilmesService],
+      useFactory: (
+        service: FilmesService,
+        registro: CrudRegistroLeituraPort<Filme>,
+        permissoes: CrudPermissoesPort,
+        mascara: MascaraCrudPort<Filme>,
+      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      inject: [
+        FilmesService,
+        CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_PERMISSOES_PORT,
+        MASCARA_CRUD_PORT,
+      ],
+    },
+    {
+      provide: CRUD_REGISTRO_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          Filme,
+          filmeCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
     },
   ],
   exports: [FilmesService],

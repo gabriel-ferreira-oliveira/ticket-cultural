@@ -16,6 +16,21 @@ import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-ca
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
+  CRUD_PERMISSOES_PORT,
+  CrudPermissoesPort,
+} from '../common/crud/application/ports/crud-permissoes.port';
+import {
+  CRUD_REGISTRO_LEITURA_PORT,
+  CrudRegistroLeituraPort,
+} from '../common/crud/application/ports/crud-registro-leitura.port';
+import {
+  MASCARA_CRUD_PORT,
+  MascaraCrudPort,
+} from '../common/crud/application/ports/mascara-crud.port';
+import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TransactionRunner } from '../common/crud/transaction-runner';
+import { perfilCrudConfig } from './perfil.config';
+import {
   SINCRONIZACAO_ROLES_PORT,
   SincronizacaoRolesPort,
 } from './application/ports/sincronizacao-roles.port';
@@ -37,8 +52,28 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
     },
     {
       provide: ConsultarCrud,
-      useFactory: (service: PerfisService) => new ConsultarCrud(service),
-      inject: [PerfisService],
+      useFactory: (
+        service: PerfisService,
+        registro: CrudRegistroLeituraPort<Perfil>,
+        permissoes: CrudPermissoesPort,
+        mascara: MascaraCrudPort<Perfil>,
+      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      inject: [
+        PerfisService,
+        CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_PERMISSOES_PORT,
+        MASCARA_CRUD_PORT,
+      ],
+    },
+    {
+      provide: CRUD_REGISTRO_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          Perfil,
+          perfilCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
     },
     {
       provide: CATALOGO_ROLES_PORT,
