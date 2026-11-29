@@ -2,6 +2,8 @@
 
 Este repositório serve como um **projeto base (starter/stub project)** moderno e estruturado para o portal acadêmico da UEG, integrando as camadas de **Autenticação Segura** e **Gestão Administrativa** de ponta a ponta. A arquitetura foi concebida sob os pilares de alto desempenho, reatividade baseada em Signals e testes rigorosos (TDD).
 
+O backend passou por uma **refatoração incremental para arquitetura hexagonal** (portas e adapters), preservando rotas, DTOs, status HTTP, payloads e regras de negócio. O balanço final está em [docs/refactor/progresso-hexagonal.md](docs/refactor/progresso-hexagonal.md).
+
 ---
 
 ## 📌 Como Usar como Stub/Starter Project
@@ -59,7 +61,7 @@ git push -u origin main
 git push -u origin template-base
 ```
 
-Dessa forma, você poderá utilizar o script automatizado `scripts/update-template.sh` para puxar atualizações futuras do stub diretamente para a sua branch de trabalho. Veja mais detalhes no guia [docs/template-update.md](file:///home/guiliano/workspace/monorepo-ueg2/docs/template-update.md).
+Dessa forma, você poderá utilizar o script automatizado `scripts/update-template.sh` para puxar atualizações futuras do stub diretamente para a sua branch de trabalho. Veja mais detalhes no guia [docs/template-update.md](docs/template-update.md).
 
 ---
 
@@ -75,31 +77,75 @@ O ecossistema do monorepo é construído com as seguintes tecnologias de ponta:
 
 ---
 
+## 🏛️ Arquitetura do Backend (Hexagonal)
+
+O backend foi migrado de forma incremental para um layout hexagonal dentro do NestJS, sem alterar o produto nem os contratos HTTP. A regra de dependência é:
+
+```text
+Controller (HTTP)
+  -> Caso de uso (application)
+    -> Porta (interface)
+      <- Adapter (infrastructure)
+```
+
+- **`domain/`**: entidades e regras puras, sem NestJS, TypeORM ou Express.
+- **`application/`**: casos de uso e portas; não importa adapters concretos.
+- **`infrastructure/`**: adapters de persistência, HTTP, e-mail e cache.
+- **`<modulo>.module.ts`**: composition root que liga portas a adapters.
+
+| Área | Fronteira atual |
+|---|---|
+| Login, recuperação, reset administrativo, ativação e roles | Casos de uso em `application`, com portas e adapters |
+| Catálogo e sincronização de roles | `ConsultarCatalogoRoles` e `SincronizarCatalogoRoles` em `application` |
+| CRUD genérico — leitura | `ConsultarCrud`, com portas de repositório, permissões e máscara |
+| CRUD genérico — escrita | `ExecutarEscritaCrud` atrás de `CrudEscritaPort`; o motor TypeORM/hooks permanece no adapter `CrudService` ([ADR-005](docs/adr/005-crud-generico-como-adapter.md)) |
+| Frontend Angular | Fora do escopo da refatoração hexagonal |
+
+O CRUD genérico é um **adapter compartilhado de infraestrutura**, não um modelo de domínio. Seus hooks e validadores específicos continuam nos services de cada recurso (`users`, `perfis`, `categorias`, `filmes`), pois são regras dos casos de uso do Ticket Cultural. Rotas, DTOs, status, mensagens de erro e comportamento observável foram preservados ([ADR-002](docs/adr/002-preservacao-de-contratos.md)).
+
+---
+
 ## 📁 Estrutura do Projeto
 
 O repositório adota a estrutura padrão de workspaces:
 
-```
+```text
 ├── apps/
-│   ├── backend/           # API REST modular desenvolvida em NestJS 11
-│   └── frontend/          # Aplicação Web SPA desenvolvida em Angular 21
-├── packages/              # Pacotes e configurações compartilhados do monorepo
-│   ├── eslint-config/     # Padrões de análise estática e linting
-│   ├── typescript-config/ # Configurações Typescript compartilhadas
-│   └── utils/             # Funções utilitárias compartilhadas
-├── specs/                 # Especificações técnicas e planos do sistema
-│   ├── auth.md            # Especificação de requisitos da autenticação
-│   ├── arquitetura.md     # Detalhes de arquitetura, fluxos Mermaid e Signals
-│   └── plan/              # Planos de implementação passo a passo
-├── docs/                  # Documentação do projeto e guias
-│   ├── migrations.md      # Guia de migrations TypeORM e recriação do banco
-│   ├── smtp-config.md     # Configuração de envio de e-mails
-│   └── template-update.md # Guia de atualização a partir do template (stub)
-├── scripts/               # Scripts utilitários de automação
-│   └── update-template.sh # Script para mesclar atualizações do template upstream
-├── .agents/               # Instruções críticas, regras de codificação e skills para IA
-└── AGENT.md               # Guia de governança de Inteligência Artificial
+│   ├── backend/                 # API REST modular em NestJS 11
+│   │   └── src/
+│   │       ├── auth/            # domain, application e infrastructure
+│   │       ├── users/           # domain, application e infrastructure
+│   │       ├── perfis/          # catálogo/sync de roles e CRUD
+│   │       ├── categorias/      # CRUD simples via adapter
+│   │       ├── filmes/          # CRUD simples via adapter
+│   │       ├── common/crud/     # portas, casos de uso e adapters do CRUD
+│   │       ├── database/        # migrations e seed
+│   │       └── mailer/
+│   └── frontend/                # SPA Angular 21
+├── packages/                    # Pacotes e configurações compartilhados
+│   ├── eslint-config/
+│   ├── typescript-config/
+│   └── utils/
+├── specs/                       # Especificações técnicas e planos
+├── docs/
+│   ├── adr/                     # Decisões arquiteturais (ADR-001 a ADR-006)
+│   ├── refactor/                # Baseline, fases e progresso da migração
+│   ├── migrations.md
+│   ├── novo-crud.md
+│   ├── smtp-config.md
+│   └── template-update.md
+├── scripts/                     # Scripts utilitários de automação
+├── .agents/                     # Regras e skills para agentes de IA
+└── AGENT.md                     # Guia de governança de IA
 ```
+
+## 📚 Documentação da Refatoração
+
+- [Progresso da migração hexagonal](docs/refactor/progresso-hexagonal.md) — balanço final, métricas e resíduos intencionais.
+- [ADRs](docs/adr/README.md) — decisões de escopo, contratos, layout, testes, CRUD e quality gates.
+- [Baseline da Fase 0](docs/refactor/fase-0-baseline.md) — comportamento registrado antes da refatoração.
+- [Inventário de rotas](docs/refactor/inventario-rotas.md) — contratos HTTP mapeados.
+- [Fase 18 — consolidação da escrita do CRUD](docs/refactor/fase-18-consolidacao-escrita-crud.md) — encerramento da fronteira de escrita.
 
 ---
 
@@ -171,8 +217,12 @@ Graças à integração do Turborepo, você pode executar tarefas globais a part
 | :--- | :--- |
 | `pnpm build` | Compila o backend e o frontend simultaneamente sem erros de type-check |
 | `pnpm dev` | Inicia o backend (NestJS) e frontend (Angular) em paralelo com hot-reload ativo |
-| `pnpm test` | Executa toda a suíte de testes unitários do monorepo (Jest no back, Vitest no front) |
-| `pnpm lint` | Executa a varredura de erros de formatação e análise estática nos códigos |
+| `pnpm test` | Executa toda a suíte de testes do monorepo (Jest no backend, Vitest no frontend) |
+| `pnpm typecheck` | Verifica a tipagem de todos os pacotes sem emitir arquivos |
+| `pnpm lint` | Executa a análise estática; o script do backend aplica `--fix` automaticamente |
+
+> Para o gate estrito de lint, sem correção automática, use:
+> `pnpm --filter backend exec eslint "{src,apps,libs,test}/**/*.ts"`
 
 ### 🎯 Executando Comandos Filtrados (Por Aplicação)
 
@@ -187,6 +237,21 @@ Se você preferir atuar de forma focada em apenas um dos projetos, utilize os fi
   * Iniciar em desenvolvimento: `pnpm --filter frontend dev`
   * Rodar testes unitários (Vitest): `pnpm --filter frontend test`
   * Compilar aplicação: `pnpm --filter frontend build`
+
+---
+
+## ✅ Quality Gates
+
+A refatoração foi concluída mantendo os quatro gates verdes. O estado atual da suíte é:
+
+| Gate | Comando | Estado |
+|---|---|---|
+| Typecheck | `pnpm typecheck` | 4 tarefas com sucesso |
+| Lint estrito | `pnpm --filter backend exec eslint "{src,apps,libs,test}/**/*.ts"` | sem erros |
+| Testes | `pnpm test` | 90 suítes / 505 testes |
+| Build | `pnpm build` | 3 tarefas com sucesso |
+
+Além disso, o projeto proíbe o uso de `any` no TypeScript e exige que alterações preservem os contratos HTTP documentados em [docs/refactor/inventario-rotas.md](docs/refactor/inventario-rotas.md).
 
 ---
 
@@ -236,5 +301,5 @@ Se você é um desenvolvedor humano ou um agente de Inteligência Artificial (IA
 1. **🚫 Sem `any` no TypeScript**: O uso de `any` está **terminantemente proibido** sob qualquer pretexto. Todas as assinaturas de métodos, retornos, controladores, serviços, guards e variáveis devem ser explicitamente e fortemente tipados.
 2. **🧪 100% Cobertura em Testes (TDD)**: Toda alteração ou nova funcionalidade deve ser suportada por testes unitários correspondentes que garantam regressão zero.
 3. **📚 Leitura Prévia de Governança**: Antes de iniciar uma sessão ou gerar planos de ação, consulte obrigatoriamente:
-   - [AGENT.md](file:///home/guiliano/workspace/monorepo-ueg2/AGENT.md) — Regras e Skills de IA.
-   - [specs/arquitetura.md](file:///home/guiliano/workspace/monorepo-ueg2/specs/arquitetura.md) — Fluxos de Segurança, tipagens corretas e reatividade baseada em Angular Signals.
+   - [AGENT.md](AGENT.md) — Regras e Skills de IA.
+   - [specs/arquitetura.md](specs/arquitetura.md) — Fluxos de Segurança, tipagens corretas e reatividade baseada em Angular Signals.
