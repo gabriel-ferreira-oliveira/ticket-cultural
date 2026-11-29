@@ -16,7 +16,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import * as express from 'express';
-import { AuthService } from './auth.service';
+import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
+import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CreateUserDto } from '../users/dto/create-user.dto';
@@ -27,14 +30,24 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { UsuarioAutenticado } from './domain/usuario-autenticavel';
-import { MENSAGEM_RECUPERACAO_GENERICA } from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import {
+  MENSAGEM_RECUPERACAO_GENERICA,
+  SolicitarRecuperacaoSenha,
+} from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly gerarToken: GerarToken,
+    private readonly cadastrarUsuario: CadastrarUsuario,
+    private readonly consultarRolesUsuario: ConsultarRolesUsuario,
+    private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
+    private readonly redefinirSenha: RedefinirSenha,
+  ) {}
 
   @Post('register')
   @ApiOperation({
@@ -53,7 +66,7 @@ export class AuthController {
       'E-mail já cadastrado (AUTH_EMAIL_EXISTS) ou dados inválidos (VALIDATION_ERROR).',
   })
   async register(@Body() createUserDto: CreateUserDto) {
-    return this.authService.registrar(createUserDto);
+    return this.cadastrarUsuario.executar(createUserDto);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -84,7 +97,7 @@ export class AuthController {
   async getMyRoles(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ roles: string[] }> {
-    return this.authService.obterRoles(user.id);
+    return this.consultarRolesUsuario.executar(user.id);
   }
 
   @UseGuards(LocalAuthGuard)
@@ -119,7 +132,7 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.authService.login(req.user as UsuarioAutenticado);
+    return this.gerarToken.executar(req.user as UsuarioAutenticado);
   }
 
   @Post('forgot-password')
@@ -144,7 +157,7 @@ export class AuthController {
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     const { email } = forgotPasswordDto;
     try {
-      return await this.authService.solicitarRecuperacao(email);
+      return await this.solicitarRecuperacaoSenha.executar(email);
     } catch (error) {
       if (
         error instanceof BusinessException &&
@@ -184,6 +197,10 @@ export class AuthController {
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     const { token, newPassword } = resetPasswordDto;
-    return this.authService.redefinirSenha(token, newPassword);
+    try {
+      return await this.redefinirSenha.executar(token, newPassword);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
   }
 }

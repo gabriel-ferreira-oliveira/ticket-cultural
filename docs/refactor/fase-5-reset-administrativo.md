@@ -116,6 +116,8 @@ Modificados:
 - CRUD genérico, RBAC, schema SQLite e frontend.
 - Regras de negócio e decisões de produto do Ticket Cultural.
 
+> Nota: a fachada foi removida na [Fase 6](./fase-6-aposentadoria-auth-service.md).
+
 ## 9. Próximos passos
 
 Aposentar a fachada `AuthService` é o próximo candidato natural: o controller e a `LocalStrategy` podem passar a depender diretamente dos casos de uso já extraídos. Cada incremento deve manter a caracterização HTTP como rede de segurança e repetir os quatro gates antes do commit.

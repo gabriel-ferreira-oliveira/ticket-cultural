@@ -2,13 +2,14 @@ import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ApiErrorDetail } from '@repo/utils';
-import { AuthService } from '../auth.service';
+import { ValidarCredenciais } from '../application/use-cases/validar-credenciais.use-case';
 import { UsuarioAutenticado } from '../domain/usuario-autenticavel';
+import { mapearErroDeAutenticacao } from '../infrastructure/mappers/auth-error.mapper';
 import { ValidationException } from '../../common/exceptions/validation.exception';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
-  constructor(private authService: AuthService) {
+  constructor(private readonly validarCredenciais: ValidarCredenciais) {
     super({ usernameField: 'email', passwordField: 'senha' });
   }
 
@@ -30,7 +31,12 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
       throw new ValidationException(details, 'Dados inválidos');
     }
 
-    const user = await this.authService.validateUser(email, senha);
+    let user: UsuarioAutenticado;
+    try {
+      user = await this.validarCredenciais.executar(email, senha);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
     if (!user) {
       throw new UnauthorizedException();
     }

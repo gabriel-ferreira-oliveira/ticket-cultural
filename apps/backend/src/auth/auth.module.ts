@@ -1,6 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
 import { PassportModule } from '@nestjs/passport';
@@ -82,7 +81,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
   ],
   controllers: [AuthController],
   providers: [
-    AuthService,
     LocalStrategy,
     JwtStrategy,
     RecoveryService,
@@ -192,10 +190,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       ],
     },
   ],
-  exports: [
-    AuthService,
-    RecoveryService,
-    SolicitarRecuperacaoSenhaAdministrativa,
-  ],
+  exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
 })
 export class AuthModule {}
