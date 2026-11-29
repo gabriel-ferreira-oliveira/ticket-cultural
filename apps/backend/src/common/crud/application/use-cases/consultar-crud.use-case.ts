@@ -7,8 +7,12 @@ import {
 } from '@repo/utils';
 import { BusinessException } from '../../../exceptions/business.exception';
 import { BaseEntity } from '../../base.entity';
+import { parseCrudQuery } from '../../crud-query';
 import { AuthenticatedUser } from '../../crud.types';
+import { getMaskedFields } from '../../masking/masked.decorator';
 import { CrudLeituraPort } from '../ports/crud-leitura.port';
+import { CrudListaConfig } from '../ports/crud-lista-config';
+import { CrudListaLeituraPort } from '../ports/crud-lista-leitura.port';
 import { CrudPermissoesPort } from '../ports/crud-permissoes.port';
 import { CrudRegistroLeituraPort } from '../ports/crud-registro-leitura.port';
 import { MascaraCrudPort } from '../ports/mascara-crud.port';
@@ -17,15 +21,29 @@ export class ConsultarCrud<E extends BaseEntity> implements CrudLeituraPort<E> {
   constructor(
     private readonly leitura: CrudLeituraPort<E>,
     private readonly registro: CrudRegistroLeituraPort<E>,
+    private readonly lista: CrudListaLeituraPort<E>,
     private readonly permissoes: CrudPermissoesPort,
     private readonly mascara: MascaraCrudPort<E>,
+    private readonly config: CrudListaConfig<E>,
   ) {}
 
-  findAll(
+  async findAll(
     rawQuery: Record<string, unknown>,
     user: AuthenticatedUser | null,
   ): Promise<PageResult<E>> {
-    return this.leitura.findAll(rawQuery, user);
+    const roles = user
+      ? await this.permissoes.obterRoles(user.id)
+      : new Set<string>();
+    const maskedFields = getMaskedFields(this.config.entity);
+    const parsed = parseCrudQuery(rawQuery, this.config, roles, maskedFields);
+    const { items, total } = await this.lista.listar(parsed);
+
+    return {
+      items: this.mascara.applyMany(items, roles),
+      total,
+      page: parsed.page,
+      limit: parsed.limit,
+    };
   }
 
   async findOne(id: string, user: AuthenticatedUser | null): Promise<E> {

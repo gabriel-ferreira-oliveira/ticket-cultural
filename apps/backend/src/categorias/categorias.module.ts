@@ -14,10 +14,15 @@ import {
   CrudRegistroLeituraPort,
 } from '../common/crud/application/ports/crud-registro-leitura.port';
 import {
+  CRUD_LISTA_LEITURA_PORT,
+  CrudListaLeituraPort,
+} from '../common/crud/application/ports/crud-lista-leitura.port';
+import {
   MASCARA_CRUD_PORT,
   MascaraCrudPort,
 } from '../common/crud/application/ports/mascara-crud.port';
 import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { categoriaCrudConfig } from './categoria.config';
 
@@ -37,12 +42,22 @@ import { categoriaCrudConfig } from './categoria.config';
       useFactory: (
         service: CategoriasService,
         registro: CrudRegistroLeituraPort<Categoria>,
+        lista: CrudListaLeituraPort<Categoria>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<Categoria>,
-      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      ) =>
+        new ConsultarCrud(
+          service,
+          registro,
+          lista,
+          permissoes,
+          mascara,
+          categoriaCrudConfig,
+        ),
       inject: [
         CategoriasService,
         CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,
         MASCARA_CRUD_PORT,
       ],
@@ -51,6 +66,16 @@ import { categoriaCrudConfig } from './categoria.config';
       provide: CRUD_REGISTRO_LEITURA_PORT,
       useFactory: (runner: TransactionRunner) =>
         new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          Categoria,
+          categoriaCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
+    },
+    {
+      provide: CRUD_LISTA_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudListaLeituraAdapter(
           runner,
           Categoria,
           categoriaCrudConfig.relations,

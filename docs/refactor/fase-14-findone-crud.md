@@ -120,3 +120,5 @@ Modificados:
 ## 9. Próximos passos
 
 A Fase 15 pode mover `findAll`/metadados e a escrita para portas de repositório, e a Fase 16 faz a consolidação. O balanço atualizado está em [progresso-hexagonal.md](./progresso-hexagonal.md).
+
+> Nota: o `findAll` foi movido para o caso de uso na [Fase 15](./fase-15-findall-crud.md).

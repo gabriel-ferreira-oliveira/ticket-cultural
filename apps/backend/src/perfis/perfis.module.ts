@@ -24,10 +24,15 @@ import {
   CrudRegistroLeituraPort,
 } from '../common/crud/application/ports/crud-registro-leitura.port';
 import {
+  CRUD_LISTA_LEITURA_PORT,
+  CrudListaLeituraPort,
+} from '../common/crud/application/ports/crud-lista-leitura.port';
+import {
   MASCARA_CRUD_PORT,
   MascaraCrudPort,
 } from '../common/crud/application/ports/mascara-crud.port';
 import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
+import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { perfilCrudConfig } from './perfil.config';
 import {
@@ -55,12 +60,22 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
       useFactory: (
         service: PerfisService,
         registro: CrudRegistroLeituraPort<Perfil>,
+        lista: CrudListaLeituraPort<Perfil>,
         permissoes: CrudPermissoesPort,
         mascara: MascaraCrudPort<Perfil>,
-      ) => new ConsultarCrud(service, registro, permissoes, mascara),
+      ) =>
+        new ConsultarCrud(
+          service,
+          registro,
+          lista,
+          permissoes,
+          mascara,
+          perfilCrudConfig,
+        ),
       inject: [
         PerfisService,
         CRUD_REGISTRO_LEITURA_PORT,
+        CRUD_LISTA_LEITURA_PORT,
         CRUD_PERMISSOES_PORT,
         MASCARA_CRUD_PORT,
       ],
@@ -69,6 +84,16 @@ import { RolesSyncServiceAdapter } from './infrastructure/adapters/roles-sync-se
       provide: CRUD_REGISTRO_LEITURA_PORT,
       useFactory: (runner: TransactionRunner) =>
         new TypeOrmCrudRegistroLeituraAdapter(
+          runner,
+          Perfil,
+          perfilCrudConfig.relations,
+        ),
+      inject: [TransactionRunner],
+    },
+    {
+      provide: CRUD_LISTA_LEITURA_PORT,
+      useFactory: (runner: TransactionRunner) =>
+        new TypeOrmCrudListaLeituraAdapter(
           runner,
           Perfil,
           perfilCrudConfig.relations,

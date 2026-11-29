@@ -18,11 +18,15 @@ describe('ConsultarCrud', () => {
   let registro: {
     buscarPorId: jest.Mock;
   };
+  let lista: {
+    listar: jest.Mock;
+  };
   let permissoes: {
     obterRoles: jest.Mock;
   };
   let mascara: {
     apply: jest.Mock;
+    applyMany: jest.Mock;
   };
 
   const user: AuthenticatedUser = {
@@ -32,7 +36,7 @@ describe('ConsultarCrud', () => {
   };
 
   const entity = { id: 'registro-1', nome: 'Teste', deletedAt: null };
-  const page = { items: [entity], total: 1, page: 1, limit: 10 };
+  const config = { entity: TestEntity };
 
   beforeEach(() => {
     leitura = {
@@ -45,37 +49,75 @@ describe('ConsultarCrud', () => {
     registro = {
       buscarPorId: jest.fn(),
     };
+    lista = {
+      listar: jest.fn(),
+    };
     permissoes = {
       obterRoles: jest.fn(),
     };
     mascara = {
       apply: jest.fn().mockImplementation((value: TestEntity) => value),
+      applyMany: jest.fn().mockImplementation((values: TestEntity[]) => values),
     };
     useCase = new ConsultarCrud<TestEntity>(
       leitura,
       registro,
+      lista,
       permissoes,
       mascara,
+      config,
     );
   });
 
-  it('delega listagem e metadados à porta de leitura', async () => {
+  it('lista com roles, parsing e máscara no caso de uso', async () => {
+    const roles = new Set(['users:read']);
+    const mascarado = { ...entity, nome: '********' };
+    permissoes.obterRoles.mockResolvedValue(roles);
+    lista.listar.mockResolvedValue({ items: [entity], total: 1 });
+    mascara.applyMany.mockReturnValue([mascarado]);
+
+    await expect(useCase.findAll({ page: 2, limit: 5 }, user)).resolves.toEqual(
+      {
+        items: [mascarado],
+        total: 1,
+        page: 2,
+        limit: 5,
+      },
+    );
+    expect(permissoes.obterRoles).toHaveBeenCalledWith('usuario-1');
+    expect(lista.listar).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 2, limit: 5 }),
+    );
+    expect(mascara.applyMany).toHaveBeenCalledWith([entity], roles);
+  });
+
+  it('lista com roles vazias quando não há usuário autenticado', async () => {
+    lista.listar.mockResolvedValue({ items: [entity], total: 1 });
+
+    await expect(useCase.findAll({}, null)).resolves.toEqual({
+      items: [entity],
+      total: 1,
+      page: 1,
+      limit: 10,
+    });
+    expect(permissoes.obterRoles).not.toHaveBeenCalled();
+    expect(mascara.applyMany).toHaveBeenCalledWith([entity], expect.any(Set));
+  });
+
+  it('delega metadados à porta de leitura', async () => {
     const meta = { resource: 'tests' };
     const filters = { resource: 'tests', fields: [] };
     const form = {
       createForm: { mode: 'create', fields: [] },
       updateForm: { mode: 'update', fields: [] },
     };
-    leitura.findAll.mockResolvedValue(page);
     leitura.getMeta.mockResolvedValue(meta);
     leitura.getFilterMeta.mockResolvedValue(filters);
     leitura.getFormMeta.mockResolvedValue(form);
 
-    await expect(useCase.findAll({ page: 1 }, user)).resolves.toBe(page);
     await expect(useCase.getMeta(user)).resolves.toBe(meta);
     await expect(useCase.getFilterMeta(user)).resolves.toBe(filters);
     await expect(useCase.getFormMeta(user)).resolves.toBe(form);
-    expect(leitura.findAll).toHaveBeenCalledWith({ page: 1 }, user);
     expect(leitura.getMeta).toHaveBeenCalledWith(user);
     expect(leitura.getFilterMeta).toHaveBeenCalledWith(user);
     expect(leitura.getFormMeta).toHaveBeenCalledWith(user);
