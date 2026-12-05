@@ -84,6 +84,11 @@ export interface AccessibilityIndicator {
   byType: { type: DisabilityType; count: ProtectedCount }[];
 }
 
+export interface DashboardProfile {
+  ageDistribution: AgeDistribution;
+  locationDistribution: LocationDistribution;
+}
+
 export interface RetentionIndicator {
   rate: number | null;
   baseSize: ProtectedCount;
