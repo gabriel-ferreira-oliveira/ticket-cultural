@@ -5,20 +5,17 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RolesGuard } from './roles.guard';
-import { PermissionsService } from '../permissions/permissions.service';
 import { OPERATION_KEY } from '../permissions/operation.decorator';
 
 describe('RolesGuard', () => {
   let guard: RolesGuard;
   let reflector: Reflector;
-  let permissionsService: PermissionsService;
+  let obterRolesEfetivas: jest.Mock;
 
   beforeEach(() => {
     reflector = new Reflector();
-    permissionsService = {
-      getEffectiveRoles: jest.fn(),
-    } as unknown as PermissionsService;
-    guard = new RolesGuard(reflector, permissionsService);
+    obterRolesEfetivas = jest.fn();
+    guard = new RolesGuard(reflector, { obterRolesEfetivas });
   });
 
   const createMockContext = (
@@ -57,12 +54,13 @@ describe('RolesGuard', () => {
       email: 'a@a.com',
       nome: 'User',
     });
-    (permissionsService.getEffectiveRoles as jest.Mock).mockResolvedValue(
+    obterRolesEfetivas.mockResolvedValue(
       new Set(['users:read', 'categorias:read']),
     );
 
     const result = await guard.canActivate(context);
     expect(result).toBe(true);
+    expect(obterRolesEfetivas).toHaveBeenCalledWith('u1');
   });
 
   it('should throw 403 FORBIDDEN when the user lacks the role and message names the role', async () => {
@@ -71,9 +69,7 @@ describe('RolesGuard', () => {
       email: 'a@a.com',
       nome: 'User',
     });
-    (permissionsService.getEffectiveRoles as jest.Mock).mockResolvedValue(
-      new Set(['users:read']),
-    );
+    obterRolesEfetivas.mockResolvedValue(new Set(['users:read']));
 
     await expect(guard.canActivate(context)).rejects.toThrow(
       'Acesso negado: requer a role "users:delete"',

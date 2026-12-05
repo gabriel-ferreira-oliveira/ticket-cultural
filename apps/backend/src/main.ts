@@ -5,6 +5,11 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const httpAdapter = app.getHttpAdapter().getInstance() as {
+    set: (setting: string, value: unknown) => void;
+  };
+  httpAdapter.set('etag', false);
+
   app.enableCors({
     origin: process.env.CORS_ORIGIN
       ? process.env.CORS_ORIGIN.split(',')
@@ -14,9 +19,9 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-    .setTitle('Portal UEG API')
+    .setTitle('API do Ticket Cultural')
     .setDescription(
-      'Documentação da API com endpoints de autenticação, catálogo de permissões e operações CRUD genéricas.',
+      'Documentação da API do Ticket Cultural, com autenticação, permissões, módulos administrativos e gestão de assentos do Teatro Municipal.',
     )
     .setVersion('1.0')
     .addBearerAuth(

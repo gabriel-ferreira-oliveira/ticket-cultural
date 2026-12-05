@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -28,6 +28,19 @@ interface RolesResponse {
 interface EntityResponse {
   id: string;
   valor?: number;
+}
+
+interface ActivatedUserResponse {
+  id: string;
+  email: string;
+  nome: string;
+  ativo: boolean;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  ultimoUsuarioId: string | null;
+  senha?: string;
 }
 
 interface ErrorResponse {
@@ -72,14 +85,6 @@ describe('CRUD Flow End-to-End Integration', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-
     await app.init();
     server = app.getHttpServer() as Parameters<typeof request>[0];
   });
@@ -263,10 +268,26 @@ describe('CRUD Flow End-to-End Integration', () => {
     const userId = regBody.id;
 
     // Activate user
-    await request(server)
+    const activateRes = await request(server)
       .patch(`/users/${userId}/activate`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
+
+    const activateBody = activateRes.body as ActivatedUserResponse;
+    expect(activateBody).toEqual(
+      expect.objectContaining({
+        id: userId,
+        email: 'semroles@ueg.br',
+        nome: 'Sem Roles',
+        ativo: true,
+        version: 2,
+        deletedAt: null,
+      }),
+    );
+    expect(activateBody.createdAt).toEqual(expect.any(String));
+    expect(activateBody.updatedAt).toEqual(expect.any(String));
+    expect(activateBody.ultimoUsuarioId).toEqual(expect.any(String));
+    expect(activateBody.senha).toBeUndefined();
 
     // Login
     const loginRes = await request(server)

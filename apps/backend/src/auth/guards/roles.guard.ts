@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   CanActivate,
   ExecutionContext,
@@ -7,14 +8,18 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { OPERATION_KEY } from '../permissions/operation.decorator';
-import { PermissionsService } from '../permissions/permissions.service';
+import {
+  PERMISSOES_USUARIO_PORT,
+  type PermissoesUsuarioPort,
+} from '../application/ports/permissoes-usuario.port';
 import { AuthenticatedUser } from '../../common/crud/crud.types';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly permissionsService: PermissionsService,
+    @Inject(PERMISSOES_USUARIO_PORT)
+    private readonly permissoes: PermissoesUsuarioPort,
   ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -36,9 +41,7 @@ export class RolesGuard implements CanActivate {
       throw new UnauthorizedException('Usuário não autenticado');
     }
 
-    const effectiveRoles = await this.permissionsService.getEffectiveRoles(
-      user.id,
-    );
+    const effectiveRoles = await this.permissoes.obterRolesEfetivas(user.id);
 
     if (!effectiveRoles.has(requiredRole)) {
       throw new ForbiddenException(

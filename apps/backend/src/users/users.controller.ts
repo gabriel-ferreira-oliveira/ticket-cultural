@@ -15,11 +15,16 @@ import {
 } from '@nestjs/swagger';
 import { createCrudController } from '../common/crud/create-crud-controller';
 import { User } from './entities/user.entity';
-import { UsersService } from './users.service';
+import {
+  CreateManagedUserDto,
+  UpdateManagedUserDto,
+} from './dto/managed-user.dto';
 import { userCrudConfig } from './user.config';
 import { Operation } from '../auth/permissions/operation.decorator';
-import { RecoveryService } from '../auth/recovery.service';
-import { MailerService } from '../mailer/mailer.service';
+import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
+import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
+import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
+import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 
@@ -30,11 +35,16 @@ const BaseCrudController = createCrudController(userCrudConfig);
 @Controller('users')
 export class UsersController extends BaseCrudController {
   constructor(
-    private readonly usersService: UsersService,
-    private readonly recoveryService: RecoveryService,
-    private readonly mailerService: MailerService,
+    executarEscritaCrud: ExecutarEscritaCrud<
+      User,
+      CreateManagedUserDto,
+      UpdateManagedUserDto
+    >,
+    consultarCrud: ConsultarCrud<User>,
+    private readonly ativarUsuario: AtivarUsuario,
+    private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
   ) {
-    super(usersService);
+    super(executarEscritaCrud, consultarCrud);
   }
 
   @Patch(':id/activate')
@@ -71,7 +81,7 @@ export class UsersController extends BaseCrudController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() actor: AuthenticatedUser,
   ) {
-    return this.usersService.activate(id, actor);
+    return this.ativarUsuario.executar(id, actor?.id ?? null);
   }
 
   @Post(':id/reset-password')
@@ -112,9 +122,6 @@ export class UsersController extends BaseCrudController {
     description: 'Usuário não encontrado.',
   })
   async resetPassword(@Param('id', ParseUUIDPipe) id: string) {
-    const user = await this.usersService.findById(id);
-    const token = this.recoveryService.generateToken(user.email);
-    await this.mailerService.sendPasswordResetEmail(user.email, token);
-    return { message: 'E-mail de recuperação de senha enviado com sucesso.' };
+    return this.solicitarRecuperacaoSenhaAdministrativa.executar(id);
   }
 }

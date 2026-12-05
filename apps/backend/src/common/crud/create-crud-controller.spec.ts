@@ -14,7 +14,7 @@ import { BaseEntity } from './base.entity';
 import { createUpdateDto } from './create-update-dto';
 import { AuthenticatedUser, CrudConfig } from './crud.types';
 import { RolesCatalog } from '../../auth/permissions/roles-catalog';
-import { PermissionsService } from '../../auth/permissions/permissions.service';
+import { PERMISSOES_USUARIO_PORT } from '../../auth/application/ports/permissoes-usuario.port';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Operation } from '../../auth/permissions/operation.decorator';
@@ -48,7 +48,7 @@ class TestItemController extends createCrudController(testConfig) {
   constructor(
     service: CrudService<TestItem, CreateTestItemDto, UpdateTestItemType>,
   ) {
-    super(service);
+    super(service, service);
   }
 
   @Get('custom')
@@ -138,9 +138,9 @@ describe('createCrudController', () => {
           useValue: mockService,
         },
         {
-          provide: PermissionsService,
+          provide: PERMISSOES_USUARIO_PORT,
           useValue: {
-            getEffectiveRoles: jest
+            obterRolesEfetivas: jest
               .fn()
               .mockImplementation(() => Promise.resolve(userRoles)),
           },

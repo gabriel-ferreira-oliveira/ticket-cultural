@@ -6,11 +6,16 @@ import {
   SENSITIVE_DATA_ROLE,
   SmartFilterFieldMeta,
 } from '@repo/utils';
-import { CrudConfig, FilterRule } from '../crud.types';
+import { FilterRule } from '../crud.types';
 import { MaskedFieldMetadata } from '../masking/masked.decorator';
 
 export interface ISmartFilterConfigProvider {
   getSearchFilterConfig(userRoles: ReadonlySet<string>): SearchFilterConfigDto;
+}
+
+export interface CrudFilterConfig {
+  resource: string;
+  filters?: Record<string, FilterRule>;
 }
 
 function humanizeFieldLabel(field: string): string {
@@ -52,12 +57,8 @@ function resolveDefaultOperator(rule: FilterRule): FilterOperator {
   return rule.operators[0] ?? 'eq';
 }
 
-export function buildSearchFilterConfig<
-  E extends object,
-  C extends object,
-  U extends object,
->(
-  config: CrudConfig<E, C, U>,
+export function buildSearchFilterConfig(
+  config: CrudFilterConfig,
   userRoles: ReadonlySet<string>,
   maskedFields: MaskedFieldMetadata[],
 ): SearchFilterConfigDto {
@@ -118,12 +119,8 @@ export function buildSearchFilterConfig<
 
 @Injectable()
 export class SmartFilterMetadataService {
-  public buildFromCrudConfig<
-    E extends object,
-    C extends object,
-    U extends object,
-  >(
-    config: CrudConfig<E, C, U>,
+  public buildFromCrudConfig(
+    config: CrudFilterConfig,
     userRoles: ReadonlySet<string>,
     maskedFields: MaskedFieldMetadata[],
   ): SearchFilterConfigDto {

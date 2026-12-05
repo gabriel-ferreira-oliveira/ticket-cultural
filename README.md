@@ -1,240 +1,455 @@
-# Monorepo UEG2 — Autenticação e Gestão de Usuários (Starter/Stub Project)
+# Ticket Cultural
 
-Este repositório serve como um **projeto base (starter/stub project)** moderno e estruturado para o portal acadêmico da UEG, integrando as camadas de **Autenticação Segura** e **Gestão Administrativa** de ponta a ponta. A arquitetura foi concebida sob os pilares de alto desempenho, reatividade baseada em Signals e testes rigorosos (TDD).
+Plataforma de gestão cultural do Teatro Municipal, com autenticação, administração de usuários e perfis e gerenciamento operacional de assentos. O repositório mantém módulos de exemplo de categorias e filmes para demonstrar o CRUD genérico.
 
----
+O projeto é um monorepo com backend NestJS, frontend Angular e contratos compartilhados em TypeScript. O ambiente de desenvolvimento usa PostgreSQL; os testes rápidos usam SQLite em memória e o teste de concorrência usa PostgreSQL real.
 
-## 📌 Como Usar como Stub/Starter Project
+## Sumário
 
-Para utilizar este projeto como ponto de partida para um novo repositório:
+- [Estado atual](#estado-atual)
+- [Funcionalidades](#funcionalidades)
+- [Módulos de exemplo](#módulos-de-exemplo)
+- [Gerenciamento de assentos](#gerenciamento-de-assentos)
+- [Arquitetura](#arquitetura)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Stack](#stack)
+- [Pré-requisitos](#pré-requisitos)
+- [Configuração do ambiente](#configuração-do-ambiente)
+- [Como executar](#como-executar)
+- [Acesso inicial](#acesso-inicial)
+- [API](#api)
+- [Banco de dados](#banco-de-dados)
+- [Testes e quality gates](#testes-e-quality-gates)
+- [Docker](#docker)
+- [Documentação](#documentação)
+- [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos)
+- [Convenções do projeto](#convenções-do-projeto)
 
-### Passo 1: Clonar o Repositório Base
-Clone o repositório especificando a branch desejada e a pasta destino do seu novo projeto:
-```bash
-git clone -b clean-project-AI-workflow --single-branch https://github.com/GuilianoRangel/UEG-CET-PROGWEB1-20261-monorepo-ueg.git meu-novo-projeto
-cd meu-novo-projeto
+## Estado atual
+
+O núcleo do sistema está implementado e com os gates locais verdes:
+
+- autenticação com JWT, cadastro, recuperação e redefinição de senha;
+- perfis, funcionalidades e sincronização de roles;
+- administração de usuários e perfis;
+- módulos de exemplo de categorias e filmes, mantidos para demonstrar o CRUD genérico;
+- gerenciamento de assentos do Teatro Municipal, incluindo cadastro unitário, cadastro em sequência, alteração, bloqueio, edição de bloqueio e desbloqueio;
+- auditoria das operações de assento e bloqueio;
+- interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações.
+
+O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
+
+## Funcionalidades
+
+### Autenticação e acesso
+
+- Login com e-mail e senha.
+- Cadastro de usuário.
+- Recuperação e redefinição de senha.
+- JWT com expiração configurável.
+- Guards de autenticação e autorização por role.
+- Sessão com restauração do usuário a partir do token.
+- Tela de acesso negado e tratamento de sessão expirada.
+
+### Administração
+
+- Usuários: cadastro, consulta, ativação, redefinição administrativa de senha e perfis.
+- Perfis: CRUD, funcionalidades e sincronização do catálogo de roles.
+
+### Módulos de exemplo
+
+Os módulos de categorias e filmes permanecem no repositório como referências da arquitetura genérica de CRUD. Eles exercitam metadados, filtros, formulários dinâmicos, relacionamento N:N, editor de texto rico e mascaramento de dados.
+
+Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A remoção definitiva depende de uma decisão de produto e de uma substituição da cobertura do CRUD genérico.
+
+### Teatro
+
+- Tela `/assentos` protegida pela role `assentos:read`.
+- Modo somente leitura para usuários sem permissões de gestão.
+- Mapa operacional e lista de assentos.
+- Filtros por evento, identificação, tipo e situação.
+- Cadastro de assento com identificação, tipo e marcação de preferencial.
+- Cadastro em sequência com prévia e detecção de conflitos.
+- Alteração com restrições por ingressos vinculados.
+- Bloqueio por manutenção ou reserva.
+- Edição de bloqueio e desbloqueio com confirmação.
+- Sem remoção de assento. Um assento fora de operação deve ser bloqueado por manutenção.
+
+## Gerenciamento de assentos
+
+### Capacidade do teatro
+
+O Teatro Municipal possui 390 lugares:
+
+| Tipo | Quantidade | Observação |
+|---|---:|---|
+| Simples numerados | 370 | Fileiras A a K |
+| Imprensa | 2 | `IMP1` e `IMP2`, fora do mapa fixo |
+| Duplos | 10 | Assento mais largo |
+| Espaço para cadeirante | 8 | Sem cadeira, contabilizado como lugar |
+
+O mapa operacional exibe os 388 assentos fixos. `IMP1` e `IMP2` aparecem na lista e podem ser bloqueados, mas não fazem parte do mapa fixo.
+
+### Regras principais
+
+- A identificação é formada por fileira e número, como `A1` ou `C14`, e é única no teatro.
+- `preferencial` é um atributo de localização, não um tipo de assento.
+- O tipo e a identificação só podem ser alterados quando não há ingresso que impeça a mudança.
+- Um bloqueio de manutenção pode valer para todos os eventos ou para um evento específico.
+- Um bloqueio de reserva exige um evento específico.
+- Não pode haver dois bloqueios ativos sobrepostos no mesmo assento.
+- O desbloqueio manual só é permitido antes do início do evento aplicável.
+- Toda operação de cadastro, alteração, bloqueio, edição e desbloqueio gera auditoria.
+
+### Mapa e interface
+
+- Composição baseada no preview de referência da feature, com cartão de filtros, cartão do mapa, resumo lateral e título da página.
+- Mapa em três setores, com fileiras A a K, palco, passagem entre as fileiras E e F e assentos desenhados de forma legível.
+- Abas Mapa e Lista.
+- Zoom com controles de diminuir, aumentar e ajustar.
+- Legenda com estados e tipos de assento.
+- Seleção por clique, Shift mais clique, rótulo da fileira e teclado.
+- Tooltip com fileira, número e situação.
+- Barra flutuante de ações para os assentos selecionados.
+- Cadastro e bloqueio em modais, sem uso de `confirm()` ou `alert()`.
+
+## Arquitetura
+
+O backend segue arquitetura hexagonal nas features refatoradas:
+
+```text
+Controller HTTP
+  -> caso de uso
+    -> porta
+      <- adapter de infraestrutura
 ```
 
-### Passo 2: Inicializar o seu Próprio Repositório Git
-Você tem duas opções dependendo de como deseja gerenciar o histórico:
+- `domain`: regras puras, sem dependência de NestJS, TypeORM ou Express.
+- `application`: casos de uso e portas.
+- `infrastructure`: adapters de persistência, HTTP, layout, seed e integrações.
+- `<modulo>.module.ts`: composition root que liga portas e adapters.
 
-#### Opção A: Começar um Histórico Limpo (Recomendado)
-Se deseja remover o histórico de commits deste template e iniciar do zero:
-```bash
-# Remove a pasta .git existente
-rm -rf .git
+O CRUD genérico é um adapter compartilhado de infraestrutura. Regras específicas permanecem nos módulos de cada recurso. A feature de assentos usa casos de uso próprios, transações com `AsyncLocalStorage`, bloqueio com `FOR UPDATE` e auditoria compartilhada.
 
-# Inicializa um novo repositório
-git init
+No frontend, a aplicação usa componentes standalone, signals, Reactive Forms e change detection `OnPush`. A feature de assentos é dividida em página, mapa e resumo, além dos modais de cadastro, sequência, bloqueio e desbloqueio.
 
-# Adiciona todos os arquivos do stub
-git add .
-git commit -m "chore: initial commit from stub template"
+## Estrutura do repositório
 
-# Conecta ao seu novo repositório remoto
-git remote add origin <URL_DO_SEU_NOVO_REPOSITORIO>
-git branch -M main
-git push -u origin main
+```text
+apps/
+  backend/                 API REST em NestJS 11
+    src/
+      auth/                autenticação, JWT, guards e roles
+      users/               usuários
+      perfis/              perfis e funcionalidades
+      categorias/          módulo de exemplo do CRUD genérico
+      filmes/              módulo de exemplo do CRUD genérico
+      assentos/            domínio, casos de uso, HTTP e persistência de assentos
+      common/              CRUD compartilhado, auditoria, filtros e transações
+      database/            migrations, seeds e configuração do banco
+      mailer/              envio e simulação de e-mails
+  frontend/                SPA Angular 21
+    src/app/
+      core/                autenticação, guards, interceptors e layout
+      pages/               login, administração, módulos de exemplo e assentos
+      shared/              componentes de UI, CRUD e layout
+packages/
+  utils/                   contratos, DTOs, enums e roles compartilhados
+  eslint-config/           configuração de lint
+  typescript-config/       configuração de TypeScript
+specs/                     especificações e planos
+docs/                      ADRs, migrações e documentação de apoio
+scripts/                   automação
+.agents/                   skills e regras para agentes
+AGENT.md                   governança para agentes de IA
 ```
 
-#### Opção B: Manter o Histórico e Rastrear Atualizações (Recomendado)
-Se você deseja manter o histórico do template para poder puxar futuras atualizações e melhorias deste stub utilizando comandos de merge:
+## Stack
 
-```bash
-# 1. Renomeie a branch atual do template local para 'template-base' (servirá para rastrear atualizações)
-git branch -m clean-project-AI-workflow template-base
+- Monorepo: pnpm workspaces e Turborepo.
+- Backend: NestJS 11, TypeScript, TypeORM, Passport JWT, Bcrypt e Nodemailer.
+- Banco de desenvolvimento e produção: PostgreSQL 16.
+- Banco dos testes rápidos: SQLite em memória.
+- Frontend: Angular 21, standalone components, signals, Reactive Forms, Tailwind CSS 4 e Angular CDK.
+- Testes: Jest no backend, Vitest com TestBed no frontend.
+- Documentação de API: Swagger.
 
-# 2. Crie e acesse a sua branch principal de desenvolvimento (ex: main)
-git checkout -b main
+## Pré-requisitos
 
-# 3. Remova o remote 'origin' antigo (aponta para o stub) e adicione o seu novo repositório
-git remote remove origin
-git remote add origin <URL_DO_SEU_NOVO_REPOSITORIO>
+- Node.js LTS. O projeto foi validado com Node 24.
+- pnpm 9 ou superior.
+- PostgreSQL 16 para desenvolvimento e produção.
+- Docker e Docker Compose, opcionais, para o ambiente de produção.
 
-# 4. Adicione o repositório original do stub como 'upstream' para receber atualizações futuras
-git remote add upstream https://github.com/GuilianoRangel/UEG-CET-PROGWEB1-20261-monorepo-ueg.git
+## Configuração do ambiente
 
-# 5. Envie ambas as branches para o seu novo repositório
-git push -u origin main
-git push -u origin template-base
-```
+### 1. Instalar dependências
 
-Dessa forma, você poderá utilizar o script automatizado `scripts/update-template.sh` para puxar atualizações futuras do stub diretamente para a sua branch de trabalho. Veja mais detalhes no guia [docs/template-update.md](file:///home/guiliano/workspace/monorepo-ueg2/docs/template-update.md).
-
----
-
-
-## 🛠️ Stack Tecnológico
-
-O ecossistema do monorepo é construído com as seguintes tecnologias de ponta:
-
-* **Gerenciamento de Monorepo**: `pnpm workspaces` + **Turborepo** (orquestração rápida de tarefas e cache)
-* **Backend**: **NestJS 11** (TypeScript, SQLite com TypeORM, Passport JWT, Bcrypt, Nodemailer)
-* **Frontend**: **Angular 21** (Standalone Components, **TailwindCSS v4**, **Signals** e **computed** signals)
-* **Testes (TDD)**: **Jest** (Backend) e **Vitest** (Frontend com TestBed)
-
----
-
-## 📁 Estrutura do Projeto
-
-O repositório adota a estrutura padrão de workspaces:
-
-```
-├── apps/
-│   ├── backend/           # API REST modular desenvolvida em NestJS 11
-│   └── frontend/          # Aplicação Web SPA desenvolvida em Angular 21
-├── packages/              # Pacotes e configurações compartilhados do monorepo
-│   ├── eslint-config/     # Padrões de análise estática e linting
-│   ├── typescript-config/ # Configurações Typescript compartilhadas
-│   └── utils/             # Funções utilitárias compartilhadas
-├── specs/                 # Especificações técnicas e planos do sistema
-│   ├── auth.md            # Especificação de requisitos da autenticação
-│   ├── arquitetura.md     # Detalhes de arquitetura, fluxos Mermaid e Signals
-│   └── plan/              # Planos de implementação passo a passo
-├── docs/                  # Documentação do projeto e guias
-│   ├── migrations.md      # Guia de migrations TypeORM e recriação do banco
-│   ├── smtp-config.md     # Configuração de envio de e-mails
-│   └── template-update.md # Guia de atualização a partir do template (stub)
-├── scripts/               # Scripts utilitários de automação
-│   └── update-template.sh # Script para mesclar atualizações do template upstream
-├── .agents/               # Instruções críticas, regras de codificação e skills para IA
-└── AGENT.md               # Guia de governança de Inteligência Artificial
-```
-
----
-
-## ⚙️ Pré-requisitos de Desenvolvimento
-
-Antes de rodar o projeto localmente, certifique-se de possuir instalado em sua máquina:
-1. **Node.js**: Recomendado a versão LTS estável. O monorepo possui suporte ao **NVM** (Node Version Manager) para controle de versões.
-2. **PNPM**: Gerenciador de pacotes rápido e eficiente (v9.0.0 ou superior). Instale globalmente com `npm i -g pnpm`.
-
----
-
-## 🚀 Como Iniciar (Primeiros Passos)
-
-Siga os passos abaixo para preparar seu ambiente local:
-
-### 1. Clonar o repositório
-```bash
-git clone https://github.com/GuilianoRangel/UEG-CET-PROGWEB1-20261-monorepo-ueg.git
-cd monorepo-ueg2
-```
-
-### 2. Configurar o Ambiente de Versão do Node (NVM)
-Caso possua o NVM instalado, ative o ambiente do repositório:
-```bash
-nvm use
-```
-
-### 3. Instalar Dependências do Monorepo
-Instale todos os pacotes das aplicações (`apps`) e pacotes internos (`packages`) em uma única operação eficiente:
 ```bash
 pnpm install
 ```
 
-### 4. Iniciar o Ambiente de Desenvolvimento
+### 2. Criar o arquivo de ambiente
+
+```bash
+cp apps/backend/.env.example apps/backend/.env
+```
+
+No PowerShell:
+
+```powershell
+Copy-Item apps/backend/.env.example apps/backend/.env
+```
+
+Configurações mínimas para desenvolvimento:
+
+```env
+PORT=3000
+FRONTEND_URL=http://localhost:4200
+CORS_ORIGIN=http://localhost:4200
+
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_USER=postgres
+DB_PASSWORD=
+DB_NAME=ticket_cultural
+DB_NAME_TEST=ticket_cultural_test
+
+JWT_SECRET=troque-por-uma-chave-forte
+JWT_EXPIRES_IN=1h
+
+ADMIN_EMAIL=admin@ueg.br
+ADMIN_PASSWORD=admin123
+
+EMAIL_DISABLED=true
+```
+
+`JWT_SECRET` é obrigatória. Em produção, `ADMIN_PASSWORD` também é obrigatória e os dois valores devem ser fortes.
+
+### 3. Criar os bancos PostgreSQL
+
+```bash
+createdb -h 127.0.0.1 -p 5433 -U postgres ticket_cultural
+createdb -h 127.0.0.1 -p 5433 -U postgres ticket_cultural_test
+```
+
+A porta `5433` é o padrão do PostgreSQL portátil de desenvolvimento. No Docker Compose, o PostgreSQL usa `5432` dentro da rede interna.
+
+### 4. Migrations e seed
+
+As migrations são executadas automaticamente no boot do backend. Para executar manualmente:
+
+```bash
+pnpm --filter backend migration:run:postgres
+```
+
+O seed cria, de forma idempotente:
+
+- o catálogo de roles;
+- o perfil Administrador;
+- o usuário administrador inicial;
+- os 390 assentos do teatro descritos no layout versionado.
+
+## Como executar
+
+Na raiz do repositório:
+
 ```bash
 pnpm dev
 ```
-Ao iniciar, o backend executará automaticamente as migrations pendentes e criará de forma idempotente o **perfil Administrador**, o **perfil Usuário Padrão** e o **usuário administrador inicial** caso não existam:
 
-| Campo | Valor / Configuração |
-| :--- | :--- |
-| E-mail | `admin@ueg.br` (configurável via `ADMIN_EMAIL`) |
-| Senha | `admin123` (configurável via `ADMIN_PASSWORD`) |
-| Perfil | `Administrador` (contém todas as permissões exceto `DADOS_SENSIVEIS`) |
+Serviços locais:
 
-> ⚠️ **Configuração de Segurança Obrigatória:**
-> - `JWT_SECRET`: Obrigatória. Em produção, defina uma chave forte (sem valor padrão).
-> - `ADMIN_PASSWORD`: Altere a senha padrão do admin antes de qualquer deploy em ambiente público.
+| Serviço | URL |
+|---|---|
+| Frontend | `http://localhost:4200` |
+| API | `http://localhost:3000` |
+| Swagger | `http://localhost:3000/api/docs` |
 
----
+Para executar apenas uma aplicação:
 
-## 🗄️ Migrations do Banco de Dados
+```bash
+pnpm --filter backend dev
+pnpm --filter frontend dev
+```
 
-O banco de dados SQLite é versionado através das migrations do TypeORM.
+## Acesso inicial
+
+O seed de desenvolvimento cria o administrador com os valores definidos em `ADMIN_EMAIL` e `ADMIN_PASSWORD`:
+
+| Campo | Valor padrão |
+|---|---|
+| E-mail | `admin@ueg.br` |
+| Senha | `admin123` |
+| Perfil | Administrador |
+
+Altere a senha e o `JWT_SECRET` antes de qualquer publicação.
+
+## API
+
+A documentação interativa fica em `/api/docs`. As rotas principais são:
+
+| Método | Rota | Uso |
+|---|---|---|
+| POST | `/auth/login` | Login |
+| POST | `/auth/register` | Cadastro |
+| POST | `/auth/forgot-password` | Solicitação de recuperação |
+| POST | `/auth/reset-password` | Redefinição de senha |
+| GET | `/auth/me/roles` | Roles efetivas do usuário |
+| GET, POST, PATCH | `/users` | Administração de usuários |
+| GET, POST, PATCH | `/perfis` | Perfis e funcionalidades |
+| GET, POST, PATCH | `/categorias` | Categorias |
+| GET, POST, PATCH | `/filmes` | Filmes |
+| POST | `/assentos` | Cadastro unitário |
+| POST | `/assentos/lotes/previa` | Prévia do cadastro em sequência |
+| POST | `/assentos/lotes` | Cadastro em sequência |
+| GET | `/assentos` | Lista e filtros de assentos |
+| GET | `/assentos/layout` | Layout fixo do teatro |
+| GET | `/assentos/:id` | Detalhe do assento |
+| PATCH | `/assentos/:id` | Alteração do assento |
+| POST | `/bloqueios` | Bloqueio de assentos |
+| GET | `/bloqueios` | Lista de bloqueios |
+| GET | `/bloqueios/:id` | Detalhe do bloqueio |
+| PATCH | `/bloqueios/:id` | Edição do bloqueio |
+| POST | `/bloqueios/desbloqueio` | Desbloqueio de assentos |
+| GET | `/eventos/:eventoId/mapa` | Mapa operacional por evento |
+
+As rotas `/categorias` e `/filmes` pertencem aos módulos de exemplo. Elas continuam disponíveis para estudo e demonstração da arquitetura genérica, mas não representam o escopo funcional principal do Ticket Cultural.
+
+Não existe `DELETE /assentos/:id`.
+
+Roles da feature de assentos:
+
+| Role | Permissão |
+|---|---|
+| `assentos:read` | Ver mapa, lista e detalhes |
+| `assentos:create` | Cadastrar assento ou lote |
+| `assentos:update` | Alterar assento |
+| `bloqueios:create` | Bloquear assentos |
+| `bloqueios:read` | Consultar bloqueios |
+| `bloqueios:update` | Editar bloqueio |
+| `bloqueios:unlock` | Desbloquear assentos |
+
+## Banco de dados
+
+O runtime usa PostgreSQL. Os testes rápidos usam SQLite em memória quando `NODE_ENV=test`.
 
 | Comando | Descrição |
-| :--- | :--- |
-| `pnpm --filter backend migration:run` | Executa todas as migrations pendentes |
-| `pnpm --filter backend migration:revert` | Reverte a última migration aplicada |
-| `pnpm --filter backend migration:generate -- <caminho>` | Gera uma nova migration baseada nas diferenças das entidades |
+|---|---|
+| `pnpm --filter backend migration:run:postgres` | Executa migrations PostgreSQL |
+| `pnpm --filter backend migration:revert:postgres` | Reverte a última migration PostgreSQL |
+| `pnpm --filter backend migration:run` | Executa migrations no banco escolhido por `NODE_ENV` |
+| `pnpm --filter backend migration:revert` | Reverte a última migration no banco escolhido |
 
----
+O teste de concorrência de assentos requer PostgreSQL real:
 
-## 💻 Comandos Úteis do Workspace
+```bash
+POSTGRES_TEST=1 DB_HOST=127.0.0.1 DB_PORT=5433 DB_USER=postgres DB_NAME_TEST=ticket_cultural_test \
+  pnpm --filter backend test:postgres
+```
 
-Graças à integração do Turborepo, você pode executar tarefas globais a partir do diretório raiz:
+No PowerShell:
+
+```powershell
+$env:POSTGRES_TEST='1'
+$env:DB_HOST='127.0.0.1'
+$env:DB_PORT='5433'
+$env:DB_USER='postgres'
+$env:DB_NAME_TEST='ticket_cultural_test'
+pnpm --filter backend test:postgres
+```
+
+## Testes e quality gates
+
+Comandos principais:
 
 | Comando | Descrição |
-| :--- | :--- |
-| `pnpm build` | Compila o backend e o frontend simultaneamente sem erros de type-check |
-| `pnpm dev` | Inicia o backend (NestJS) e frontend (Angular) em paralelo com hot-reload ativo |
-| `pnpm test` | Executa toda a suíte de testes unitários do monorepo (Jest no back, Vitest no front) |
-| `pnpm lint` | Executa a varredura de erros de formatação e análise estática nos códigos |
+|---|---|
+| `pnpm test` | Executa as suítes do monorepo |
+| `pnpm typecheck` | Verifica a tipagem de todos os pacotes |
+| `pnpm build` | Compila backend e frontend |
+| `pnpm lint` | Executa o lint do workspace |
+| `pnpm --filter frontend test` | Executa Vitest no frontend |
+| `pnpm --filter backend test` | Executa Jest no backend |
+| `pnpm --filter backend exec eslint "{src,apps,libs,test}/**/*.ts"` | Lint estrito do backend, sem correção automática |
 
-### 🎯 Executando Comandos Filtrados (Por Aplicação)
+Estado da última execução local, em 05/12/2026:
 
-Se você preferir atuar de forma focada em apenas um dos projetos, utilize os filtros do `pnpm`:
+| Gate | Resultado |
+|---|---|
+| Typecheck | 4 tarefas concluídas |
+| Lint estrito do backend | Sem erros |
+| Frontend | 34 suítes e 154 testes |
+| Backend | 67 suítes e 411 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Utils | 3 suítes e 20 testes |
+| Concorrência PostgreSQL | 1 teste aprovado |
+| Build | 3 tarefas concluídas |
 
-* **Apenas no Backend (NestJS)**:
-  * Iniciar em desenvolvimento: `pnpm --filter backend dev`
-  * Rodar testes unitários (Jest): `pnpm --filter backend test`
-  * Compilar aplicação: `pnpm --filter backend build`
+O projeto proíbe `any` no TypeScript e exige testes para novas funcionalidades e correções.
 
-* **Apenas no Frontend (Angular)**:
-  * Iniciar em desenvolvimento: `pnpm --filter frontend dev`
-  * Rodar testes unitários (Vitest): `pnpm --filter frontend test`
-  * Compilar aplicação: `pnpm --filter frontend build`
+## Docker
 
----
+O ambiente de produção usa Docker Compose com PostgreSQL, backend e frontend. Apenas o frontend é publicado no host; o backend e o banco ficam na rede interna.
 
-## 🐳 Deploy em Produção com Docker (VPS)
+1. Crie o arquivo de ambiente:
 
-O projeto possui suporte a **Docker Compose** preparado para publicação em VPS, expondo **apenas o frontend (Nginx)** publicamente e mantendo o **backend (NestJS)** isolado na rede interna dos containers.
+```bash
+cp .env.docker.example .env
+```
 
-### Arquitetura de Rede e Proxy Reverso
+2. Ajuste os valores de `APP_NAME`, `FRONTEND_PORT`, `JWT_SECRET`, `ADMIN_PASSWORD`, `FRONTEND_URL`, `CORS_ORIGIN`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`.
 
-- **Frontend (`${APP_NAME:-ueg-arquitetura}-frontend`)**: único serviço com porta publicada no host (`FRONTEND_PORT`, padrão `80`). Serve o build de produção do Angular (`apiUrl: '/api'`) e atua como proxy reverso via [apps/frontend/nginx.conf](apps/frontend/nginx.conf):
-  - `/api/*` → encaminhado para `http://${BACKEND_HOST}:3000/` (removendo o prefixo `/api` para evitar conflito com as rotas da SPA como `/users`, `/perfis`, `/categorias` e `/filmes`).
-  - `/api/docs` → encaminhado para o Swagger UI do backend mantendo o prefixo `/api/docs`.
-  - Demais rotas → atendidas pela SPA Angular (`try_files $uri $uri/ /index.html`).
-- **Backend (`${APP_NAME:-ueg-arquitetura}-backend`)**: acessível apenas internamente na porta `3000` (`expose`), com `healthcheck` nativo e persistência do banco SQLite e logs no volume `sqlite_data` (`/data`).
+3. Construa e inicie os containers:
 
-### Passo a Passo para Subir no VPS
+```bash
+docker compose up -d --build
+```
 
-1. **Configure as variáveis de ambiente** na raiz do repositório a partir de [.env.docker.example](.env.docker.example):
-   ```bash
-   cp .env.docker.example .env
-   ```
-   Edite o arquivo `.env` definindo principalmente:
-   - `APP_NAME`: prefixo dos containers (`<APP_NAME>-backend` e `<APP_NAME>-frontend`).
-   - `FRONTEND_PORT`: porta pública exposta pelo Nginx (ex.: `80` ou outra porta atrás de um proxy SSL do host).
-   - `JWT_SECRET` e `ADMIN_PASSWORD`: segredos fortes de produção.
-   - `FRONTEND_URL` e `CORS_ORIGIN`: URL pública da aplicação (usada nos links de recuperação de senha e CORS).
+4. Verifique o estado:
 
-2. **Construa e inicie os containers**:
-   ```bash
-   docker compose up -d --build
-   ```
-   *(Caso utilize um arquivo com outro nome, como `.env.docker`, execute `docker compose --env-file .env.docker up -d --build`.)*
+```bash
+docker compose ps
+docker compose logs -f
+```
 
-3. **Comandos úteis de operação**:
-   ```bash
-   docker compose ps          # Verifica status, healthcheck e portas expostas
-   docker compose logs -f     # Acompanha os logs dos containers
-   docker compose down        # Para e remove os containers (mantendo o volume sqlite_data)
-   ```
+O frontend é servido pelo Nginx na porta definida em `FRONTEND_PORT`. O proxy encaminha `/api/*` para o backend e atende a SPA nas demais rotas.
 
----
+## Documentação
 
-## 🛡️ Diretrizes de Qualidade e Governança de Código
+- `AGENT.md`: governança para agentes de IA.
+- `docs/adr/README.md`: decisões arquiteturais.
+- `docs/refactor/progresso-hexagonal.md`: balanço da migração hexagonal.
+- `docs/refactor/inventario-rotas.md`: inventário dos contratos HTTP.
+- `docs/migrations.md`: migrações do banco.
+- `docs/novo-crud.md`: guia para criar novos recursos com o CRUD compartilhado.
+- `specs/arquitetura.md`: arquitetura geral do sistema.
+- `specs/design-system.md`: padrões visuais e componentes.
+- `specs/assentos.md` e `specs/plan/assentos-plan.md`: especificação, plano e pendências da feature de assentos, mantidos localmente.
+- `docs/assentos-docs/`: preview e guia de design da feature de assentos, mantidos localmente.
 
-Se você é um desenvolvedor humano ou um agente de Inteligência Artificial (IA), você **DEVE** seguir rigorosamente as regras abaixo:
+Os documentos marcados como locais não fazem parte do versionamento por decisão do projeto.
 
-1. **🚫 Sem `any` no TypeScript**: O uso de `any` está **terminantemente proibido** sob qualquer pretexto. Todas as assinaturas de métodos, retornos, controladores, serviços, guards e variáveis devem ser explicitamente e fortemente tipados.
-2. **🧪 100% Cobertura em Testes (TDD)**: Toda alteração ou nova funcionalidade deve ser suportada por testes unitários correspondentes que garantam regressão zero.
-3. **📚 Leitura Prévia de Governança**: Antes de iniciar uma sessão ou gerar planos de ação, consulte obrigatoriamente:
-   - [AGENT.md](file:///home/guiliano/workspace/monorepo-ueg2/AGENT.md) — Regras e Skills de IA.
-   - [specs/arquitetura.md](file:///home/guiliano/workspace/monorepo-ueg2/specs/arquitetura.md) — Fluxos de Segurança, tipagens corretas e reatividade baseada em Angular Signals.
+## Limites atuais e próximos passos
+
+- Integração com Eventos pendente. O módulo ainda não expõe listagem de eventos, então a tela de assentos opera em modo de catálogo, sem evento selecionado, situação por evento ou ocupação.
+- Integração com Emissão pendente. O contrato de consulta de ingressos ainda usa adaptador fake e o `FOR SHARE` na emissão depende do time responsável.
+- Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
+- O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
+- A tela de TV, a ocupação pública e o destaque de guichê estão fora do escopo desta entrega.
+- O layout foi validado contra o preview da feature. A conferência final com a planta física oficial do teatro ainda pode ser necessária.
+- O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
+- A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
+- Arrastar para selecionar vários assentos e desfazer com `Ctrl+Z` não foram implementados. Estão disponíveis clique, Shift mais clique, seleção por fileira, navegação por teclado e `Esc`.
+- Filmes e categorias continuam como módulos de exemplo do CRUD genérico. A remoção definitiva fica para uma limpeza futura, depois que outro recurso assumir a cobertura didática e a decisão de produto for registrada.
+
+## Convenções do projeto
+
+- Texto de interface em português do Brasil.
+- Nomes de código, roles e códigos de erro em inglês.
+- Identificadores de assento sem zero à esquerda, como `A1`.
+- Sem uso de `any` no TypeScript.
+- Toda alteração deve manter typecheck, lint, testes e build verdes.
+- Operações de escrita de assentos devem ser atômicas.
+- Não usar `confirm()`, `alert()` ou `prompt()` para confirmações da interface.
+- Não criar remoção de assento. O bloqueio de manutenção é o mecanismo previsto.
+- Documentação técnica versionada em `docs/` e `specs/`; documentos locais da feature não são commitados.

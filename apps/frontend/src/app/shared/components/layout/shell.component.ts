@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,7 +6,9 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground transition-colors duration-200">
+    <div
+      class="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground transition-colors duration-200"
+    >
       <!-- Top Navigation -->
       <ng-content select="ui-header, app-header, [shell-header]"></ng-content>
 
@@ -16,12 +18,14 @@ import { CommonModule } from '@angular/common';
 
         <!-- Main Content Area -->
         <main class="flex-1 overflow-y-auto p-2 sm:p-4 md:p-5 focus:outline-none">
-          <div class="mx-auto max-w-7xl animate-fade-in">
+          <div [class]="wide() ? 'w-full animate-fade-in' : 'mx-auto max-w-7xl animate-fade-in'">
             <ng-content></ng-content>
           </div>
         </main>
       </div>
     </div>
-  `
+  `,
 })
-export class ShellComponent {}
+export class ShellComponent {
+  readonly wide = input(false);
+}

@@ -26,8 +26,8 @@ describe('Swagger / OpenAPI Configuration', () => {
 
   it('should generate a valid OpenAPI document containing all endpoints and tags', () => {
     const config = new DocumentBuilder()
-      .setTitle('Portal UEG API')
-      .setDescription('Documentação da API')
+      .setTitle('API do Ticket Cultural')
+      .setDescription('Documentação da API do Ticket Cultural')
       .setVersion('1.0')
       .addBearerAuth(
         {
@@ -44,7 +44,7 @@ describe('Swagger / OpenAPI Configuration', () => {
 
     expect(document).toBeDefined();
     expect(document.openapi).toMatch(/^3\./);
-    expect(document.info.title).toBe('Portal UEG API');
+    expect(document.info.title).toBe('API do Ticket Cultural');
 
     // Check security schemes
     expect(document.components?.securitySchemes?.['JWT-auth']).toBeDefined();

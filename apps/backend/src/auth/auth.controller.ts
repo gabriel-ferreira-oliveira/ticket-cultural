@@ -6,6 +6,7 @@ import {
   Request,
   Body,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -15,31 +16,37 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import * as express from 'express';
-import { AuthService } from './auth.service';
+import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
+import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { UsersService } from '../users/users.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
-import { MailerService } from '../mailer/mailer.service';
-import { RecoveryService } from './recovery.service';
-import { PermissionsService } from './permissions/permissions.service';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
-import { User } from '../users/entities/user.entity';
-import * as bcrypt from 'bcrypt';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { UsuarioAutenticado } from './domain/usuario-autenticavel';
+import {
+  MENSAGEM_RECUPERACAO_GENERICA,
+  SolicitarRecuperacaoSenha,
+} from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
-    private readonly authService: AuthService,
-    private readonly usersService: UsersService,
-    private readonly mailerService: MailerService,
-    private readonly recoveryService: RecoveryService,
-    private readonly permissionsService: PermissionsService,
+    private readonly gerarToken: GerarToken,
+    private readonly cadastrarUsuario: CadastrarUsuario,
+    private readonly consultarRolesUsuario: ConsultarRolesUsuario,
+    private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
+    private readonly redefinirSenha: RedefinirSenha,
   ) {}
 
   @Post('register')
@@ -59,7 +66,7 @@ export class AuthController {
       'E-mail já cadastrado (AUTH_EMAIL_EXISTS) ou dados inválidos (VALIDATION_ERROR).',
   })
   async register(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.registerSelf(createUserDto);
+    return this.cadastrarUsuario.executar(createUserDto);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -90,8 +97,7 @@ export class AuthController {
   async getMyRoles(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ roles: string[] }> {
-    const rolesSet = await this.permissionsService.getEffectiveRoles(user.id);
-    return { roles: Array.from(rolesSet).sort() };
+    return this.consultarRolesUsuario.executar(user.id);
   }
 
   @UseGuards(LocalAuthGuard)
@@ -126,7 +132,7 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.authService.login(req.user as Omit<User, 'senha'>);
+    return this.gerarToken.executar(req.user as UsuarioAutenticado);
   }
 
   @Post('forgot-password')
@@ -135,19 +141,7 @@ export class AuthController {
     description:
       'Dispara e-mail com token temporário para redefinição de senha.',
   })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['email'],
-      properties: {
-        email: {
-          type: 'string',
-          format: 'email',
-          example: 'usuario@ueg.br',
-        },
-      },
-    },
-  })
+  @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Mensagem genérica confirmando o processamento do pedido.',
@@ -160,16 +154,22 @@ export class AuthController {
       },
     },
   })
-  async forgotPassword(@Body('email') email: string) {
-    const user = await this.usersService.findByEmail(email);
-    // Generic response for security
-    if (user) {
-      const token = this.recoveryService.generateToken(email);
-      await this.mailerService.sendPasswordResetEmail(email, token);
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    const { email } = forgotPasswordDto;
+    try {
+      return await this.solicitarRecuperacaoSenha.executar(email);
+    } catch (error) {
+      if (
+        error instanceof BusinessException &&
+        error.code === 'EMAIL_SEND_FAILED'
+      ) {
+        this.logger.warn(
+          `Falha ao enviar e-mail de recuperação para ${email}: ${error.message}`,
+        );
+        return { message: MENSAGEM_RECUPERACAO_GENERICA };
+      }
+      throw error;
     }
-    return {
-      message: 'Se o e-mail existir, um link de recuperação será enviado.',
-    };
   }
 
   @Post('reset-password')
@@ -197,20 +197,10 @@ export class AuthController {
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     const { token, newPassword } = resetPasswordDto;
-    const email = this.recoveryService.validateToken(token);
-    if (!email) {
-      throw new BusinessException(
-        'Token inválido ou expirado',
-        'AUTH_INVALID_TOKEN',
-      );
+    try {
+      return await this.redefinirSenha.executar(token, newPassword);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
     }
-
-    const user = await this.usersService.findByEmail(email);
-    if (user) {
-      const hash = await bcrypt.hash(newPassword, 10);
-      await this.usersService.updatePassword(user.id, hash);
-      this.recoveryService.deleteToken(token);
-    }
-    return { message: 'Senha redefinida com sucesso.' };
   }
 }

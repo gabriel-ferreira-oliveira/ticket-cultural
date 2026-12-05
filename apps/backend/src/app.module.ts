@@ -13,8 +13,11 @@ import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { FilmesModule } from './filmes/filmes.module';
-import { APP_FILTER } from '@nestjs/core';
+import { AssentosModule } from './assentos/assentos.module';
+import { TransactionModule } from './common/transaction/transaction.module';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AppValidationPipe } from './common/pipes/app-validation.pipe';
 
 @Module({
   imports: [
@@ -28,9 +31,11 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     PerfisModule,
     CategoriasModule,
     FilmesModule,
+    AssentosModule,
     UsersModule,
     AuthModule,
     MailerModule,
+    TransactionModule,
   ],
   controllers: [AppController],
   providers: [
@@ -39,6 +44,10 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
+    },
+    {
+      provide: APP_PIPE,
+      useClass: AppValidationPipe,
     },
   ],
 })

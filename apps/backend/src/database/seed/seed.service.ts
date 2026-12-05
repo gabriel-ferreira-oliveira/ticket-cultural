@@ -5,14 +5,14 @@ import { ADMIN_PERFIL_NOME } from '@repo/utils';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { User } from '../../users/entities/user.entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
-import { RolesSyncService } from '../../perfis/roles-sync.service';
+import { SincronizarCatalogoRoles } from '../../perfis/application/use-cases/sincronizar-catalogo-roles.use-case';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SeedService.name);
 
   constructor(
-    private readonly rolesSyncService: RolesSyncService,
+    private readonly sincronizarCatalogoRoles: SincronizarCatalogoRoles,
     private readonly transactionRunner: TransactionRunner,
     private readonly configService: ConfigService,
   ) {}
@@ -36,7 +36,7 @@ export class SeedService implements OnApplicationBootstrap {
       this.configService.get<string>('ADMIN_EMAIL') || 'admin@ueg.br';
 
     // 1. Sincronizar catálogo de roles com o banco e perfil Administrador
-    await this.rolesSyncService.sync();
+    await this.sincronizarCatalogoRoles.executar();
 
     // 2. Garantir usuário administrador vinculado ao perfil
     await this.transactionRunner.runInTransaction(async (manager) => {

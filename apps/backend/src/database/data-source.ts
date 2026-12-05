@@ -6,8 +6,12 @@ import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
+import { Assento } from '../assentos/entities/assento.entity';
+import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
+import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
+import { postgresDataSourceOptions } from './postgres-data-source';
 
-export const dataSourceOptions: DataSourceOptions = {
+const sqliteDataSourceOptions: DataSourceOptions = {
   type: 'sqlite',
   database: process.env.DATABASE_NAME || 'database.sqlite',
   entities: [
@@ -17,11 +21,23 @@ export const dataSourceOptions: DataSourceOptions = {
     FuncionalidadeAcao,
     Categoria,
     Filme,
+    Assento,
+    BloqueioAssento,
+    LogAuditoria,
   ],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
   synchronize: false,
   migrationsRun: true,
   logging: ['error', 'warn', 'migration'],
 };
+
+/**
+ * Testes usam SQLite em memória para velocidade.
+ * Desenvolvimento e produção usam PostgreSQL.
+ */
+export const dataSourceOptions: DataSourceOptions =
+  process.env.NODE_ENV === 'test'
+    ? sqliteDataSourceOptions
+    : postgresDataSourceOptions;
 
 export default new DataSource(dataSourceOptions);
