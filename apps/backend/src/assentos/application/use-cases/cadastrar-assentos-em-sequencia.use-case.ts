@@ -4,7 +4,7 @@ import {
   AssentoRegistro,
   AssentoRepositorioPort,
 } from '../ports/assento-repositorio.port';
-import { AuditoriaPort } from '../ports/auditoria.port';
+import { AuditoriaPort } from '../../../common/audit/application/ports/auditoria.port';
 import { PrevisualizarSequencia } from './previsualizar-sequencia.use-case';
 
 export class CadastrarAssentosEmSequencia {

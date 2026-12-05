@@ -44,7 +44,11 @@ export interface AssentoRepositorioPort {
     fila: string,
     numero: number,
   ): Promise<AssentoRegistro | null>;
-  listar(filtro: FiltroAssento): Promise<AssentoRegistro[]>;
+  listar(
+    filtro: FiltroAssento,
+    page: number,
+    limit: number,
+  ): Promise<{ items: AssentoRegistro[]; total: number }>;
   atualizar(
     id: string,
     dados: AlteracaoAssento,

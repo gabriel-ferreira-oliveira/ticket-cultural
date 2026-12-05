@@ -10,7 +10,10 @@ import {
   FiltroAssento,
   NovoAssento,
 } from '../ports/assento-repositorio.port';
-import { AuditoriaPort, RegistroAuditoria } from '../ports/auditoria.port';
+import {
+  AuditoriaPort,
+  RegistroAuditoria,
+} from '../../../common/audit/application/ports/auditoria.port';
 import { IngressoConsultaPort } from '../ports/ingresso-consulta.port';
 import { AlterarAssento } from './alterar-assento.use-case';
 import { CadastrarAssento } from './cadastrar-assento.use-case';
@@ -58,15 +61,22 @@ class FakeAssentoRepositorio implements AssentoRepositorioPort {
     );
   }
 
-  listar(filtro: FiltroAssento): Promise<AssentoRegistro[]> {
-    return Promise.resolve(
-      this.itens.filter(
-        (item) =>
-          (filtro.fila === undefined || item.fila === filtro.fila) &&
-          (filtro.numero === undefined || item.numero === filtro.numero) &&
-          (filtro.tipo === undefined || item.tipo === filtro.tipo),
-      ),
+  listar(
+    filtro: FiltroAssento,
+    page: number,
+    limit: number,
+  ): Promise<{ items: AssentoRegistro[]; total: number }> {
+    const filtrados = this.itens.filter(
+      (item) =>
+        (filtro.fila === undefined || item.fila === filtro.fila) &&
+        (filtro.numero === undefined || item.numero === filtro.numero) &&
+        (filtro.tipo === undefined || item.tipo === filtro.tipo),
     );
+    const inicio = (page - 1) * limit;
+    return Promise.resolve({
+      items: filtrados.slice(inicio, inicio + limit),
+      total: filtrados.length,
+    });
   }
 
   atualizar(

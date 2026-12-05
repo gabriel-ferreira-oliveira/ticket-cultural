@@ -1,0 +1,29 @@
+import { AssentoDto, PageResult } from '@repo/utils';
+import { AssentoRegistro } from '../../../application/ports/assento-repositorio.port';
+import { ListarAssentosResultado } from '../../../application/use-cases/listar-assentos.use-case';
+
+export function toAssentoDto(assento: AssentoRegistro): AssentoDto {
+  return {
+    id: assento.id,
+    fila: assento.fila,
+    numero: assento.numero,
+    identificacao: `${assento.fila}${assento.numero}`,
+    tipo: assento.tipo,
+    preferencial: assento.preferencial,
+    version: assento.version,
+    createdAt: assento.createdAt.toISOString(),
+    updatedAt: assento.updatedAt.toISOString(),
+    ultimoUsuarioId: assento.ultimoUsuarioId,
+  };
+}
+
+export function toAssentoPage(
+  resultado: ListarAssentosResultado,
+): PageResult<AssentoDto> {
+  return {
+    items: resultado.items.map(toAssentoDto),
+    total: resultado.total,
+    page: resultado.page,
+    limit: resultado.limit,
+  };
+}

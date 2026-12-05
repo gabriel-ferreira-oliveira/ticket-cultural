@@ -6,6 +6,8 @@ import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
+import { Assento } from '../assentos/entities/assento.entity';
+import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 
 export const dataSourceOptions: DataSourceOptions = {
   type: 'sqlite',
@@ -17,6 +19,8 @@ export const dataSourceOptions: DataSourceOptions = {
     FuncionalidadeAcao,
     Categoria,
     Filme,
+    Assento,
+    LogAuditoria,
   ],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
   synchronize: false,
