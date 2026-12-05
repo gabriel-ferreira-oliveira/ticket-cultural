@@ -32,11 +32,22 @@ export interface AlteracaoBloqueio {
   version: number;
 }
 
+export interface FiltroBloqueioListagem {
+  eventoId?: string;
+  assentoId?: string;
+  ativo?: boolean;
+}
+
 export interface BloqueioAssentoRepositorioPort {
   criarEmLote(dados: NovoBloqueio[]): Promise<BloqueioRegistro[]>;
   buscarPorId(id: string): Promise<BloqueioRegistro | null>;
   listarAtivosPorAssentoIds(assentoIds: string[]): Promise<BloqueioRegistro[]>;
   listarVigentes(eventoId: string): Promise<BloqueioRegistro[]>;
+  listar(
+    filtro: FiltroBloqueioListagem,
+    page: number,
+    limit: number,
+  ): Promise<{ items: BloqueioRegistro[]; total: number }>;
   atualizar(
     id: string,
     dados: AlteracaoBloqueio,

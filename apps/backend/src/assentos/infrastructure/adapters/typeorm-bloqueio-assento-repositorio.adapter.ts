@@ -6,6 +6,7 @@ import {
   AlteracaoBloqueio,
   BloqueioAssentoRepositorioPort,
   BloqueioRegistro,
+  FiltroBloqueioListagem,
   NovoBloqueio,
 } from '../../application/ports/bloqueio-assento-repositorio.port';
 import { BloqueioAssento } from '../../entities/bloqueio-assento.entity';
@@ -45,6 +46,43 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
     });
 
     return entities.map((item) => this.paraRegistro(item));
+  }
+
+  async listar(
+    filtro: FiltroBloqueioListagem,
+    page: number,
+    limit: number,
+  ): Promise<{ items: BloqueioRegistro[]; total: number }> {
+    const qb = this.repositorioAtual().createQueryBuilder('bloqueio');
+
+    if (filtro.ativo === false) {
+      qb.where('bloqueio.desbloqueadoEm IS NOT NULL');
+    } else {
+      qb.where('bloqueio.desbloqueadoEm IS NULL');
+    }
+
+    if (filtro.assentoId) {
+      qb.andWhere('bloqueio.assentoId = :assentoId', {
+        assentoId: filtro.assentoId,
+      });
+    }
+
+    if (filtro.eventoId) {
+      qb.andWhere(
+        '(bloqueio.eventoId IS NULL OR bloqueio.eventoId = :eventoId)',
+        { eventoId: filtro.eventoId },
+      );
+    }
+
+    qb.orderBy('bloqueio.bloqueadoEm', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [items, total] = await qb.getManyAndCount();
+    return {
+      items: items.map((item) => this.paraRegistro(item)),
+      total,
+    };
   }
 
   async listarVigentes(eventoId: string): Promise<BloqueioRegistro[]> {

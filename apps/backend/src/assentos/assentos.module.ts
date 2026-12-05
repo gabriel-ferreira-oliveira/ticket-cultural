@@ -37,6 +37,7 @@ import { DetalharAssento } from './application/use-cases/detalhar-assento.use-ca
 import { DetalharBloqueio } from './application/use-cases/detalhar-bloqueio.use-case';
 import { EditarBloqueio } from './application/use-cases/editar-bloqueio.use-case';
 import { ListarAssentos } from './application/use-cases/listar-assentos.use-case';
+import { ListarBloqueios } from './application/use-cases/listar-bloqueios.use-case';
 import { PrevisualizarSequencia } from './application/use-cases/previsualizar-sequencia.use-case';
 import { Assento } from './entities/assento.entity';
 import { BloqueioAssento } from './entities/bloqueio-assento.entity';
@@ -45,6 +46,7 @@ import { FakeIngressoConsultaAdapter } from './infrastructure/adapters/fake-ingr
 import { SystemRelogioAdapter } from './infrastructure/adapters/system-relogio.adapter';
 import { TypeOrmAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-assento-repositorio.adapter';
 import { TypeOrmBloqueioAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-bloqueio-assento-repositorio.adapter';
+import { LayoutTeatroService } from './infrastructure/layout/layout-teatro.service';
 import { AssentosController } from './infrastructure/http/controllers/assentos.controller';
 import { BloqueiosController } from './infrastructure/http/controllers/bloqueios.controller';
 import { MapaController } from './infrastructure/http/controllers/mapa.controller';
@@ -59,6 +61,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
   controllers: [AssentosController, BloqueiosController, MapaController],
   providers: [
     SeedAssentosService,
+    LayoutTeatroService,
     {
       provide: ASSENTO_REPOSITORIO_PORT,
       useClass: TypeOrmAssentoRepositorioAdapter,
@@ -127,9 +130,11 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
     },
     {
       provide: DetalharAssento,
-      useFactory: (assentos: AssentoRepositorioPort) =>
-        new DetalharAssento(assentos),
-      inject: [ASSENTO_REPOSITORIO_PORT],
+      useFactory: (
+        assentos: AssentoRepositorioPort,
+        ingressos: IngressoConsultaPort,
+      ) => new DetalharAssento(assentos, ingressos),
+      inject: [ASSENTO_REPOSITORIO_PORT, INGRESSO_CONSULTA_PORT],
     },
     {
       provide: AlterarAssento,
@@ -199,6 +204,12 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
       ],
     },
     {
+      provide: ListarBloqueios,
+      useFactory: (bloqueios: BloqueioAssentoRepositorioPort) =>
+        new ListarBloqueios(bloqueios),
+      inject: [BLOQUEIO_REPOSITORIO_PORT],
+    },
+    {
       provide: DesbloquearAssentos,
       useFactory: (
         bloqueios: BloqueioAssentoRepositorioPort,
@@ -240,6 +251,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
     DetalharBloqueio,
     EditarBloqueio,
     DesbloquearAssentos,
+    ListarBloqueios,
     ConsultarMapa,
   ],
 })

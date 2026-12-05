@@ -21,6 +21,8 @@ interface AssentoResponse {
   identificacao: string;
   tipo: string;
   preferencial: boolean;
+  temIngresso?: boolean;
+  temIngressoFuturo?: boolean;
   version: number;
 }
 
@@ -112,6 +114,23 @@ describe('Assentos HTTP Integration', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
     expect((detalhe.body as AssentoResponse).id).toBe(assentoA1.id);
+    expect((detalhe.body as AssentoResponse).temIngresso).toBe(false);
+    expect((detalhe.body as AssentoResponse).temIngressoFuturo).toBe(false);
+
+    const layout = await request(server)
+      .get('/assentos/layout')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    const assentosLayout = layout.body as {
+      fila: string;
+      exibirNoMapa: boolean;
+    }[];
+    expect(assentosLayout).toHaveLength(390);
+    expect(
+      assentosLayout
+        .filter((assento) => assento.fila === 'IMP')
+        .every((assento) => !assento.exibirNoMapa),
+    ).toBe(true);
 
     await request(server).get('/assentos').expect(401);
   });
@@ -181,6 +200,18 @@ describe('Assentos HTTP Integration', () => {
       })
       .expect(409);
 
+    const ativos = await request(server)
+      .get('/bloqueios?ativo=true')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect((ativos.body as PageResponse<BloqueioResponse>).total).toBe(1);
+
+    const inativos = await request(server)
+      .get('/bloqueios?ativo=false')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect((inativos.body as PageResponse<BloqueioResponse>).total).toBe(0);
+
     const desbloqueado = await request(server)
       .post('/bloqueios/desbloqueio')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -190,6 +221,12 @@ describe('Assentos HTTP Integration', () => {
     expect(
       (desbloqueado.body as BloqueioResponse[])[0].desbloqueadoEm,
     ).not.toBeNull();
+
+    const ativosDepois = await request(server)
+      .get('/bloqueios?ativo=true')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect((ativosDepois.body as PageResponse<BloqueioResponse>).total).toBe(0);
   });
 
   it('5. mapa responde 404 enquanto não há evento', async () => {

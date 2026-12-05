@@ -1,4 +1,5 @@
-import { AssentoDto, PageResult } from '@repo/utils';
+import { AssentoDetalheDto, AssentoDto, PageResult } from '@repo/utils';
+import { AssentoDetalhado } from '../../../application/use-cases/detalhar-assento.use-case';
 import {
   AssentoComSituacao,
   ListarAssentosResultado,
@@ -17,6 +18,16 @@ export function toAssentoDto(assento: AssentoComSituacao): AssentoDto {
     createdAt: assento.createdAt.toISOString(),
     updatedAt: assento.updatedAt.toISOString(),
     ultimoUsuarioId: assento.ultimoUsuarioId,
+  };
+}
+
+export function toAssentoDetalheDto(
+  detalhe: AssentoDetalhado,
+): AssentoDetalheDto {
+  return {
+    ...toAssentoDto(detalhe.assento),
+    temIngresso: detalhe.temIngresso,
+    temIngressoFuturo: detalhe.temIngressoFuturo,
   };
 }
 

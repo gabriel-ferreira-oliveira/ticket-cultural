@@ -18,7 +18,9 @@ import {
 } from '@nestjs/swagger';
 import {
   ASSENTO_ROLES,
+  AssentoDetalheDto,
   AssentoDto,
+  LayoutAssentoDto,
   PageResult,
   PreviaSequenciaResposta,
 } from '@repo/utils';
@@ -31,6 +33,7 @@ import { CadastrarAssentosEmSequencia } from '../../../application/use-cases/cad
 import { DetalharAssento } from '../../../application/use-cases/detalhar-assento.use-case';
 import { ListarAssentos } from '../../../application/use-cases/listar-assentos.use-case';
 import { PrevisualizarSequencia } from '../../../application/use-cases/previsualizar-sequencia.use-case';
+import { LayoutTeatroService } from '../../layout/layout-teatro.service';
 import {
   CreateAssentoBodyDto,
   PreviewSequenceBodyDto,
@@ -38,7 +41,11 @@ import {
 import { FilterAssentosQueryDto } from '../../../dto/filter-assentos.dto';
 import { UpdateAssentoBodyDto } from '../../../dto/update-assento.dto';
 import { mapearErroAssento } from '../mappers/assento-error.mapper';
-import { toAssentoDto, toAssentoPage } from '../mappers/assento.mapper';
+import {
+  toAssentoDetalheDto,
+  toAssentoDto,
+  toAssentoPage,
+} from '../mappers/assento.mapper';
 
 @ApiBearerAuth('JWT-auth')
 @ApiTags('assentos')
@@ -51,6 +58,7 @@ export class AssentosController {
     private readonly listarAssentos: ListarAssentos,
     private readonly detalharAssento: DetalharAssento,
     private readonly alterarAssento: AlterarAssento,
+    private readonly layoutTeatro: LayoutTeatroService,
   ) {}
 
   @Post()
@@ -102,13 +110,22 @@ export class AssentosController {
     );
   }
 
+  @Get('layout')
+  @Operation(ASSENTO_ROLES.read)
+  @ApiOperation({ summary: 'Consultar o layout fixo do teatro' })
+  layout(): LayoutAssentoDto[] {
+    return this.layoutTeatro.listarAssentos();
+  }
+
   @Get(':id')
   @Operation(ASSENTO_ROLES.read)
   @ApiOperation({ summary: 'Detalhar assento' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  async detalhar(@Param('id', ParseUUIDPipe) id: string): Promise<AssentoDto> {
+  async detalhar(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AssentoDetalheDto> {
     return this.executar(async () =>
-      toAssentoDto(await this.detalharAssento.executar(id)),
+      toAssentoDetalheDto(await this.detalharAssento.executar(id)),
     );
   }
 

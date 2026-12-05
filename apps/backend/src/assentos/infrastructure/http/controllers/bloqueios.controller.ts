@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -15,7 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { ASSENTO_ROLES, BloqueioDto } from '@repo/utils';
+import { ASSENTO_ROLES, BloqueioDto, PageResult } from '@repo/utils';
 import { CurrentUser } from '../../../../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../../../common/crud/crud.types';
 import { BusinessException } from '../../../../common/exceptions/business.exception';
@@ -24,11 +25,13 @@ import { BloquearAssentos } from '../../../application/use-cases/bloquear-assent
 import { DesbloquearAssentos } from '../../../application/use-cases/desbloquear-assentos.use-case';
 import { DetalharBloqueio } from '../../../application/use-cases/detalhar-bloqueio.use-case';
 import { EditarBloqueio } from '../../../application/use-cases/editar-bloqueio.use-case';
+import { ListarBloqueios } from '../../../application/use-cases/listar-bloqueios.use-case';
 import {
   CreateBlockBodyDto,
   UnblockSeatsBodyDto,
   UpdateBlockBodyDto,
 } from '../../../dto/bloqueio.dto';
+import { FilterBloqueiosQueryDto } from '../../../dto/filter-bloqueios.dto';
 import { mapearErroAssento } from '../mappers/assento-error.mapper';
 import { toBloqueioDto } from '../mappers/bloqueio.mapper';
 
@@ -41,6 +44,7 @@ export class BloqueiosController {
     private readonly detalharBloqueio: DetalharBloqueio,
     private readonly editarBloqueio: EditarBloqueio,
     private readonly desbloquearAssentos: DesbloquearAssentos,
+    private readonly listarBloqueios: ListarBloqueios,
   ) {}
 
   @Post()
@@ -56,6 +60,23 @@ export class BloqueiosController {
         toBloqueioDto,
       ),
     );
+  }
+
+  @Get()
+  @Operation(ASSENTO_ROLES.blockRead)
+  @ApiOperation({ summary: 'Listar bloqueios' })
+  async listar(
+    @Query() filtro: FilterBloqueiosQueryDto,
+  ): Promise<PageResult<BloqueioDto>> {
+    return this.executar(async () => {
+      const resultado = await this.listarBloqueios.executar(filtro);
+      return {
+        items: resultado.items.map(toBloqueioDto),
+        total: resultado.total,
+        page: resultado.page,
+        limit: resultado.limit,
+      };
+    });
   }
 
   @Get(':id')

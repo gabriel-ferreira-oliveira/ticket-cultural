@@ -41,11 +41,13 @@ export class ConsultarMapa {
 
     const assentos: MapaAssentoDto[] = fixos.map((assento) => {
       let situacao: SituacaoNoEvento = 'DISPONIVEL';
+      let bloqueioId: string | null = null;
       if (ocupados.has(assento.id)) {
         situacao = 'OCUPADO';
       } else {
         const bloqueio = bloqueioPorAssento.get(assento.id);
         if (bloqueio) {
+          bloqueioId = bloqueio.id;
           situacao =
             bloqueio.motivo === 'MANUTENCAO'
               ? 'BLOQUEADO_MANUTENCAO'
@@ -61,6 +63,7 @@ export class ConsultarMapa {
         tipo: assento.tipo,
         preferencial: assento.preferencial,
         situacao,
+        bloqueioId,
       };
     });
 

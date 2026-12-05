@@ -6,6 +6,7 @@ import {
   AlteracaoBloqueio,
   BloqueioAssentoRepositorioPort,
   BloqueioRegistro,
+  FiltroBloqueioListagem,
   NovoBloqueio,
 } from '../ports/bloqueio-assento-repositorio.port';
 import {
@@ -30,6 +31,7 @@ import { ConsultarMapa } from './consultar-mapa.use-case';
 import { DesbloquearAssentos } from './desbloquear-assentos.use-case';
 import { EditarBloqueio } from './editar-bloqueio.use-case';
 import { ListarAssentos } from './listar-assentos.use-case';
+import { ListarBloqueios } from './listar-bloqueios.use-case';
 
 class FakeTransacao implements TransacaoPort {
   executar<T>(fn: () => Promise<T>): Promise<T> {
@@ -134,6 +136,37 @@ class FakeBloqueioRepositorio implements BloqueioAssentoRepositorioPort {
           (item.eventoId === null || item.eventoId === eventoId),
       ),
     );
+  }
+
+  listar(
+    filtro: FiltroBloqueioListagem,
+    page: number,
+    limit: number,
+  ): Promise<{ items: BloqueioRegistro[]; total: number }> {
+    const filtrados = this.itens.filter((item) => {
+      if (filtro.ativo === false) {
+        return item.desbloqueadoEm !== null;
+      }
+      if (item.desbloqueadoEm !== null) {
+        return false;
+      }
+      if (filtro.assentoId && item.assentoId !== filtro.assentoId) {
+        return false;
+      }
+      if (
+        filtro.eventoId &&
+        item.eventoId !== null &&
+        item.eventoId !== filtro.eventoId
+      ) {
+        return false;
+      }
+      return true;
+    });
+    const inicio = (page - 1) * limit;
+    return Promise.resolve({
+      items: filtrados.slice(inicio, inicio + limit),
+      total: filtrados.length,
+    });
   }
 
   atualizar(
@@ -246,6 +279,7 @@ describe('Bloqueio e mapa de assentos', () => {
   let desbloquear: DesbloquearAssentos;
   let consultarMapa: ConsultarMapa;
   let listarAssentos: ListarAssentos;
+  let listarBloqueios: ListarBloqueios;
   let assentoA1: AssentoRegistro;
   let assentoA2: AssentoRegistro;
 
@@ -311,6 +345,7 @@ describe('Bloqueio e mapa de assentos', () => {
       eventos,
       ingressos,
     );
+    listarBloqueios = new ListarBloqueios(bloqueios);
   });
 
   it('bloqueia vários assentos para um evento futuro e audita', async () => {
@@ -494,5 +529,28 @@ describe('Bloqueio e mapa de assentos', () => {
     });
     expect(ocupados.items.map((item) => item.id)).toEqual([assentoA1.id]);
     expect(ocupados.total).toBe(1);
+  });
+
+  it('lista bloqueios ativos com filtro por assento', async () => {
+    await bloquear.executar(
+      {
+        assentoIds: [assentoA1.id, assentoA2.id],
+        motivo: 'MANUTENCAO',
+        abrangencia: 'EVENTO',
+        eventoId: 'evento-1',
+      },
+      'usuario-1',
+    );
+
+    const todos = await listarBloqueios.executar({ page: 1, limit: 10 });
+    expect(todos.total).toBe(2);
+
+    const filtrados = await listarBloqueios.executar({
+      assentoId: assentoA2.id,
+      page: 1,
+      limit: 10,
+    });
+    expect(filtrados.items).toHaveLength(1);
+    expect(filtrados.items[0].assentoId).toBe(assentoA2.id);
   });
 });

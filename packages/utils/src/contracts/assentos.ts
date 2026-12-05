@@ -79,6 +79,19 @@ export interface AssentoDto {
   ultimoUsuarioId: string | null;
 }
 
+export interface AssentoDetalheDto extends AssentoDto {
+  temIngresso: boolean;
+  temIngressoFuturo: boolean;
+}
+
+export interface FiltroBloqueiosDto {
+  eventoId?: string;
+  assentoId?: string;
+  ativo?: boolean;
+  page?: number;
+  limit?: number;
+}
+
 export interface AssentoPrevistoDto {
   identificacao: string;
   fila: string;
@@ -135,6 +148,7 @@ export interface MapaAssentoDto {
   tipo: TipoAssento;
   preferencial: boolean;
   situacao: SituacaoNoEvento;
+  bloqueioId?: string | null;
 }
 
 export interface MapaDoEventoDto {

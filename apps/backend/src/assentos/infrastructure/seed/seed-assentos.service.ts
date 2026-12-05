@@ -4,15 +4,9 @@ import {
   Logger,
   OnApplicationBootstrap,
 } from '@nestjs/common';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import type { LayoutAssentoDto } from '@repo/utils';
 import { ASSENTO_REPOSITORIO_PORT } from '../../application/ports/assento-repositorio.port';
 import type { AssentoRepositorioPort } from '../../application/ports/assento-repositorio.port';
-
-interface LayoutArquivo {
-  assentos: LayoutAssentoDto[];
-}
+import { LayoutTeatroService } from '../layout/layout-teatro.service';
 
 @Injectable()
 export class SeedAssentosService implements OnApplicationBootstrap {
@@ -21,6 +15,7 @@ export class SeedAssentosService implements OnApplicationBootstrap {
   constructor(
     @Inject(ASSENTO_REPOSITORIO_PORT)
     private readonly assentos: AssentoRepositorioPort,
+    private readonly layoutTeatro: LayoutTeatroService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -28,7 +23,7 @@ export class SeedAssentosService implements OnApplicationBootstrap {
   }
 
   async executar(): Promise<void> {
-    const layout = this.carregarLayout();
+    const layout = this.layoutTeatro.carregar();
     const existentes = await this.assentos.listar({}, 1, 1000);
     const chaves = new Set(
       existentes.items.map((assento) => `${assento.fila}:${assento.numero}`),
@@ -56,10 +51,5 @@ export class SeedAssentosService implements OnApplicationBootstrap {
     this.logger.log(
       `Carga de assentos concluída: ${faltantes.length} assentos criados.`,
     );
-  }
-
-  private carregarLayout(): LayoutArquivo {
-    const caminho = join(__dirname, '..', 'data', 'layout-teatro-v1.json');
-    return JSON.parse(readFileSync(caminho, 'utf8')) as LayoutArquivo;
   }
 }

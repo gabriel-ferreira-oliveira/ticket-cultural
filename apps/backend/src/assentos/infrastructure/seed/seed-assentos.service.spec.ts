@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import { Assento } from '../../entities/assento.entity';
 import { TypeOrmAssentoRepositorioAdapter } from '../adapters/typeorm-assento-repositorio.adapter';
+import { LayoutTeatroService } from '../layout/layout-teatro.service';
 import { SeedAssentosService } from './seed-assentos.service';
 
 describe('SeedAssentosService', () => {
@@ -21,7 +22,7 @@ describe('SeedAssentosService', () => {
       dataSource.getRepository(Assento),
       new TransacaoContext(),
     );
-    service = new SeedAssentosService(repositorio);
+    service = new SeedAssentosService(repositorio, new LayoutTeatroService());
   });
 
   afterEach(async () => {
