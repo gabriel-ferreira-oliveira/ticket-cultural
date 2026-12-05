@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { HeaderComponent } from './core/components/header.component';
 import { AppSidebarComponent } from './core/components/sidebar/app-sidebar.component';
 import { AuthService } from './core/auth/auth.service';
@@ -27,6 +29,16 @@ export class App {
   readonly authService = inject(AuthService);
   readonly sidebarCollapsed = signal<boolean>(this.readCollapsedState());
   readonly mobileSidebarOpen = signal<boolean>(false);
+
+  private readonly router = inject(Router);
+  readonly rotaLarga = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.startsWith('/assentos')),
+      startWith(this.router.url.startsWith('/assentos')),
+    ),
+    { initialValue: this.router.url.startsWith('/assentos') },
+  );
 
   toggleSidebar(): void {
     if (typeof window !== 'undefined' && window.innerWidth < DESKTOP_BREAKPOINT_PX) {

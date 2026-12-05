@@ -8,11 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  ASSENTO_ROLES,
-  SITUACOES_NO_EVENTO,
-  TIPOS_ASSENTO,
-} from '@repo/utils';
+import { ASSENTO_ROLES, SITUACOES_NO_EVENTO, TIPOS_ASSENTO } from '@repo/utils';
 import type {
   AssentoDto,
   BloqueioDto,
@@ -34,10 +30,7 @@ import { AssentoFormModalComponent } from './assento-form-modal.component';
 import { AssentoMapaComponent } from './assento-mapa.component';
 import type { AssentoMapaView } from './assento-mapa.component';
 import { AssentosResumoComponent } from './assentos-resumo.component';
-import type {
-  AssentoFormModalData,
-  AssentoFormModalResult,
-} from './assento-form-modal.component';
+import type { AssentoFormModalData, AssentoFormModalResult } from './assento-form-modal.component';
 import { SequenciaFormModalComponent } from './sequencia-form-modal.component';
 import { BloqueioFormModalComponent } from './bloqueio-form-modal.component';
 import type { BloqueioFormModalData } from './bloqueio-form-modal.component';
@@ -49,12 +42,7 @@ type Visualizacao = 'lista' | 'mapa';
 @Component({
   selector: 'app-assentos-page',
   standalone: true,
-  imports: [
-    ButtonComponent,
-    BadgeComponent,
-    AssentoMapaComponent,
-    AssentosResumoComponent,
-  ],
+  imports: [ButtonComponent, BadgeComponent, AssentoMapaComponent, AssentosResumoComponent],
   templateUrl: './assentos-page.component.html',
   styleUrl: './assentos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,7 +71,7 @@ export class AssentosPageComponent implements OnInit {
   readonly filtroTipo = signal<TipoAssento | ''>('');
   readonly filtroSituacao = signal<SituacaoNoEvento | ''>('');
   readonly pagina = signal(1);
-  readonly porPagina = signal(20);
+  readonly porPagina = signal(10);
 
   readonly bloqueios = signal<BloqueioDto[]>([]);
   readonly carregandoBloqueios = signal(false);
@@ -93,26 +81,15 @@ export class AssentosPageComponent implements OnInit {
   readonly carregandoMapa = signal(false);
   readonly erroMapa = signal<string | null>(null);
   readonly selecionados = signal<Set<string>>(new Set());
+  readonly zoom = signal(1);
   private readonly ultimoSelecionado = signal<string | null>(null);
 
-  readonly podeCriar = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.create),
-  );
-  readonly podeEditar = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.update),
-  );
-  readonly podeBloquear = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.blockCreate),
-  );
-  readonly podeLerBloqueios = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.blockRead),
-  );
-  readonly podeEditarBloqueio = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.blockUpdate),
-  );
-  readonly podeDesbloquear = computed(() =>
-    this.authService.hasRole(ASSENTO_ROLES.blockUnlock),
-  );
+  readonly podeCriar = computed(() => this.authService.hasRole(ASSENTO_ROLES.create));
+  readonly podeEditar = computed(() => this.authService.hasRole(ASSENTO_ROLES.update));
+  readonly podeBloquear = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockCreate));
+  readonly podeLerBloqueios = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockRead));
+  readonly podeEditarBloqueio = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockUpdate));
+  readonly podeDesbloquear = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockUnlock));
 
   readonly total = computed(() => this.catalogo().length);
   readonly totalSimples = computed(
@@ -122,8 +99,7 @@ export class AssentosPageComponent implements OnInit {
     () => this.catalogo().filter((assento) => assento.tipo === 'DUPLO').length,
   );
   readonly totalCadeirantes = computed(
-    () =>
-      this.catalogo().filter((assento) => assento.tipo === 'CADEIRANTE').length,
+    () => this.catalogo().filter((assento) => assento.tipo === 'CADEIRANTE').length,
   );
   readonly totalPreferenciais = computed(
     () => this.catalogo().filter((assento) => assento.preferencial).length,
@@ -137,26 +113,18 @@ export class AssentosPageComponent implements OnInit {
     }
     return this.catalogo().filter(
       (assento) =>
-        assento.situacao === 'BLOQUEADO_MANUTENCAO' ||
-        assento.situacao === 'BLOQUEADO_RESERVA',
+        assento.situacao === 'BLOQUEADO_MANUTENCAO' || assento.situacao === 'BLOQUEADO_RESERVA',
     ).length;
   });
   readonly totalLivres = computed(() => {
     if (!this.eventoId()) {
       return Math.max(0, this.total() - this.bloqueios().length);
     }
-    return this.catalogo().filter(
-      (assento) => assento.situacao === 'DISPONIVEL',
-    ).length;
+    return this.catalogo().filter((assento) => assento.situacao === 'DISPONIVEL').length;
   });
   readonly totalSelecionados = computed(() => this.selecionados().size);
-  readonly percentualMapa = computed(() => {
-    const total = this.total();
-    if (total === 0) {
-      return 0;
-    }
-    return Math.round((this.totalLivres() / total) * 100);
-  });
+  readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
+  readonly mensagemErro = computed(() => this.erro() ?? this.erroBloqueios());
 
   readonly eventoAtual = computed(
     () => this.eventos().find((evento) => evento.id === this.eventoId()) ?? null,
@@ -190,9 +158,7 @@ export class AssentosPageComponent implements OnInit {
     return this.assentosFiltrados().slice(inicio, inicio + this.porPagina());
   });
   readonly intervaloInicio = computed(() =>
-    this.totalFiltrado() === 0
-      ? 0
-      : (this.pagina() - 1) * this.porPagina() + 1,
+    this.totalFiltrado() === 0 ? 0 : (this.pagina() - 1) * this.porPagina() + 1,
   );
   readonly intervaloFim = computed(() =>
     Math.min(this.pagina() * this.porPagina(), this.totalFiltrado()),
@@ -200,20 +166,12 @@ export class AssentosPageComponent implements OnInit {
 
   readonly mapaPorChave = computed(() => {
     const mapa = this.mapa() ?? [];
-    return new Map(
-      mapa.map((assento) => [
-        `${assento.fila}:${assento.numero}`,
-        assento,
-      ]),
-    );
+    return new Map(mapa.map((assento) => [`${assento.fila}:${assento.numero}`, assento]));
   });
 
   readonly catalogoPorChave = computed(() => {
     return new Map(
-      this.catalogo().map((assento) => [
-        `${assento.fila}:${assento.numero}`,
-        assento,
-      ]),
+      this.catalogo().map((assento) => [`${assento.fila}:${assento.numero}`, assento]),
     );
   });
 
@@ -226,9 +184,7 @@ export class AssentosPageComponent implements OnInit {
       .map((assento) => {
         const chave = `${assento.fila}:${assento.numero}`;
         const assentoCatalogo = catalogo.get(chave);
-        const bloqueio = assentoCatalogo
-          ? bloqueios.get(assentoCatalogo.id)
-          : undefined;
+        const bloqueio = assentoCatalogo ? bloqueios.get(assentoCatalogo.id) : undefined;
         const situacaoMapa = mapa.get(chave)?.situacao;
         const situacao: SituacaoNoEvento =
           situacaoMapa ??
@@ -251,10 +207,12 @@ export class AssentosPageComponent implements OnInit {
     return this.catalogo().filter((assento) => ids.has(assento.id));
   });
 
+  readonly identificacoesSelecionadas = computed(() =>
+    this.selecionadosDetalhes().map((assento) => assento.identificacao),
+  );
+
   readonly bloqueioPorAssento = computed(() => {
-    return new Map(
-      this.bloqueios().map((bloqueio) => [bloqueio.assentoId, bloqueio]),
-    );
+    return new Map(this.bloqueios().map((bloqueio) => [bloqueio.assentoId, bloqueio]));
   });
 
   ngOnInit(): void {
@@ -274,9 +232,7 @@ export class AssentosPageComponent implements OnInit {
 
   async carregarLayout(): Promise<void> {
     try {
-      this.layout.set(
-        await firstValueFrom(this.assentosService.consultarLayout()),
-      );
+      this.layout.set(await firstValueFrom(this.assentosService.consultarLayout()));
     } catch (error) {
       this.erro.set(this.errorHandler.classifyError(error).message);
     }
@@ -302,10 +258,7 @@ export class AssentosPageComponent implements OnInit {
           ),
         ),
       );
-      this.catalogo.set([
-        ...primeira.items,
-        ...restantes.flatMap((pagina) => pagina.items),
-      ]);
+      this.catalogo.set([...primeira.items, ...restantes.flatMap((pagina) => pagina.items)]);
       this.pagina.set(1);
     } catch (error) {
       this.erro.set(this.errorHandler.classifyError(error).message);
@@ -341,10 +294,7 @@ export class AssentosPageComponent implements OnInit {
           ),
         ),
       );
-      this.bloqueios.set([
-        ...primeira.items,
-        ...restantes.flatMap((pagina) => pagina.items),
-      ]);
+      this.bloqueios.set([...primeira.items, ...restantes.flatMap((pagina) => pagina.items)]);
     } catch (error) {
       this.erroBloqueios.set(this.errorHandler.classifyError(error).message);
     } finally {
@@ -361,9 +311,7 @@ export class AssentosPageComponent implements OnInit {
     this.carregandoMapa.set(true);
     this.erroMapa.set(null);
     try {
-      const mapa = await firstValueFrom(
-        this.assentosService.consultarMapa(eventoId),
-      );
+      const mapa = await firstValueFrom(this.assentosService.consultarMapa(eventoId));
       this.mapa.set(mapa.assentos);
     } catch (error) {
       this.mapa.set(null);
@@ -389,22 +337,30 @@ export class AssentosPageComponent implements OnInit {
     }
   }
 
+  diminuirZoom(): void {
+    this.zoom.update((valor) => Math.max(0.6, Math.round((valor - 0.1) * 10) / 10));
+  }
+
+  aumentarZoom(): void {
+    this.zoom.update((valor) => Math.min(1.4, Math.round((valor + 0.1) * 10) / 10));
+  }
+
+  ajustarZoom(): void {
+    this.zoom.set(1);
+  }
+
   onFiltroIdentificacaoInput(event: Event): void {
     this.filtroIdentificacao.set((event.target as HTMLInputElement).value);
     this.pagina.set(1);
   }
 
   onFiltroTipoChange(event: Event): void {
-    this.filtroTipo.set(
-      (event.target as HTMLSelectElement).value as TipoAssento | '',
-    );
+    this.filtroTipo.set((event.target as HTMLSelectElement).value as TipoAssento | '');
     this.pagina.set(1);
   }
 
   onFiltroSituacaoChange(event: Event): void {
-    this.filtroSituacao.set(
-      (event.target as HTMLSelectElement).value as SituacaoNoEvento | '',
-    );
+    this.filtroSituacao.set((event.target as HTMLSelectElement).value as SituacaoNoEvento | '');
     this.pagina.set(1);
   }
 
@@ -435,10 +391,11 @@ export class AssentosPageComponent implements OnInit {
   abrirNovoAssento(tipoInicial?: TipoAssento): void {
     const data: AssentoFormModalData = { mode: 'create', tipoInicial };
     this.dialogService
-      .open<AssentoFormModalResult, AssentoFormModalData>(
-        AssentoFormModalComponent,
-        { data, width: '560px' },
-      )
+      .open<AssentoFormModalResult, AssentoFormModalData>(AssentoFormModalComponent, {
+        data,
+        width: '560px',
+        panelClass: 'assentos-dialog',
+      })
       .closed.subscribe((resultado) => {
         if (!resultado?.saved) {
           return;
@@ -454,6 +411,7 @@ export class AssentosPageComponent implements OnInit {
     this.dialogService
       .open<boolean, undefined>(SequenciaFormModalComponent, {
         width: '680px',
+        panelClass: 'assentos-dialog',
       })
       .closed.subscribe((salvou) => {
         if (salvou) {
@@ -470,10 +428,11 @@ export class AssentosPageComponent implements OnInit {
           assento: detalhe,
         };
         this.dialogService
-          .open<AssentoFormModalResult, AssentoFormModalData>(
-            AssentoFormModalComponent,
-            { data, width: '560px' },
-          )
+          .open<AssentoFormModalResult, AssentoFormModalData>(AssentoFormModalComponent, {
+            data,
+            width: '560px',
+            panelClass: 'assentos-dialog',
+          })
           .closed.subscribe((resultado) => {
             if (resultado?.saved) {
               void this.recarregarDados();
@@ -501,13 +460,13 @@ export class AssentosPageComponent implements OnInit {
       mode: 'create',
       assentos,
       eventos: this.eventos(),
-      eventoIdSelecionado:
-        eventoIdSelecionado ?? (this.eventoId() || undefined),
+      eventoIdSelecionado: eventoIdSelecionado ?? (this.eventoId() || undefined),
     };
     this.dialogService
       .open<boolean, BloqueioFormModalData>(BloqueioFormModalComponent, {
         data,
         width: '620px',
+        panelClass: 'assentos-dialog',
       })
       .closed.subscribe((salvou) => {
         if (salvou) {
@@ -518,9 +477,7 @@ export class AssentosPageComponent implements OnInit {
   }
 
   abrirEdicaoBloqueio(bloqueio: BloqueioDto): void {
-    const assento = this.catalogo().find(
-      (item) => item.id === bloqueio.assentoId,
-    );
+    const assento = this.catalogo().find((item) => item.id === bloqueio.assentoId);
     const data: BloqueioFormModalData = {
       mode: 'edit',
       bloqueio,
@@ -531,6 +488,7 @@ export class AssentosPageComponent implements OnInit {
       .open<boolean, BloqueioFormModalData>(BloqueioFormModalComponent, {
         data,
         width: '620px',
+        panelClass: 'assentos-dialog',
       })
       .closed.subscribe((salvou) => {
         if (salvou) {
@@ -540,12 +498,8 @@ export class AssentosPageComponent implements OnInit {
   }
 
   abrirDesbloqueio(bloqueio: BloqueioDto): void {
-    const assento = this.catalogo().find(
-      (item) => item.id === bloqueio.assentoId,
-    );
-    const evento = this.eventos().find(
-      (item) => item.id === bloqueio.eventoId,
-    );
+    const assento = this.catalogo().find((item) => item.id === bloqueio.assentoId);
+    const evento = this.eventos().find((item) => item.id === bloqueio.eventoId);
     const data: DesbloqueioModalData = {
       bloqueio,
       identificacao: assento?.identificacao ?? bloqueio.assentoId,
@@ -555,6 +509,7 @@ export class AssentosPageComponent implements OnInit {
       .open<boolean, DesbloqueioModalData>(DesbloqueioModalComponent, {
         data,
         width: '520px',
+        panelClass: 'assentos-dialog',
       })
       .closed.subscribe((desbloqueou) => {
         if (desbloqueou) {
@@ -576,13 +531,46 @@ export class AssentosPageComponent implements OnInit {
     }
 
     if (assento.bloqueioId && this.podeEditarBloqueio()) {
-      const bloqueio = this.bloqueios().find(
-        (item) => item.id === assento.bloqueioId,
-      );
+      const bloqueio = this.bloqueios().find((item) => item.id === assento.bloqueioId);
       if (bloqueio) {
         this.abrirEdicaoBloqueio(bloqueio);
       }
     }
+  }
+
+  aoSelecionarFileira(fila: string): void {
+    if (!this.podeBloquear()) {
+      return;
+    }
+
+    const ids = this.assentosMapa()
+      .filter(
+        (assento) =>
+          assento.layout.fila === fila &&
+          assento.situacao === 'DISPONIVEL' &&
+          assento.assentoId !== null,
+      )
+      .map((assento) => assento.assentoId)
+      .filter((id): id is string => id !== null);
+
+    if (ids.length === 0) {
+      return;
+    }
+
+    const atuais = this.selecionados();
+    const todosSelecionados = ids.every((id) => atuais.has(id));
+    this.selecionados.update((selecao) => {
+      const proximos = new Set(selecao);
+      for (const id of ids) {
+        if (todosSelecionados) {
+          proximos.delete(id);
+        } else {
+          proximos.add(id);
+        }
+      }
+      return proximos;
+    });
+    this.ultimoSelecionado.set(todosSelecionados ? null : (ids.at(-1) ?? null));
   }
 
   toggleSelecao(assentoId: string): void {
@@ -701,9 +689,7 @@ export class AssentosPageComponent implements OnInit {
     if (!eventoId) {
       return 'Todos os eventos';
     }
-    return (
-      this.eventos().find((evento) => evento.id === eventoId)?.nome ?? eventoId
-    );
+    return this.eventos().find((evento) => evento.id === eventoId)?.nome ?? eventoId;
   }
 
   private async recarregarDados(): Promise<void> {

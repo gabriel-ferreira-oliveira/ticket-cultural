@@ -3,12 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import type {
-  AssentoDto,
-  BloqueioDto,
-  LayoutAssentoDto,
-  MapaDoEventoDto,
-} from '@repo/utils';
+import type { AssentoDto, BloqueioDto, LayoutAssentoDto, MapaDoEventoDto } from '@repo/utils';
 import { AuthService } from '../../core/auth/auth.service';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
@@ -262,31 +257,23 @@ describe('AssentosPageComponent', () => {
     component.onFiltroIdentificacaoInput({
       target: { value: 'imp' },
     } as unknown as Event);
-    expect(component.assentosFiltrados().map((item) => item.identificacao)).toEqual([
-      'IMP1',
-    ]);
+    expect(component.assentosFiltrados().map((item) => item.identificacao)).toEqual(['IMP1']);
 
     component.limparFiltros();
     component.onFiltroTipoChange({
       target: { value: 'DUPLO' },
     } as unknown as Event);
-    expect(component.assentosFiltrados().map((item) => item.identificacao)).toEqual([
-      'A2',
-    ]);
+    expect(component.assentosFiltrados().map((item) => item.identificacao)).toEqual(['A2']);
   });
 
   it('associa bloqueios aos assentos e seleciona assento disponível no mapa', async () => {
     await setup(todasAsRoles);
-    expect(component.bloqueioPorAssento().get('assento-a2')?.id).toBe(
-      'bloqueio-1',
-    );
+    expect(component.bloqueioPorAssento().get('assento-a2')?.id).toBe('bloqueio-1');
 
     component.eventoId.set('evento-1');
     await component.carregarMapa();
     expect(component.assentosMapa()).toHaveLength(2);
-    expect(component.assentosMapa().map((item) => item.layout.fila)).not.toContain(
-      'IMP',
-    );
+    expect(component.assentosMapa().map((item) => item.layout.fila)).not.toContain('IMP');
 
     const a1 = component
       .assentosMapa()
@@ -308,5 +295,41 @@ describe('AssentosPageComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).not.toContain('Novo assento');
     expect(host.textContent).not.toContain('Cadastrar sequência');
+  });
+
+  it('controla o zoom do mapa entre 60% e 140%', async () => {
+    await setup(todasAsRoles);
+    expect(component.zoomPercent()).toBe(100);
+
+    component.diminuirZoom();
+    expect(component.zoomPercent()).toBe(90);
+
+    for (let i = 0; i < 5; i += 1) {
+      component.diminuirZoom();
+    }
+    expect(component.zoom()).toBe(0.6);
+
+    component.ajustarZoom();
+    expect(component.zoom()).toBe(1);
+
+    for (let i = 0; i < 5; i += 1) {
+      component.aumentarZoom();
+    }
+    expect(component.zoom()).toBe(1.4);
+    component.aumentarZoom();
+    expect(component.zoom()).toBe(1.4);
+  });
+
+  it('seleciona os assentos disponíveis ao acionar a fileira', async () => {
+    await setup(todasAsRoles);
+    component.eventoId.set('evento-1');
+    await component.carregarMapa();
+
+    component.aoSelecionarFileira('A');
+    expect(component.selecionados().has('assento-a1')).toBe(true);
+    expect(component.selecionados().has('assento-a2')).toBe(false);
+
+    component.aoSelecionarFileira('A');
+    expect(component.selecionados().size).toBe(0);
   });
 });

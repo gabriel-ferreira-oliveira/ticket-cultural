@@ -1,11 +1,26 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-[#171717] shadow-xl">
-  <div class="flex shrink-0 items-start justify-between gap-4 border-b border-[#e6e9ef] px-8 py-5">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white text-[#171717]">
+  <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="text-xl font-semibold text-[#171717]">Desbloquear assento?</h2>
-      <p class="mt-1 text-sm text-[#525252]">Confirme o bloqueio que será encerrado</p>
+      <h2 class="text-[20px] font-semibold text-[#171717]">Desbloquear assento?</h2>
+      <p class="mt-1 text-xs text-[#4b5563]">Confirme o bloqueio que será encerrado</p>
     </div>
-    <button type="button" (click)="onClose()" class="cursor-pointer rounded-md p-1 text-[#737373] transition-colors hover:bg-[#f4f4f5] hover:text-[#171717]" aria-label="Fechar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      (click)="onClose()"
+      class="cursor-pointer rounded-md p-1 text-[#737373] transition-colors hover:bg-[#f4f4f5] hover:text-[#171717]"
+      aria-label="Fechar"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
@@ -14,7 +29,9 @@
 
   <div class="flex flex-col gap-4 overflow-y-auto px-8 py-5">
     @if (erro()) {
-      <div class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{{ erro() }}</div>
+      <div class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+        {{ erro() }}
+      </div>
     }
 
     <table class="w-full border-collapse text-sm">
@@ -27,23 +44,41 @@
       </thead>
       <tbody>
         <tr>
-          <td class="border-b border-[#e6e9ef] px-2.5 py-2 font-semibold text-[#171717]">{{ data.identificacao }}</td>
+          <td class="border-b border-[#e6e9ef] px-2.5 py-2 font-semibold text-[#171717]">
+            {{ data.identificacao }}
+          </td>
           <td class="border-b border-[#e6e9ef] px-2.5 py-2 text-[#525252]">{{ motivoLabel() }}</td>
-          <td class="border-b border-[#e6e9ef] px-2.5 py-2 text-[#525252]">{{ abrangenciaLabel() }}</td>
+          <td class="border-b border-[#e6e9ef] px-2.5 py-2 text-[#525252]">
+            {{ abrangenciaLabel() }}
+          </td>
         </tr>
       </tbody>
     </table>
 
     <p class="text-xs text-[#525252]">
-      O assento volta a ficar disponível na emissão, na abrangência do bloqueio. O histórico é mantido.
+      O assento volta a ficar disponível na emissão, na abrangência do bloqueio. O histórico é
+      mantido.
     </p>
   </div>
 
-  <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#e6e9ef] px-8 py-4">
-    <button ui-button type="button" variant="outline" (click)="onClose()" [disabled]="submitting()" class="border-[#cbd5e1] text-[#171717]">
+  <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 px-8 py-4">
+    <button
+      ui-button
+      type="button"
+      variant="outline"
+      (click)="onClose()"
+      [disabled]="submitting()"
+      class="border-[#cbd5e1] text-[#171717]"
+    >
       Manter bloqueado
     </button>
-    <button ui-button type="button" (click)="confirmar()" [disabled]="submitting()" class="bg-[#3b5bdb] hover:bg-[#2f4ac0]">
+    <button
+      ui-button
+      type="button"
+      (click)="confirmar()"
+      [disabled]="submitting()"
+      class="bg-[#3b5bdb] hover:bg-[#2f4ac0]"
+    >
       {{ submitting() ? 'Desbloqueando...' : 'Desbloquear' }}
     </button>
   </div>

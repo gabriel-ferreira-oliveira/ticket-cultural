@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import type { AssentoDto } from '@repo/utils';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
@@ -31,4 +26,6 @@ export class AssentosResumoComponent {
   readonly limpar = output<void>();
   readonly novo = output<void>();
   readonly sequencia = output<void>();
+
+  readonly temSelecao = computed(() => this.selecionados().length > 0);
 }

@@ -12,7 +12,7 @@ const layoutA1: LayoutAssentoDto = {
   setor: 'ESQUERDO',
   x: 80,
   y: 150,
-  rotacao: 0,
+  rotacao: 12,
   exibirNoMapa: true,
 };
 
@@ -53,7 +53,7 @@ describe('AssentoMapaComponent', () => {
     component.seatClick.subscribe(emit);
 
     const host = fixture.nativeElement as HTMLElement;
-    const grupos = host.querySelectorAll('g[role="button"]');
+    const grupos = host.querySelectorAll('g.assento');
     expect(grupos).toHaveLength(2);
 
     const clique = new MouseEvent('click', { bubbles: true, shiftKey: true });
@@ -69,8 +69,29 @@ describe('AssentoMapaComponent', () => {
     await setup(new Set(['assento-1']));
 
     expect(component.estaSelecionado(assentos[0])).toBe(true);
-    expect(component.preenchimento(assentos[0])).toBe('#3b5bdb');
-    expect(component.preenchimento(assentos[1])).toBe('#fef3c7');
-    expect(component.borda(assentos[1])).toBe('#d97706');
+    expect(component.preenchimento(assentos[0])).toBe('#dce3ff');
+    expect(component.preenchimento(assentos[1])).toBe('url(#padrao-manutencao)');
+    expect(component.borda(assentos[1])).toBe('#c9592a');
+  });
+
+  it('emite a fileira ao acionar o rótulo lateral', async () => {
+    await setup(new Set());
+    const emit = vi.fn();
+    component.rowSelect.subscribe(emit);
+
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector('g.mapa-fileira')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(emit).toHaveBeenCalledWith('A');
+  });
+
+  it('mostra o tooltip do assento destacado', async () => {
+    await setup(new Set());
+    const host = fixture.nativeElement as HTMLElement;
+
+    host.querySelector('g.assento')?.dispatchEvent(new Event('pointerenter', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(host.querySelector('.mapa-ferramenta')?.textContent).toContain('Fileira A · assento 1');
   });
 });

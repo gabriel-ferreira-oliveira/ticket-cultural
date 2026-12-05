@@ -1,26 +1,49 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white text-[#171717] shadow-xl">
-  <div class="flex shrink-0 items-start justify-between gap-4 border-b border-[#e6e9ef] px-8 py-5">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white text-[#171717]">
+  <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="text-xl font-semibold text-[#171717]">{{ titulo() }}</h2>
-      <p class="mt-1 text-sm text-[#525252]">{{ subtitulo() }}</p>
+      <h2 class="text-[20px] font-semibold text-[#171717]">{{ titulo() }}</h2>
+      <p class="mt-1 text-xs text-[#4b5563]">{{ subtitulo() }}</p>
     </div>
-    <button type="button" (click)="onClose()" class="cursor-pointer rounded-md p-1 text-[#737373] transition-colors hover:bg-[#f4f4f5] hover:text-[#171717]" aria-label="Fechar">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      (click)="onClose()"
+      class="cursor-pointer rounded-md p-1 text-[#737373] transition-colors hover:bg-[#f4f4f5] hover:text-[#171717]"
+      aria-label="Fechar"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <line x1="18" y1="6" x2="6" y2="18"></line>
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
   </div>
 
-  <form [formGroup]="form" class="flex flex-col gap-4 overflow-y-auto px-8 py-5" (ngSubmit)="salvar()">
+  <form
+    [formGroup]="form"
+    class="flex flex-col gap-4 overflow-y-auto px-8 py-5"
+    (ngSubmit)="salvar()"
+  >
     @if (erro()) {
-      <div class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{{ erro() }}</div>
+      <div class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+        {{ erro() }}
+      </div>
     }
 
     @if (!editando()) {
       <div class="flex flex-wrap gap-1.5">
         @for (assento of assentos(); track assento.id) {
-          <span class="rounded-full border border-[#cbd5e1] px-3 py-0.5 text-xs font-semibold text-[#525252]">
+          <span
+            class="rounded-full border border-[#cbd5e1] px-3 py-0.5 text-xs font-semibold text-[#525252]"
+          >
             {{ assento.identificacao }}
           </span>
         }
@@ -32,11 +55,22 @@
       @for (item of motivos; track item) {
         <label
           class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
-          [class]="motivo() === item ? 'border-[#3b5bdb] bg-[#eef2ff]' : 'border-[#e6e9ef] bg-white hover:bg-[#fafbfc]'"
+          [class]="
+            motivo() === item
+              ? 'border-[#3b5bdb] bg-[#eef2ff]'
+              : 'border-[#e6e9ef] bg-white hover:bg-[#fafbfc]'
+          "
         >
-          <input type="radio" formControlName="motivo" [value]="item" class="mt-1 h-4 w-4 border-[#cbd5e1] text-[#3b5bdb] focus:ring-[#3b5bdb]" />
+          <input
+            type="radio"
+            formControlName="motivo"
+            [value]="item"
+            class="mt-1 h-4 w-4 border-[#cbd5e1] text-[#3b5bdb] focus:ring-[#3b5bdb]"
+          />
           <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#171717]">{{ item === 'MANUTENCAO' ? 'Manutenção' : 'Reserva' }}</span>
+            <span class="text-sm font-semibold text-[#171717]">{{
+              item === 'MANUTENCAO' ? 'Manutenção' : 'Reserva'
+            }}</span>
             <span class="text-xs text-[#525252]">{{ descricaoMotivo(item) }}</span>
           </span>
         </label>
@@ -48,11 +82,22 @@
       @for (item of abrangencias; track item) {
         <label
           class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
-          [class]="abrangencia() === item ? 'border-[#3b5bdb] bg-[#eef2ff]' : 'border-[#e6e9ef] bg-white hover:bg-[#fafbfc]'"
+          [class]="
+            abrangencia() === item
+              ? 'border-[#3b5bdb] bg-[#eef2ff]'
+              : 'border-[#e6e9ef] bg-white hover:bg-[#fafbfc]'
+          "
         >
-          <input type="radio" formControlName="abrangencia" [value]="item" class="mt-1 h-4 w-4 border-[#cbd5e1] text-[#3b5bdb] focus:ring-[#3b5bdb]" />
+          <input
+            type="radio"
+            formControlName="abrangencia"
+            [value]="item"
+            class="mt-1 h-4 w-4 border-[#cbd5e1] text-[#3b5bdb] focus:ring-[#3b5bdb]"
+          />
           <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#171717]">{{ item === 'TODOS' ? 'Todos os eventos' : 'Evento específico' }}</span>
+            <span class="text-sm font-semibold text-[#171717]">{{
+              item === 'TODOS' ? 'Todos os eventos' : 'Evento específico'
+            }}</span>
             <span class="text-xs text-[#525252]">{{ descricaoAbrangencia(item) }}</span>
           </span>
         </label>
@@ -62,14 +107,19 @@
     @if (abrangencia() === 'EVENTO') {
       <label class="flex flex-col gap-1 text-sm font-semibold text-[#171717]">
         Evento *
-        <select formControlName="eventoId" class="h-11 rounded-lg border border-[#cbd5e1] bg-white px-3 text-sm font-normal text-[#171717] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden">
+        <select
+          formControlName="eventoId"
+          class="h-11 rounded-lg border border-[#cbd5e1] bg-white px-3 text-sm font-normal text-[#171717] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden"
+        >
           <option value="">Selecione o evento</option>
           @for (evento of eventosDisponiveis(); track evento.id) {
             <option [value]="evento.id">{{ evento.nome }}</option>
           }
         </select>
         @if (semEventos()) {
-          <span class="text-xs font-normal text-[#b45309]">Integração com Eventos pendente: não há eventos disponíveis para selecionar.</span>
+          <span class="text-xs font-normal text-[#b45309]"
+            >Integração com Eventos pendente: não há eventos disponíveis para selecionar.</span
+          >
         }
         @if (form.hasError('eventoObrigatorio') && form.controls.eventoId.touched) {
           <span class="text-xs font-normal text-red-700">Selecione o evento do bloqueio.</span>
@@ -79,11 +129,21 @@
 
     <label class="flex flex-col gap-1 text-sm font-semibold text-[#171717]">
       Observação
-      <textarea formControlName="observacao" rows="3" maxlength="200" class="rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm font-normal text-[#171717] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden" placeholder="Opcional"></textarea>
-      <span class="text-xs font-normal text-[#737373]">Opcional · só informações operacionais (LGPD)</span>
+      <textarea
+        formControlName="observacao"
+        rows="3"
+        maxlength="200"
+        class="rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-sm font-normal text-[#171717] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden"
+        placeholder="Opcional"
+      ></textarea>
+      <span class="text-xs font-normal text-[#737373]"
+        >Opcional · só informações operacionais (LGPD)</span
+      >
     </label>
 
-    <p class="text-xs text-[#737373]">O log guarda os valores anteriores e os novos.</p>
+    <div class="rounded-lg bg-[#eef2ff] px-3.5 py-2.5 text-xs text-[#525252]">
+      O log guarda os valores anteriores e os novos.
+    </div>
 
     @if (form.hasError('reservaExigeEvento')) {
       <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
@@ -91,9 +151,23 @@
       </p>
     }
 
-    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#e6e9ef] pt-4">
-      <button ui-button type="button" variant="outline" (click)="onClose()" [disabled]="submitting()" class="border-[#cbd5e1] text-[#171717]">Cancelar</button>
-      <button ui-button type="submit" [disabled]="!podeSalvar()" class="bg-[#3b5bdb] hover:bg-[#2f4ac0]">
+    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2 pt-4">
+      <button
+        ui-button
+        type="button"
+        variant="outline"
+        (click)="onClose()"
+        [disabled]="submitting()"
+        class="border-[#cbd5e1] text-[#171717]"
+      >
+        Cancelar
+      </button>
+      <button
+        ui-button
+        type="submit"
+        [disabled]="!podeSalvar()"
+        class="bg-[#3b5bdb] hover:bg-[#2f4ac0]"
+      >
         {{ submitting() ? 'Salvando...' : 'Confirmar bloqueio' }}
       </button>
     </div>
