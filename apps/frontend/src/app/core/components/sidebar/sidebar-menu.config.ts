@@ -6,6 +6,7 @@ export type SidebarIconName =
   | 'film'
   | 'folder'
   | 'layers'
+  | 'seat'
   | 'settings';
 
 export interface SidebarMenuItem {
@@ -57,6 +58,21 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
         route: '/categorias',
         exact: true,
         roles: ['categorias:read'],
+      },
+    ],
+  },
+  {
+    id: 'teatro',
+    label: 'Teatro',
+    icon: 'seat',
+    children: [
+      {
+        id: 'assentos',
+        label: 'Gerenciar assentos',
+        icon: 'seat',
+        route: '/assentos',
+        exact: true,
+        roles: ['assentos:read'],
       },
     ],
   },

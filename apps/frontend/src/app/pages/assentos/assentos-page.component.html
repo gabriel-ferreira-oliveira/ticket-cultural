@@ -1,0 +1,313 @@
+<section class="-m-2 min-h-full bg-[#1d2362] p-4 sm:-m-4 sm:p-6 lg:-m-5 lg:p-8">
+  <div class="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,.8fr)_minmax(0,.9fr)_auto] lg:items-end">
+      <div class="flex flex-col gap-1.5">
+        <label for="assentos-evento" class="text-xs font-semibold text-[#525252]">Evento</label>
+        <select
+          id="assentos-evento"
+          [value]="eventoId()"
+          (change)="onEventoChange($event)"
+          class="h-11 rounded-lg border border-[#d2d5d8] bg-white px-3 text-sm text-[#525252] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden"
+        >
+          <option value="">Sem evento (catálogo)</option>
+          @for (evento of eventos(); track evento.id) {
+            <option [value]="evento.id">{{ evento.nome }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="filtro-identificacao" class="text-xs font-semibold text-[#525252]">Identificação</label>
+        <input
+          id="filtro-identificacao"
+          type="text"
+          [value]="filtroIdentificacao()"
+          (input)="onFiltroIdentificacaoInput($event)"
+          placeholder="Ex.: C14"
+          class="h-11 rounded-lg border border-[#d2d5d8] bg-white px-3 text-sm text-[#525252] placeholder:text-[#a5aab1] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="filtro-tipo" class="text-xs font-semibold text-[#525252]">Tipo</label>
+        <select id="filtro-tipo" [value]="filtroTipo()" (change)="onFiltroTipoChange($event)" class="h-11 rounded-lg border border-[#d2d5d8] bg-white px-3 text-sm text-[#525252] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden">
+          <option value="">Todos os tipos</option>
+          @for (tipo of tipos; track tipo) {
+            <option [value]="tipo">{{ rotuloTipo(tipo) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="filtro-situacao" class="text-xs font-semibold text-[#525252]">Situação</label>
+        <select
+          id="filtro-situacao"
+          [value]="filtroSituacao()"
+          (change)="onFiltroSituacaoChange($event)"
+          [disabled]="!eventoId()"
+          class="h-11 rounded-lg border border-[#d2d5d8] bg-white px-3 text-sm text-[#525252] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden disabled:cursor-not-allowed disabled:bg-[#f4f5f6] disabled:text-[#a5aab1]"
+        >
+          <option value="">Todas as situações</option>
+          @for (situacao of situacoes; track situacao) {
+            <option [value]="situacao">{{ rotuloSituacao(situacao) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button ui-button type="button" (click)="pesquisar()" class="bg-[#3b5bdb] hover:bg-[#2f4ac0]">
+          Pesquisar
+        </button>
+        <button ui-button type="button" variant="outline" (click)="limparFiltros()" class="border-[#d2d5d8] text-[#525252]">
+          Limpar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Gerenciar assentos</h1>
+      <p class="mt-1 text-xs text-white/70">Teatro Municipal · {{ total() }} lugares</p>
+    </div>
+    <div class="inline-flex w-fit rounded-lg bg-white/10 p-1" role="tablist" aria-label="Visualização de assentos">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="visualizacao() === 'mapa'"
+        (click)="onVisualizacaoChange('mapa')"
+        class="cursor-pointer rounded-md px-4 py-1.5 text-sm font-medium transition-colors"
+        [class]="visualizacao() === 'mapa' ? 'bg-white text-[#1d2362] shadow-sm' : 'text-white/75 hover:text-white'"
+      >
+        Mapa
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="visualizacao() === 'lista'"
+        (click)="onVisualizacaoChange('lista')"
+        class="cursor-pointer rounded-md px-4 py-1.5 text-sm font-medium transition-colors"
+        [class]="visualizacao() === 'lista' ? 'bg-white text-[#1d2362] shadow-sm' : 'text-white/75 hover:text-white'"
+      >
+        Lista
+      </button>
+    </div>
+  </div>
+
+  @if (eventos().length === 0) {
+    <div class="mt-4 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs text-white/80">
+      Integração com Eventos pendente: o evento e a situação calculada ficam indisponíveis até o módulo de Eventos expor a listagem. O mapa abaixo usa o catálogo atual.
+    </div>
+  }
+
+  @if (erro()) {
+    <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ erro() }}</div>
+  }
+
+  <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="overflow-hidden rounded-2xl bg-white shadow-sm">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#e6e9ef] px-4 py-3 text-xs text-[#525252] sm:px-5">
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-[#7b8697] bg-white"></span>Livre <b class="text-[#171717]">{{ totalLivres() }}</b></span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#3b5bdb]"></span>Selecionado <b class="text-[#171717]">{{ totalSelecionados() }}</b></span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#e6e9ef]"></span>Ocupado <b class="text-[#171717]">{{ totalOcupados() }}</b></span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#fef3c7] ring-1 ring-[#d97706]"></span>Bloqueado <b class="text-[#171717]">{{ totalBloqueados() }}</b></span>
+        <span class="inline-flex items-center gap-1.5">Preferencial <b class="text-[#171717]">{{ totalPreferenciais() }}</b></span>
+        <span class="inline-flex items-center gap-1.5">Duplo <b class="text-[#171717]">{{ totalDuplos() }}</b></span>
+        <span class="inline-flex items-center gap-1.5">Cadeirante <b class="text-[#171717]">{{ totalCadeirantes() }}</b></span>
+        <span class="ml-auto rounded-md border border-[#e6e9ef] px-2 py-0.5 font-medium text-[#525252]">{{ percentualMapa() }}%</span>
+      </div>
+
+      @if (carregando()) {
+        <div class="flex items-center justify-center p-12 text-sm text-[#737373]">Carregando assentos...</div>
+      } @else if (visualizacao() === 'mapa') {
+        <div class="p-3 sm:p-5">
+          @if (carregandoMapa()) {
+            <div class="mb-3 text-xs text-[#737373]">Carregando situação do evento...</div>
+          }
+          @if (erroMapa()) {
+            <div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ erroMapa() }} Exibindo o mapa sem a situação do evento.</div>
+          }
+          <svg viewBox="20 110 1420 570" role="img" aria-label="Mapa de assentos do Teatro Municipal" class="h-auto w-full">
+            <rect x="450" y="115" width="380" height="22" rx="11" fill="#edeef1" />
+            <text x="640" y="131" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="#737373">PALCO</text>
+
+            @for (fila of filasMapa(); track fila.fila) {
+              <text [attr.x]="fila.x" [attr.y]="fila.y + 18" text-anchor="middle" font-size="11" font-weight="700" fill="#737373">{{ fila.fila }}</text>
+            }
+
+            @for (assento of assentosMapa(); track assento.layout.fila + '-' + assento.layout.numero) {
+              <g
+                [attr.transform]="'translate(' + (assento.layout.x ?? 0) + ' ' + (assento.layout.y ?? 0) + ') rotate(' + assento.layout.rotacao + ')'"
+                role="button"
+                tabindex="0"
+                [attr.aria-label]="assento.layout.fila + assento.layout.numero + ' — ' + rotuloSituacao(assento.situacao)"
+                (click)="aoClicarAssentoMapa(assento, $event.shiftKey)"
+                (keydown.enter)="aoClicarAssentoMapa(assento)"
+                (keydown.space)="aoClicarAssentoMapa(assento)"
+                class="cursor-pointer focus:outline-none"
+              >
+                <rect
+                  [attr.x]="-(larguraAssento(assento) / 2)"
+                  y="-13"
+                  [attr.width]="larguraAssento(assento)"
+                  height="26"
+                  rx="7"
+                  [attr.fill]="preenchimentoAssento(assento)"
+                  [attr.stroke]="bordaAssento(assento)"
+                  stroke-width="1"
+                />
+                <text x="0" y="4" text-anchor="middle" font-size="9" font-weight="600" [attr.fill]="textoAssento(assento)">{{ assento.layout.numero }}</text>
+                <title>{{ assento.layout.fila }}{{ assento.layout.numero }} · {{ rotuloSituacao(assento.situacao) }}</title>
+              </g>
+            }
+          </svg>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e9ef] pt-3 text-[11px] text-[#737373]">
+            <div class="flex flex-wrap items-center gap-3">
+              <span><kbd class="rounded border border-[#e6e9ef] px-1">Esc</kbd> limpa a seleção</span>
+              <span><kbd class="rounded border border-[#e6e9ef] px-1">Shift</kbd> + clique seleciona intervalo</span>
+              <span>Clique em um assento bloqueado para editar o bloqueio.</span>
+            </div>
+            @if (selecionados().size > 0) {
+              <span class="font-semibold text-[#3b5bdb]">{{ selecionados().size }} selecionado(s)</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="flex flex-col">
+          <div class="flex flex-wrap items-end justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
+            <div>
+              <h2 class="text-sm font-semibold text-[#171717]">Lista de assentos</h2>
+              <p class="text-xs text-[#737373]">{{ totalFiltrado() }} assentos exibidos · filtros ativos: {{ filtrosAtivos() }}</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#e6e9ef] text-sm">
+              <thead class="bg-[#f4f5f6] text-left text-[11px] uppercase tracking-wide text-[#737373]">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Identificação</th>
+                  <th class="px-4 py-2.5 font-semibold">Tipo</th>
+                  <th class="px-4 py-2.5 font-semibold">Situação</th>
+                  <th class="px-4 py-2.5 font-semibold">Bloqueio</th>
+                  <th class="px-4 py-2.5 text-right font-semibold">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#e6e9ef]">
+                @for (assento of paginaAtual(); track assento.id) {
+                  <tr class="hover:bg-[#fafbfc]">
+                    <td class="px-4 py-2.5 font-mono font-semibold text-[#171717]">{{ assento.identificacao }}</td>
+                    <td class="px-4 py-2.5 text-[#525252]">{{ rotuloTipo(assento.tipo) }}</td>
+                    <td class="px-4 py-2.5">
+                      @if (eventoId()) {
+                        <ui-badge [variant]="varianteSituacao(assento.situacao)">{{ rotuloSituacao(assento.situacao) }}</ui-badge>
+                      } @else {
+                        <span class="text-[#737373]">—</span>
+                      }
+                    </td>
+                    <td class="px-4 py-2.5">
+                      @if (bloqueioPorAssento().get(assento.id); as bloqueio) {
+                        <div class="text-xs">
+                          <span class="font-medium text-[#171717]">{{ bloqueio.motivo === 'MANUTENCAO' ? 'Manutenção' : 'Reserva' }}</span>
+                          <span class="block text-[#737373]">{{ bloqueio.abrangencia === 'TODOS' ? 'Todos os eventos' : nomeEvento(bloqueio.eventoId) }}</span>
+                        </div>
+                      } @else {
+                        <span class="text-[#737373]">—</span>
+                      }
+                    </td>
+                    <td class="px-4 py-2.5">
+                      <div class="flex flex-wrap justify-end gap-1.5">
+                        @if (podeEditar()) {
+                          <button ui-button type="button" size="sm" variant="ghost" (click)="abrirEdicaoAssento(assento)">Editar</button>
+                        }
+                        @if (bloqueioPorAssento().get(assento.id); as bloqueio) {
+                          @if (podeEditarBloqueio()) {
+                            <button ui-button type="button" size="sm" variant="outline" (click)="abrirEdicaoBloqueio(bloqueio)">Bloqueio</button>
+                          }
+                          @if (podeDesbloquear()) {
+                            <button ui-button type="button" size="sm" variant="destructive" (click)="abrirDesbloqueio(bloqueio)">Desbloquear</button>
+                          }
+                        } @else if (podeBloquear() && assento.situacao !== 'OCUPADO') {
+                          <button ui-button type="button" size="sm" variant="outline" (click)="abrirBloqueio([assento.id])">Bloquear</button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-col gap-2 border-t border-[#e6e9ef] px-4 py-3 text-xs text-[#737373] sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-2">
+              <span>Exibindo {{ intervaloInicio() }}–{{ intervaloFim() }} de {{ totalFiltrado() }}</span>
+              <select [value]="porPagina()" (change)="onPorPaginaChange($event)" class="h-8 rounded-md border border-[#d2d5d8] bg-white px-2 text-xs focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden">
+                <option [value]="10">10</option>
+                <option [value]="20">20</option>
+                <option [value]="50">50</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button ui-button type="button" size="sm" variant="outline" (click)="paginaAnterior()" [disabled]="pagina() <= 1">Anterior</button>
+              <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+              <button ui-button type="button" size="sm" variant="outline" (click)="proximaPagina()" [disabled]="pagina() >= totalPaginas()">Próxima</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <aside class="flex flex-col gap-4 self-start rounded-2xl bg-white p-5 shadow-sm">
+      <div>
+        <h2 class="text-sm font-semibold text-[#171717]">Resumo</h2>
+        @if (eventoAtual(); as evento) {
+          <p class="mt-1 text-xs font-medium text-[#525252]">{{ evento.nome }}</p>
+          <p class="text-xs text-[#737373]">{{ evento.inicio | date: 'dd/MM/yyyy · HH:mm' }}</p>
+        } @else {
+          <p class="mt-1 text-xs text-[#737373]">Nenhum evento selecionado</p>
+        }
+      </div>
+
+      <div class="border-t border-[#e6e9ef] pt-3">
+        <h3 class="text-xs font-semibold text-[#525252]">Totais por tipo</h3>
+        <dl class="mt-2 space-y-1.5 text-xs">
+          <div class="flex justify-between"><dt class="text-[#525252]">Simples</dt><dd class="font-semibold text-[#171717]">{{ totalSimples() }}</dd></div>
+          <div class="flex justify-between"><dt class="text-[#525252]">Cadeirante</dt><dd class="font-semibold text-[#171717]">{{ totalCadeirantes() }}</dd></div>
+          <div class="flex justify-between"><dt class="text-[#525252]">Duplo</dt><dd class="font-semibold text-[#171717]">{{ totalDuplos() }}</dd></div>
+          <div class="mt-2 flex justify-between border-t border-[#e6e9ef] pt-2"><dt class="font-semibold text-[#171717]">Total de lugares</dt><dd class="font-semibold text-[#171717]">{{ total() }}</dd></div>
+        </dl>
+      </div>
+
+      <div class="border-t border-[#e6e9ef] pt-3">
+        <h3 class="text-xs font-semibold text-[#525252]">Seleção</h3>
+        @if (selecionadosDetalhes().length === 0) {
+          <p class="mt-1 text-xs text-[#737373]">Nenhum</p>
+          <p class="text-xs text-[#737373]">Selecione um assento no mapa.</p>
+        } @else {
+          <p class="mt-1 text-xs font-semibold text-[#171717]">{{ selecionadosDetalhes().length }} assento(s)</p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            @for (assento of selecionadosDetalhes().slice(0, 12); track assento.id) {
+              <span class="rounded-full border border-[#d2d5d8] px-2 py-0.5 text-[11px] font-semibold text-[#525252]">{{ assento.identificacao }}</span>
+            }
+            @if (selecionadosDetalhes().length > 12) {
+              <span class="text-[11px] text-[#737373]">+{{ selecionadosDetalhes().length - 12 }}</span>
+            }
+          </div>
+          @if (podeBloquear()) {
+            <button ui-button type="button" class="mt-3 w-full bg-[#3b5bdb] hover:bg-[#2f4ac0]" (click)="bloquearSelecionados()">
+              Bloquear assentos
+            </button>
+          }
+          <button ui-button type="button" variant="outline" class="mt-2 w-full border-[#d2d5d8] text-[#525252]" (click)="limparSelecao()">
+            Limpar seleção
+          </button>
+        }
+      </div>
+
+      @if (podeCriar()) {
+        <div class="mt-auto flex flex-col gap-2 border-t border-[#e6e9ef] pt-3">
+          <button ui-button type="button" class="w-full" (click)="abrirNovoAssento()">+ Novo assento</button>
+          <button ui-button type="button" variant="outline" class="w-full border-[#d2d5d8] text-[#525252]" (click)="abrirSequencia()">Cadastrar em sequência</button>
+        </div>
+      }
+    </aside>
+  </div>
+</section>
