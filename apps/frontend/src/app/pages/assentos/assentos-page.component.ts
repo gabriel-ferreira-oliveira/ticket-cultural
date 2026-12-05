@@ -32,6 +32,8 @@ import { AssentosService } from './assentos.service';
 import { EventosService } from './eventos.service';
 import type { EventoResumo } from './eventos.service';
 import { AssentoFormModalComponent } from './assento-form-modal.component';
+import { AssentoMapaComponent } from './assento-mapa.component';
+import type { AssentoMapaView } from './assento-mapa.component';
 import type {
   AssentoFormModalData,
   AssentoFormModalResult,
@@ -44,17 +46,10 @@ import type { DesbloqueioModalData } from './desbloqueio-modal.component';
 
 type Visualizacao = 'lista' | 'mapa';
 
-interface AssentoMapa {
-  layout: LayoutAssentoDto;
-  assentoId: string | null;
-  situacao: SituacaoNoEvento;
-  bloqueioId: string | null;
-}
-
 @Component({
   selector: 'app-assentos-page',
   standalone: true,
-  imports: [ButtonComponent, BadgeComponent, DatePipe],
+  imports: [ButtonComponent, BadgeComponent, DatePipe, AssentoMapaComponent],
   templateUrl: './assentos-page.component.html',
   styleUrl: './assentos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,7 +212,7 @@ export class AssentosPageComponent implements OnInit {
     );
   });
 
-  readonly assentosMapa = computed<AssentoMapa[]>(() => {
+  readonly assentosMapa = computed<AssentoMapaView[]>(() => {
     const mapa = this.mapaPorChave();
     const catalogo = this.catalogoPorChave();
     const bloqueios = this.bloqueioPorAssento();
@@ -244,29 +239,6 @@ export class AssentosPageComponent implements OnInit {
           bloqueioId: mapa.get(chave)?.bloqueioId ?? bloqueio?.id ?? null,
         };
       });
-  });
-
-  readonly filasMapa = computed(() => {
-    const filas = new Map<string, number>();
-    for (const assento of this.assentosMapa()) {
-      const atual = filas.get(assento.layout.fila);
-      filas.set(
-        assento.layout.fila,
-        atual === undefined ? assento.layout.y ?? 0 : Math.min(atual, assento.layout.y ?? 0),
-      );
-    }
-    return Array.from(filas.entries())
-      .sort((a, b) => a[1] - b[1])
-      .map(([fila, y]) => ({
-        fila,
-        y,
-        x:
-          Math.min(
-            ...this.assentosMapa()
-              .filter((assento) => assento.layout.fila === fila)
-              .map((assento) => assento.layout.x ?? 0),
-          ) - 40,
-      }));
   });
 
   readonly selecionadosDetalhes = computed(() => {
@@ -590,7 +562,7 @@ export class AssentosPageComponent implements OnInit {
     this.abrirBloqueio(Array.from(this.selecionados()));
   }
 
-  aoClicarAssentoMapa(assento: AssentoMapa, intervalo = false): void {
+  aoClicarAssentoMapa(assento: AssentoMapaView, intervalo = false): void {
     if (assento.situacao === 'DISPONIVEL') {
       if (this.podeBloquear() && assento.assentoId) {
         this.selecionarComIntervalo(assento.assentoId, intervalo);
@@ -661,52 +633,6 @@ export class AssentosPageComponent implements OnInit {
   limparSelecao(): void {
     this.selecionados.set(new Set());
     this.ultimoSelecionado.set(null);
-  }
-
-  preenchimentoAssento(assento: AssentoMapa): string {
-    if (this.estaSelecionado(assento.assentoId)) {
-      return '#3b5bdb';
-    }
-    switch (assento.situacao) {
-      case 'OCUPADO':
-        return '#e6e9ef';
-      case 'BLOQUEADO_MANUTENCAO':
-        return '#fef3c7';
-      case 'BLOQUEADO_RESERVA':
-        return '#dbeafe';
-      default:
-        return '#ffffff';
-    }
-  }
-
-  bordaAssento(assento: AssentoMapa): string {
-    if (this.estaSelecionado(assento.assentoId)) {
-      return '#2f4ac0';
-    }
-    switch (assento.situacao) {
-      case 'OCUPADO':
-        return '#e6e9ef';
-      case 'BLOQUEADO_MANUTENCAO':
-        return '#d97706';
-      case 'BLOQUEADO_RESERVA':
-        return '#2563eb';
-      default:
-        return '#7b8697';
-    }
-  }
-
-  textoAssento(assento: AssentoMapa): string {
-    if (this.estaSelecionado(assento.assentoId)) {
-      return '#ffffff';
-    }
-    if (assento.situacao === 'OCUPADO') {
-      return '#737373';
-    }
-    return '#525252';
-  }
-
-  larguraAssento(assento: AssentoMapa): number {
-    return assento.layout.tipo === 'DUPLO' ? 55 : 26;
   }
 
   rotuloTipo(tipo: TipoAssento): string {

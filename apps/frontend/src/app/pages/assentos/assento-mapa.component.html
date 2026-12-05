@@ -1,0 +1,34 @@
+<svg viewBox="20 110 1420 570" role="img" aria-label="Mapa de assentos do Teatro Municipal" class="h-auto w-full">
+  <rect x="450" y="115" width="380" height="22" rx="11" fill="#edeef1" />
+  <text x="640" y="131" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="#737373">PALCO</text>
+
+  @for (fila of filas(); track fila.fila) {
+    <text [attr.x]="fila.x" [attr.y]="fila.y + 18" text-anchor="middle" font-size="11" font-weight="700" fill="#737373">{{ fila.fila }}</text>
+  }
+
+  @for (assento of assentos(); track assento.layout.fila + '-' + assento.layout.numero) {
+    <g
+      [attr.transform]="'translate(' + (assento.layout.x ?? 0) + ' ' + (assento.layout.y ?? 0) + ') rotate(' + assento.layout.rotacao + ')'"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="assento.layout.fila + assento.layout.numero + ' — ' + rotuloSituacao(assento.situacao)"
+      (click)="clicar(assento, $event)"
+      (keydown.enter)="clicar(assento, $event)"
+      (keydown.space)="clicar(assento, $event)"
+      class="cursor-pointer focus:outline-none"
+    >
+      <rect
+        [attr.x]="-(largura(assento) / 2)"
+        y="-13"
+        [attr.width]="largura(assento)"
+        height="26"
+        rx="7"
+        [attr.fill]="preenchimento(assento)"
+        [attr.stroke]="borda(assento)"
+        stroke-width="1"
+      />
+      <text x="0" y="4" text-anchor="middle" font-size="9" font-weight="600" [attr.fill]="texto(assento)">{{ assento.layout.numero }}</text>
+      <title>{{ assento.layout.fila }}{{ assento.layout.numero }} · {{ rotuloSituacao(assento.situacao) }}</title>
+    </g>
+  }
+</svg>

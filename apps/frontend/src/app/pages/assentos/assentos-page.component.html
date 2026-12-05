@@ -67,7 +67,7 @@
 
   <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold text-white">Gerenciar assentos</h1>
+      <h1 class="text-[26px] font-semibold leading-tight text-white">Gerenciar assentos</h1>
       <p class="mt-1 text-xs text-white/70">Teatro Municipal · {{ total() }} lugares</p>
     </div>
     <div class="inline-flex w-fit rounded-lg bg-white/10 p-1" role="tablist" aria-label="Visualização de assentos">
@@ -106,7 +106,7 @@
 
   <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
     <div class="overflow-hidden rounded-2xl bg-white shadow-sm">
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#e6e9ef] px-4 py-3 text-xs text-[#525252] sm:px-5">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#e6e9ef] px-4 py-3 text-[13px] text-[#525252] sm:px-5">
         <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-[#7b8697] bg-white"></span>Livre <b class="text-[#171717]">{{ totalLivres() }}</b></span>
         <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#3b5bdb]"></span>Selecionado <b class="text-[#171717]">{{ totalSelecionados() }}</b></span>
         <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#e6e9ef]"></span>Ocupado <b class="text-[#171717]">{{ totalOcupados() }}</b></span>
@@ -127,40 +127,7 @@
           @if (erroMapa()) {
             <div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ erroMapa() }} Exibindo o mapa sem a situação do evento.</div>
           }
-          <svg viewBox="20 110 1420 570" role="img" aria-label="Mapa de assentos do Teatro Municipal" class="h-auto w-full">
-            <rect x="450" y="115" width="380" height="22" rx="11" fill="#edeef1" />
-            <text x="640" y="131" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="3" fill="#737373">PALCO</text>
-
-            @for (fila of filasMapa(); track fila.fila) {
-              <text [attr.x]="fila.x" [attr.y]="fila.y + 18" text-anchor="middle" font-size="11" font-weight="700" fill="#737373">{{ fila.fila }}</text>
-            }
-
-            @for (assento of assentosMapa(); track assento.layout.fila + '-' + assento.layout.numero) {
-              <g
-                [attr.transform]="'translate(' + (assento.layout.x ?? 0) + ' ' + (assento.layout.y ?? 0) + ') rotate(' + assento.layout.rotacao + ')'"
-                role="button"
-                tabindex="0"
-                [attr.aria-label]="assento.layout.fila + assento.layout.numero + ' — ' + rotuloSituacao(assento.situacao)"
-                (click)="aoClicarAssentoMapa(assento, $event.shiftKey)"
-                (keydown.enter)="aoClicarAssentoMapa(assento)"
-                (keydown.space)="aoClicarAssentoMapa(assento)"
-                class="cursor-pointer focus:outline-none"
-              >
-                <rect
-                  [attr.x]="-(larguraAssento(assento) / 2)"
-                  y="-13"
-                  [attr.width]="larguraAssento(assento)"
-                  height="26"
-                  rx="7"
-                  [attr.fill]="preenchimentoAssento(assento)"
-                  [attr.stroke]="bordaAssento(assento)"
-                  stroke-width="1"
-                />
-                <text x="0" y="4" text-anchor="middle" font-size="9" font-weight="600" [attr.fill]="textoAssento(assento)">{{ assento.layout.numero }}</text>
-                <title>{{ assento.layout.fila }}{{ assento.layout.numero }} · {{ rotuloSituacao(assento.situacao) }}</title>
-              </g>
-            }
-          </svg>
+          <app-assento-mapa [assentos]="assentosMapa()" [selecionados]="selecionados()" (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"></app-assento-mapa>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e9ef] pt-3 text-[11px] text-[#737373]">
             <div class="flex flex-wrap items-center gap-3">
@@ -177,13 +144,13 @@
         <div class="flex flex-col">
           <div class="flex flex-wrap items-end justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
             <div>
-              <h2 class="text-sm font-semibold text-[#171717]">Lista de assentos</h2>
+              <h2 class="text-lg font-semibold text-[#171717]">Lista de assentos</h2>
               <p class="text-xs text-[#737373]">{{ totalFiltrado() }} assentos exibidos · filtros ativos: {{ filtrosAtivos() }}</p>
             </div>
           </div>
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-[#e6e9ef] text-sm">
-              <thead class="bg-[#f4f5f6] text-left text-[11px] uppercase tracking-wide text-[#737373]">
+            <table class="min-w-full divide-y divide-[#e6e9ef] text-xs">
+              <thead class="bg-[#f4f5f6] text-left text-xs text-[#737373]">
                 <tr>
                   <th class="px-4 py-2.5 font-semibold">Identificação</th>
                   <th class="px-4 py-2.5 font-semibold">Tipo</th>
@@ -257,7 +224,7 @@
 
     <aside class="flex flex-col gap-4 self-start rounded-2xl bg-white p-5 shadow-sm">
       <div>
-        <h2 class="text-sm font-semibold text-[#171717]">Resumo</h2>
+        <h2 class="text-lg font-semibold text-[#171717]">Resumo</h2>
         @if (eventoAtual(); as evento) {
           <p class="mt-1 text-xs font-medium text-[#525252]">{{ evento.nome }}</p>
           <p class="text-xs text-[#737373]">{{ evento.inicio | date: 'dd/MM/yyyy · HH:mm' }}</p>
