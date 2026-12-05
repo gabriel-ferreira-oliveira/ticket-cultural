@@ -116,7 +116,7 @@ export class UsersController {
   async buscar(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() ator: AuthenticatedUser | null,
-  ): Promise<UsuarioAdministradoOutput | UsuarioResumoOutput> {
+  ): Promise<UsuarioResumoOutput> {
     const atorId = this.obterIdNumericoDoAtor(ator);
     try {
       return await this.consultarUsuarios.buscar(id, atorId);

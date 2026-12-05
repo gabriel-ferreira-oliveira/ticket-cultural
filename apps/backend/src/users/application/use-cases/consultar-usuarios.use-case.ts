@@ -1,7 +1,6 @@
 import type {
   ConsultaUsuariosInput,
   ListaUsuariosOutput,
-  UsuarioAdministradoOutput,
   UsuarioResumoOutput,
 } from '../dto/usuario-administrado.output';
 import type { UsuarioAdministracaoRepositorioPort } from '../ports/usuario-administracao-repositorio.port';
@@ -16,10 +15,7 @@ export class ConsultarUsuariosUseCase {
     return this.repositorio.listar(input);
   }
 
-  async buscar(
-    id: number,
-    atorId: number,
-  ): Promise<UsuarioAdministradoOutput | UsuarioResumoOutput> {
+  async buscar(id: number, atorId: number): Promise<UsuarioResumoOutput> {
     const usuario = await this.repositorio.buscarPorId(id);
     if (!usuario) {
       throw new UsuarioAdministracaoError(

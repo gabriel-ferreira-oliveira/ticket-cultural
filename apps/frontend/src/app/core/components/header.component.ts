@@ -44,7 +44,6 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
         } @else {
           <div class="flex items-center gap-2">
             <a routerLink="/login" ui-button variant="ghost">Entrar</a>
-            <a routerLink="/register" ui-button variant="default">Cadastrar</a>
           </div>
         }
       </nav>

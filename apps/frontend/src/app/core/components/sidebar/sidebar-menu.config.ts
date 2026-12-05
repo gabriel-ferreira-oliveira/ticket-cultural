@@ -2,8 +2,6 @@ export type SidebarIconName =
   | 'home'
   | 'users'
   | 'shield'
-  | 'tag'
-  | 'film'
   | 'folder'
   | 'layers'
   | 'settings';
@@ -36,29 +34,6 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     icon: 'home',
     route: '/dashboard',
     exact: true,
-  },
-  {
-    id: 'catalogo',
-    label: 'Catálogo',
-    icon: 'layers',
-    children: [
-      {
-        id: 'filmes',
-        label: 'Filmes',
-        icon: 'film',
-        route: '/filmes',
-        exact: true,
-        roles: ['filmes:read'],
-      },
-      {
-        id: 'categorias',
-        label: 'Categorias',
-        icon: 'tag',
-        route: '/categorias',
-        exact: true,
-        roles: ['categorias:read'],
-      },
-    ],
   },
   {
     id: 'administracao',
