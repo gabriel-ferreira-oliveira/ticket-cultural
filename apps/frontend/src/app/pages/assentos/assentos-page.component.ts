@@ -7,7 +7,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import {
   ASSENTO_ROLES,
@@ -34,6 +33,7 @@ import type { EventoResumo } from './eventos.service';
 import { AssentoFormModalComponent } from './assento-form-modal.component';
 import { AssentoMapaComponent } from './assento-mapa.component';
 import type { AssentoMapaView } from './assento-mapa.component';
+import { AssentosResumoComponent } from './assentos-resumo.component';
 import type {
   AssentoFormModalData,
   AssentoFormModalResult,
@@ -49,7 +49,12 @@ type Visualizacao = 'lista' | 'mapa';
 @Component({
   selector: 'app-assentos-page',
   standalone: true,
-  imports: [ButtonComponent, BadgeComponent, DatePipe, AssentoMapaComponent],
+  imports: [
+    ButtonComponent,
+    BadgeComponent,
+    AssentoMapaComponent,
+    AssentosResumoComponent,
+  ],
   templateUrl: './assentos-page.component.html',
   styleUrl: './assentos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
