@@ -8,7 +8,7 @@ describe('AtivarUsuario', () => {
   };
 
   const usuarioId = '22222222-2222-2222-2222-222222222222';
-  const atorId = '11111111-1111-1111-1111-111111111111';
+  const atorId = 7;
 
   const ativado: UsuarioAtivado = {
     id: usuarioId,

@@ -12,6 +12,7 @@ export const perfilCrudConfig: CrudConfig<
   createDto: CreatePerfilDto,
   updateDto: UpdatePerfilDto,
   deleteMode: 'soft',
+  idType: 'integer',
   sortable: ['nome', 'ativo', 'createdAt'],
   relations: ['acoes', 'acoes.funcionalidade'],
   relationInputFields: ['acaoIds'],

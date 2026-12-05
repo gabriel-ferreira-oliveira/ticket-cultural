@@ -1,117 +1,93 @@
-import { Module, forwardRef } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
-import { User } from './entities/user.entity';
-import { Perfil } from '../perfis/entities/perfil.entity';
+import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { GERADOR_HASH_SENHA_PORT } from '../auth/application/ports/gerador-hash-senha.port';
+import type { GeradorHashSenhaPort } from '../auth/application/ports/gerador-hash-senha.port';
+import { BcryptGeradorHashSenhaAdapter } from '../auth/infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
+import { AuditoriaModule } from '../auditoria/auditoria.module';
+import { LOG_AUDITORIA_PORT } from '../auditoria/application/ports/log-auditoria.port';
+import type { LogAuditoriaPort } from '../auditoria/application/ports/log-auditoria.port';
+import type { CachePermissoesUsuarioPort } from '../perfis/application/ports/cache-permissoes-usuario.port';
+import { USUARIO_REPOSITORY_PORT } from './application/ports/usuario-repository.port';
+import type { UsuarioRepositoryPort } from './application/ports/usuario-repository.port';
 import {
-  ATIVACAO_USUARIO_PORT,
-  AtivacaoUsuarioPort,
-} from './application/ports/ativacao-usuario.port';
-import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
-import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
-import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
-import {
-  CRUD_ESCRITA_PORT,
-  CrudEscritaPort,
-} from '../common/crud/application/ports/crud-escrita.port';
-import {
-  CRUD_PERMISSOES_PORT,
-  CrudPermissoesPort,
-} from '../common/crud/application/ports/crud-permissoes.port';
-import {
-  CRUD_REGISTRO_LEITURA_PORT,
-  CrudRegistroLeituraPort,
-} from '../common/crud/application/ports/crud-registro-leitura.port';
-import {
-  CRUD_LISTA_LEITURA_PORT,
-  CrudListaLeituraPort,
-} from '../common/crud/application/ports/crud-lista-leitura.port';
-import {
-  MASCARA_CRUD_PORT,
-  MascaraCrudPort,
-} from '../common/crud/application/ports/mascara-crud.port';
-import { TypeOrmCrudRegistroLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-registro-leitura.adapter';
-import { TypeOrmCrudListaLeituraAdapter } from '../common/crud/infrastructure/adapters/typeorm-crud-lista-leitura.adapter';
-import { TransactionRunner } from '../common/crud/transaction-runner';
-import { userCrudConfig } from './user.config';
-import { TypeOrmAtivacaoUsuarioAdapter } from './infrastructure/adapters/typeorm-ativacao-usuario.adapter';
-import {
-  CreateManagedUserDto,
-  UpdateManagedUserDto,
-} from './dto/managed-user.dto';
+  USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+  type UsuarioAdministracaoRepositorioPort,
+} from './application/ports/usuario-administracao-repositorio.port';
+import { CadastrarUsuarioUseCase } from './application/use-cases/cadastrar-usuario.use-case';
+import { ConsultarUsuariosUseCase } from './application/use-cases/consultar-usuarios.use-case';
+import { AtualizarUsuarioUseCase } from './application/use-cases/atualizar-usuario.use-case';
+import { AlterarStatusUsuarioUseCase } from './application/use-cases/alterar-status-usuario.use-case';
+import { UsersController } from './users.controller';
+import { TypeOrmUsuarioRepositoryAdapter } from './infrastructure/adapters/typeorm-usuario-repository.adapter';
+import { PermissionsServiceCacheUsuarioAdapter } from './infrastructure/adapters/permissions-service-cache-usuario.adapter';
+import { CACHE_PERMISSOES_USUARIO_PORT } from '../perfis/application/ports/cache-permissoes-usuario.port';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User, Perfil]),
-    forwardRef(() => AuthModule),
-  ],
+  imports: [AuthModule, AuditoriaModule],
   controllers: [UsersController],
   providers: [
-    UsersService,
+    TypeOrmUsuarioRepositoryAdapter,
     {
-      provide: CRUD_ESCRITA_PORT,
-      useExisting: UsersService,
+      provide: USUARIO_REPOSITORY_PORT,
+      useExisting: TypeOrmUsuarioRepositoryAdapter,
     },
     {
-      provide: ExecutarEscritaCrud,
-      useFactory: (
-        escrita: CrudEscritaPort<
-          User,
-          CreateManagedUserDto,
-          UpdateManagedUserDto
-        >,
-      ) => new ExecutarEscritaCrud(escrita),
-      inject: [CRUD_ESCRITA_PORT],
+      provide: USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+      useExisting: TypeOrmUsuarioRepositoryAdapter,
     },
     {
-      provide: ConsultarCrud,
+      provide: GERADOR_HASH_SENHA_PORT,
+      useClass: BcryptGeradorHashSenhaAdapter,
+    },
+    {
+      provide: CACHE_PERMISSOES_USUARIO_PORT,
+      useClass: PermissionsServiceCacheUsuarioAdapter,
+    },
+    {
+      provide: CadastrarUsuarioUseCase,
       useFactory: (
-        registro: CrudRegistroLeituraPort<User>,
-        lista: CrudListaLeituraPort<User>,
-        permissoes: CrudPermissoesPort,
-        mascara: MascaraCrudPort<User>,
-      ) =>
-        new ConsultarCrud(registro, lista, permissoes, mascara, userCrudConfig),
+        repositorio: UsuarioRepositoryPort,
+        geradorHash: GeradorHashSenhaPort,
+        logAuditoria: LogAuditoriaPort,
+      ) => new CadastrarUsuarioUseCase(repositorio, geradorHash, logAuditoria),
       inject: [
-        CRUD_REGISTRO_LEITURA_PORT,
-        CRUD_LISTA_LEITURA_PORT,
-        CRUD_PERMISSOES_PORT,
-        MASCARA_CRUD_PORT,
+        USUARIO_REPOSITORY_PORT,
+        GERADOR_HASH_SENHA_PORT,
+        LOG_AUDITORIA_PORT,
       ],
     },
     {
-      provide: CRUD_REGISTRO_LEITURA_PORT,
-      useFactory: (runner: TransactionRunner) =>
-        new TypeOrmCrudRegistroLeituraAdapter(
-          runner,
-          User,
-          userCrudConfig.relations,
-        ),
-      inject: [TransactionRunner],
+      provide: ConsultarUsuariosUseCase,
+      useFactory: (repositorio: UsuarioAdministracaoRepositorioPort) =>
+        new ConsultarUsuariosUseCase(repositorio),
+      inject: [USUARIO_ADMINISTRACAO_REPOSITORIO_PORT],
     },
     {
-      provide: CRUD_LISTA_LEITURA_PORT,
-      useFactory: (runner: TransactionRunner) =>
-        new TypeOrmCrudListaLeituraAdapter(
-          runner,
-          User,
-          userCrudConfig.relations,
-        ),
-      inject: [TransactionRunner],
+      provide: AtualizarUsuarioUseCase,
+      useFactory: (
+        repositorio: UsuarioAdministracaoRepositorioPort,
+        logAuditoria: LogAuditoriaPort,
+        cache: CachePermissoesUsuarioPort,
+      ) => new AtualizarUsuarioUseCase(repositorio, logAuditoria, cache),
+      inject: [
+        USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+        LOG_AUDITORIA_PORT,
+        CACHE_PERMISSOES_USUARIO_PORT,
+      ],
     },
     {
-      provide: ATIVACAO_USUARIO_PORT,
-      useClass: TypeOrmAtivacaoUsuarioAdapter,
-    },
-    {
-      provide: AtivarUsuario,
-      useFactory: (ativacao: AtivacaoUsuarioPort) =>
-        new AtivarUsuario(ativacao),
-      inject: [ATIVACAO_USUARIO_PORT],
+      provide: AlterarStatusUsuarioUseCase,
+      useFactory: (
+        repositorio: UsuarioAdministracaoRepositorioPort,
+        logAuditoria: LogAuditoriaPort,
+        cache: CachePermissoesUsuarioPort,
+      ) => new AlterarStatusUsuarioUseCase(repositorio, logAuditoria, cache),
+      inject: [
+        USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+        LOG_AUDITORIA_PORT,
+        CACHE_PERMISSOES_USUARIO_PORT,
+      ],
     },
   ],
-  exports: [UsersService],
 })
 export class UsersModule {}

@@ -1,17 +1,17 @@
-import { BaseEntity } from '../../base.entity';
-import { AuthenticatedUser } from '../../crud.types';
+import { CrudEntity } from '../../base.entity';
+import { AuthenticatedUser, CrudId } from '../../crud.types';
 
 export const CRUD_ESCRITA_PORT = Symbol('CRUD_ESCRITA_PORT');
 
 export interface CrudEscritaPort<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
 > {
   create(dto: C, user: AuthenticatedUser | null): Promise<E>;
-  update(id: string, dto: U, user: AuthenticatedUser | null): Promise<E>;
+  update(id: CrudId, dto: U, user: AuthenticatedUser | null): Promise<E>;
   remove(
-    id: string,
+    id: CrudId,
     version: number,
     user: AuthenticatedUser | null,
   ): Promise<void>;

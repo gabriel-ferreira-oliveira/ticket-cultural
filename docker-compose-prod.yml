@@ -1,4 +1,20 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ${APP_NAME:-ueg-arquitetura}-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ticket_cultural}
+      POSTGRES_USER: ${POSTGRES_USER:-ticket_cultural}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
       context: .
@@ -8,14 +24,25 @@ services:
     expose:
       - "3000"
     volumes:
-      - sqlite_data:/data
+      - backend_data:/data
     environment:
       - PORT=3000
-      - DATABASE_NAME=/data/database.sqlite
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USER=${POSTGRES_USER:-ticket_cultural}
+      - DATABASE_PASSWORD=${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente}
+      - DATABASE_NAME=${POSTGRES_DB:-ticket_cultural}
       - JWT_SECRET=${JWT_SECRET:-super-secret-jwt-key-change-in-production}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@ueg.br}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD no ambiente}
+      - ADMIN_NOME=${ADMIN_NOME:-Administrador}
+      - ADMIN_CPF=${ADMIN_CPF:?Defina ADMIN_CPF no ambiente}
+      - ADMIN_DATA_NASCIMENTO=${ADMIN_DATA_NASCIMENTO:?Defina ADMIN_DATA_NASCIMENTO no ambiente}
+      - ADMIN_TELEFONE=${ADMIN_TELEFONE:?Defina ADMIN_TELEFONE no ambiente}
+      - ADMIN_CEP=${ADMIN_CEP:?Defina ADMIN_CEP no ambiente}
+      - ADMIN_ENDERECO=${ADMIN_ENDERECO:?Defina ADMIN_ENDERECO no ambiente}
+      - ADMIN_BAIRRO=${ADMIN_BAIRRO:?Defina ADMIN_BAIRRO no ambiente}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost,http://localhost:4200}
       - EMAIL_DISABLED=${EMAIL_DISABLED:-true}
@@ -24,6 +51,9 @@ services:
       - SMTP_PORT=${SMTP_PORT:-587}
       - SMTP_USER=${SMTP_USER:-}
       - SMTP_PASS=${SMTP_PASS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" ]
       interval: 10s
@@ -50,5 +80,7 @@ services:
         condition: service_healthy
 
 volumes:
-  sqlite_data:
+  postgres_data:
+    driver: local
+  backend_data:
     driver: local

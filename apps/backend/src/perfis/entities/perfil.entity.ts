@@ -1,6 +1,17 @@
-import { Entity, Column, Index, ManyToMany, JoinTable } from 'typeorm';
+import {
+  Entity,
+  Column,
+  Index,
+  ManyToMany,
+  JoinTable,
+  PrimaryGeneratedColumn,
+  VersionColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+} from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { BaseEntity } from '../../common/crud/base.entity';
+import { CrudEntity } from '../../common/crud/base.entity';
 import { EntityStatus } from '../../common/crud/decorators/entity-status.decorator';
 import { FuncionalidadeAcao } from './funcionalidade-acao.entity';
 
@@ -9,7 +20,26 @@ import { FuncionalidadeAcao } from './funcionalidade-acao.entity';
   unique: true,
   where: '"deletedAt" IS NULL',
 })
-export class Perfil extends BaseEntity {
+export class Perfil implements CrudEntity {
+  @ApiProperty({ example: 1, description: 'Identificador numérico do perfil' })
+  @PrimaryGeneratedColumn({ type: 'integer' })
+  id!: number;
+
+  @VersionColumn()
+  version!: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
+
+  @DeleteDateColumn({ nullable: true })
+  deletedAt!: Date | null;
+
+  @Column({ type: 'integer', nullable: true })
+  ultimoUsuarioId!: number | null;
+
   @ApiProperty({
     example: 'Administrador',
     description: 'Nome do perfil de acesso',

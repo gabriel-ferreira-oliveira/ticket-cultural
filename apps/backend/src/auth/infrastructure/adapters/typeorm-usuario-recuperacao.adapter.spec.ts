@@ -1,47 +1,49 @@
-import { UsersService } from '../../../users/users.service';
-import { UsuarioRecuperacao } from '../../domain/usuario-recuperacao';
+import { DataSource } from 'typeorm';
+import { UsuarioOrmEntity } from '../../../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './typeorm-usuario-recuperacao.adapter';
 
 describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
-  const findByEmail = jest.fn();
-  const updatePassword = jest.fn();
-  const usersService = {
-    findByEmail,
-    updatePassword,
-  } as unknown as UsersService;
-  const adapter = new TypeOrmUsuarioRecuperacaoAdapter(usersService);
-
-  const usuario: UsuarioRecuperacao = {
-    id: '1',
-    email: 'usuario@ueg.br',
-  };
+  const findOne = jest.fn();
+  const update = jest.fn();
+  const increment = jest.fn();
+  const repository = { findOne, update, increment };
+  const getRepository = jest.fn().mockReturnValue(repository);
+  const dataSource = { getRepository } as unknown as DataSource;
+  const adapter = new TypeOrmUsuarioRecuperacaoAdapter(dataSource);
 
   beforeEach(() => {
-    findByEmail.mockReset();
-    updatePassword.mockReset();
+    findOne.mockReset();
+    update.mockReset();
+    increment.mockReset();
+    getRepository.mockClear();
   });
 
-  it('delega a busca por e-mail ao UsersService', async () => {
-    findByEmail.mockResolvedValue(usuario);
+  it('busca o usuário novo por e-mail normalizado', async () => {
+    findOne.mockResolvedValue({ id: 42, email: 'ana@exemplo.com' });
 
-    await expect(adapter.buscarPorEmail('usuario@ueg.br')).resolves.toBe(
-      usuario,
-    );
-    expect(findByEmail).toHaveBeenCalledWith('usuario@ueg.br');
+    await expect(adapter.buscarPorEmail(' ANA@EXEMPLO.COM ')).resolves.toEqual({
+      id: 42,
+      email: 'ana@exemplo.com',
+    });
+    expect(getRepository.mock.calls).toEqual([[UsuarioOrmEntity]]);
+    expect(findOne.mock.calls).toEqual([
+      [{ where: { email: 'ana@exemplo.com' } }],
+    ]);
   });
 
   it('retorna null quando o usuário não existe', async () => {
-    findByEmail.mockResolvedValue(null);
-
-    await expect(adapter.buscarPorEmail('usuario@ueg.br')).resolves.toBeNull();
+    findOne.mockResolvedValue(null);
+    await expect(adapter.buscarPorEmail('ana@exemplo.com')).resolves.toBeNull();
   });
 
-  it('delega a atualização de senha ao UsersService', async () => {
-    updatePassword.mockResolvedValue(undefined);
+  it('atualiza o hash e invalida versões de token pelo ID numérico', async () => {
+    update.mockResolvedValue({ affected: 1 });
+    increment.mockResolvedValue({ affected: 1 });
 
-    await expect(
-      adapter.atualizarSenha('1', 'hash-novo'),
-    ).resolves.toBeUndefined();
-    expect(updatePassword).toHaveBeenCalledWith('1', 'hash-novo');
+    await expect(adapter.atualizarSenha(42, 'hash-novo')).resolves.toBeUndefined();
+    expect(update.mock.calls).toEqual([
+      [42, { senhaHash: 'hash-novo', senhaTrocada: true }],
+    ]);
+    expect(increment.mock.calls).toEqual([[{ id: 42 }, 'versaoToken', 1]]);
   });
 });

@@ -1,121 +1,122 @@
 import { HttpStatus } from '@nestjs/common';
 import { BusinessException } from '../common/exceptions/business.exception';
-import {
-  MENSAGEM_RECUPERACAO_ADMINISTRATIVA,
-  SolicitarRecuperacaoSenhaAdministrativa,
-} from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
-import { AuthenticatedUser } from '../common/crud/crud.types';
-import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
-import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
-import { AtivarUsuario } from './application/use-cases/ativar-usuario.use-case';
-import { UsuarioAtivado } from './domain/usuario-ativado';
-import {
-  CreateManagedUserDto,
-  UpdateManagedUserDto,
-} from './dto/managed-user.dto';
-import { User } from './entities/user.entity';
+import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { UsersController } from './users.controller';
+import type { CadastrarUsuarioUseCase } from './application/use-cases/cadastrar-usuario.use-case';
+import type { ConsultarUsuariosUseCase } from './application/use-cases/consultar-usuarios.use-case';
+import type { AtualizarUsuarioUseCase } from './application/use-cases/atualizar-usuario.use-case';
+import type { AlterarStatusUsuarioUseCase } from './application/use-cases/alterar-status-usuario.use-case';
+import type { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 
 describe('UsersController', () => {
-  const userId = '22222222-2222-2222-2222-222222222222';
   const actor: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
-    email: 'admin@ueg.br',
+    id: 7,
+    email: 'admin@exemplo.com',
     nome: 'Admin',
   };
-  const ativado: UsuarioAtivado = {
-    id: userId,
-    email: 'usuario@ueg.br',
-    nome: 'Usuario',
+  const usuario = {
+    id: 42,
+    nomeCompleto: 'Ana da Silva',
+    email: 'ana@exemplo.com',
+    cpf: '52998224725',
+    dataNascimento: '1990-04-12',
+    telefone: '62999991234',
+    cep: '74000000',
+    endereco: 'Rua das Flores, 123',
+    bairro: 'Centro',
+    perfil: 1 as const,
     ativo: true,
-    version: 2,
-    createdAt: new Date('2026-01-01T00:00:00.000Z'),
-    updatedAt: new Date('2026-01-02T00:00:00.000Z'),
-    deletedAt: null,
-    ultimoUsuarioId: actor.id,
+    senhaTrocada: true,
   };
 
-  let executarEscritaCrudMock: {
-    create: jest.Mock;
-    update: jest.Mock;
-    remove: jest.Mock;
+  const cadastrar = { executar: jest.fn() };
+  const consultar = {
+    listar: jest.fn(),
+    buscar: jest.fn(),
   };
-  let consultarCrudMock: {
-    findAll: jest.Mock;
-    findOne: jest.Mock;
-    getMeta: jest.Mock;
-    getFilterMeta: jest.Mock;
-    getFormMeta: jest.Mock;
+  const atualizar = { executar: jest.fn() };
+  const status = {
+    ativar: jest.fn(),
+    desativar: jest.fn(),
   };
-  let ativarUsuarioMock: { executar: jest.Mock };
-  let solicitarRecuperacaoMock: { executar: jest.Mock };
+  const recuperar = { executar: jest.fn() };
   let controller: UsersController;
 
   beforeEach(() => {
-    executarEscritaCrudMock = {
-      create: jest.fn(),
-      update: jest.fn(),
-      remove: jest.fn(),
-    };
-    consultarCrudMock = {
-      findAll: jest.fn(),
-      findOne: jest.fn(),
-      getMeta: jest.fn(),
-      getFilterMeta: jest.fn(),
-      getFormMeta: jest.fn(),
-    };
-    ativarUsuarioMock = {
-      executar: jest.fn().mockResolvedValue(ativado),
-    };
-    solicitarRecuperacaoMock = {
-      executar: jest.fn().mockResolvedValue({
-        message: MENSAGEM_RECUPERACAO_ADMINISTRATIVA,
-      }),
-    };
-
+    jest.clearAllMocks();
     controller = new UsersController(
-      executarEscritaCrudMock as unknown as ExecutarEscritaCrud<
-        User,
-        CreateManagedUserDto,
-        UpdateManagedUserDto
-      >,
-      consultarCrudMock as unknown as ConsultarCrud<User>,
-      ativarUsuarioMock as unknown as AtivarUsuario,
-      solicitarRecuperacaoMock as unknown as SolicitarRecuperacaoSenhaAdministrativa,
+      cadastrar as unknown as CadastrarUsuarioUseCase,
+      consultar as unknown as ConsultarUsuariosUseCase,
+      atualizar as unknown as AtualizarUsuarioUseCase,
+      status as unknown as AlterarStatusUsuarioUseCase,
+      recuperar as unknown as SolicitarRecuperacaoSenhaAdministrativa,
     );
   });
 
-  it('delega a ativação ao caso de uso com o id do ator', async () => {
-    await expect(controller.activate(userId, actor)).resolves.toBe(ativado);
-    expect(ativarUsuarioMock.executar).toHaveBeenCalledWith(userId, actor.id);
-  });
+  it('usa o caso de uso novo no cadastro e envia o ator numérico', async () => {
+    cadastrar.executar.mockResolvedValue({ id: 42 });
+    const dto = {
+      nomeCompleto: usuario.nomeCompleto,
+      email: usuario.email,
+      cpf: usuario.cpf,
+      dataNascimento: usuario.dataNascimento,
+      telefone: usuario.telefone,
+      cep: usuario.cep,
+      endereco: usuario.endereco,
+      bairro: usuario.bairro,
+      senha: 'SenhaForte@123',
+      perfil: 1 as const,
+    };
 
-  it('propaga erros do caso de uso de ativação sem alteração', async () => {
-    const erro = new BusinessException(
-      'Usuário não encontrado',
-      'USER_NOT_FOUND',
-      HttpStatus.NOT_FOUND,
+    await expect(controller.cadastrar(dto, actor)).resolves.toEqual({ id: 42 });
+    expect(cadastrar.executar).toHaveBeenCalledWith(
+      { ...dto, dataNascimento: new Date(dto.dataNascimento) },
+      actor.id,
     );
-    ativarUsuarioMock.executar.mockRejectedValue(erro);
-
-    await expect(controller.activate(userId, actor)).rejects.toBe(erro);
   });
 
-  it('delega o reset administrativo ao caso de uso e retorna a mensagem', async () => {
-    await expect(controller.resetPassword(userId)).resolves.toEqual({
-      message: MENSAGEM_RECUPERACAO_ADMINISTRATIVA,
+  it('lista usuários com paginação e filtro tipados', async () => {
+    consultar.listar.mockResolvedValue({ dados: [usuario], total: 1 });
+    await controller.listar('2', '10', 'ana', 'true');
+    expect(consultar.listar).toHaveBeenCalledWith({
+      pagina: 2,
+      limite: 10,
+      busca: 'ana',
+      ativo: true,
     });
-    expect(solicitarRecuperacaoMock.executar).toHaveBeenCalledWith(userId);
   });
 
-  it('propaga erros do caso de uso sem alteração', async () => {
-    const erro = new BusinessException(
-      'Não foi possível enviar o e-mail de recuperação',
-      'EMAIL_SEND_FAILED',
-      HttpStatus.SERVICE_UNAVAILABLE,
-    );
-    solicitarRecuperacaoMock.executar.mockRejectedValue(erro);
+  it('consulta e atualiza usuário por ID numérico', async () => {
+    consultar.buscar.mockResolvedValue(usuario);
+    atualizar.executar.mockResolvedValue(usuario);
+    await expect(controller.buscar(42, actor)).resolves.toEqual(usuario);
+    await expect(
+      controller.atualizar(42, { nomeCompleto: 'Ana Silva' }, actor),
+    ).resolves.toEqual(usuario);
+    expect(atualizar.executar).toHaveBeenCalledWith(42, actor.id, {
+      nomeCompleto: 'Ana Silva',
+    });
+  });
 
-    await expect(controller.resetPassword(userId)).rejects.toBe(erro);
+  it('desativa e reativa por IDs numéricos', async () => {
+    status.desativar.mockResolvedValue(undefined);
+    status.ativar.mockResolvedValue(usuario);
+    await expect(controller.desativar(42, actor)).resolves.toBeUndefined();
+    await expect(controller.ativar(42, actor)).resolves.toEqual(usuario);
+    expect(status.desativar).toHaveBeenCalledWith(42, actor.id);
+    expect(status.ativar).toHaveBeenCalledWith(42, actor.id);
+  });
+
+  it('mapeia usuário inexistente para 404', async () => {
+    consultar.buscar.mockRejectedValue(
+      new BusinessException(
+        'Usuário não encontrado',
+        'USUARIO_NAO_ENCONTRADO',
+        HttpStatus.NOT_FOUND,
+      ),
+    );
+    await expect(controller.buscar(999, actor)).rejects.toMatchObject({
+      status: HttpStatus.NOT_FOUND,
+    });
   });
 });

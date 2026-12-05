@@ -10,7 +10,7 @@ describe('TypeOrmAtivacaoUsuarioAdapter', () => {
   const adapter = new TypeOrmAtivacaoUsuarioAdapter(usersService);
 
   const usuarioId = '22222222-2222-2222-2222-222222222222';
-  const atorId = '11111111-1111-1111-1111-111111111111';
+  const atorId = 7;
 
   const createdAt = new Date('2026-01-01T00:00:00.000Z');
   const updatedAt = new Date('2026-01-02T00:00:00.000Z');

@@ -6,9 +6,9 @@ import {
   SearchFilterConfigDto,
 } from '@repo/utils';
 import { BusinessException } from '../../../exceptions/business.exception';
-import { BaseEntity } from '../../base.entity';
+import { CrudEntity } from '../../base.entity';
 import { parseCrudQuery } from '../../crud-query';
-import { AuthenticatedUser } from '../../crud.types';
+import { AuthenticatedUser, CrudId } from '../../crud.types';
 import { getEntityStatusMeta } from '../../decorators/entity-status.decorator';
 import { getMaskedFields } from '../../masking/masked.decorator';
 import { DtoMetadataExplorer } from '../../metadata/dto-metadata.explorer';
@@ -20,7 +20,7 @@ import { CrudPermissoesPort } from '../ports/crud-permissoes.port';
 import { CrudRegistroLeituraPort } from '../ports/crud-registro-leitura.port';
 import { MascaraCrudPort } from '../ports/mascara-crud.port';
 
-export class ConsultarCrud<E extends BaseEntity> implements CrudLeituraPort<E> {
+export class ConsultarCrud<E extends CrudEntity> implements CrudLeituraPort<E> {
   private readonly dtoExplorer = new DtoMetadataExplorer();
 
   constructor(
@@ -48,7 +48,7 @@ export class ConsultarCrud<E extends BaseEntity> implements CrudLeituraPort<E> {
     };
   }
 
-  async findOne(id: string, user: AuthenticatedUser | null): Promise<E> {
+  async findOne(id: CrudId, user: AuthenticatedUser | null): Promise<E> {
     const roles = await this.obterRoles(user);
     const entity = await this.registro.buscarPorId(id);
     if (!entity || entity.deletedAt) {

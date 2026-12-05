@@ -9,6 +9,7 @@ import {
   Post,
   Query,
   ParseUUIDPipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,13 +20,13 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import {
+import type {
   CrudFormSchemaDto,
   CrudResourceMetaDto,
   SearchFilterConfigDto,
 } from '@repo/utils';
-import { BaseEntity } from './base.entity';
-import { AuthenticatedUser, CrudConfig } from './crud.types';
+import type { CrudEntity } from './base.entity';
+import type { AuthenticatedUser, CrudConfig, CrudId } from './crud.types';
 import type { CrudEscritaPort } from './application/ports/crud-escrita.port';
 import type { CrudLeituraPort } from './application/ports/crud-leitura.port';
 import { CurrentUser } from './decorators/current-user.decorator';
@@ -34,7 +35,7 @@ import { Operation } from '../../auth/permissions/operation.decorator';
 import { ValidationException } from '../exceptions/validation.exception';
 
 export interface ICrudController<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
 > {
@@ -49,17 +50,17 @@ export interface ICrudController<
     createForm: CrudFormSchemaDto;
     updateForm: CrudFormSchemaDto;
   }>;
-  findOne(id: string, user: AuthenticatedUser | null): Promise<E>;
-  update(id: string, dto: U, user: AuthenticatedUser | null): Promise<E>;
+  findOne(id: CrudId, user: AuthenticatedUser | null): Promise<E>;
+  update(id: CrudId, dto: U, user: AuthenticatedUser | null): Promise<E>;
   remove(
-    id: string,
+    id: CrudId,
     rawVersion: unknown,
     user: AuthenticatedUser | null,
   ): Promise<void>;
 }
 
 export function createCrudController<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
 >(
@@ -70,13 +71,19 @@ export function createCrudController<
 ) => ICrudController<E, C, U> {
   const resource = config.resource;
 
-  const uuidPipe = new ParseUUIDPipe({
-    exceptionFactory: () =>
-      new ValidationException(
-        [{ field: 'id', message: 'O id deve ser um UUID válido' }],
-        'Dados inválidos',
-      ),
-  });
+  const idPipe = config.idType === 'integer'
+    ? new ParseIntPipe({
+        exceptionFactory: () => new ValidationException(
+          [{ field: 'id', message: 'O id deve ser um número inteiro válido' }],
+          'Dados inválidos',
+        ),
+      })
+    : new ParseUUIDPipe({
+        exceptionFactory: () => new ValidationException(
+          [{ field: 'id', message: 'O id deve ser um UUID válido' }],
+          'Dados inválidos',
+        ),
+      });
 
   @ApiBearerAuth('JWT-auth')
   @ApiTags(resource)
@@ -242,9 +249,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiResponse({
       status: HttpStatus.OK,
@@ -253,7 +263,8 @@ export function createCrudController<
     })
     @ApiResponse({
       status: HttpStatus.BAD_REQUEST,
-      description: 'ID inválido (não é UUID).',
+      description:
+        config.idType === 'integer' ? 'ID numérico inválido.' : 'UUID inválido.',
     })
     @ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
@@ -268,7 +279,7 @@ export function createCrudController<
       description: 'Registro não encontrado ou excluído.',
     })
     public async findOne(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
       return this.leitura.findOne(id, user);
@@ -283,9 +294,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiBody({ type: config.updateDto })
     @ApiResponse({
@@ -314,7 +328,7 @@ export function createCrudController<
       description: 'Conflito de versão ou regra de negócio.',
     })
     public async update(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @Body(new DtoValidationPipe(config.updateDto)) dto: U,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
@@ -330,9 +344,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiQuery({
       name: 'version',
@@ -366,7 +383,7 @@ export function createCrudController<
       description: 'Conflito de versão ou registro em uso.',
     })
     public async remove(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @Query('version') rawVersion: unknown,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<void> {

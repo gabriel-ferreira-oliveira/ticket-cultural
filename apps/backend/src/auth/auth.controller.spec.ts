@@ -5,7 +5,6 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
-import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
 import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
@@ -21,7 +20,6 @@ describe('AuthController (integration)', () => {
   let app: INestApplication;
   let jwtService: JwtService;
   let gerarTokenMock: { executar: jest.Mock };
-  let cadastrarUsuarioMock: { executar: jest.Mock };
   let consultarRolesUsuarioMock: { executar: jest.Mock };
   let solicitarRecuperacaoSenhaMock: { executar: jest.Mock };
   let redefinirSenhaMock: { executar: jest.Mock };
@@ -32,14 +30,6 @@ describe('AuthController (integration)', () => {
   beforeEach(async () => {
     gerarTokenMock = {
       executar: jest.fn().mockResolvedValue({ access_token: 'token_xyz' }),
-    };
-    cadastrarUsuarioMock = {
-      executar: jest.fn().mockResolvedValue({
-        id: '22222222-2222-2222-2222-222222222222',
-        email: 'novo@ueg.br',
-        nome: 'Novo Usuario',
-        ativo: false,
-      }),
     };
     consultarRolesUsuarioMock = {
       executar: jest.fn().mockResolvedValue({
@@ -71,7 +61,6 @@ describe('AuthController (integration)', () => {
       controllers: [AuthController],
       providers: [
         { provide: GerarToken, useValue: gerarTokenMock },
-        { provide: CadastrarUsuario, useValue: cadastrarUsuarioMock },
         {
           provide: ConsultarRolesUsuario,
           useValue: consultarRolesUsuarioMock,
@@ -107,48 +96,12 @@ describe('AuthController (integration)', () => {
     await app.close();
   });
 
-  it('register should delegate to CadastrarUsuario', async () => {
-    const payload = {
-      email: 'novo@ueg.br',
-      nome: 'Novo Usuario',
-      senha: 'password123',
-    };
-
+  it('does not expose public self-registration', async () => {
     const server = app.getHttpServer() as Parameters<typeof request>[0];
-    const res = await request(server)
+    await request(server)
       .post('/auth/register')
-      .send(payload)
-      .expect(201);
-
-    expect(cadastrarUsuarioMock.executar).toHaveBeenCalledWith(
-      expect.objectContaining({
-        email: 'novo@ueg.br',
-        nome: 'Novo Usuario',
-        senha: 'password123',
-      }),
-    );
-    expect(res.body).toEqual({
-      id: '22222222-2222-2222-2222-222222222222',
-      email: 'novo@ueg.br',
-      nome: 'Novo Usuario',
-      ativo: false,
-    });
-  });
-
-  it('register should reject an empty body with 400 VALIDATION_ERROR', async () => {
-    const server = app.getHttpServer() as Parameters<typeof request>[0];
-    const res = await request(server)
-      .post('/auth/register')
-      .send({})
-      .expect(400);
-
-    expect(res.body).toEqual(
-      expect.objectContaining({
-        statusCode: 400,
-        error: 'VALIDATION_ERROR',
-      }),
-    );
-    expect(cadastrarUsuarioMock.executar).not.toHaveBeenCalled();
+      .send({ email: 'novo@ueg.br', nome: 'Novo', senha: 'SenhaForte123!' })
+      .expect(404);
   });
 
   it('login should reject non-string credentials with 400 VALIDATION_ERROR', async () => {
@@ -169,7 +122,7 @@ describe('AuthController (integration)', () => {
 
   it('login should generate the token for the authenticated user', async () => {
     const usuario = {
-      id: '22222222-2222-2222-2222-222222222222',
+      id: 42,
       email: 'user@ueg.br',
       nome: 'Usuario',
       ativo: true,

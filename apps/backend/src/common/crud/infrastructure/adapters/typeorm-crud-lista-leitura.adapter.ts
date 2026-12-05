@@ -3,14 +3,14 @@ import {
   CrudListaLeituraPort,
   ResultadoListaCrud,
 } from '../../application/ports/crud-lista-leitura.port';
-import { BaseEntity } from '../../base.entity';
+import { CrudEntity } from '../../base.entity';
 import { applyToQueryBuilder, ParsedQuery } from '../../crud-query';
 import type { Type } from '../../crud.types';
 import { TransactionRunner } from '../../transaction-runner';
 
 @Injectable()
 export class TypeOrmCrudListaLeituraAdapter<
-  E extends BaseEntity,
+  E extends CrudEntity,
 > implements CrudListaLeituraPort<E> {
   constructor(
     private readonly runner: TransactionRunner,

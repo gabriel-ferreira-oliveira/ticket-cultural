@@ -45,7 +45,7 @@ export const userCrudConfig: CrudConfig<
       operators: ['eq'],
     },
     perfilId: {
-      type: 'uuid',
+      type: 'number',
       label: 'Perfil',
       controlType: 'select',
       defaultOperator: 'eq',

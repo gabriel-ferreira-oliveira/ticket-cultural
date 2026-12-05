@@ -6,21 +6,30 @@ import {
 import { Reflector } from '@nestjs/core';
 import { RolesGuard } from './roles.guard';
 import { OPERATION_KEY } from '../permissions/operation.decorator';
+import { RegistrarAcessoNegadoUseCase } from '../../auditoria/application/use-cases/registrar-acesso-negado.use-case';
 
 describe('RolesGuard', () => {
   let guard: RolesGuard;
   let reflector: Reflector;
   let obterRolesEfetivas: jest.Mock;
+  let registrarAcessoNegado: jest.Mock;
 
   beforeEach(() => {
     reflector = new Reflector();
     obterRolesEfetivas = jest.fn();
-    guard = new RolesGuard(reflector, { obterRolesEfetivas });
+    registrarAcessoNegado = jest.fn().mockResolvedValue(undefined);
+    guard = new RolesGuard(
+      reflector,
+      { obterRolesEfetivas },
+      {
+        executar: registrarAcessoNegado,
+      } as unknown as RegistrarAcessoNegadoUseCase,
+    );
   });
 
   const createMockContext = (
     handlerMetadata?: string,
-    user?: { id: string; email: string; nome: string } | null,
+    user?: { id: number; email: string; nome: string } | null,
   ): ExecutionContext => {
     const handler = () => {};
     if (handlerMetadata) {
@@ -38,7 +47,7 @@ describe('RolesGuard', () => {
 
   it('should deny with 403 FORBIDDEN when the handler has no @Operation (deny-by-default)', async () => {
     const context = createMockContext(undefined, {
-      id: 'u1',
+      id: 7,
       email: 'a@a.com',
       nome: 'User',
     });
@@ -50,7 +59,7 @@ describe('RolesGuard', () => {
 
   it('should allow when the user has the required role', async () => {
     const context = createMockContext('users:read', {
-      id: 'u1',
+      id: 7,
       email: 'a@a.com',
       nome: 'User',
     });
@@ -60,19 +69,26 @@ describe('RolesGuard', () => {
 
     const result = await guard.canActivate(context);
     expect(result).toBe(true);
-    expect(obterRolesEfetivas).toHaveBeenCalledWith('u1');
+    expect(obterRolesEfetivas.mock.calls).toEqual([[7]]);
   });
 
-  it('should throw 403 FORBIDDEN when the user lacks the role and message names the role', async () => {
+  it('should log and throw 403 FORBIDDEN when the user lacks the role', async () => {
     const context = createMockContext('users:delete', {
-      id: 'u1',
+      id: 7,
       email: 'a@a.com',
       nome: 'User',
     });
     obterRolesEfetivas.mockResolvedValue(new Set(['users:read']));
 
     await expect(guard.canActivate(context)).rejects.toThrow(
-      'Acesso negado: requer a role "users:delete"',
+      'Você não tem permissão para acessar esta funcionalidade',
+    );
+    expect(registrarAcessoNegado).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usuarioId: 7,
+        funcionalidadeTentada: 'users:delete',
+        origem: 'API',
+      }),
     );
   });
 
@@ -86,7 +102,7 @@ describe('RolesGuard', () => {
 
   it('should not throw when handler has no metadata (regression for the old join bug)', async () => {
     const context = createMockContext(undefined, {
-      id: 'u1',
+      id: 7,
       email: 'a@a.com',
       nome: 'User',
     });

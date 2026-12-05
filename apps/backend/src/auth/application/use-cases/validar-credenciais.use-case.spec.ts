@@ -13,7 +13,7 @@ describe('ValidarCredenciais', () => {
   };
 
   const usuario: UsuarioComSenha = {
-    id: '1',
+    id: 1,
     email: 'test@test.com',
     nome: 'Test',
     ativo: true,
@@ -74,7 +74,7 @@ describe('ValidarCredenciais', () => {
     const resultado = await useCase.executar('test@test.com', '123456');
 
     expect(resultado).toEqual({
-      id: '1',
+      id: 1,
       email: 'test@test.com',
       nome: 'Test',
       ativo: true,
@@ -93,7 +93,7 @@ describe('ValidarCredenciais', () => {
     const resultado = await useCase.executar('test@test.com', '123456');
 
     expect(resultado).toMatchObject({
-      id: '1',
+      id: 1,
       perfis: [{ id: 'perfil-1' }],
     });
   });

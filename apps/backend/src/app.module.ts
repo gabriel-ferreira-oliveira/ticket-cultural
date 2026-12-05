@@ -11,8 +11,6 @@ import { SeedService } from './database/seed/seed.service';
 import { PermissionsModule } from './auth/permissions/permissions.module';
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
-import { CategoriasModule } from './categorias/categorias.module';
-import { FilmesModule } from './filmes/filmes.module';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
@@ -27,8 +25,6 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
     PermissionsModule,
     CrudModule,
     PerfisModule,
-    CategoriasModule,
-    FilmesModule,
     UsersModule,
     AuthModule,
     MailerModule,

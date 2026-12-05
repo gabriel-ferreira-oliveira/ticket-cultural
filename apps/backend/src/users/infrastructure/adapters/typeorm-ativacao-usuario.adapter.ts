@@ -7,7 +7,7 @@ import { UsersService } from '../../users.service';
 export class TypeOrmAtivacaoUsuarioAdapter implements AtivacaoUsuarioPort {
   constructor(private readonly usersService: UsersService) {}
 
-  async ativar(id: string, atorId: string | null): Promise<UsuarioAtivado> {
+  async ativar(id: string, atorId: number | null): Promise<UsuarioAtivado> {
     const usuario = await this.usersService.activate(
       id,
       atorId ? { id: atorId } : null,

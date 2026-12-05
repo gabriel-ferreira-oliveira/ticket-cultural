@@ -35,8 +35,8 @@ describe('AllExceptionsFilter', () => {
 
   it('should preserve code and status of a BusinessException', () => {
     const exception = new BusinessException(
-      'Categoria duplicada',
-      'CATEGORIA_NOME_EXISTS',
+      'Conflito de negócio',
+      'RESOURCE_CONFLICT',
       HttpStatus.CONFLICT,
     );
     filter.catch(exception, mockHost);
@@ -45,9 +45,9 @@ describe('AllExceptionsFilter', () => {
     expect(mockJson).toHaveBeenCalledWith(
       expect.objectContaining({
         statusCode: 409,
-        error: 'CATEGORIA_NOME_EXISTS',
-        message: 'Categoria duplicada',
-        path: '/categorias',
+        error: 'RESOURCE_CONFLICT',
+        message: 'Conflito de negócio',
+        path: '/recursos',
       }),
     );
   });

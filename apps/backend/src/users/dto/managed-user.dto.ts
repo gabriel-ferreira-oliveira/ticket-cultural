@@ -6,7 +6,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
+  IsInt,
+  IsIn,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -76,15 +77,16 @@ export class BaseManagedUserDto {
     order: 4,
   })
   @ApiPropertyOptional({
-    example: ['d84b2c8a-1c32-45c1-8409-51a43ffb90a1'],
-    description: 'Lista de IDs dos perfis associados ao usuário',
-    type: [String],
+    example: [1],
+    description: 'Lista de IDs numéricos dos perfis associados ao usuário',
+    type: [Number],
   })
   @IsOptional()
   @IsArray()
   @ArrayUnique()
-  @IsUUID('4', { each: true, message: 'Cada perfilId deve ser um UUID v4' })
-  perfilIds?: string[];
+  @IsInt({ each: true, message: 'Cada perfilId deve ser um número inteiro' })
+  @IsIn([1, 2], { each: true, message: 'O perfil deve ser 1 (Funcionário) ou 2 (Administrador)' })
+  perfilIds?: number[];
 }
 
 export class CreateManagedUserDto extends BaseManagedUserDto {

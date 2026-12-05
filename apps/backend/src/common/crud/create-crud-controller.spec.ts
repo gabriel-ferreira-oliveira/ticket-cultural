@@ -65,7 +65,7 @@ describe('createCrudController', () => {
   >;
   let userRoles: Set<string>;
   const mockUser: AuthenticatedUser = {
-    id: 'u1',
+    id: 7,
     email: 'test@ueg.br',
     nome: 'Tester',
   };
@@ -287,7 +287,7 @@ describe('createCrudController', () => {
 
     expect(mockService.create).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ id: 'u1', email: 'test@ueg.br' }),
+      expect.objectContaining({ id: 7, email: 'test@ueg.br' }),
     );
   });
 
