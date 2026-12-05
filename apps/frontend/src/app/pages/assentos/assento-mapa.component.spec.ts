@@ -55,6 +55,7 @@ describe('AssentoMapaComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     const grupos = host.querySelectorAll('g.assento');
     expect(grupos).toHaveLength(2);
+    expect(grupos[0].getAttribute('transform')).not.toContain('rotate');
 
     const clique = new MouseEvent('click', { bubbles: true, shiftKey: true });
     grupos[0].dispatchEvent(clique);
@@ -93,5 +94,36 @@ describe('AssentoMapaComponent', () => {
     fixture.detectChanges();
 
     expect(host.querySelector('.mapa-ferramenta')?.textContent).toContain('Fileira A · assento 1');
+  });
+
+  it('mantém ícones de cadeirante e estrela dentro do assento', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AssentoMapaComponent],
+    }).compileComponents();
+
+    const cadeirante: AssentoMapaView = {
+      layout: {
+        ...layoutA1,
+        numero: 5,
+        tipo: 'CADEIRANTE',
+        preferencial: true,
+      },
+      assentoId: 'assento-cadeirante',
+      situacao: 'DISPONIVEL',
+      bloqueioId: null,
+    };
+    const fixtureLocal = TestBed.createComponent(AssentoMapaComponent);
+    fixtureLocal.componentRef.setInput('assentos', [cadeirante]);
+    fixtureLocal.componentRef.setInput('selecionados', new Set());
+    fixtureLocal.detectChanges();
+
+    const host = fixtureLocal.nativeElement as HTMLElement;
+    const assento = host.querySelector('g.assento');
+    const icone = assento?.querySelector('g[aria-hidden="true"]');
+    const estrela = assento?.querySelector('path[aria-hidden="true"]');
+
+    expect(assento?.getAttribute('transform')).not.toContain('rotate');
+    expect(icone?.getAttribute('transform')).toContain('scale(0.625)');
+    expect(estrela?.getAttribute('transform')).toContain('translate(4 -12)');
   });
 });
