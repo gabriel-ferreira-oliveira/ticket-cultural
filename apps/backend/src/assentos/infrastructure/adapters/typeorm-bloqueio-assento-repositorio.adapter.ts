@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
+import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import {
   AlteracaoBloqueio,
   BloqueioAssentoRepositorioPort,
@@ -14,23 +15,18 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
   constructor(
     @InjectRepository(BloqueioAssento)
     private readonly repositorio: Repository<BloqueioAssento>,
+    private readonly transacao: TransacaoContext,
   ) {}
 
   async criarEmLote(dados: NovoBloqueio[]): Promise<BloqueioRegistro[]> {
-    const salvos = await this.repositorio.manager.transaction(
-      async (manager) => {
-        const entities = dados.map((item) =>
-          manager.create(BloqueioAssento, item),
-        );
-        return manager.save(BloqueioAssento, entities);
-      },
-    );
-
+    const repositorio = this.repositorioAtual();
+    const entities = dados.map((item) => repositorio.create(item));
+    const salvos = await repositorio.save(entities);
     return salvos.map((item) => this.paraRegistro(item));
   }
 
   async buscarPorId(id: string): Promise<BloqueioRegistro | null> {
-    const entity = await this.repositorio.findOne({ where: { id } });
+    const entity = await this.repositorioAtual().findOne({ where: { id } });
     return entity ? this.paraRegistro(entity) : null;
   }
 
@@ -41,7 +37,7 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
       return [];
     }
 
-    const entities = await this.repositorio.find({
+    const entities = await this.repositorioAtual().find({
       where: {
         assentoId: In(assentoIds),
         desbloqueadoEm: IsNull(),
@@ -52,7 +48,7 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
   }
 
   async listarVigentes(eventoId: string): Promise<BloqueioRegistro[]> {
-    const entities = await this.repositorio
+    const entities = await this.repositorioAtual()
       .createQueryBuilder('bloqueio')
       .where('bloqueio.desbloqueadoEm IS NULL')
       .andWhere(
@@ -68,7 +64,8 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
     id: string,
     dados: AlteracaoBloqueio,
   ): Promise<BloqueioRegistro | null> {
-    const resultado = await this.repositorio.manager.update(
+    const repositorio = this.repositorioAtual();
+    const resultado = await repositorio.manager.update(
       BloqueioAssento,
       { id, version: dados.version },
       {
@@ -95,7 +92,8 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
     usuarioId: string,
     quando: Date,
   ): Promise<BloqueioRegistro | null> {
-    const resultado = await this.repositorio.manager.update(
+    const repositorio = this.repositorioAtual();
+    const resultado = await repositorio.manager.update(
       BloqueioAssento,
       { id, desbloqueadoEm: IsNull() },
       {
@@ -109,6 +107,12 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
     }
 
     return this.buscarPorId(id);
+  }
+
+  private repositorioAtual(): Repository<BloqueioAssento> {
+    return (
+      this.transacao.atual()?.getRepository(BloqueioAssento) ?? this.repositorio
+    );
   }
 
   private paraRegistro(entity: BloqueioAssento): BloqueioRegistro {

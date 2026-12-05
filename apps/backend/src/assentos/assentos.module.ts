@@ -5,6 +5,11 @@ import {
   AUDITORIA_PORT,
   AuditoriaPort,
 } from '../common/audit/application/ports/auditoria.port';
+import { TransactionModule } from '../common/transaction/transaction.module';
+import {
+  TRANSACAO_PORT,
+  TransacaoPort,
+} from '../common/transaction/transacao.port';
 import {
   ASSENTO_REPOSITORIO_PORT,
   AssentoRepositorioPort,
@@ -49,6 +54,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
   imports: [
     TypeOrmModule.forFeature([Assento, BloqueioAssento]),
     AuditoriaModule,
+    TransactionModule,
   ],
   controllers: [AssentosController, BloqueiosController, MapaController],
   providers: [
@@ -147,6 +153,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
         ingressos: IngressoConsultaPort,
         relogio: RelogioPort,
         auditoria: AuditoriaPort,
+        transacao: TransacaoPort,
       ) =>
         new BloquearAssentos(
           assentos,
@@ -155,6 +162,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
           ingressos,
           relogio,
           auditoria,
+          transacao,
         ),
       inject: [
         ASSENTO_REPOSITORIO_PORT,
@@ -163,6 +171,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
         INGRESSO_CONSULTA_PORT,
         RELOGIO_PORT,
         AUDITORIA_PORT,
+        TRANSACAO_PORT,
       ],
     },
     {

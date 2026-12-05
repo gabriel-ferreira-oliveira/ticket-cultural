@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import {
   AlteracaoAssento,
   AssentoRegistro,
@@ -15,34 +16,55 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
   constructor(
     @InjectRepository(Assento)
     private readonly repositorio: Repository<Assento>,
+    private readonly transacao: TransacaoContext,
   ) {}
 
   async criar(dados: NovoAssento): Promise<AssentoRegistro> {
-    const entity = this.repositorio.create(dados);
-    return this.paraRegistro(await this.repositorio.save(entity));
+    const repositorio = this.repositorioAtual();
+    const entity = repositorio.create(dados);
+    return this.paraRegistro(await repositorio.save(entity));
   }
 
   async criarEmLote(dados: NovoAssento[]): Promise<AssentoRegistro[]> {
-    const salvos = await this.repositorio.manager.transaction(
-      async (manager) => {
-        const entities = dados.map((item) => manager.create(Assento, item));
-        return manager.save(Assento, entities);
-      },
-    );
-
+    const repositorio = this.repositorioAtual();
+    const entities = dados.map((item) => repositorio.create(item));
+    const salvos = await repositorio.save(entities);
     return salvos.map((item) => this.paraRegistro(item));
   }
 
   async buscarPorId(id: string): Promise<AssentoRegistro | null> {
-    const entity = await this.repositorio.findOne({ where: { id } });
+    const entity = await this.repositorioAtual().findOne({ where: { id } });
     return entity ? this.paraRegistro(entity) : null;
+  }
+
+  async carregarParaBloqueio(assentoIds: string[]): Promise<AssentoRegistro[]> {
+    if (assentoIds.length === 0) {
+      return [];
+    }
+
+    const repositorio = this.repositorioAtual();
+    const qb = repositorio
+      .createQueryBuilder('assento')
+      .where('assento.id IN (:...assentoIds)', { assentoIds })
+      .orderBy('assento.id', 'ASC');
+
+    const emTransacao = this.transacao.atual() !== undefined;
+    if (
+      emTransacao &&
+      repositorio.manager.connection.options.type === 'postgres'
+    ) {
+      qb.setLock('pessimistic_write');
+    }
+
+    const entities = await qb.getMany();
+    return entities.map((item) => this.paraRegistro(item));
   }
 
   async buscarPorIdentificacao(
     fila: string,
     numero: number,
   ): Promise<AssentoRegistro | null> {
-    const entity = await this.repositorio.findOne({
+    const entity = await this.repositorioAtual().findOne({
       where: { fila, numero },
     });
     return entity ? this.paraRegistro(entity) : null;
@@ -53,7 +75,7 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
     page: number,
     limit: number,
   ): Promise<{ items: AssentoRegistro[]; total: number }> {
-    const qb = this.repositorio.createQueryBuilder('assento');
+    const qb = this.repositorioAtual().createQueryBuilder('assento');
 
     if (filtro.fila) {
       qb.andWhere('assento.fila = :fila', { fila: filtro.fila });
@@ -81,7 +103,8 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
     id: string,
     dados: AlteracaoAssento,
   ): Promise<AssentoRegistro | null> {
-    const resultado = await this.repositorio.manager.update(
+    const repositorio = this.repositorioAtual();
+    const resultado = await repositorio.manager.update(
       Assento,
       { id, version: dados.version },
       {
@@ -100,6 +123,10 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
     }
 
     return this.buscarPorId(id);
+  }
+
+  private repositorioAtual(): Repository<Assento> {
+    return this.transacao.atual()?.getRepository(Assento) ?? this.repositorio;
   }
 
   private paraRegistro(entity: Assento): AssentoRegistro {

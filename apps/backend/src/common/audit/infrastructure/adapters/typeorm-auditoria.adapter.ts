@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { TransacaoContext } from '../../../transaction/transacao-context';
 import {
   AuditoriaPort,
   RegistroAuditoria,
@@ -12,10 +13,13 @@ export class TypeOrmAuditoriaAdapter implements AuditoriaPort {
   constructor(
     @InjectRepository(LogAuditoria)
     private readonly repositorio: Repository<LogAuditoria>,
+    private readonly transacao: TransacaoContext,
   ) {}
 
   async registrar(registro: RegistroAuditoria): Promise<void> {
-    const log = this.repositorio.create({
+    const repositorio =
+      this.transacao.atual()?.getRepository(LogAuditoria) ?? this.repositorio;
+    const log = repositorio.create({
       usuarioId: registro.usuarioId,
       acao: registro.acao,
       recurso: registro.recurso,
@@ -25,6 +29,6 @@ export class TypeOrmAuditoriaAdapter implements AuditoriaPort {
       correlationId: registro.correlationId ?? null,
     });
 
-    await this.repositorio.save(log);
+    await repositorio.save(log);
   }
 }

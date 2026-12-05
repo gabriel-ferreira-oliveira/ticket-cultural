@@ -71,7 +71,7 @@ Dessa forma, você poderá utilizar o script automatizado `scripts/update-templa
 O ecossistema do monorepo é construído com as seguintes tecnologias de ponta:
 
 * **Gerenciamento de Monorepo**: `pnpm workspaces` + **Turborepo** (orquestração rápida de tarefas e cache)
-* **Backend**: **NestJS 11** (TypeScript, SQLite com TypeORM, Passport JWT, Bcrypt, Nodemailer)
+* **Backend**: **NestJS 11** (TypeScript, PostgreSQL com TypeORM, Passport JWT, Bcrypt, Nodemailer)
 * **Frontend**: **Angular 21** (Standalone Components, **TailwindCSS v4**, **Signals** e **computed** signals)
 * **Testes (TDD)**: **Jest** (Backend) e **Vitest** (Frontend com TestBed)
 
@@ -199,13 +199,21 @@ Ao iniciar, o backend executará automaticamente as migrations pendentes e criar
 
 ## 🗄️ Migrations do Banco de Dados
 
-O banco de dados SQLite é versionado através das migrations do TypeORM.
+O runtime usa **PostgreSQL** com migrations próprias em `src/database/migrations-postgres`. Os testes automatizados continuam usando SQLite em memória (`NODE_ENV=test`) para velocidade; o teste de concorrência usa PostgreSQL real.
 
 | Comando | Descrição |
 | :--- | :--- |
-| `pnpm --filter backend migration:run` | Executa todas as migrations pendentes |
-| `pnpm --filter backend migration:revert` | Reverte a última migration aplicada |
-| `pnpm --filter backend migration:generate -- <caminho>` | Gera uma nova migration baseada nas diferenças das entidades |
+| `pnpm --filter backend migration:run:postgres` | Executa todas as migrations PostgreSQL pendentes |
+| `pnpm --filter backend migration:revert:postgres` | Reverte a última migration PostgreSQL aplicada |
+| `pnpm --filter backend migration:run` | Executa migrations no banco escolhido por `NODE_ENV` |
+| `pnpm --filter backend migration:revert` | Reverte a última migration no banco escolhido por `NODE_ENV` |
+
+Para rodar o teste de concorrência de assentos com PostgreSQL real:
+
+```bash
+POSTGRES_TEST=1 DB_HOST=127.0.0.1 DB_PORT=5433 DB_USER=postgres DB_NAME_TEST=ticket_cultural_test \
+  pnpm --filter backend test:postgres
+```
 
 ---
 
@@ -265,7 +273,8 @@ O projeto possui suporte a **Docker Compose** preparado para publicação em VPS
   - `/api/*` → encaminhado para `http://${BACKEND_HOST}:3000/` (removendo o prefixo `/api` para evitar conflito com as rotas da SPA como `/users`, `/perfis`, `/categorias` e `/filmes`).
   - `/api/docs` → encaminhado para o Swagger UI do backend mantendo o prefixo `/api/docs`.
   - Demais rotas → atendidas pela SPA Angular (`try_files $uri $uri/ /index.html`).
-- **Backend (`${APP_NAME:-ueg-arquitetura}-backend`)**: acessível apenas internamente na porta `3000` (`expose`), com `healthcheck` nativo e persistência do banco SQLite e logs no volume `sqlite_data` (`/data`).
+- **PostgreSQL (`${APP_NAME:-ueg-arquitetura}-postgres`)**: acessível apenas na rede interna do compose, com healthcheck via `pg_isready` e dados persistidos no volume `postgres_data`.
+- **Backend (`${APP_NAME:-ueg-arquitetura}-backend`)**: acessível apenas internamente na porta `3000` (`expose`), com `healthcheck` nativo, conectado ao PostgreSQL e com logs simulados no volume `backend_data` (`/data`).
 
 ### Passo a Passo para Subir no VPS
 
@@ -289,7 +298,7 @@ O projeto possui suporte a **Docker Compose** preparado para publicação em VPS
    ```bash
    docker compose ps          # Verifica status, healthcheck e portas expostas
    docker compose logs -f     # Acompanha os logs dos containers
-   docker compose down        # Para e remove os containers (mantendo o volume sqlite_data)
+   docker compose down        # Para e remove os containers (mantendo os volumes postgres_data e backend_data)
    ```
 
 ---

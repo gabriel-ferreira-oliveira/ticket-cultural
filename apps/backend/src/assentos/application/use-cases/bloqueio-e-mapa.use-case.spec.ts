@@ -24,11 +24,18 @@ import {
   AuditoriaPort,
   RegistroAuditoria,
 } from '../../../common/audit/application/ports/auditoria.port';
+import { TransacaoPort } from '../../../common/transaction/transacao.port';
 import { BloquearAssentos } from './bloquear-assentos.use-case';
 import { ConsultarMapa } from './consultar-mapa.use-case';
 import { DesbloquearAssentos } from './desbloquear-assentos.use-case';
 import { EditarBloqueio } from './editar-bloqueio.use-case';
 import { ListarAssentos } from './listar-assentos.use-case';
+
+class FakeTransacao implements TransacaoPort {
+  executar<T>(fn: () => Promise<T>): Promise<T> {
+    return fn();
+  }
+}
 
 class FakeAssentoRepositorio implements AssentoRepositorioPort {
   public itens: AssentoRegistro[] = [];
@@ -51,6 +58,12 @@ class FakeAssentoRepositorio implements AssentoRepositorioPort {
 
   buscarPorId(id: string): Promise<AssentoRegistro | null> {
     return Promise.resolve(this.itens.find((item) => item.id === id) ?? null);
+  }
+
+  carregarParaBloqueio(assentoIds: string[]): Promise<AssentoRegistro[]> {
+    return Promise.resolve(
+      this.itens.filter((item) => assentoIds.includes(item.id)),
+    );
   }
 
   buscarPorIdentificacao(
@@ -276,6 +289,7 @@ describe('Bloqueio e mapa de assentos', () => {
       ingressos,
       relogio,
       auditoria,
+      new FakeTransacao(),
     );
     editar = new EditarBloqueio(
       bloqueios,

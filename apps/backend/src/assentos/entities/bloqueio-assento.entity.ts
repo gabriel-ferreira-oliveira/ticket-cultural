@@ -10,7 +10,7 @@ import { Assento } from './assento.entity';
 })
 export class BloqueioAssento extends BaseEntity {
   @ApiProperty({ format: 'uuid' })
-  @Column({ type: 'varchar', length: 36 })
+  @Column({ type: 'uuid' })
   assentoId!: string;
 
   @ManyToOne(() => Assento, { onDelete: 'RESTRICT' })
@@ -18,7 +18,7 @@ export class BloqueioAssento extends BaseEntity {
   assento!: Assento;
 
   @ApiProperty({ format: 'uuid', nullable: true })
-  @Column({ type: 'varchar', length: 36, nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   eventoId!: string | null;
 
   @ApiProperty({ enum: ['MANUTENCAO', 'RESERVA'] })
@@ -34,18 +34,18 @@ export class BloqueioAssento extends BaseEntity {
   observacao!: string | null;
 
   @ApiProperty({ format: 'uuid' })
-  @Column({ type: 'varchar', length: 36 })
+  @Column({ type: 'uuid' })
   usuarioId!: string;
 
   @ApiProperty()
-  @Column({ type: 'datetime' })
+  @Column({ type: Date })
   bloqueadoEm!: Date;
 
   @ApiProperty({ nullable: true })
-  @Column({ type: 'datetime', nullable: true })
+  @Column({ type: Date, nullable: true })
   desbloqueadoEm!: Date | null;
 
   @ApiProperty({ format: 'uuid', nullable: true })
-  @Column({ type: 'varchar', length: 36, nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   usuarioDesbloqueioId!: string | null;
 }

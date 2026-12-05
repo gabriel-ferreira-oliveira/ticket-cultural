@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import { Assento } from '../../entities/assento.entity';
 import { TypeOrmAssentoRepositorioAdapter } from './typeorm-assento-repositorio.adapter';
 
@@ -16,6 +17,7 @@ describe('TypeOrmAssentoRepositorioAdapter', () => {
     await dataSource.initialize();
     adapter = new TypeOrmAssentoRepositorioAdapter(
       dataSource.getRepository(Assento),
+      new TransacaoContext(),
     );
   });
 

@@ -10,6 +10,7 @@ import {
   BloqueioRegistro,
 } from '../ports/bloqueio-assento-repositorio.port';
 import { AuditoriaPort } from '../../../common/audit/application/ports/auditoria.port';
+import { TransacaoPort } from '../../../common/transaction/transacao.port';
 import { EventoConsultaPort } from '../ports/evento-consulta.port';
 import { IngressoConsultaPort } from '../ports/ingresso-consulta.port';
 import { RelogioPort } from '../ports/relogio.port';
@@ -22,9 +23,19 @@ export class BloquearAssentos {
     private readonly ingressos: IngressoConsultaPort,
     private readonly relogio: RelogioPort,
     private readonly auditoria: AuditoriaPort,
+    private readonly transacao: TransacaoPort,
   ) {}
 
-  async executar(
+  executar(
+    dto: CriarBloqueioDto,
+    usuarioId: string,
+  ): Promise<BloqueioRegistro[]> {
+    return this.transacao.executar(() =>
+      this.executarEmTransacao(dto, usuarioId),
+    );
+  }
+
+  private async executarEmTransacao(
     dto: CriarBloqueioDto,
     usuarioId: string,
   ): Promise<BloqueioRegistro[]> {
@@ -85,10 +96,8 @@ export class BloquearAssentos {
   }
 
   private async validarAssentos(assentoIds: string[]): Promise<void> {
-    const encontrados = await Promise.all(
-      assentoIds.map((id) => this.assentos.buscarPorId(id)),
-    );
-    if (encontrados.some((assento) => assento === null)) {
+    const encontrados = await this.assentos.carregarParaBloqueio(assentoIds);
+    if (encontrados.length !== assentoIds.length) {
       throw new AssentoNaoEncontradoError();
     }
   }
