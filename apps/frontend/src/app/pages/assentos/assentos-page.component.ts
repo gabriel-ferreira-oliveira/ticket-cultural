@@ -56,6 +56,7 @@ interface AssentoMapa {
   standalone: true,
   imports: [ButtonComponent, BadgeComponent, DatePipe],
   templateUrl: './assentos-page.component.html',
+  styleUrl: './assentos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssentosPageComponent implements OnInit {

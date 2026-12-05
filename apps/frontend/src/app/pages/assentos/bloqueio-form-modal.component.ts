@@ -66,6 +66,7 @@ function escopoValido(group: AbstractControl): ValidationErrors | null {
   standalone: true,
   imports: [ReactiveFormsModule, ButtonComponent],
   templateUrl: './bloqueio-form-modal.component.html',
+  styleUrl: './bloqueio-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BloqueioFormModalComponent {

@@ -26,6 +26,7 @@ export interface DesbloqueioModalData {
   standalone: true,
   imports: [ButtonComponent],
   templateUrl: './desbloqueio-modal.component.html',
+  styleUrl: './desbloqueio-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DesbloqueioModalComponent {

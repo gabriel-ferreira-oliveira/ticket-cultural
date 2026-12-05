@@ -46,6 +46,7 @@ const IDENTIFICACAO_REGEX = /^([A-K]|IMP)0*[1-9]\d*$/i;
   standalone: true,
   imports: [ReactiveFormsModule, ButtonComponent, InputComponent],
   templateUrl: './assento-form-modal.component.html',
+  styleUrl: './assento-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssentoFormModalComponent {
