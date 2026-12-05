@@ -15,7 +15,7 @@ export class FakeIngressoConsultaAdapter implements IngressoConsultaPort {
     return Promise.resolve(new Set<string>());
   }
 
-  existeIngressoValidoNoEscopo(): Promise<boolean> {
-    return Promise.resolve(false);
+  buscarAssentosComIngressoValidoNoEscopo(): Promise<Set<string>> {
+    return Promise.resolve(new Set<string>());
   }
 }

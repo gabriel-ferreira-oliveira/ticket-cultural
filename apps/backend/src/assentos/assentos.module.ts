@@ -9,32 +9,61 @@ import {
   ASSENTO_REPOSITORIO_PORT,
   AssentoRepositorioPort,
 } from './application/ports/assento-repositorio.port';
-import { EVENTO_CONSULTA_PORT } from './application/ports/evento-consulta.port';
+import {
+  BLOQUEIO_REPOSITORIO_PORT,
+  BloqueioAssentoRepositorioPort,
+} from './application/ports/bloqueio-assento-repositorio.port';
+import {
+  EVENTO_CONSULTA_PORT,
+  EventoConsultaPort,
+} from './application/ports/evento-consulta.port';
 import {
   INGRESSO_CONSULTA_PORT,
   IngressoConsultaPort,
 } from './application/ports/ingresso-consulta.port';
+import { RELOGIO_PORT, RelogioPort } from './application/ports/relogio.port';
 import { AlterarAssento } from './application/use-cases/alterar-assento.use-case';
+import { BloquearAssentos } from './application/use-cases/bloquear-assentos.use-case';
 import { CadastrarAssento } from './application/use-cases/cadastrar-assento.use-case';
 import { CadastrarAssentosEmSequencia } from './application/use-cases/cadastrar-assentos-em-sequencia.use-case';
+import { ConsultarMapa } from './application/use-cases/consultar-mapa.use-case';
+import { DesbloquearAssentos } from './application/use-cases/desbloquear-assentos.use-case';
 import { DetalharAssento } from './application/use-cases/detalhar-assento.use-case';
+import { DetalharBloqueio } from './application/use-cases/detalhar-bloqueio.use-case';
+import { EditarBloqueio } from './application/use-cases/editar-bloqueio.use-case';
 import { ListarAssentos } from './application/use-cases/listar-assentos.use-case';
 import { PrevisualizarSequencia } from './application/use-cases/previsualizar-sequencia.use-case';
 import { Assento } from './entities/assento.entity';
+import { BloqueioAssento } from './entities/bloqueio-assento.entity';
 import { FakeEventoConsultaAdapter } from './infrastructure/adapters/fake-evento-consulta.adapter';
 import { FakeIngressoConsultaAdapter } from './infrastructure/adapters/fake-ingresso-consulta.adapter';
+import { SystemRelogioAdapter } from './infrastructure/adapters/system-relogio.adapter';
 import { TypeOrmAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-assento-repositorio.adapter';
+import { TypeOrmBloqueioAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-bloqueio-assento-repositorio.adapter';
 import { AssentosController } from './infrastructure/http/controllers/assentos.controller';
+import { BloqueiosController } from './infrastructure/http/controllers/bloqueios.controller';
+import { MapaController } from './infrastructure/http/controllers/mapa.controller';
 import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Assento]), AuditoriaModule],
-  controllers: [AssentosController],
+  imports: [
+    TypeOrmModule.forFeature([Assento, BloqueioAssento]),
+    AuditoriaModule,
+  ],
+  controllers: [AssentosController, BloqueiosController, MapaController],
   providers: [
     SeedAssentosService,
     {
       provide: ASSENTO_REPOSITORIO_PORT,
       useClass: TypeOrmAssentoRepositorioAdapter,
+    },
+    {
+      provide: BLOQUEIO_REPOSITORIO_PORT,
+      useClass: TypeOrmBloqueioAssentoRepositorioAdapter,
+    },
+    {
+      provide: RELOGIO_PORT,
+      useClass: SystemRelogioAdapter,
     },
     /*
      * Adaptadores temporários. Serão substituídos quando os módulos de
@@ -100,6 +129,87 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
         AUDITORIA_PORT,
       ],
     },
+    {
+      provide: BloquearAssentos,
+      useFactory: (
+        assentos: AssentoRepositorioPort,
+        bloqueios: BloqueioAssentoRepositorioPort,
+        eventos: EventoConsultaPort,
+        ingressos: IngressoConsultaPort,
+        relogio: RelogioPort,
+        auditoria: AuditoriaPort,
+      ) =>
+        new BloquearAssentos(
+          assentos,
+          bloqueios,
+          eventos,
+          ingressos,
+          relogio,
+          auditoria,
+        ),
+      inject: [
+        ASSENTO_REPOSITORIO_PORT,
+        BLOQUEIO_REPOSITORIO_PORT,
+        EVENTO_CONSULTA_PORT,
+        INGRESSO_CONSULTA_PORT,
+        RELOGIO_PORT,
+        AUDITORIA_PORT,
+      ],
+    },
+    {
+      provide: DetalharBloqueio,
+      useFactory: (bloqueios: BloqueioAssentoRepositorioPort) =>
+        new DetalharBloqueio(bloqueios),
+      inject: [BLOQUEIO_REPOSITORIO_PORT],
+    },
+    {
+      provide: EditarBloqueio,
+      useFactory: (
+        bloqueios: BloqueioAssentoRepositorioPort,
+        eventos: EventoConsultaPort,
+        ingressos: IngressoConsultaPort,
+        relogio: RelogioPort,
+        auditoria: AuditoriaPort,
+      ) =>
+        new EditarBloqueio(bloqueios, eventos, ingressos, relogio, auditoria),
+      inject: [
+        BLOQUEIO_REPOSITORIO_PORT,
+        EVENTO_CONSULTA_PORT,
+        INGRESSO_CONSULTA_PORT,
+        RELOGIO_PORT,
+        AUDITORIA_PORT,
+      ],
+    },
+    {
+      provide: DesbloquearAssentos,
+      useFactory: (
+        bloqueios: BloqueioAssentoRepositorioPort,
+        eventos: EventoConsultaPort,
+        relogio: RelogioPort,
+        auditoria: AuditoriaPort,
+      ) => new DesbloquearAssentos(bloqueios, eventos, relogio, auditoria),
+      inject: [
+        BLOQUEIO_REPOSITORIO_PORT,
+        EVENTO_CONSULTA_PORT,
+        RELOGIO_PORT,
+        AUDITORIA_PORT,
+      ],
+    },
+    {
+      provide: ConsultarMapa,
+      useFactory: (
+        assentos: AssentoRepositorioPort,
+        bloqueios: BloqueioAssentoRepositorioPort,
+        eventos: EventoConsultaPort,
+        ingressos: IngressoConsultaPort,
+      ) => new ConsultarMapa(assentos, bloqueios, eventos, ingressos),
+      inject: [
+        ASSENTO_REPOSITORIO_PORT,
+        BLOQUEIO_REPOSITORIO_PORT,
+        EVENTO_CONSULTA_PORT,
+        INGRESSO_CONSULTA_PORT,
+      ],
+    },
   ],
   exports: [
     CadastrarAssento,
@@ -108,6 +218,11 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
     ListarAssentos,
     DetalharAssento,
     AlterarAssento,
+    BloquearAssentos,
+    DetalharBloqueio,
+    EditarBloqueio,
+    DesbloquearAssentos,
+    ConsultarMapa,
   ],
 })
 export class AssentosModule {}

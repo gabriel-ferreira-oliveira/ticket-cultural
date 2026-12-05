@@ -7,6 +7,7 @@ import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entit
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { Filme } from '../filmes/entities/filme.entity';
 import { Assento } from '../assentos/entities/assento.entity';
+import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 
 export const dataSourceOptions: DataSourceOptions = {
@@ -20,6 +21,7 @@ export const dataSourceOptions: DataSourceOptions = {
     Categoria,
     Filme,
     Assento,
+    BloqueioAssento,
     LogAuditoria,
   ],
   migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
