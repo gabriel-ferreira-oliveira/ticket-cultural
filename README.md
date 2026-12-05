@@ -1,6 +1,6 @@
 # Ticket Cultural
 
-Plataforma de gestão cultural do Teatro Municipal, com autenticação, administração de usuários e perfis, catálogo de categorias e filmes, e gerenciamento operacional de assentos.
+Plataforma de gestão cultural do Teatro Municipal, com autenticação, administração de usuários e perfis e gerenciamento operacional de assentos. O repositório mantém módulos de exemplo de categorias e filmes para demonstrar o CRUD genérico.
 
 O projeto é um monorepo com backend NestJS, frontend Angular e contratos compartilhados em TypeScript. O ambiente de desenvolvimento usa PostgreSQL; os testes rápidos usam SQLite em memória e o teste de concorrência usa PostgreSQL real.
 
@@ -8,6 +8,7 @@ O projeto é um monorepo com backend NestJS, frontend Angular e contratos compar
 
 - [Estado atual](#estado-atual)
 - [Funcionalidades](#funcionalidades)
+- [Módulos de exemplo](#módulos-de-exemplo)
 - [Gerenciamento de assentos](#gerenciamento-de-assentos)
 - [Arquitetura](#arquitetura)
 - [Estrutura do repositório](#estrutura-do-repositório)
@@ -30,7 +31,8 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 
 - autenticação com JWT, cadastro, recuperação e redefinição de senha;
 - perfis, funcionalidades e sincronização de roles;
-- administração de usuários, perfis, categorias e filmes;
+- administração de usuários e perfis;
+- módulos de exemplo de categorias e filmes, mantidos para demonstrar o CRUD genérico;
 - gerenciamento de assentos do Teatro Municipal, incluindo cadastro unitário, cadastro em sequência, alteração, bloqueio, edição de bloqueio e desbloqueio;
 - auditoria das operações de assento e bloqueio;
 - interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações.
@@ -53,8 +55,12 @@ O sistema ainda não possui integração com os módulos de Eventos e Emissão. 
 
 - Usuários: cadastro, consulta, ativação, redefinição administrativa de senha e perfis.
 - Perfis: CRUD, funcionalidades e sincronização do catálogo de roles.
-- Categorias: CRUD e filtros.
-- Filmes: CRUD e filtros.
+
+### Módulos de exemplo
+
+Os módulos de categorias e filmes permanecem no repositório como referências da arquitetura genérica de CRUD. Eles exercitam metadados, filtros, formulários dinâmicos, relacionamento N:N, editor de texto rico e mascaramento de dados.
+
+Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A remoção definitiva depende de uma decisão de produto e de uma substituição da cobertura do CRUD genérico.
 
 ### Teatro
 
@@ -136,8 +142,8 @@ apps/
       auth/                autenticação, JWT, guards e roles
       users/               usuários
       perfis/              perfis e funcionalidades
-      categorias/          categorias do catálogo
-      filmes/              filmes do catálogo
+      categorias/          módulo de exemplo do CRUD genérico
+      filmes/              módulo de exemplo do CRUD genérico
       assentos/            domínio, casos de uso, HTTP e persistência de assentos
       common/              CRUD compartilhado, auditoria, filtros e transações
       database/            migrations, seeds e configuração do banco
@@ -145,7 +151,7 @@ apps/
   frontend/                SPA Angular 21
     src/app/
       core/                autenticação, guards, interceptors e layout
-      pages/               login, administração, catálogo e assentos
+      pages/               login, administração, módulos de exemplo e assentos
       shared/              componentes de UI, CRUD e layout
 packages/
   utils/                   contratos, DTOs, enums e roles compartilhados
@@ -308,6 +314,8 @@ A documentação interativa fica em `/api/docs`. As rotas principais são:
 | POST | `/bloqueios/desbloqueio` | Desbloqueio de assentos |
 | GET | `/eventos/:eventoId/mapa` | Mapa operacional por evento |
 
+As rotas `/categorias` e `/filmes` pertencem aos módulos de exemplo. Elas continuam disponíveis para estudo e demonstração da arquitetura genérica, mas não representam o escopo funcional principal do Ticket Cultural.
+
 Não existe `DELETE /assentos/:id`.
 
 Roles da feature de assentos:
@@ -371,7 +379,7 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 34 suítes e 153 testes |
+| Frontend | 34 suítes e 154 testes |
 | Backend | 67 suítes e 411 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 3 suítes e 20 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
@@ -432,6 +440,7 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 - O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
 - A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
 - Arrastar para selecionar vários assentos e desfazer com `Ctrl+Z` não foram implementados. Estão disponíveis clique, Shift mais clique, seleção por fileira, navegação por teclado e `Esc`.
+- Filmes e categorias continuam como módulos de exemplo do CRUD genérico. A remoção definitiva fica para uma limpeza futura, depois que outro recurso assumir a cobertura didática e a decisão de produto for registrada.
 
 ## Convenções do projeto
 

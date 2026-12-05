@@ -19,10 +19,7 @@ describe('HeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: mockAuthService },
-      ],
+      providers: [provideRouter([]), { provide: AuthService, useValue: mockAuthService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderComponent);
@@ -38,9 +35,7 @@ describe('HeaderComponent', () => {
     component.menuToggle.subscribe(toggleSpy);
 
     const host = fixture.nativeElement as HTMLElement;
-    const btn = host.querySelector(
-      '[data-testid="header-sidebar-toggle"]',
-    ) as HTMLButtonElement;
+    const btn = host.querySelector('[data-testid="header-sidebar-toggle"]') as HTMLButtonElement;
     expect(btn).toBeTruthy();
     expect(btn.className).not.toContain('md:hidden');
 
@@ -53,8 +48,14 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(
-      host.querySelector('[data-testid="header-sidebar-toggle"]'),
-    ).toBeNull();
+    expect(host.querySelector('[data-testid="header-sidebar-toggle"]')).toBeNull();
+  });
+
+  it('should display the Ticket Cultural brand', () => {
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Ticket Cultural');
+    expect(host.textContent).not.toContain('UEG Secure Portal');
   });
 });
