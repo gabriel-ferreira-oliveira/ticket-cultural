@@ -25,11 +25,13 @@ import { FakeEventoConsultaAdapter } from './infrastructure/adapters/fake-evento
 import { FakeIngressoConsultaAdapter } from './infrastructure/adapters/fake-ingresso-consulta.adapter';
 import { TypeOrmAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-assento-repositorio.adapter';
 import { AssentosController } from './infrastructure/http/controllers/assentos.controller';
+import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Assento]), AuditoriaModule],
   controllers: [AssentosController],
   providers: [
+    SeedAssentosService,
     {
       provide: ASSENTO_REPOSITORIO_PORT,
       useClass: TypeOrmAssentoRepositorioAdapter,

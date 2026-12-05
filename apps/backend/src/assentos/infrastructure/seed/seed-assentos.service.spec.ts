@@ -1,0 +1,49 @@
+import { DataSource } from 'typeorm';
+import { Assento } from '../../entities/assento.entity';
+import { TypeOrmAssentoRepositorioAdapter } from '../adapters/typeorm-assento-repositorio.adapter';
+import { SeedAssentosService } from './seed-assentos.service';
+
+describe('SeedAssentosService', () => {
+  let dataSource: DataSource;
+  let repositorio: TypeOrmAssentoRepositorioAdapter;
+  let service: SeedAssentosService;
+
+  beforeEach(async () => {
+    dataSource = new DataSource({
+      type: 'sqlite',
+      database: ':memory:',
+      entities: [Assento],
+      synchronize: true,
+    });
+    await dataSource.initialize();
+    repositorio = new TypeOrmAssentoRepositorioAdapter(
+      dataSource.getRepository(Assento),
+    );
+    service = new SeedAssentosService(repositorio);
+  });
+
+  afterEach(async () => {
+    if (dataSource?.isInitialized) {
+      await dataSource.destroy();
+    }
+  });
+
+  it('carrega os 390 assentos de forma idempotente', async () => {
+    await service.executar();
+    await service.executar();
+
+    const todos = await repositorio.listar({}, 1, 1000);
+    expect(todos.total).toBe(390);
+    expect(todos.items.filter((item) => item.tipo === 'DUPLO')).toHaveLength(
+      10,
+    );
+    expect(
+      todos.items.filter((item) => item.tipo === 'CADEIRANTE'),
+    ).toHaveLength(8);
+    expect(
+      todos.items
+        .filter((item) => item.fila === 'IMP')
+        .map((item) => item.numero),
+    ).toEqual([1, 2]);
+  });
+});
