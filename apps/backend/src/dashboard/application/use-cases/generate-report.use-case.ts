@@ -140,8 +140,10 @@ export class GenerateReportUseCase {
             accessibility: buildAccessibilityIndicator(eligibleAudience),
             retention: buildRetentionIndicator(
               eligibleAudience,
-              snapshot.retentionHistory.filter((fact) =>
-                personIds.has(fact.personId),
+              snapshot.retentionHistory.filter(
+                (fact) =>
+                  personIds.has(fact.personId) &&
+                  fact.eventStartsAt.getTime() <= now.getTime(),
               ),
               settings.retention,
             ),

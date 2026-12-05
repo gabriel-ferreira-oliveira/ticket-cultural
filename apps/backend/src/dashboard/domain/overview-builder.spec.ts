@@ -148,7 +148,7 @@ describe('Montagem do painel', () => {
       ...people.slice(0, 3).map((item) => ({
         personId: item.attendeeId,
         eventId: 'e2',
-        eventStartsAt: new Date('2027-01-10T00:00:00Z'),
+        eventStartsAt: new Date('2026-11-25T00:00:00Z'),
       })),
     ];
     const result = overview(snapshot([event()], people, history));

@@ -104,8 +104,10 @@ export function buildOverview(input: BuildOverviewInput): DashboardOverview {
   const eligiblePersonIds = new Set(
     eligibleAudience.map((attendance) => attendance.attendeeId),
   );
-  const retentionHistory = snapshot.retentionHistory.filter((fact) =>
-    eligiblePersonIds.has(fact.personId),
+  const retentionHistory = snapshot.retentionHistory.filter(
+    (fact) =>
+      eligiblePersonIds.has(fact.personId) &&
+      fact.eventStartsAt.getTime() <= now.getTime(),
   );
   const retention = buildRetentionIndicator(
     eligibleAudience,

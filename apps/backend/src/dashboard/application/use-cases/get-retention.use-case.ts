@@ -70,8 +70,10 @@ export class GetRetentionUseCase {
           );
           return buildRetentionIndicator(
             audience,
-            snapshot.retentionHistory.filter((fact) =>
-              personIds.has(fact.personId),
+            snapshot.retentionHistory.filter(
+              (fact) =>
+                personIds.has(fact.personId) &&
+                fact.eventStartsAt.getTime() <= now.getTime(),
             ),
             settings.retention,
           );
