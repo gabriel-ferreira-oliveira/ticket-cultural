@@ -33,10 +33,8 @@ Atualizado em 05/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. A
 - O painel atende WCAG 2.1 AA.
 - O backend ainda não tem Evento, Ingresso e Público; a porta de leitura usa um adapter de demonstração até esses módulos existirem (ADR-012).
 
-## Pendente de confirmação da cliente
+## Decisões confirmadas
 
-As perguntas Q1 a Q5 de `docs/cu03-decisoes.md` continuam abertas, mas cada uma tem padrão adotado e impacto localizado. Cores oficiais da UEG também dependem do manual da marca.
+As perguntas Q1 a Q5 de `docs/cu03-decisoes.md` foram confirmadas em 05/12/2026. Não há pendência de negócio para iniciar a implementação.
 
-## Observação
-
-O documento `pendencias_manterpainel` não foi recebido. Se ele chegar, deve ser comparado com `docs/cu03-decisoes.md` antes de qualquer implementação.
+A paleta de cores da UEG permanece provisória e não bloqueia o desenvolvimento. A troca pelos valores oficiais fica centralizada nos tokens do painel.

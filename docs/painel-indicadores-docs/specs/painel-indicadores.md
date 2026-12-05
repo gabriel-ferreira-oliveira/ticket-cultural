@@ -1,7 +1,7 @@
 ---
 feature: painel-indicadores
 origem: CU03 v1.2 (05/12/2026) e RF003 (RF003.01 a RF003.09)
-status: aprovado para implementação em 05/12/2026
+status: aprovado para implementação em 05/12/2026, sem pendências abertas
 decisoes: docs/cu03-decisoes.md
 plano: specs/plan/painel-indicadores-plan.md
 protótipo: prototipos/*.dc.html
@@ -9,7 +9,7 @@ protótipo: prototipos/*.dc.html
 
 # Painel de Indicadores · Especificação de negócio
 
-**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. **[PROPOSTA]** é um padrão adotado para não bloquear a implementação, ainda sujeito à confirmação da cliente. **[CLIENTE]** é uma pergunta que continua aberta. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
+**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. Todas as decisões de negócio foram confirmadas em 05/12/2026 e não há questão aberta. O manual de marca da UEG pode ser aplicado depois nos tokens; a paleta provisória não bloqueia a implementação. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
 
 ## 1. Visão geral e atores
 
@@ -284,21 +284,25 @@ Protótipo de referência: `prototipos/*.dc.html` (6 telas: 01 painel, 02 perfil
 - **Estados.** Carregamento, vazio, dados insuficientes e erro com ação (Tentar novamente, Corrigir, Limpar filtros, Ir para o login). Falha não encerra a tela nem apaga os filtros.
 - **Modais customizados.** Nunca `confirm()`. Descartar parâmetros do relatório usa modal próprio.
 - **Acessibilidade.** Tabela alternativa por gráfico, contraste mínimo 4,5:1, foco visível, rótulos em todos os campos.
-- **Visual.** Paleta da UEG. O protótipo usa azul noturno `#0B2F6B`, azul `#2563C9`, verde `#1E7A3C` e fundo `#EEF2F8`, aproximados porque o manual oficial não foi lido (Q18). Centralizar em tokens.
+- **Visual.** Paleta provisória da UEG, aprovada para o desenvolvimento. O protótipo usa azul noturno `#0B2F6B`, azul `#2563C9`, verde `#1E7A3C` e fundo `#EEF2F8`. Centralizar em tokens para trocar pelos valores oficiais sem alterar componentes.
 
 ## 8. Documentação do CU03
 
-As lacunas L1 a L13 e as correções C1 a C15 foram resolvidas em 05/12/2026. O registro está em `docs/cu03-decisoes.md`. O CU03 v1.2 e o RF003 foram atualizados para refletir as decisões.
+As lacunas L1 a L13 e as correções C1 a C15 foram resolvidas em 05/12/2026. As decisões de negócio foram confirmadas na mesma data e não há pendência aberta para iniciar a implementação. O registro está em `docs/cu03-decisoes.md`. O CU03 v1.2 e o RF003 foram atualizados para refletir as decisões.
 
-## 9. Questões para a cliente
+## 9. Decisões confirmadas
 
-| # | Pergunta | Padrão adotado | Impacto |
+As cinco decisões de negócio foram confirmadas em 05/12/2026. Nenhuma delas bloqueia a implementação.
+
+| # | Pergunta | Decisão confirmada | Impacto |
 | --- | --- | --- | --- |
-| Q1 | Período padrão do painel | 6 meses | Baixo: configuração |
+| Q1 | Período padrão do painel | 6 meses, configurável globalmente | Baixo: configuração |
 | Q2 | Limite mínimo de pessoas por recorte | 5 | Baixo: constante e testes |
 | Q3 | Eventos futuros e cancelados entram nas médias | Futuros parciais fora; cancelados fora | Médio: regra de elegibilidade |
 | Q4 | Janela de retenção global ou por usuário | Global | Médio: modelo e migração |
 | Q5 | Relatório precisa de exportação em PDF | Fora da v1 | Médio: nova rota e adapter |
+
+A paleta de cores da UEG permanece provisória e não bloqueia o desenvolvimento. A troca pelos valores oficiais fica centralizada nos tokens do painel.
 
 ## 10. Restrição de implementação
 

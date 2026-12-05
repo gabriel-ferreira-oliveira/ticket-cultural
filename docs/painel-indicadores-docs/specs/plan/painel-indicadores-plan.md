@@ -2,7 +2,7 @@
 feature: painel-indicadores
 especificacao: specs/painel-indicadores.md
 decisoes: docs/cu03-decisoes.md
-status: aprovado para implementação em 05/12/2026
+status: aprovado para implementação em 05/12/2026, sem pendências abertas
 progresso: "[ ] pendente · [/] em andamento · [x] concluído"
 ---
 

@@ -2,9 +2,11 @@
 
 Data: 05/12/2026.
 
+Status: fechado. Não há pendência de negócio ou técnica para iniciar a implementação.
+
 Este documento fecha as lacunas L1 a L13 e as correções C1 a C15 de `cu03-lacunas-e-correcoes.md`. Cada decisão recebe um ID estável (`D-xx` para negócio, `T-xx` para técnica) e aponta onde foi aplicada.
 
-As respostas que dependem da cliente estão na seção 5. Para não bloquear a implementação, cada uma tem um padrão adotado. Mudar o padrão depois é uma alteração de configuração ou de regra, não uma reescrita do caso de uso.
+As respostas da cliente estão na seção 5 e foram confirmadas em 05/12/2026. Mudar uma decisão depois é uma alteração de configuração ou de regra, não uma reescrita do caso de uso.
 
 ## 1. Decisões de negócio
 
@@ -103,19 +105,21 @@ As respostas que dependem da cliente estão na seção 5. Para não bloquear a i
 | C14 seções ausentes | corrigido por D-26 | CU03 seções 4 a 6 |
 | C15 versão e texto | corrigido por D-27 | CU03 e RF003 |
 
-## 5. Confirmação da cliente
+## 5. Decisões confirmadas com a cliente
 
-Estas perguntas continuam sendo de negócio. O padrão adotado permite implementar e testar; se a resposta mudar, a alteração fica localizada.
+As cinco decisões abaixo foram confirmadas em 05/12/2026. Nenhuma delas bloqueia o início da implementação.
 
-| # | Pergunta | Padrão adotado | Se mudar |
+| # | Pergunta | Decisão confirmada | Se mudar |
 | --- | --- | --- | --- |
-| Q1 | Período padrão do painel | 6 meses, configurável globalmente | Alterar a configuração `defaultPeriodPreset`; o teste de estado inicial usa o valor configurado |
+| Q1 | Período padrão do painel | 6 meses, configurável globalmente para 1, 2, 6 ou 12 meses | Alterar a configuração `defaultPeriodPreset`; o teste de estado inicial usa o valor configurado |
 | Q2 | Limite mínimo de pessoas por recorte | 5 | Alterar `MIN_GROUP_SIZE` |
 | Q3 | Eventos futuros e cancelados entram nas médias | Futuros parciais fora; cancelados fora | Alterar a regra de elegibilidade no domínio |
 | Q4 | Janela de retenção global ou por usuário | Global | Criar configuração por usuário e migração |
 | Q5 | Relatório precisa de exportação em PDF | Fora da v1 | Adicionar adapter de PDF e rota de download |
 
 As demais decisões são técnicas ou decorrem dos requisitos e não precisam de nova confirmação.
+
+A paleta de cores da UEG continua provisória. Ela não é uma pendência de negócio: o desenvolvimento usa os tokens atuais e a troca pelos valores oficiais fica localizada no arquivo de tema.
 
 ## 6. Observação de implementação
 

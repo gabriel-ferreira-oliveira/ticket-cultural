@@ -4,7 +4,7 @@ tipo: plano de implementação das telas (frontend)
 especificacao: specs/painel-indicadores.md
 plano-tecnico: specs/plan/painel-indicadores-plan.md (Fase 6 aponta para este documento)
 prototipos: prototipos/*.dc.html · imagens em prototipos/previews/
-status: aprovado para implementação em 05/12/2026
+status: aprovado para implementação em 05/12/2026, sem pendências abertas
 progresso: "[ ] pendente · [/] em andamento · [x] concluído"
 ---
 
@@ -34,8 +34,7 @@ As decisões de negócio estão fechadas em `docs/cu03-decisoes.md`. O protótip
 - [ ] 01: mostrar carregamento com `aria-busy` e manter o painel anterior em falha de atualização.
 - [ ] 04: limitar a seleção a 5 itens e impedir repetição e mistura de tipos.
 - [ ] 05: mostrar progresso, permitir cancelar durante a geração e limitar a 30 segundos.
-- [ ] Trocar as cores aproximadas pelos valores oficiais da UEG (Q18).
-- [ ] Pendências do documento `pendencias_manterpainel`, quando enviado.
+- [ ] Trocar as cores aproximadas pelos valores oficiais da UEG quando o manual for disponibilizado. A paleta provisória não bloqueia a implementação.
 
 ## 2. Design tokens (um único arquivo de tema)
 
