@@ -1,8 +1,10 @@
 import { AssentoDto, PageResult } from '@repo/utils';
-import { AssentoRegistro } from '../../../application/ports/assento-repositorio.port';
-import { ListarAssentosResultado } from '../../../application/use-cases/listar-assentos.use-case';
+import {
+  AssentoComSituacao,
+  ListarAssentosResultado,
+} from '../../../application/use-cases/listar-assentos.use-case';
 
-export function toAssentoDto(assento: AssentoRegistro): AssentoDto {
+export function toAssentoDto(assento: AssentoComSituacao): AssentoDto {
   return {
     id: assento.id,
     fila: assento.fila,
@@ -10,6 +12,7 @@ export function toAssentoDto(assento: AssentoRegistro): AssentoDto {
     identificacao: `${assento.fila}${assento.numero}`,
     tipo: assento.tipo,
     preferencial: assento.preferencial,
+    ...(assento.situacao ? { situacao: assento.situacao } : {}),
     version: assento.version,
     createdAt: assento.createdAt.toISOString(),
     updatedAt: assento.updatedAt.toISOString(),

@@ -106,9 +106,18 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
     },
     {
       provide: ListarAssentos,
-      useFactory: (assentos: AssentoRepositorioPort) =>
-        new ListarAssentos(assentos),
-      inject: [ASSENTO_REPOSITORIO_PORT],
+      useFactory: (
+        assentos: AssentoRepositorioPort,
+        bloqueios: BloqueioAssentoRepositorioPort,
+        eventos: EventoConsultaPort,
+        ingressos: IngressoConsultaPort,
+      ) => new ListarAssentos(assentos, bloqueios, eventos, ingressos),
+      inject: [
+        ASSENTO_REPOSITORIO_PORT,
+        BLOQUEIO_REPOSITORIO_PORT,
+        EVENTO_CONSULTA_PORT,
+        INGRESSO_CONSULTA_PORT,
+      ],
     },
     {
       provide: DetalharAssento,

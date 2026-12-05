@@ -5,12 +5,13 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   Min,
 } from 'class-validator';
-import { TIPOS_ASSENTO } from '@repo/utils';
-import type { TipoAssento } from '@repo/utils';
+import { SITUACOES_NO_EVENTO, TIPOS_ASSENTO } from '@repo/utils';
+import type { SituacaoNoEvento, TipoAssento } from '@repo/utils';
 
 const IDENTIFICACAO_REGEX = /^([A-K]|IMP)0*[1-9]\d*$/i;
 
@@ -27,6 +28,16 @@ export class FilterAssentosQueryDto {
   @IsOptional()
   @IsEnum(TIPOS_ASSENTO)
   tipo?: TipoAssento;
+
+  @ApiPropertyOptional({ enum: SITUACOES_NO_EVENTO })
+  @IsOptional()
+  @IsEnum(SITUACOES_NO_EVENTO)
+  situacao?: SituacaoNoEvento;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID('4')
+  eventoId?: string;
 
   @ApiPropertyOptional({ example: 1, default: 1 })
   @IsOptional()

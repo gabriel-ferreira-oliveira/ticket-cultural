@@ -28,6 +28,7 @@ import { BloquearAssentos } from './bloquear-assentos.use-case';
 import { ConsultarMapa } from './consultar-mapa.use-case';
 import { DesbloquearAssentos } from './desbloquear-assentos.use-case';
 import { EditarBloqueio } from './editar-bloqueio.use-case';
+import { ListarAssentos } from './listar-assentos.use-case';
 
 class FakeAssentoRepositorio implements AssentoRepositorioPort {
   public itens: AssentoRegistro[] = [];
@@ -231,6 +232,7 @@ describe('Bloqueio e mapa de assentos', () => {
   let editar: EditarBloqueio;
   let desbloquear: DesbloquearAssentos;
   let consultarMapa: ConsultarMapa;
+  let listarAssentos: ListarAssentos;
   let assentoA1: AssentoRegistro;
   let assentoA2: AssentoRegistro;
 
@@ -289,6 +291,12 @@ describe('Bloqueio e mapa de assentos', () => {
       auditoria,
     );
     consultarMapa = new ConsultarMapa(assentos, bloqueios, eventos, ingressos);
+    listarAssentos = new ListarAssentos(
+      assentos,
+      bloqueios,
+      eventos,
+      ingressos,
+    );
   });
 
   it('bloqueia vários assentos para um evento futuro e audita', async () => {
@@ -440,5 +448,37 @@ describe('Bloqueio e mapa de assentos', () => {
     expect(
       mapa.assentos.find((item) => item.assentoId === assentoA2.id)?.situacao,
     ).toBe('BLOQUEADO_MANUTENCAO');
+  });
+
+  it('lista assentos com situação e filtra por ocupado', async () => {
+    await bloquear.executar(
+      {
+        assentoIds: [assentoA2.id],
+        motivo: 'MANUTENCAO',
+        abrangencia: 'EVENTO',
+        eventoId: 'evento-1',
+      },
+      'usuario-1',
+    );
+    ingressos.validos.add(assentoA1.id);
+
+    const lista = await listarAssentos.executar({
+      eventoId: 'evento-1',
+      page: 1,
+      limit: 10,
+    });
+    expect(lista.total).toBe(3);
+    expect(lista.items.find((item) => item.id === assentoA1.id)?.situacao).toBe(
+      'OCUPADO',
+    );
+
+    const ocupados = await listarAssentos.executar({
+      eventoId: 'evento-1',
+      situacao: 'OCUPADO',
+      page: 1,
+      limit: 10,
+    });
+    expect(ocupados.items.map((item) => item.id)).toEqual([assentoA1.id]);
+    expect(ocupados.total).toBe(1);
   });
 });

@@ -72,6 +72,7 @@ export interface AssentoDto {
   identificacao: string;
   tipo: TipoAssento;
   preferencial: boolean;
+  situacao?: SituacaoNoEvento;
   version: number;
   createdAt: string;
   updatedAt: string;
