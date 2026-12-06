@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
@@ -16,6 +18,36 @@ import { DashboardFiltersPage } from './pages/painel-indicadores/pages/filters/d
 import { DashboardReportPage } from './pages/painel-indicadores/pages/report/dashboard-report-page.component';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
+
+function defaultLanding(authService: AuthService): string {
+  if (authService.hasRole('users:read')) {
+    return '/admin';
+  }
+  if (authService.hasRole('assentos:read')) {
+    return '/assentos';
+  }
+  if (authService.hasRole('dashboard:read')) {
+    return '/dashboard';
+  }
+  return '/access-denied';
+}
+
+function landingRedirect(): Promise<string> {
+  const authService = inject(AuthService);
+  if (!authService.isAuth()) {
+    return Promise.resolve('/access-denied');
+  }
+  if (authService.rolesLoaded()) {
+    return Promise.resolve(defaultLanding(authService));
+  }
+  const rolesLoaded$ = toObservable(authService.rolesLoaded).pipe(
+    filter((loaded) => loaded),
+    take(1),
+  );
+  return firstValueFrom(rolesLoaded$).then(() =>
+    defaultLanding(authService),
+  );
+}
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -55,7 +87,7 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard('dashboard:read')],
     children: [
       {
         path: '',
@@ -77,27 +109,11 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: () => {
-      const authService = inject(AuthService);
-      if (authService.hasRole('users:read')) {
-        return '/admin';
-      }
-      return authService.hasRole('assentos:read')
-        ? '/assentos'
-        : '/access-denied';
-    },
+    redirectTo: landingRedirect,
     pathMatch: 'full',
   },
   {
     path: '**',
-    redirectTo: () => {
-      const authService = inject(AuthService);
-      if (authService.hasRole('users:read')) {
-        return '/admin';
-      }
-      return authService.hasRole('assentos:read')
-        ? '/assentos'
-        : '/access-denied';
-    },
+    redirectTo: landingRedirect,
   },
 ];
