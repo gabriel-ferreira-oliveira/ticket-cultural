@@ -1,6 +1,7 @@
 export * from './compare.use-case';
 export * from './generate-report.use-case';
 export * from './get-accessibility.use-case';
+export * from './get-dashboard-filters.use-case';
 export * from './get-dashboard-overview.use-case';
 export * from './get-dashboard-settings.use-case';
 export * from './get-event-detail.use-case';

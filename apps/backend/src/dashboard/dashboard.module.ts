@@ -5,6 +5,7 @@ import { registerDashboardRoles } from './dashboard.roles';
 import { CompareUseCase } from './application/use-cases/compare.use-case';
 import { GenerateReportUseCase } from './application/use-cases/generate-report.use-case';
 import { GetAccessibilityUseCase } from './application/use-cases/get-accessibility.use-case';
+import { GetDashboardFiltersUseCase } from './application/use-cases/get-dashboard-filters.use-case';
 import { GetDashboardOverviewUseCase } from './application/use-cases/get-dashboard-overview.use-case';
 import { GetDashboardSettingsUseCase } from './application/use-cases/get-dashboard-settings.use-case';
 import { GetEventDetailUseCase } from './application/use-cases/get-event-detail.use-case';
@@ -91,6 +92,15 @@ import { DashboardController } from './infrastructure/http/dashboard.controller'
         DASHBOARD_ACCESS_LOG_PORT,
         CLOCK_PORT,
       ],
+    },
+    {
+      provide: GetDashboardFiltersUseCase,
+      useFactory: (
+        data: DashboardDataPort,
+        accessLog: DashboardAccessLogPort,
+        clock: ClockPort,
+      ) => new GetDashboardFiltersUseCase({ data, accessLog, clock }),
+      inject: [DASHBOARD_DATA_PORT, DASHBOARD_ACCESS_LOG_PORT, CLOCK_PORT],
     },
     {
       provide: GetProfileUseCase,

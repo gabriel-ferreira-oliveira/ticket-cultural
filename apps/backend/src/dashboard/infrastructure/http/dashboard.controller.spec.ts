@@ -5,6 +5,7 @@ import { DashboardController } from './dashboard.controller';
 import type { CompareUseCase } from '../../application/use-cases/compare.use-case';
 import type { GenerateReportUseCase } from '../../application/use-cases/generate-report.use-case';
 import type { GetAccessibilityUseCase } from '../../application/use-cases/get-accessibility.use-case';
+import type { GetDashboardFiltersUseCase } from '../../application/use-cases/get-dashboard-filters.use-case';
 import type { GetDashboardOverviewUseCase } from '../../application/use-cases/get-dashboard-overview.use-case';
 import type { GetDashboardSettingsUseCase } from '../../application/use-cases/get-dashboard-settings.use-case';
 import type { GetEventDetailUseCase } from '../../application/use-cases/get-event-detail.use-case';
@@ -41,6 +42,7 @@ describe('DashboardController', () => {
   let updateSettings: ReturnType<
     typeof mockUseCase<UpdateDashboardSettingsUseCase>
   >;
+  let getFilters: ReturnType<typeof mockUseCase<GetDashboardFiltersUseCase>>;
   let permissions: PermissoesUsuarioPort;
   let obterRolesEfetivas: jest.Mock;
 
@@ -55,6 +57,7 @@ describe('DashboardController', () => {
     report = mockUseCase<GenerateReportUseCase>();
     getSettings = mockUseCase<GetDashboardSettingsUseCase>();
     updateSettings = mockUseCase<UpdateDashboardSettingsUseCase>();
+    getFilters = mockUseCase<GetDashboardFiltersUseCase>();
     obterRolesEfetivas = jest
       .fn()
       .mockResolvedValue(new Set(['dashboard:read']));
@@ -70,6 +73,7 @@ describe('DashboardController', () => {
       report,
       getSettings,
       updateSettings,
+      getFilters,
       permissions,
     );
   });

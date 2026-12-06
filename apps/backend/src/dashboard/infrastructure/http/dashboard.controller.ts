@@ -21,6 +21,7 @@ import type {
   AccessibilityIndicator,
   AnalyticalReport,
   ComparisonResult,
+  DashboardFilterOptions,
   DashboardOverview,
   DashboardProfile,
   DashboardSettingsDto,
@@ -39,6 +40,7 @@ import type { Actor } from '../../application/audit';
 import { CompareUseCase } from '../../application/use-cases/compare.use-case';
 import { GenerateReportUseCase } from '../../application/use-cases/generate-report.use-case';
 import { GetAccessibilityUseCase } from '../../application/use-cases/get-accessibility.use-case';
+import { GetDashboardFiltersUseCase } from '../../application/use-cases/get-dashboard-filters.use-case';
 import { GetDashboardOverviewUseCase } from '../../application/use-cases/get-dashboard-overview.use-case';
 import { GetDashboardSettingsUseCase } from '../../application/use-cases/get-dashboard-settings.use-case';
 import { GetEventDetailUseCase } from '../../application/use-cases/get-event-detail.use-case';
@@ -71,6 +73,7 @@ export class DashboardController {
     private readonly report: GenerateReportUseCase,
     private readonly getSettings: GetDashboardSettingsUseCase,
     private readonly updateSettings: UpdateDashboardSettingsUseCase,
+    private readonly getFilters: GetDashboardFiltersUseCase,
     @Inject(PERMISSOES_USUARIO_PORT)
     private readonly permissions: PermissoesUsuarioPort,
   ) {}
@@ -89,6 +92,16 @@ export class DashboardController {
       filter,
       trigger,
       comparePreviousYear,
+    });
+  }
+
+  @Get('filters')
+  @ApiOperation({ summary: 'Listar opções de filtro do painel' })
+  async getFilterOptions(
+    @CurrentUser() user: AuthenticatedUser | null,
+  ): Promise<DashboardFilterOptions> {
+    return this.getFilters.execute({
+      actor: await this.toActor(user),
     });
   }
 
