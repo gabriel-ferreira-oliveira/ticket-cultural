@@ -1,0 +1,29 @@
+.view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  border-radius: 10px;
+  background: #f4f4f5;
+  padding: 3px;
+}
+
+.view-tabs__button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 6px 13px;
+  color: var(--dash-text);
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.view-tabs__button:hover {
+  background: #e8edf7;
+}
+
+.view-tabs__button--active {
+  background: var(--dash-navy);
+  color: #fff;
+}

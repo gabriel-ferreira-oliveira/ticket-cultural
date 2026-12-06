@@ -1,0 +1,7 @@
+<article class="kpi" [class.kpi--accent]="tone() === 'accent'">
+  <p class="kpi__value">{{ value() }}</p>
+  <p class="kpi__label">{{ label() }}</p>
+  @if (caption()) {
+    <p class="kpi__caption">{{ caption() }}</p>
+  }
+</article>

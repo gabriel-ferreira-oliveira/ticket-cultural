@@ -1,0 +1,59 @@
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--dash-error-border);
+  border-radius: 12px;
+  background: var(--dash-error-bg);
+  padding: 12px 14px;
+  color: var(--dash-error-text);
+}
+
+.error-state--warn {
+  border-color: var(--dash-warn-border);
+  background: var(--dash-warn-bg);
+  color: var(--dash-warn-text);
+}
+
+.error-state__title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.error-state__message {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.error-state__correlation {
+  margin: 4px 0 0;
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+.error-state__correlation code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.error-state__action {
+  flex: none;
+  min-height: 32px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: #fff;
+  padding: 4px 10px;
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .error-state {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

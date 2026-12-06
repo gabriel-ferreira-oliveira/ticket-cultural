@@ -1,0 +1,18 @@
+<section
+  class="error-state"
+  [class.error-state--warn]="presentation().variant === 'warn'"
+  [attr.role]="presentation().variant === 'warn' ? 'status' : 'alert'"
+>
+  <div>
+    <h2 class="error-state__title">{{ presentation().title }}</h2>
+    <p class="error-state__message">{{ error().message }}</p>
+    @if (error().correlationId) {
+      <p class="error-state__correlation">
+        Código de correlação: <code>{{ error().correlationId }}</code>
+      </p>
+    }
+  </div>
+  <button type="button" class="error-state__action" (click)="emitAction()">
+    {{ presentation().actionLabel }}
+  </button>
+</section>

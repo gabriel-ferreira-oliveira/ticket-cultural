@@ -1,0 +1,26 @@
+:root {
+  --dash-navy: #0b2f6b;
+  --dash-navy-soft: #173f82;
+  --dash-blue: #2563c9;
+  --dash-green: #1e7a3c;
+  --dash-bg: #eef2f8;
+  --dash-surface: #ffffff;
+  --dash-border: #dce3ef;
+  --dash-text: #525252;
+  --dash-text-strong: #171717;
+  --dash-text-muted: #5e6877;
+  --dash-on-navy-muted: #c9d6f2;
+  --dash-track: #e6e9ef;
+  --dash-error-bg: #fff1f1;
+  --dash-error-border: #f3c5c5;
+  --dash-error-text: #8a1c1c;
+  --dash-warn-bg: #fff8e1;
+  --dash-warn-border: #f0dca0;
+  --dash-warn-text: #6b4400;
+  --dash-info-bg: #eef2ff;
+  --dash-info-border: #c9d3f5;
+  --dash-info-text: #2a3f9e;
+  --dash-radius-card: 16px;
+  --dash-radius-control: 8px;
+  --dash-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}

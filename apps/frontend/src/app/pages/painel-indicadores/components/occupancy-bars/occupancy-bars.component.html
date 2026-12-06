@@ -1,0 +1,36 @@
+@if (visibleEvents().length === 0) {
+  <p class="occupancy-empty">Nenhum evento encontrado para os filtros informados.</p>
+} @else {
+  <div class="occupancy-list">
+    @for (event of visibleEvents(); track event.eventId) {
+      <button
+        type="button"
+        class="occupancy-row"
+        [attr.aria-label]="
+          event.name +
+          ', ' +
+          formatDate(event.startsAt) +
+          ', ocupação ' +
+          formatRate(event.occupancyRate)
+        "
+        (click)="select(event.eventId)"
+      >
+        <span class="occupancy-row__name">
+          {{ event.name }}
+          <span class="occupancy-row__date">· {{ formatDate(event.startsAt) }}</span>
+          @if (event.isPartial) {
+            <span class="occupancy-row__partial">parcial</span>
+          }
+        </span>
+        <span class="occupancy-row__track" aria-hidden="true">
+          <span
+            class="occupancy-row__bar"
+            [class.occupancy-row__bar--partial]="event.isPartial"
+            [style.width.%]="width(event.occupancyRate)"
+          ></span>
+        </span>
+        <span class="occupancy-row__rate">{{ formatRate(event.occupancyRate) }}</span>
+      </button>
+    }
+  </div>
+}

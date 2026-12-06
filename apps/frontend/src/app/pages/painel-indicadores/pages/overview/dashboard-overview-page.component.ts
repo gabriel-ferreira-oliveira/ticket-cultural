@@ -1,0 +1,280 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import type {
+  AgeBand,
+  DashboardFilter,
+  PeriodPreset,
+  ProtectedCount,
+  RetentionUnit,
+} from '@repo/utils';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { ButtonComponent } from '../../../../shared/components/ui/button.component';
+import {
+  AGE_BAND_LABELS,
+  DISABILITY_LABELS,
+} from '../../dashboard-labels';
+import {
+  DashboardErrorAction,
+  DashboardStore,
+} from '../../dashboard-store.service';
+import { DistributionBarsComponent } from '../../components/distribution-bars/distribution-bars.component';
+import { DashboardFilterFormComponent } from '../../components/dashboard-filter-form/dashboard-filter-form.component';
+import { ErrorStateComponent } from '../../components/error-state/error-state.component';
+import { KpiCardComponent } from '../../components/kpi-card/kpi-card.component';
+import { OccupancyBarsComponent } from '../../components/occupancy-bars/occupancy-bars.component';
+import { TrendChartComponent } from '../../components/trend-chart/trend-chart.component';
+import { ViewTabsComponent } from '../../components/view-tabs/view-tabs.component';
+
+@Component({
+  selector: 'app-dashboard-overview-page',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonComponent,
+    KpiCardComponent,
+    DashboardFilterFormComponent,
+    ViewTabsComponent,
+    OccupancyBarsComponent,
+    TrendChartComponent,
+    DistributionBarsComponent,
+    ErrorStateComponent,
+  ],
+  templateUrl: './dashboard-overview-page.component.html',
+  styleUrl: './dashboard-overview-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DashboardOverviewPage implements OnInit {
+  private readonly formBuilder = inject(FormBuilder);
+  readonly store = inject(DashboardStore);
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly settingsOpen = signal(false);
+  readonly settingsForm = this.formBuilder.nonNullable.group({
+    defaultPeriodPreset: this.formBuilder.nonNullable.control<
+      Exclude<PeriodPreset, 'CUSTOM'>
+    >('SIX_MONTHS'),
+    retentionValue: this.formBuilder.nonNullable.control(12, [
+      Validators.required,
+      Validators.min(1),
+    ]),
+    retentionUnit: this.formBuilder.nonNullable.control<RetentionUnit>('MONTH'),
+    version: this.formBuilder.nonNullable.control(1),
+  });
+
+  readonly checkingAccess = computed(() => !this.auth.rolesLoaded());
+  readonly allowed = computed(
+    () =>
+      this.auth.rolesLoaded() && this.auth.hasRole('dashboard:read'),
+  );
+  readonly overview = this.store.overview;
+  readonly options = this.store.options;
+  readonly filter = this.store.filter;
+  readonly settings = this.store.settings;
+  readonly activeView = this.store.activeView;
+  readonly chartKind = this.store.chartKind;
+  readonly loading = this.store.loading;
+  readonly error = this.store.error;
+  readonly notice = this.store.notice;
+  readonly insufficientData = this.store.insufficientData;
+  readonly canGenerateReport = this.store.canGenerateReport;
+  readonly canManageSettings = this.store.canManageSettings;
+
+  readonly lastUpdatedLabel = computed(() => {
+    const value = this.store.lastUpdated();
+    return value
+      ? new Intl.DateTimeFormat('pt-BR', {
+          dateStyle: 'short',
+          timeStyle: 'short',
+          timeZone: 'America/Sao_Paulo',
+        }).format(new Date(value))
+      : 'aguardando dados';
+  });
+
+  readonly retentionWindowLabel = computed(() =>
+    this.formatWindow(
+      this.store.retention()?.window ?? this.store.settings()?.retention,
+    ),
+  );
+
+  readonly ageItems = computed(() =>
+    (this.store.profile()?.ageDistribution.items ?? []).map((item) => ({
+      label: AGE_BAND_LABELS[item.ageBand],
+      count: item.count,
+    })),
+  );
+
+  readonly locationItems = computed(() =>
+    (this.store.profile()?.locationDistribution.items ?? []).map((item) => ({
+      label:
+        item.neighborhood === 'NOT_INFORMED'
+          ? 'NÃ£o informado'
+          : item.postalCode
+            ? `${item.neighborhood} (${item.postalCode})`
+            : item.neighborhood,
+      count: item.count,
+    })),
+  );
+
+  readonly accessibilityItems = computed(() =>
+    (this.store.accessibility()?.byType ?? []).map((item) => ({
+      label: DISABILITY_LABELS[item.type],
+      count: item.count,
+    })),
+  );
+
+  constructor() {
+    effect(() => {
+      if (!this.allowed()) {
+        return;
+      }
+      untracked(() => this.store.initialize());
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.allowed()) {
+      this.store.initialize();
+    }
+  }
+
+  goToReport(): void {
+    void this.router.navigate(['/dashboard/relatorio']);
+  }
+
+  goToFilters(): void {
+    void this.router.navigate(['/dashboard/filtros']);
+  }
+
+  openEvent(eventId: string): void {
+    void this.router.navigate(['/dashboard/eventos', eventId]);
+  }
+
+  onViewChange(view: 'overview' | 'profile' | 'accessibility' | 'retention'): void {
+    this.store.setActiveView(view);
+  }
+
+  onFilterApply(filter: DashboardFilter): void {
+    this.store.applyFilters(filter);
+  }
+
+  onFilterClear(): void {
+    this.store.clearFilters();
+  }
+
+  setChartKind(kind: 'bars' | 'lines'): void {
+    this.store.chartKind.set(kind);
+  }
+
+  onCompareChange(event: Event): void {
+    this.store.setComparePreviousYear(
+      (event.target as HTMLInputElement).checked,
+    );
+  }
+
+  openSettings(): void {
+    const settings = this.settings();
+    if (!settings || !this.canManageSettings()) {
+      return;
+    }
+    this.settingsForm.patchValue({
+      defaultPeriodPreset: settings.defaultPeriodPreset,
+      retentionValue: settings.retention.value,
+      retentionUnit: settings.retention.unit,
+      version: settings.version,
+    });
+    this.settingsOpen.set(true);
+  }
+
+  closeSettings(): void {
+    this.settingsOpen.set(false);
+  }
+
+  saveSettings(): void {
+    this.settingsForm.markAllAsTouched();
+    if (this.settingsForm.invalid) {
+      return;
+    }
+    const value = this.settingsForm.getRawValue();
+    this.store.updateSettings({
+      defaultPeriodPreset: value.defaultPeriodPreset,
+      retention: {
+        value: value.retentionValue,
+        unit: value.retentionUnit,
+      },
+      version: value.version,
+    });
+    this.settingsOpen.set(false);
+  }
+
+  handleErrorAction(action: DashboardErrorAction): void {
+    if (action === 'clearFilters') {
+      this.store.clearFilters();
+    } else if (action === 'login') {
+      void this.router.navigate(['/login']);
+    } else if (action === 'back') {
+      void this.router.navigate(['/dashboard']);
+    } else {
+      this.store.retry();
+    }
+  }
+
+  formatPercent(value: number | null | undefined): string {
+    return value === null || value === undefined
+      ? 'â€”'
+      : `${value.toFixed(1).replace('.', ',')}%`;
+  }
+
+  formatNumber(value: number | null | undefined): string {
+    return new Intl.NumberFormat('pt-BR').format(value ?? 0);
+  }
+
+  formatProtected(value: ProtectedCount | null | undefined): string {
+    if (!value?.suppressed) {
+      return String(value?.value ?? 0);
+    }
+    return value.reason === 'COMPLEMENTARY' ? 'suprimido' : 'menos de 5';
+  }
+
+  ageBandLabel(value: AgeBand): string {
+    return AGE_BAND_LABELS[value];
+  }
+
+  formatWindow(
+    window: { value: number; unit: RetentionUnit } | undefined,
+  ): string {
+    if (!window) {
+      return '12 meses';
+    }
+    const unit =
+      window.unit === 'DAY'
+        ? window.value === 1
+          ? 'dia'
+          : 'dias'
+        : window.unit === 'MONTH'
+          ? window.value === 1
+            ? 'mÃªs'
+            : 'meses'
+          : window.value === 1
+            ? 'ano'
+            : 'anos';
+    return `${window.value} ${unit}`;
+  }
+}

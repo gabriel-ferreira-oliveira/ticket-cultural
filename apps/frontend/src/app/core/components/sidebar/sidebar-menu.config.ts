@@ -7,6 +7,7 @@ export type SidebarIconName =
   | 'folder'
   | 'layers'
   | 'seat'
+  | 'chart'
   | 'settings';
 
 export interface SidebarMenuItem {
@@ -33,10 +34,11 @@ export interface SidebarMenuItem {
 export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   {
     id: 'dashboard',
-    label: 'Início',
-    icon: 'home',
+    label: 'Painel de Indicadores',
+    icon: 'chart',
     route: '/dashboard',
-    exact: true,
+    exact: false,
+    roles: ['dashboard:read'],
   },
   {
     id: 'catalogo',
