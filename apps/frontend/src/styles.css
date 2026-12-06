@@ -36,7 +36,7 @@
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-surface-foreground);
 
-  --color-success: oklch(60% 0.16 145);
+  --color-success: oklch(51% 0.13 150);
   --color-success-foreground: oklch(98% 0 0);
 
   --color-warning: oklch(75% 0.15 75);
@@ -45,7 +45,7 @@
   --color-destructive: oklch(55% 0.2 27);
   --color-destructive-foreground: oklch(98% 0 0);
 
-  --color-info: oklch(60% 0.15 250);
+  --color-info: oklch(48% 0.13 254);
   --color-info-foreground: oklch(98% 0 0);
 
   /* === RADIUS === */
