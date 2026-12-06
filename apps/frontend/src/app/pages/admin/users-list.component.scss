@@ -1,2 +1,185 @@
-/* UsersListComponent styles */
-
+.usuarios {
+  max-width: 1600px;
+  margin: auto;
+  padding: 1.5rem;
+}
+.cabecalho,
+.acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+h2 {
+  font-size: 1.4rem;
+  margin: 1rem 0;
+}
+fieldset {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 1.2rem;
+  margin: 1rem 0;
+}
+legend {
+  font-size: 1.15rem;
+  padding: 0 0.4rem;
+}
+label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+input,
+select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.35rem;
+  background: white;
+}
+input[type='password'] {
+  -webkit-text-security: disc;
+  color: #000;
+}
+.senha-campo {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 32rem;
+}
+.senha-campo input {
+  flex: 1;
+  min-width: 0;
+}
+button {
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 0.35rem;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.principal {
+  color: white;
+  background: #2f60a5;
+  border-color: #2f60a5;
+}
+.busca {
+  margin: 1.5rem 0;
+}
+.busca div {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.busca input {
+  max-width: 36rem;
+}
+.tabela {
+  overflow-x: auto;
+  border: 1px solid #8798b0;
+  border-radius: 0.4rem;
+  background: white;
+  padding: 0.5rem;
+  min-height: 24rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+  font-size: 0.82rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.45rem;
+  border-bottom: 1px solid #333;
+  white-space: nowrap;
+}
+th {
+  background: #3262a5;
+  color: white;
+  text-transform: uppercase;
+}
+tbody tr {
+  background: #fff;
+}
+.acoes-linha {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  min-width: max-content;
+}
+.paginacao-direita {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.paginacao-direita label {
+  display: block;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.paginacao-direita select {
+  width: auto;
+}
+.acoes-linha button {
+  white-space: nowrap;
+  padding: 0.4rem 0.5rem;
+}
+.trilha a {
+  color: #3262a5;
+  text-decoration: underline;
+}
+td {
+  vertical-align: middle;
+}
+.recuperar-senha {
+  display: inline-block;
+  margin-top: 0.65rem;
+  color: #3262a5;
+  text-decoration: underline;
+}
+.cabecalho {
+  border-bottom: 1px solid #d6d6d6;
+  padding-bottom: 0.5rem;
+}
+.aviso {
+  padding: 0.8rem;
+  margin: 0.8rem 0;
+  background: #e8f5e9;
+}
+.erro {
+  color: #9b1c1c;
+  background: #fff1f2;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0008;
+  z-index: 50;
+}
+.modal > div {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  max-width: 90vw;
+}

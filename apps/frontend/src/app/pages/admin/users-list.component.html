@@ -1,2 +1,225 @@
-<app-generic-crud-page [config]="pageConfig"></app-generic-crud-page>
-
+<section class="usuarios">
+  <nav aria-label="Caminho da página" class="trilha">
+    <span>Conta e acesso</span> ›
+    @if (formularioAberto()) {
+      <a href="/users" (click)="$event.preventDefault(); cancelarEdicao()">Usuários</a> ›
+      <span>{{ editando() === null ? 'Cadastrar usuário' : 'Editar usuário' }}</span>
+    } @else {
+      <span>Usuários</span>
+    }
+  </nav>
+  <div class="cabecalho">
+    <h1>Usuários</h1>
+    @if (!formularioAberto() && auth.hasRole('users:create')) {
+      <button type="button" class="principal" (click)="novo()">Cadastrar usuário</button>
+    }
+  </div>
+  <app-mensagem-erro [mensagem]="erro()" />
+  @if (mensagem()) {
+    <p class="aviso" role="status">{{ mensagem() }}</p>
+  }
+  @if (formularioAberto()) {
+    <h2>{{ editando() === null ? 'Cadastro de usuário' : 'Editar usuário' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <fieldset>
+        <legend>Tipo de perfil</legend>
+        <label
+          >Perfil
+          <select
+            formControlName="perfil"
+            (mousedown)="avisarPerfilProprio($event)"
+            (keydown)="avisarPerfilProprio($event)"
+            (change)="restaurarPerfilProprio()"
+            [attr.aria-disabled]="perfilBloqueado()"
+          >
+            <option [ngValue]="null">Selecione o perfil</option>
+            <option [ngValue]="1">Funcionário</option>
+            <option [ngValue]="2">Administrador</option></select
+          ><app-mensagem-erro [controle]="form.controls.perfil" nome="Perfil"
+        /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Informações gerais</legend>
+        <div class="grade">
+          <label
+            >Nome completo <input formControlName="nomeCompleto" required /><app-mensagem-erro
+              [controle]="form.controls.nomeCompleto"
+              nome="Nome"
+          /></label>
+          <label
+            >CPF
+            <input
+              formControlName="cpf"
+              inputmode="numeric"
+              maxlength="14"
+              (input)="aoDigitarCpf($event)"
+              (blur)="verificarDuplicidade('cpf')"
+              [readOnly]="editando() !== null && !auth.hasRole('users:create')"
+              required /><app-mensagem-erro [controle]="form.controls.cpf" nome="CPF"
+          /></label>
+          <label
+            >Data de nascimento
+            <input type="date" formControlName="dataNascimento" required /><app-mensagem-erro
+              [controle]="form.controls.dataNascimento"
+              nome="Data de nascimento"
+          /></label>
+          <label
+            >Telefone
+            <input
+              formControlName="telefone"
+              (blur)="verificarDuplicidade('telefone')"
+              required /><app-mensagem-erro [controle]="form.controls.telefone" nome="Telefone"
+          /></label>
+          <label
+            >CEP <input formControlName="cep" required /><app-mensagem-erro
+              [controle]="form.controls.cep"
+              nome="CEP"
+          /></label>
+          <label
+            >E-mail
+            <input
+              type="email"
+              formControlName="email"
+              (blur)="verificarDuplicidade('email')"
+              required /><app-mensagem-erro [controle]="form.controls.email" nome="E-mail"
+          /></label>
+          <label
+            >Endereço <input formControlName="endereco" required /><app-mensagem-erro
+              [controle]="form.controls.endereco"
+              nome="Endereço"
+          /></label>
+          <label
+            >Bairro <input formControlName="bairro" required /><app-mensagem-erro
+              [controle]="form.controls.bairro"
+              nome="Bairro"
+          /></label>
+        </div>
+      </fieldset>
+      @if (editando() === null) {
+        <fieldset>
+          <legend>Acesso</legend>
+          <label
+            >Senha inicial
+            <div class="senha-campo">
+              <input
+                [type]="mostrarSenha() ? 'text' : 'password'"
+                formControlName="senha"
+                autocomplete="new-password"
+                required
+              /><button
+                type="button"
+                (click)="mostrarSenha.set(!mostrarSenha())"
+                [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+              >
+                {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+            <app-mensagem-erro [controle]="form.controls.senha" nome="Senha" /></label
+          ><small
+            >Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial.</small
+          >
+        </fieldset>
+      }
+      @if (editando() !== null) {
+        <fieldset>
+          <legend>Acesso</legend>
+          <p>
+            A senha atual não pode ser exibida. Para definir uma nova senha, utilize a recuperação
+            de senha.
+          </p>
+          <a
+            routerLink="/forgot-password"
+            [state]="{ emailRecuperacao: form.controls.email.value }"
+            class="recuperar-senha"
+            >Esqueci minha senha</a
+          >
+        </fieldset>
+      }
+      <div class="acoes">
+        <button type="button" (click)="cancelarEdicao()">Cancelar</button
+        ><button class="principal" type="submit" [disabled]="carregando()">Salvar usuário</button>
+      </div>
+    </form>
+  } @else {
+    <form class="busca" (submit)="$event.preventDefault(); pesquisar()">
+      <label for="busca">Pesquise por nome ou CPF</label>
+      <div>
+        <input id="busca" [formControl]="busca" /><button type="submit">Pesquisar</button
+        ><button type="button" (click)="alternarInativos()">
+          {{ mostrarInativos() ? 'Ver ativos' : 'Ver inativos' }}
+        </button>
+      </div>
+    </form>
+    @if (carregando()) {
+      <p role="status">Carregando usuários...</p>
+    } @else if (!usuarios().length) {
+      <p>Nenhum usuário encontrado.</p>
+    } @else {
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              @if (auth.hasRole('users:create')) {
+                <th>CPF</th>
+              }
+              <th>Telefone</th>
+              <th>Perfil</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of usuarios(); track usuario.id) {
+              <tr>
+                <td>{{ usuario.nomeCompleto }}</td>
+                <td>{{ usuario.email }}</td>
+                @if (auth.hasRole('users:create')) {
+                  <td>{{ usuario.cpf ? formatarCpf(usuario.cpf) : '—' }}</td>
+                }
+                <td>{{ usuario.telefone }}</td>
+                <td>{{ usuario.perfil === 2 ? 'Administrador' : 'Funcionário' }}</td>
+                <td>{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</td>
+                <td>
+                  <div class="acoes-linha">
+                    @if (
+                      usuario.ativo &&
+                      (auth.hasRole('users:create') || usuario.id === +auth.currentUser()?.id!)
+                    ) {
+                      <button type="button" (click)="editar(usuario)">Editar</button>
+                    }
+                    @if (auth.hasRole('users:delete') && usuario.id !== +auth.currentUser()?.id!) {
+                      <button type="button" (click)="confirmarStatus(usuario)">
+                        {{ usuario.ativo ? 'Desativar' : 'Reativar' }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <div class="acoes">
+      <button type="button" (click)="mudarPagina(-1)" [disabled]="pagina() <= 1 || carregando()">
+        Anterior</button
+      ><span>Página {{ pagina() }} — {{ total() }} usuários</span>
+      <div class="paginacao-direita">
+        <label for="itens-por-pagina">Usuários por página</label
+        ><select id="itens-por-pagina" [value]="itensPorPagina()" (change)="alterarLimite($event)">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option></select
+        ><button
+          type="button"
+          (click)="mudarPagina(1)"
+          [disabled]="pagina() * itensPorPagina() >= total() || carregando()"
+        >
+          Próxima
+        </button>
+      </div>
+    </div>
+  }
+</section>

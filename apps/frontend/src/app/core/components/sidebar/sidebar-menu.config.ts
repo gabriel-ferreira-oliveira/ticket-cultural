@@ -7,6 +7,8 @@ export type SidebarIconName =
   | 'settings';
 
 export interface SidebarMenuItem {
+  section?: string;
+  unavailable?: boolean;
   /** Identificador único do item de menu */
   id: string;
   /** Título exibido no menu e no tooltip quando recolhido */
@@ -29,33 +31,17 @@ export interface SidebarMenuItem {
 
 export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   {
-    id: 'dashboard',
-    label: 'Início',
-    icon: 'home',
-    route: '/dashboard',
+    id: 'perfil',
+    label: 'Perfil',
+    section: 'Conta e acesso',
+    icon: 'shield',
+    route: '/perfil',
     exact: true,
   },
   {
-    id: 'administracao',
-    label: 'Administração',
-    icon: 'settings',
-    children: [
-      {
-        id: 'users',
-        label: 'Usuários',
-        icon: 'users',
-        route: '/admin',
-        exact: true,
-        roles: ['users:read'],
-      },
-      {
-        id: 'perfis',
-        label: 'Perfis',
-        icon: 'shield',
-        route: '/perfis',
-        exact: true,
-        roles: ['perfis:read'],
-      },
-    ],
+    id: 'users', label: 'Usuários', icon: 'users', route: '/users', exact: true, roles: ['users:read'],
   },
+  { id: 'eventos', label: 'Eventos', icon: 'folder', section: 'Gestão cultural', unavailable: true },
+  { id: 'assentos', label: 'Assentos', icon: 'layers', unavailable: true },
+  { id: 'dashboard', label: 'Painel de indicadores', icon: 'home', section: 'Análise', route: '/dashboard', exact: true },
 ];

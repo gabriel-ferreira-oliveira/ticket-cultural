@@ -7,14 +7,20 @@ import { AccessDeniedComponent } from './pages/access-denied/access-denied.compo
 import { UsersListComponent } from './pages/admin/users-list.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { authGuard, roleGuard } from './core/auth/auth.guard';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
+  {
+    path: 'perfil',
+    component: UsersListComponent,
+    canActivate: [authGuard, roleGuard('users:read')],
+    data: { perfilProprio: true },
+  },
   {
     path: 'admin',
     component: UsersListComponent,
@@ -39,7 +45,7 @@ export const routes: Routes = [
     path: '',
     redirectTo: () => {
       const authService = inject(AuthService);
-      return authService.hasRole('users:read') ? '/admin' : '/dashboard';
+      return authService.hasRole('users:read') ? '/users' : '/dashboard';
     },
     pathMatch: 'full',
   },
@@ -47,7 +53,7 @@ export const routes: Routes = [
     path: '**',
     redirectTo: () => {
       const authService = inject(AuthService);
-      return authService.hasRole('users:read') ? '/admin' : '/dashboard';
+      return authService.hasRole('users:read') ? '/users' : '/dashboard';
     },
   },
 ];

@@ -31,6 +31,12 @@
   >
     <ul class="flex flex-col gap-1">
       @for (item of visibleMenuItems(); track item.id) {
+        @if (item.section && !collapsed()) {
+          <li class="sidebar-section">{{ item.section }}</li>
+        }
+        @if (item.unavailable) {
+          <li><button type="button" class="sidebar-pendente" disabled [attr.aria-label]="item.label + ' — em preparação'" [title]="item.label + ' — em preparação'"><app-sidebar-icon [name]="item.icon ?? 'folder'" svgClass="h-4 w-4 shrink-0" /> @if (!collapsed()) { <span>{{ item.label }}</span> }</button></li>
+        } @else {
         @if (collapsed()) {
           <!-- Collapsed Mini-Rail Item (Icon only + Hover Tooltip / Flyout) -->
           <li
@@ -76,7 +82,7 @@
             } @else {
               <a
                 [routerLink]="item.route"
-                routerLinkActive="bg-primary/10 text-primary"
+                routerLinkActive="sidebar-ativo"
                 [routerLinkActiveOptions]="{ exact: !!item.exact }"
                 [attr.aria-label]="item.label"
                 (click)="onLeafClick()"
@@ -103,6 +109,7 @@
             [ngTemplateOutletContext]="{ item: item, depth: 0 }"
           ></ng-container>
         }
+        }
       }
     </ul>
   </nav>
@@ -110,12 +117,12 @@
   <!-- Footer -->
   <div class="mt-auto border-t border-border p-3 bg-muted/20 shrink-0">
     @if (collapsed()) {
-      <div class="text-[10px] font-semibold text-muted-foreground text-center" title="Universidade Estadual de Goiás © 2026">
-        UEG
+      <div class="text-[10px] font-semibold text-muted-foreground text-center" title="Ticket Cultural">
+        TC
       </div>
     } @else {
       <div class="text-xs text-muted-foreground text-center">
-        Universidade Estadual de Goiás<br />© 2026
+        Ticket Cultural
       </div>
     }
   </div>
@@ -171,11 +178,11 @@
     } @else {
       <a
         [routerLink]="item.route"
-        routerLinkActive="bg-primary/10 text-primary font-medium"
+        routerLinkActive="sidebar-ativo font-medium"
         [routerLinkActiveOptions]="{ exact: !!item.exact }"
         (click)="onLeafClick()"
         [style.padding-left.px]="12 + depth * 12"
-        class="flex items-center justify-between gap-2 rounded-lg pr-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        class="flex items-center justify-between gap-2 rounded-lg border border-border bg-white pr-3 py-3 text-sm text-foreground transition-colors hover:bg-muted"
       >
         <span class="flex items-center gap-3 min-w-0">
           @if (item.icon) {

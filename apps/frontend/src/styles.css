@@ -16,11 +16,11 @@
   --color-ueg-green-950: oklch(18% 0.05 155);
 
   /* === TOKENS SEMÂNTICOS (Light) === */
-  --color-primary:            var(--color-ueg-green-600);
+  --color-primary:            #3262a5;
   --color-primary-foreground:  oklch(98% 0 0);
-  --color-primary-hover:       var(--color-ueg-green-700);
+  --color-primary-hover:       #254d87;
 
-  --color-background:          oklch(98% 0.005 264);
+  --color-background:          #f1f1f3;
   --color-foreground:          oklch(20% 0.02 264);
 
   --color-surface:             oklch(100% 0 0);
@@ -30,7 +30,7 @@
   --color-muted-foreground:    oklch(45% 0.02 264);
 
   --color-border:              oklch(90% 0.01 264);
-  --color-ring:                var(--color-ueg-green-500);
+  --color-ring:                #3262a5;
   
   --color-card:                var(--color-surface);
   --color-card-foreground:     var(--color-surface-foreground);
@@ -97,11 +97,11 @@
   --color-muted-foreground:   oklch(65% 0.02 264);
   
   --color-border:             oklch(28% 0.02 264);
-  --color-ring:               var(--color-ueg-green-400);
+  --color-ring:               #7ea9e2;
   
-  --color-primary:            var(--color-ueg-green-400);
-  --color-primary-foreground: oklch(15% 0.02 155);
-  --color-primary-hover:      var(--color-ueg-green-500);
+  --color-primary:            #5688c9;
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover:      #3262a5;
   
   --color-card:               var(--color-surface);
   --color-card-foreground:    var(--color-surface-foreground);

@@ -17,20 +17,17 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
       [toggleTitle]="sidebarCollapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
       (menuToggle)="menuToggle.emit()"
     >
-      <a logo routerLink="/" class="flex items-center gap-2 font-bold text-lg text-primary hover:text-primary-hover transition-colors">
-        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-        <span class="truncate">UEG Secure Portal</span>
+      <a logo routerLink="/" class="ticket-title">
+        <span>Ticket Cultural</span>
       </a>
 
       <nav actions class="flex items-center gap-4">
         @if (authService.isAuth()) {
           <div class="flex items-center gap-3">
             <div class="hidden sm:flex flex-col items-end">
-              <span class="text-sm font-medium text-foreground leading-tight">{{ authService.currentUser()?.nome }}</span>
-              <ui-badge [variant]="authService.hasRole('users:read') ? 'info' : 'success'">
-                {{ authService.hasRole('users:read') ? 'ADMIN' : 'USUÁRIO' }}
+              <span class="text-sm font-medium text-white leading-tight">{{ authService.currentUser()?.nome }}</span>
+              <ui-badge [variant]="authService.hasRole('users:create') ? 'info' : 'success'">
+                {{ authService.hasRole('users:create') ? 'ADMINISTRADOR' : 'FUNCIONÁRIO' }}
               </ui-badge>
             </div>
 
@@ -43,12 +40,13 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
           </div>
         } @else {
           <div class="flex items-center gap-2">
-            <a routerLink="/login" ui-button variant="ghost">Entrar</a>
+            <a routerLink="/login" ui-button variant="ghost" class="text-white">Entrar</a>
           </div>
         }
       </nav>
     </ui-header>
   `,
+  styles: [`.ticket-title { color: white; font-size: 1.65rem; font-weight: 400; text-decoration: none; white-space: nowrap; }`],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
