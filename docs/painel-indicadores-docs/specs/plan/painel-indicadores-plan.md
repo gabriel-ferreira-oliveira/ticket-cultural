@@ -25,10 +25,12 @@ Especificação de negócio: [`specs/painel-indicadores.md`](../painel-indicador
 
 - Backend do CU03 implementado e coberto por testes de domínio, aplicação, controller, módulo, adapters e migrações.
 - Frontend do CU03 implementado com as telas 01 a 06, store de signals, filtros, comparação, relatório, configurações e testes de componentes.
-- Gates executados no backend: 507 testes passando, typecheck, lint e build.
-- Gates executados no frontend: 161 testes passando, typecheck e build.
+- Gates executados no backend: 511 testes passando, typecheck, lint e build.
+- Gates executados no frontend: 167 testes passando, typecheck e build.
+- Lighthouse no painel: acessibilidade 1,0, boas práticas 1,0 e SEO 1,0, sem falhas.
 - Validação manual no navegador feita com Administrador: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório e configurações.
-- Pendências conhecidas: teste manual com Funcionário, e2e autenticado completo, e2e do relatório em produção, paleta oficial da UEG e exportação em PDF fora da v1.
+- Correções da auditoria de 06/12/2026 aplicadas: redirect da raiz com espera de roles, guarda `dashboard:read`, consistência dos eventos elegíveis (139/161 e 14/15), lista de ocupação recente com “ver todos”, contraste dos badges, nomes acessíveis, diálogo de configurações com foco/trap/Escape, um único `main`, `tabpanel`, toggle de gráfico só na ocupação, relatório sem evento parcial, ações de erro específicas, sugestões de bairro/CEP, legenda de supressão, carga sob demanda das rotas e tipografia de leitura.
+- Pendências conhecidas: teste manual com Funcionário, e2e autenticado completo, e2e do relatório em produção, paleta oficial da UEG, decisão de acento visual único (verde global vs. navy do painel) e exportação em PDF fora da v1.
 
 ## 1. Estrutura real
 
