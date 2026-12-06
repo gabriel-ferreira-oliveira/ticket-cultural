@@ -23,7 +23,7 @@ Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. B
 
 - Backend em `apps/backend/src/dashboard/`: domínio, casos de uso, portas, HTTP, configurações, log de acesso, migrações SQLite/PostgreSQL e adapter de demonstração.
 - Frontend em `apps/frontend/src/app/pages/painel-indicadores/`: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório, configurações e estados de erro.
-- Backend: 506 testes passando, typecheck, lint e build verdes.
+- Backend: 507 testes passando, typecheck, lint e build verdes.
 - Frontend: 161 testes passando, typecheck e build verdes.
 - Validação manual no navegador feita com Administrador.
 - Pendências conhecidas: validação manual com Funcionário, e2e autenticado completo, paleta oficial da UEG e exportação em PDF fora da v1.

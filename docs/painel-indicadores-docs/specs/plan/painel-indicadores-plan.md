@@ -25,7 +25,7 @@ Especificação de negócio: [`specs/painel-indicadores.md`](../painel-indicador
 
 - Backend do CU03 implementado e coberto por testes de domínio, aplicação, controller, módulo, adapters e migrações.
 - Frontend do CU03 implementado com as telas 01 a 06, store de signals, filtros, comparação, relatório, configurações e testes de componentes.
-- Gates executados no backend: 506 testes passando, typecheck, lint e build.
+- Gates executados no backend: 507 testes passando, typecheck, lint e build.
 - Gates executados no frontend: 161 testes passando, typecheck e build.
 - Validação manual no navegador feita com Administrador: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório e configurações.
 - Pendências conhecidas: teste manual com Funcionário, e2e autenticado completo, e2e do relatório em produção, paleta oficial da UEG e exportação em PDF fora da v1.
