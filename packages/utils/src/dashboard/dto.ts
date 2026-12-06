@@ -1,11 +1,11 @@
-import type { TipoAssento } from '../contracts/assentos';
+import type { TipoAssento } from "../contracts/assentos";
 import type {
   AgeBand,
   ComparisonKind,
   DisabilityType,
   PeriodPreset,
   RetentionUnit,
-} from './constants';
+} from "./constants";
 
 export interface DashboardFilter {
   preset: PeriodPreset;
@@ -21,7 +21,7 @@ export interface DashboardFilter {
 export interface ProtectedCount {
   value: number | null;
   suppressed: boolean;
-  reason?: 'SMALL_GROUP' | 'COMPLEMENTARY';
+  reason?: "SMALL_GROUP" | "COMPLEMENTARY";
 }
 
 export interface EventOccupancy {
@@ -41,7 +41,7 @@ export interface EventOccupancy {
 
 export interface TrendPoint {
   bucketStart: string;
-  granularity: 'WEEK' | 'MONTH';
+  granularity: "WEEK" | "MONTH";
   occupancyRate: number | null;
 }
 
@@ -171,14 +171,14 @@ export interface AnalyticalReport {
 }
 
 export interface DashboardSettingsDto {
-  defaultPeriodPreset: Exclude<PeriodPreset, 'CUSTOM'>;
+  defaultPeriodPreset: Exclude<PeriodPreset, "CUSTOM">;
   retention: { value: number; unit: RetentionUnit };
   version: number;
   updatedAt: string;
 }
 
 export interface UpdateDashboardSettingsDto {
-  defaultPeriodPreset: Exclude<PeriodPreset, 'CUSTOM'>;
+  defaultPeriodPreset: Exclude<PeriodPreset, "CUSTOM">;
   retention: { value: number; unit: RetentionUnit };
   version: number;
 }

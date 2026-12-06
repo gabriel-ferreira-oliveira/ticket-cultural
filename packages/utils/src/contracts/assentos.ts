@@ -54,7 +54,7 @@ export interface PreviaSequenciaDto {
   preferencial?: boolean;
 }
 
-export interface CriarAssentosEmSequenciaDto extends PreviaSequenciaDto {}
+export type CriarAssentosEmSequenciaDto = PreviaSequenciaDto;
 
 export interface FiltroAssentosDto {
   identificacao?: string;
