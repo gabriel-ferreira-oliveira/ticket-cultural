@@ -4,7 +4,7 @@ tipo: plano de implementação das telas (frontend)
 especificacao: specs/painel-indicadores.md
 plano-tecnico: specs/plan/painel-indicadores-plan.md (Fase 6 aponta para este documento)
 prototipos: prototipos/*.dc.html · imagens em prototipos/previews/
-status: aprovado para implementação em 05/12/2026, sem pendências abertas
+status: implementado na aplicação em 06/12/2026; HTML do protótipo preservado como referência
 progresso: "[ ] pendente · [/] em andamento · [x] concluído"
 ---
 

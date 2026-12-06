@@ -1,7 +1,7 @@
 ---
 feature: painel-indicadores
 origem: CU03 v1.2 (05/12/2026) e RF003 (RF003.01 a RF003.09)
-status: aprovado para implementação em 05/12/2026, sem pendências abertas
+status: aprovado e implementado em 06/12/2026, sem pendências abertas
 decisoes: docs/cu03-decisoes.md
 plano: specs/plan/painel-indicadores-plan.md
 protótipo: prototipos/*.dc.html

@@ -1,12 +1,12 @@
 # Painel de Indicadores (CU03 / RF003) · pacote de documentos e protótipos
 
-Atualizado em 05/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. A implementação pode começar pela ordem do plano técnico.
+Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. Backend e frontend do CU03 foram implementados e validados.
 
 ## Conteúdo
 
 | Caminho | O que é |
 | --- | --- |
-| `specs/painel-indicadores.md` | Especificação de negócio revisada (atores, modelagem, regras, casos de uso, erros, critérios de aceitação, questões em aberto) |
+| `specs/painel-indicadores.md` | Especificação de negócio revisada (atores, modelagem, regras, casos de uso, erros, critérios de aceitação, decisões confirmadas) |
 | `specs/plan/painel-indicadores-plan.md` | Plano técnico revisado para o repositório real (fases, arquivos, testes, gates) |
 | `specs/plan/painel-indicadores-prototipos-plan.md` | Plano de implementação das telas (componentes, estados, tokens, acessibilidade) |
 | `docs/cu03-lacunas-e-correcoes.md` | Análise original das lacunas e correções, preservada para histórico |
@@ -18,6 +18,15 @@ Atualizado em 05/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. A
 ## Telas
 
 01 Painel · 02 Perfil, acessibilidade e retenção · 03 Detalhe do evento · 04 Filtrar e comparar · 05 Gerar relatório · 06 Exceções.
+
+## Implementação
+
+- Backend em `apps/backend/src/dashboard/`: domínio, casos de uso, portas, HTTP, configurações, log de acesso, migrações SQLite/PostgreSQL e adapter de demonstração.
+- Frontend em `apps/frontend/src/app/pages/painel-indicadores/`: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório, configurações e estados de erro.
+- Backend: 506 testes passando, typecheck, lint e build verdes.
+- Frontend: 161 testes passando, typecheck e build verdes.
+- Validação manual no navegador feita com Administrador.
+- Pendências conhecidas: validação manual com Funcionário, e2e autenticado completo, paleta oficial da UEG e exportação em PDF fora da v1.
 
 ## Decisões que fecharam as pendências
 
