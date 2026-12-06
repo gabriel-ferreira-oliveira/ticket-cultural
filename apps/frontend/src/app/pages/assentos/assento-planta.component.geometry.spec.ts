@@ -109,17 +109,23 @@ describe('geometria da planta v4', () => {
     expect(gapEF).toBeGreaterThan(gapDE + 20);
   });
 
-  it('abre espaço ao redor dos assentos duplos', () => {
+  it('abre espaço ao redor dos assentos duplos somente quando a planta gira', () => {
     const comDuplo = [
       criarAssento('A', 1, 'ESQUERDO'),
       criarAssento('A', 2, 'ESQUERDO', 'DUPLO'),
       criarAssento('A', 3, 'ESQUERDO'),
     ];
-    const planta = gerarPlanta(comDuplo);
-    const ys = planta.assentos.map((item) => item.y).sort((a, b) => a - b);
+    const normal = gerarPlanta(comDuplo);
+    const ysNormal = normal.assentos.map((item) => item.y).sort((a, b) => a - b);
 
-    expect(ys[1] - ys[0]).toBeGreaterThan(20);
-    expect(ys[2] - ys[1]).toBeGreaterThan(20);
+    expect(ysNormal[1] - ysNormal[0]).toBeCloseTo(20, 6);
+    expect(ysNormal[2] - ysNormal[1]).toBeCloseTo(20, 6);
+
+    const girada = gerarPlanta(comDuplo, 90);
+    const ysGirada = girada.assentos.map((item) => item.y).sort((a, b) => a - b);
+
+    expect(ysGirada[1] - ysGirada[0]).toBeGreaterThan(20);
+    expect(ysGirada[2] - ysGirada[1]).toBeGreaterThan(20);
   });
 
   it('mapeia os setores esquerdo, central e direito nos três blocos', () => {

@@ -41,7 +41,7 @@ export class AssentoPlantaComponent {
   readonly focoAtual = signal<string | null>(null);
   readonly assentoDestacado = signal<AssentoPlantaPosicionado | null>(null);
 
-  readonly planta = computed(() => gerarPlanta(this.assentos()));
+  readonly planta = computed(() => gerarPlanta(this.assentos(), this.rotacaoMapa()));
   private readonly rotacaoNormalizada = computed(
     () => ((this.rotacaoMapa() % 360) + 360) % 360,
   );
@@ -142,11 +142,12 @@ export class AssentoPlantaComponent {
   }
 
   rotacaoForma(item: AssentoPlantaPosicionado): string {
-    if (item.assento.layout.tipo !== 'DUPLO') {
+    const giro = -this.rotacaoNormalizada();
+    if (giro === 0) {
       return '';
     }
-    const angulo = -(this.rotacaoNormalizada() + item.angulo);
-    return angulo === 0 ? '' : `rotate(${angulo.toFixed(1)} 0.1 2.1)`;
+    const centroY = item.assento.layout.tipo === 'DUPLO' ? 2.1 : 0;
+    return `rotate(${giro.toFixed(1)} 0.1 ${centroY})`;
   }
 
   posicoesRotulo(rotulo: RotuloFileiraPlanta): Array<{ x: number; y: number }> {

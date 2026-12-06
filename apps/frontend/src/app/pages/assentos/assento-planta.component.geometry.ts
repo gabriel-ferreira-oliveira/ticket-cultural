@@ -77,7 +77,10 @@ export const PLANTA_V4 = {
   palcoLabelY: CENTRO_Y,
 } as const;
 
-export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada {
+export function gerarPlanta(
+  assentos: readonly AssentoMapaView[],
+  rotacaoMapa = 0,
+): PlantaGerada {
   const porFila = new Map<string, AssentoMapaView[]>();
 
   for (const assento of assentos) {
@@ -96,6 +99,8 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
   const filas = [...porFila.keys()].sort((a, b) => a.localeCompare(b));
   const posicionados: AssentoPlantaPosicionado[] = [];
   const rotulos: RotuloFileiraPlanta[] = [];
+  const espacoDuplo =
+    Math.abs(rotacaoMapa) % 180 === 0 ? 0 : PLANTA_V4.espacoDuplo;
 
   filas.forEach((fila, indiceColuna) => {
     const corredor = indiceColuna >= INDICE_CORREDOR ? CORREDOR_FILEIRAS : 0;
@@ -118,7 +123,7 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
           const proximo = assentosBloco[indice + 1];
           const extra =
             assento.layout.tipo === 'DUPLO' || proximo.layout.tipo === 'DUPLO'
-              ? PLANTA_V4.espacoDuplo
+              ? espacoDuplo
               : 0;
           acumulado += PASSO_VERTICAL + extra;
         }
