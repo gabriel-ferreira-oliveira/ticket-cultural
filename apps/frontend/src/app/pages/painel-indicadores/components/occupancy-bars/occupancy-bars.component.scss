@@ -19,7 +19,7 @@
 }
 
 .occupancy-row:hover {
-  background: #f7f9fc;
+  background: var(--dash-hover);
 }
 
 .occupancy-row:focus-visible {
@@ -44,7 +44,7 @@
 .occupancy-row__partial {
   display: inline-block;
   margin-left: 5px;
-  border: 1px solid #f0dca0;
+  border: 1px solid var(--dash-warn-border);
   border-radius: 999px;
   background: var(--dash-warn-bg);
   padding: 1px 6px;
@@ -74,8 +74,8 @@
     135deg,
     var(--dash-blue),
     var(--dash-blue) 5px,
-    #9db8e8 5px,
-    #9db8e8 9px
+    var(--dash-partial-stripe) 5px,
+    var(--dash-partial-stripe) 9px
   );
 }
 

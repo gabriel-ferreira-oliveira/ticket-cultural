@@ -20,6 +20,18 @@
   --dash-info-bg: #eef2ff;
   --dash-info-border: #c9d3f5;
   --dash-info-text: #2a3f9e;
+  --dash-neutral-50: #fafbfd;
+  --dash-neutral-100: #f4f4f5;
+  --dash-neutral-150: #f0f2f6;
+  --dash-neutral-200: #edf0f5;
+  --dash-neutral-250: #e8edf7;
+  --dash-hover: #f7f9fc;
+  --dash-skeleton: #f2f5fa;
+  --dash-control-border: #d2d5d8;
+  --dash-focus-soft: #dfe8fb;
+  --dash-accent-border: #c9d3f5;
+  --dash-chart-muted: #8a97b1;
+  --dash-partial-stripe: #9db8e8;
   --dash-radius-card: 16px;
   --dash-radius-control: 8px;
   --dash-font: 'Inter', 'Segoe UI', system-ui, sans-serif;

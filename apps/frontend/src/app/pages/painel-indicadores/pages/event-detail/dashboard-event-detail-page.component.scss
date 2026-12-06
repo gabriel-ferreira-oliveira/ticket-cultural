@@ -16,7 +16,7 @@
   max-width: 520px;
   border: 1px solid var(--dash-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--dash-surface);
   padding: 28px;
   text-align: center;
 }
@@ -44,7 +44,7 @@
   border-radius: 16px;
   background: var(--dash-navy);
   padding: 18px 22px;
-  color: #fff;
+  color: var(--dash-surface);
 }
 
 .detail-header__title {
@@ -74,7 +74,7 @@
 .detail-partial {
   display: inline-block;
   margin-left: 7px;
-  border: 1px solid #f0dca0;
+  border: 1px solid var(--dash-warn-border);
   border-radius: 999px;
   background: var(--dash-warn-bg);
   padding: 1px 7px;
@@ -115,7 +115,7 @@
   margin-top: 14px;
   border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
-  background: #fff;
+  background: var(--dash-surface);
   padding: 16px 18px;
 }
 

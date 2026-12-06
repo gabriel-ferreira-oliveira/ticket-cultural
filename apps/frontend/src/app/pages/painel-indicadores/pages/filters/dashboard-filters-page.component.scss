@@ -16,7 +16,7 @@
   max-width: 520px;
   border: 1px solid var(--dash-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--dash-surface);
   padding: 28px;
   text-align: center;
 }
@@ -44,7 +44,7 @@
   border-radius: 16px;
   background: var(--dash-navy);
   padding: 18px 22px;
-  color: #fff;
+  color: var(--dash-surface);
 }
 
 .filters-header__eyebrow {
@@ -70,7 +70,7 @@
   margin-top: 14px;
   border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
-  background: #fff;
+  background: var(--dash-surface);
   padding: 16px 18px;
 }
 
@@ -124,7 +124,7 @@
 
 .comparison-tabs__button--active {
   background: var(--dash-navy);
-  color: #fff;
+  color: var(--dash-surface);
 }
 
 .comparison-tabs__hint {
@@ -283,7 +283,7 @@
 
 .filters-period input {
   height: 36px;
-  border: 1px solid #d2d5d8;
+  border: 1px solid var(--dash-control-border);
   border-radius: 8px;
   padding: 0 9px;
   color: var(--dash-text);

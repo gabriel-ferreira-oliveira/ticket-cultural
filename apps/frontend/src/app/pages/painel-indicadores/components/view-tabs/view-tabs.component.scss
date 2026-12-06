@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   gap: 3px;
   border-radius: 10px;
-  background: #f4f4f5;
+  background: var(--dash-neutral-100);
   padding: 3px;
 }
 
@@ -20,10 +20,10 @@
 }
 
 .view-tabs__button:hover {
-  background: #e8edf7;
+  background: var(--dash-neutral-250);
 }
 
 .view-tabs__button--active {
   background: var(--dash-navy);
-  color: #fff;
+  color: var(--dash-surface);
 }

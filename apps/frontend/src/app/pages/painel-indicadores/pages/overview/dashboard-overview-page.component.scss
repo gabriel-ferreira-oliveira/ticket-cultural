@@ -47,7 +47,7 @@
   border-radius: 16px;
   background: var(--dash-navy);
   padding: 18px 22px;
-  color: #fff;
+  color: var(--dash-surface);
 }
 
 .dashboard-header__eyebrow {
@@ -114,9 +114,9 @@
   border-radius: var(--dash-radius-card);
   background: linear-gradient(
     100deg,
-    #fff 20%,
-    #f2f5fa 40%,
-    #fff 60%
+    var(--dash-surface) 20%,
+    var(--dash-skeleton) 40%,
+    var(--dash-surface) 60%
   );
   background-size: 200% 100%;
   animation: dashboard-skeleton 1.4s infinite;
@@ -192,7 +192,7 @@
   display: inline-flex;
   gap: 2px;
   border-radius: 9px;
-  background: #f4f4f5;
+  background: var(--dash-neutral-100);
   padding: 2px;
 }
 
@@ -210,7 +210,7 @@
 
 .dashboard-chart-toggle__button--active {
   background: var(--dash-navy);
-  color: #fff;
+  color: var(--dash-surface);
 }
 
 .dashboard-overview-grid {
@@ -277,7 +277,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  border-top: 1px solid #c9d3f5;
+  border-top: 1px solid var(--dash-accent-border);
   padding-top: 10px;
   font-size: 0.75rem;
 }
@@ -298,7 +298,7 @@
   gap: 3px;
   border: 1px dashed var(--dash-border);
   border-radius: 12px;
-  background: #fafbfd;
+  background: var(--dash-neutral-50);
   padding: 24px;
   text-align: center;
   color: var(--dash-text-muted);
@@ -329,7 +329,7 @@
 .dashboard-modal {
   width: min(460px, 100%);
   border-radius: 16px;
-  background: #fff;
+  background: var(--dash-surface);
   padding: 20px;
   box-shadow: 0 18px 50px rgb(15 23 42 / 25%);
 }
@@ -362,9 +362,9 @@
 .dashboard-modal select,
 .dashboard-modal input {
   height: 36px;
-  border: 1px solid #d2d5d8;
+  border: 1px solid var(--dash-control-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--dash-surface);
   padding: 0 10px;
   color: var(--dash-text);
   font-size: 0.8rem;
