@@ -141,12 +141,12 @@ export class AssentoPlantaComponent {
     return (-(this.rotacaoNormalizada() + item.angulo)).toFixed(1);
   }
 
-  rotacaoForma(assento: AssentoMapaView): string {
-    if (assento.layout.tipo !== 'DUPLO') {
+  rotacaoForma(item: AssentoPlantaPosicionado): string {
+    if (item.assento.layout.tipo !== 'DUPLO') {
       return '';
     }
-    const giro = this.giroRotulo();
-    return giro === 0 ? '' : `rotate(${giro} 0.1 0)`;
+    const angulo = -(this.rotacaoNormalizada() + item.angulo);
+    return angulo === 0 ? '' : `rotate(${angulo.toFixed(1)} 0.1 2.1)`;
   }
 
   posicoesRotulo(rotulo: RotuloFileiraPlanta): Array<{ x: number; y: number }> {

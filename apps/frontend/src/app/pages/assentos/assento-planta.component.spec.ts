@@ -84,7 +84,7 @@ describe('AssentoPlantaComponent', () => {
     );
     expect(numero?.getAttribute('transform')).toContain('rotate(-71.8 0.1 0)');
     expect(host.querySelector('g.assento--duplo .assento-forma-grupo')?.getAttribute('transform')).toBe(
-      'rotate(-90 0.1 0)',
+      'rotate(-90.0 0.1 2.1)',
     );
     expect(host.querySelector('.planta-fileira > g')?.getAttribute('transform')).toContain(
       'rotate(-90',
