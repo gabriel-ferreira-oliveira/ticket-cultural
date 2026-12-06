@@ -35,6 +35,26 @@ describe('LayoutTeatroService', () => {
     ).toBe(true);
   });
 
+  it('numera cada fileira de 1..N sem repetição nem buraco', () => {
+    const porFila = new Map<string, number[]>();
+
+    for (const assento of layout.assentos) {
+      if (assento.fila === 'IMP') {
+        continue;
+      }
+      const numeros = porFila.get(assento.fila) ?? [];
+      numeros.push(assento.numero);
+      porFila.set(assento.fila, numeros);
+    }
+
+    for (const numeros of porFila.values()) {
+      const ordenados = [...numeros].sort((a, b) => a - b);
+      expect(ordenados).toEqual(
+        Array.from({ length: ordenados.length }, (_, indice) => indice + 1),
+      );
+    }
+  });
+
   it('não repete fila e número e mantém os setores do preview', () => {
     const chaves = layout.assentos.map(
       (assento) => `${assento.fila}:${assento.numero}`,

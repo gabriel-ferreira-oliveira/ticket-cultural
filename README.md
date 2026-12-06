@@ -117,14 +117,31 @@ O mapa operacional exibe os 388 assentos fixos. `IMP1` e `IMP2` aparecem na list
 ### Mapa e interface
 
 - Composição baseada no preview de referência da feature, com cartão de filtros, cartão do mapa, resumo lateral e título da página.
-- Mapa em três setores, com fileiras A a K, palco, passagem entre as fileiras E e F e assentos desenhados de forma legível.
+- Mapa em planta 2D com palco à esquerda, fileiras A a K como colunas e os setores ESQUERDO, CENTRAL e DIREITO como três blocos em arcos concêntricos.
+- Assentos com número visível, tags de fileira, almofada e encosto. Os assentos duplos ocupam dois slots no comprimento e mantêm a largura de um assento comum.
 - Abas Mapa e Lista.
 - Zoom com controles de diminuir, aumentar e ajustar.
+- Botão Girar e atalho `R` para rotacionar a planta em passos de 90 graus, mantendo tags, números e ícones legíveis.
 - Legenda com estados e tipos de assento.
 - Seleção por clique, Shift mais clique, rótulo da fileira e teclado.
 - Tooltip com fileira, número e situação.
 - Barra flutuante de ações para os assentos selecionados.
 - Cadastro e bloqueio em modais, sem uso de `confirm()` ou `alert()`.
+
+### Planta de assentos v4
+
+A planta operacional foi substituída pela linguagem visual do preview v4. A mudança é apenas de apresentação: os mesmos 388 assentos fixos, identificadores, tipos, bloqueios e vínculos com ingressos são preservados.
+
+- A geometria segue a referência `docs/assentos-docs/preview/assento-referencia/` e é validada contra `referencia-coords.json` para os 388 assentos, com tolerância de 0,5 unidade e 0,1 grau.
+- A posição horizontal de cada fileira segue um arco: `x = -790 + √(r² - dy²)`, com `r = 1100 + 28 * indiceDaFileira` e `YC = 470`.
+- A rotação individual de cada poltrona segue `asin(dy / r)` em graus. A poltrona gira com o arco e com a planta; apenas o texto do número é contra-rotacionado para permanecer reto.
+- O palco fica à esquerda. Pela convenção da plateia, o bloco ESQUERDO fica embaixo, o CENTRAL no meio e o DIREITO em cima.
+- As tags aparecem no topo (`y = 12`), na base (`y = 940`) e coladas no primeiro assento do bloco central. A linha do topo foi deslocada de 22 para 12 porque, após o espelhamento, o assento C26 ocupa o topo e encostava na etiqueta C. As etiquetas do central ficam escalonadas de propósito, acompanhando o arco de cada fileira.
+- O rótulo de cada assento é o número do registro. O `span` 2 do duplo serve só para a geometria; ele não soma `n + 1` ao rótulo. O ícone de cadeirante é o mesmo do mapa v3 e ocupa o lugar do número nesses assentos.
+- Os assentos duplos têm a largura de um assento comum e altura de dois slots menos a folga, `2 * 20 - 5 = 35`. Eles não invadem a fileira vizinha.
+- A tecla `R` e o botão Girar alternam a orientação da planta entre 0, 90, 180 e 270 graus.
+- O alinhamento provisório encosta o bloco superior no corredor pelo fim, centraliza o bloco central e encosta o inferior no corredor pelo início. A borda externa fica irregular até a confirmação da planta oficial.
+- O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
 
 ## Arquitetura
 
@@ -393,9 +410,9 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 34 suítes e 154 testes |
-| Backend | 67 suítes e 411 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
-| Utils | 3 suítes e 20 testes |
+| Frontend | 43 suítes e 187 testes |
+| Backend | 87 suítes e 513 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
 

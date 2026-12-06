@@ -183,7 +183,7 @@
         </div>
 
         @if (visualizacao() === 'mapa') {
-          <div class="flex items-center gap-2" aria-label="Zoom do mapa">
+          <div class="flex items-center gap-2" aria-label="Controles do mapa">
             <button
               type="button"
               class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2] disabled:cursor-not-allowed disabled:opacity-50"
@@ -245,6 +245,35 @@
                 />
               </svg>
             </button>
+            @if (plantaV4()) {
+              <button
+                type="button"
+                class="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[12px] font-medium text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2]"
+                aria-label="Rotacionar mapa (R)"
+                title="Rotacionar mapa (R)"
+                (click)="girarMapa()"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="hidden sm:inline">Girar</span>
+                <kbd
+                  class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1 py-0.5 text-[10px] font-semibold text-[#5c6b67]"
+                  >R</kbd
+                >
+              </button>
+            }
           </div>
         }
       </div>
@@ -254,39 +283,39 @@
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#7a8b86] bg-surface"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#8b93a7] bg-surface"></span>
             Disponível <b class="text-xs font-medium text-[#64706a]">{{ totalLivres() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#b07a3a] bg-[#f3e6d2]"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#2f4ac0] bg-[#2f4ac0]"></span>
             Selecionado <b class="text-xs font-medium text-[#64706a]">{{ totalSelecionados() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] bg-[#e2d9c8]"></span>
+            <span class="h-4 w-4 rounded-[4px] bg-[#e4e6ee]"></span>
             Ocupado <b class="text-xs font-medium text-[#64706a]">{{ totalOcupados() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#117871] bg-[#e4f1ee]"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#0f9aa6] bg-[#e2f6f7]"></span>
             Preferencial
             <b class="text-xs font-medium text-[#64706a]">{{ totalPreferenciais() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-[34px] rounded-md border border-[#7a8b86] bg-surface"></span>
+            <span class="h-4 w-[34px] rounded-md border border-[#8b93a7] bg-surface"></span>
             Duplo <b class="text-xs font-medium text-[#64706a]">{{ totalDuplos() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
             <svg
-              class="h-4 w-4 text-[#0e655f]"
+              class="h-4 w-4 text-[#0f9aa6]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -306,7 +335,7 @@
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
             <span
-              class="h-4 w-4 rounded-[4px] border border-[#a33a32] bg-[repeating-linear-gradient(135deg,#fffcf6_0_3px,#f4d7d3_3px_5px)]"
+              class="h-4 w-4 rounded-[4px] border border-[#d9532b] bg-[#fff1eb]"
             ></span>
             Bloqueado <b class="text-xs font-medium text-[#64706a]">{{ totalBloqueados() }}</b>
           </span>
@@ -336,13 +365,29 @@
           </div>
         } @else {
           <div class="mt-4 flex-1 overflow-auto">
-            <div class="mx-auto transition-[width] duration-150" [style.width.%]="zoom() * 100">
-              <app-assento-mapa
-                [assentos]="assentosMapa()"
-                [selecionados]="selecionados()"
-                (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
-                (rowSelect)="aoSelecionarFileira($event)"
-              ></app-assento-mapa>
+            <div
+              class="mx-auto bg-white p-3 transition-[width] duration-150 sm:p-4"
+              [style.width.%]="zoom() * 100"
+            >
+              @if (plantaV4()) {
+                <app-assento-planta
+                  [assentos]="assentosMapa()"
+                  [selecionados]="selecionados()"
+                  [filtroIdentificacao]="filtroIdentificacao()"
+                  [filtroTipo]="filtroTipo()"
+                  [filtroSituacao]="filtroSituacao()"
+                  [rotacaoMapa]="rotacaoMapa()"
+                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
+                  (rowSelect)="aoSelecionarFileira($event)"
+                ></app-assento-planta>
+              } @else {
+                <app-assento-mapa
+                  [assentos]="assentosMapa()"
+                  [selecionados]="selecionados()"
+                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
+                  (rowSelect)="aoSelecionarFileira($event)"
+                ></app-assento-mapa>
+              }
             </div>
           </div>
         }
@@ -400,6 +445,15 @@
             >
             limpa a seleção
           </span>
+          @if (plantaV4()) {
+            <span class="inline-flex items-center gap-1.5">
+              <kbd
+                class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]"
+                >R</kbd
+              >
+              gira o mapa
+            </span>
+          }
           <span>Clique em um assento bloqueado para editar o bloqueio.</span>
           @if (selecionados().size > 0) {
             <span class="ml-auto font-semibold text-[#117871]">
