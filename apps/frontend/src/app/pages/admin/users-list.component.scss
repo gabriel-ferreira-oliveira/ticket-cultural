@@ -165,6 +165,26 @@ td {
   margin: 0.8rem 0;
   background: #e8f5e9;
 }
+.aviso-progresso {
+  height: 2px;
+  margin-top: .65rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #d7ebdc;
+}
+.aviso-progresso-barra {
+  height: 100%;
+  background: #82b991;
+  transform-origin: left;
+  animation: aviso-regressivo var(--duracao-aviso) linear forwards;
+}
+@keyframes aviso-regressivo {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-progresso-barra { animation: none; }
+}
 .erro {
   color: #9b1c1c;
   background: #fff1f2;

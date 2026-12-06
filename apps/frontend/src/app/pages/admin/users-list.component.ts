@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -34,6 +34,8 @@ export class UsersListComponent implements OnInit {
   private readonly api = inject(UsuariosApiService);
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(UiDialogService);
+  private readonly destroyRef = inject(DestroyRef);
+  private temporizadorMensagem: ReturnType<typeof setTimeout> | null = null;
   readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router, { optional: true });
@@ -41,6 +43,8 @@ export class UsersListComponent implements OnInit {
   readonly carregando = signal(false);
   readonly erro = signal('');
   readonly mensagem = signal('');
+  readonly versaoMensagem = signal(0);
+  readonly duracaoMensagemMs = 3000;
   readonly pagina = signal(1);
   readonly total = signal(0);
   readonly itensPorPagina = signal(USUARIOS_POR_PAGINA);
@@ -63,6 +67,11 @@ export class UsersListComponent implements OnInit {
     perfil: [null as PerfilUsuario | null, Validators.required],
     senha: [''],
   });
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.temporizadorMensagem !== null) clearTimeout(this.temporizadorMensagem);
+    });
+  }
   ngOnInit(): void {
     if (this.route?.snapshot.data['perfilProprio']) {
       const id = Number(this.auth.currentUser()?.id);
@@ -333,7 +342,7 @@ export class UsersListComponent implements OnInit {
     pedido.subscribe({
       next: () => {
         this.formularioAberto.set(false);
-        this.mensagem.set('Usuário salvo com sucesso.');
+        this.exibirMensagem('Usuário salvo com sucesso.');
         if (this.route?.snapshot.data['perfilProprio']) void this.router?.navigate(['/users']);
         else this.carregar();
       },
@@ -366,7 +375,7 @@ export class UsersListComponent implements OnInit {
       : this.api.ativar(usuario.id).pipe(map(() => undefined));
     pedido.subscribe({
       next: () => {
-        this.mensagem.set(
+        this.exibirMensagem(
           `Usuário ${usuario.nomeCompleto} ${usuario.ativo ? 'desativado' : 'ativado'} com sucesso.`,
         );
         this.carregar();
@@ -424,5 +433,14 @@ export class UsersListComponent implements OnInit {
     this.dialog
       .confirm({ title: 'Atenção!', message: texto, confirmText: 'Voltar', hideCancel: true })
       .subscribe();
+  }
+  private exibirMensagem(texto: string): void {
+    if (this.temporizadorMensagem !== null) clearTimeout(this.temporizadorMensagem);
+    this.versaoMensagem.update((versao) => versao + 1);
+    this.mensagem.set(texto);
+    this.temporizadorMensagem = setTimeout(() => {
+      this.mensagem.set('');
+      this.temporizadorMensagem = null;
+    }, this.duracaoMensagemMs);
   }
 }

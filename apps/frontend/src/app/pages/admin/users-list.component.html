@@ -1,6 +1,5 @@
 <section class="usuarios">
   <nav aria-label="Caminho da página" class="trilha">
-    <span>Conta e acesso</span> ›
     @if (formularioAberto()) {
       <a href="/users" (click)="$event.preventDefault(); cancelarEdicao()">Usuários</a> ›
       <span>{{ editando() === null ? 'Cadastrar usuário' : 'Editar usuário' }}</span>
@@ -16,7 +15,12 @@
   </div>
   <app-mensagem-erro [mensagem]="erro()" />
   @if (mensagem()) {
-    <p class="aviso" role="status">{{ mensagem() }}</p>
+    @for (versao of [versaoMensagem()]; track versao) {
+      <div class="aviso" role="status" [style.--duracao-aviso]="duracaoMensagemMs + 'ms'">
+        <p>{{ mensagem() }}</p>
+        <div class="aviso-progresso" aria-hidden="true"><div class="aviso-progresso-barra"></div></div>
+      </div>
+    }
   }
   @if (formularioAberto()) {
     <h2>{{ editando() === null ? 'Cadastro de usuário' : 'Editar usuário' }}</h2>

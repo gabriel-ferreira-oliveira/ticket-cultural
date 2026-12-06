@@ -180,6 +180,34 @@ describe('UsersListComponent', () => {
     expect(fixture.componentInstance.mensagem()).toBe('Usuário Ana desativado com sucesso.');
   });
 
+  it('remove o aviso de sucesso após três segundos e reinicia o prazo ao exibir outro', () => {
+    vi.useFakeTimers();
+    try {
+      api.desativar.mockReturnValue(of(undefined));
+      api.ativar.mockReturnValue(of(usuario));
+      const fixture = TestBed.createComponent(UsersListComponent);
+      fixture.detectChanges();
+      const componente = fixture.componentInstance;
+      componente.confirmarStatus(usuario);
+      fixture.detectChanges();
+      const primeiraBarra = fixture.nativeElement.querySelector('.aviso-progresso-barra');
+      expect(primeiraBarra).toBeTruthy();
+      vi.advanceTimersByTime(2000);
+      componente.confirmarStatus({ ...usuario, ativo: false });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.aviso-progresso-barra')).not.toBe(primeiraBarra);
+      vi.advanceTimersByTime(1000);
+      expect(componente.mensagem()).toBe('Usuário Ana ativado com sucesso.');
+      vi.advanceTimersByTime(2000);
+      expect(componente.mensagem()).toBe('');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.aviso-progresso-barra')).toBeNull();
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('mostra erro de e-mail duplicado no campo', () => {
     auth.hasRole.mockReturnValue(true);
     const fixture = TestBed.createComponent(UsersListComponent);
