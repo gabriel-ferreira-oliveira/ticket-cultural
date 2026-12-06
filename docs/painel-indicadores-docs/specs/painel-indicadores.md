@@ -284,7 +284,7 @@ Protótipo de referência: `prototipos/*.dc.html` (6 telas: 01 painel, 02 perfil
 - **Estados.** Carregamento, vazio, dados insuficientes e erro com ação (Tentar novamente, Corrigir, Limpar filtros, Ir para o login). Falha não encerra a tela nem apaga os filtros.
 - **Modais customizados.** Nunca `confirm()`. Descartar parâmetros do relatório usa modal próprio.
 - **Acessibilidade.** Tabela alternativa por gráfico, contraste mínimo 4,5:1, foco visível, rótulos em todos os campos.
-- **Visual.** Paleta provisória da UEG, aprovada para o desenvolvimento. O protótipo usa azul noturno `#0B2F6B`, azul `#2563C9`, verde `#1E7A3C` e fundo `#EEF2F8`. Centralizar em tokens para trocar pelos valores oficiais sem alterar componentes.
+- **Visual.** Paleta provisória de desenvolvimento. O protótipo usa azul noturno `#0B2F6B`, azul `#2563C9`, verde `#1E7A3C` e fundo `#EEF2F8`. A pesquisa de identidade (UEG `#1D2362`, SECULT `#117871`) está em `docs/paleta-e-identidade.md`; a decisão do acento único está pendente. Centralizar em tokens para trocar sem alterar componentes.
 
 ## 8. Documentação do CU03
 

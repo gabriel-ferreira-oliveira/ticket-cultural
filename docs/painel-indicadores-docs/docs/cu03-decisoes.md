@@ -56,7 +56,7 @@ As respostas da cliente estão na seção 5 e foram confirmadas em 05/12/2026. M
 | T-07 | Contratos | Enums, DTOs e códigos de erro são aditivos em `@repo/utils`. Nenhum contrato existente muda. | ADR-002 |
 | T-08 | Migrações | Criar `retention_settings` (linha única com versão) e `dashboard_access_log` (append-only, índices por data e usuário). Não criar tabelas de evento, ingresso ou espectador nesta entrega. | Q2 |
 | T-09 | Frontend | Feature `dashboard` com store de signals, rotas filhas para visão, detalhe, filtros e relatório. Gráficos em SVG e CSS, sem biblioteca nova. | Q18, plano de protótipos |
-| T-10 | Cores | Manter a paleta provisória do protótipo até a conferência do manual da UEG. Centralizar em tokens; nenhuma cor hexadecimal fora do arquivo de tema. | Q18 |
+| T-10 | Cores | Pesquisa de identidade registrada em `docs/paleta-e-identidade.md`: UEG `#1D2362`, SECULT `#117871`. Manter a paleta provisória centralizada em tokens até a decisão entre SECULT liderar ou co-brand UEG; nenhuma cor hexadecimal fora do arquivo de tema. | Q18 |
 
 ## 3. Matriz de rastreabilidade
 
