@@ -21,6 +21,7 @@ export interface DashboardFilter {
 export interface ProtectedCount {
   value: number | null;
   suppressed: boolean;
+  reason?: 'SMALL_GROUP' | 'COMPLEMENTARY';
 }
 
 export interface EventOccupancy {
