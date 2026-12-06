@@ -1,7 +1,7 @@
 ---
 feature: painel-indicadores
 origem: CU03 v1.2 (05/12/2026) e RF003 (RF003.01 a RF003.09)
-status: implementado em 06/12/2026; validação e identidade visual pendentes
+status: implementado em 06/12/2026 com identidade SECULT aplicada; validação pendente
 decisoes: docs/cu03-decisoes.md
 plano: specs/plan/painel-indicadores-plan.md
 protótipo: prototipos/*.dc.html
@@ -9,7 +9,7 @@ protótipo: prototipos/*.dc.html
 
 # Painel de Indicadores · Especificação de negócio
 
-**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. Todas as decisões de negócio foram confirmadas em 05/12/2026. A identidade visual foi pesquisada em `docs/paleta-e-identidade.md`; a paleta provisória não bloqueia a implementação, mas a decisão do acento único está pendente. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
+**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. Todas as decisões de negócio foram confirmadas em 05/12/2026. A identidade visual SECULT foi aplicada em 06/12/2026 (teal `#117871`, papel quente e latão); a pesquisa e a alternativa de co-brand UEG estão em `docs/paleta-e-identidade.md`. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
 
 ## 1. Visão geral e atores
 
@@ -286,7 +286,7 @@ Protótipo de referência: `prototipos/*.dc.html` (6 telas: 01 painel, 02 perfil
 - **Estados.** Carregamento, vazio, dados insuficientes e erro com ação (Tentar novamente, Corrigir, Limpar filtros, Ir para o login). Falha não encerra a tela nem apaga os filtros.
 - **Modais customizados.** Nunca `confirm()`. Descartar parâmetros do relatório usa modal próprio.
 - **Acessibilidade.** Tabela alternativa por gráfico, contraste mínimo 4,5:1, foco visível, rótulos em todos os campos.
-- **Visual.** Paleta provisória de desenvolvimento. O protótipo usa azul noturno `#0B2F6B`, azul `#2563C9`, verde `#1E7A3C` e fundo `#EEF2F8`. A pesquisa de identidade (UEG `#1D2362`, SECULT `#117871`) está em `docs/paleta-e-identidade.md`; a decisão do acento único está pendente. Centralizar em tokens para trocar sem alterar componentes.
+- **Visual.** Identidade SECULT aplicada em 06/12/2026: teal `#117871` para ação/seleção, teal profundo `#0A4F4A` na faixa de cabeçalho, papel `#F6F1E7`, superfícies `#FFFCF6`, bordas `#E2D9C8` e latão `#B07A3A` como régua/“parcial”. Títulos em serifa de sistema, corpo em sans, uma única cor de ação. A pesquisa e a alternativa de co-brand UEG estão em `docs/paleta-e-identidade.md`.
 
 ## 8. Documentação do CU03
 
@@ -304,7 +304,7 @@ As cinco decisões de negócio foram confirmadas em 05/12/2026. Nenhuma delas bl
 | Q4 | Janela de retenção global ou por usuário | Global | Médio: modelo e migração |
 | Q5 | Relatório precisa de exportação em PDF | Fora da v1 | Médio: nova rota e adapter |
 
-A paleta de cores da UEG permanece provisória e não bloqueia o desenvolvimento. A troca pelos valores oficiais fica centralizada nos tokens do painel.
+A paleta SECULT foi aplicada em 06/12/2026: teal, papel quente e latão; a UEG não é usada. A troca fica centralizada nos tokens do painel.
 
 ## 10. Restrição de implementação
 

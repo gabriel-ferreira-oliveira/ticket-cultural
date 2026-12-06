@@ -34,7 +34,7 @@ As decisões de negócio estão fechadas em `docs/cu03-decisoes.md`. O protótip
 - [ ] 01: mostrar carregamento com `aria-busy` e manter o painel anterior em falha de atualização.
 - [ ] 04: limitar a seleção a 5 itens e impedir repetição e mistura de tipos.
 - [ ] 05: mostrar progresso, permitir cancelar durante a geração e limitar a 30 segundos.
-- [/] Identidade visual: pesquisa concluída em `docs/paleta-e-identidade.md` — UEG `#1D2362`, SECULT `#117871`; a decisão do acento único está pendente antes de trocar os tokens.
+- [x] Identidade visual SECULT aplicada em 06/12/2026: teal `#117871`, papel quente e latão; UEG não usada. Pesquisa e alternativa de co-brand em `docs/paleta-e-identidade.md`.
 
 ## 2. Design tokens (um único arquivo de tema)
 

@@ -56,7 +56,7 @@ As respostas da cliente estão na seção 5 e foram confirmadas em 05/12/2026. M
 | T-07 | Contratos | Enums, DTOs e códigos de erro são aditivos em `@repo/utils`. Nenhum contrato existente muda. | ADR-002 |
 | T-08 | Migrações | Criar `retention_settings` (linha única com versão) e `dashboard_access_log` (append-only, índices por data e usuário). Não criar tabelas de evento, ingresso ou espectador nesta entrega. | Q2 |
 | T-09 | Frontend | Feature `dashboard` com store de signals, rotas filhas para visão, detalhe, filtros e relatório. Gráficos em SVG e CSS, sem biblioteca nova. | Q18, plano de protótipos |
-| T-10 | Cores | Pesquisa de identidade registrada em `docs/paleta-e-identidade.md`: UEG `#1D2362`, SECULT `#117871`. Manter a paleta provisória centralizada em tokens até a decisão entre SECULT liderar ou co-brand UEG; nenhuma cor hexadecimal fora do arquivo de tema. | Q18 |
+| T-10 | Cores | Identidade SECULT aplicada em 06/12/2026: teal `#117871`, papel quente e latão; a UEG não é usada. Pesquisa e alternativa de co-brand em `docs/paleta-e-identidade.md`. Cores centralizadas em tokens; nenhuma cor hexadecimal fora do arquivo de tema. | Q18 |
 
 ## 3. Matriz de rastreabilidade
 
@@ -119,7 +119,7 @@ As cinco decisões abaixo foram confirmadas em 05/12/2026. Nenhuma delas bloquei
 
 As demais decisões são técnicas ou decorrem dos requisitos e não precisam de nova confirmação.
 
-A paleta de cores da UEG continua provisória. Ela não é uma pendência de negócio: o desenvolvimento usa os tokens atuais e a troca pelos valores oficiais fica localizada no arquivo de tema.
+A paleta SECULT foi aplicada em 06/12/2026: teal, papel quente e latão; a UEG não é usada. A troca fica localizada nos arquivos de tema.
 
 ## 6. Observação de implementação
 

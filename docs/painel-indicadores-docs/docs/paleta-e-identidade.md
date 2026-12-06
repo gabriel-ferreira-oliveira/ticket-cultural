@@ -1,21 +1,21 @@
 # Paleta e identidade visual do Ticket Cultural
 
-Status: **pesquisa e proposta registradas em 06/12/2026; nada aplicado ao código.**
-Decisão pendente: identidade liderada pela SECULT ou co-branding formal com a UEG.
+Status: **aplicada em 06/12/2026.** Identidade liderada pela SECULT (teal, papel quente e latão); as cores da UEG não são usadas no produto.
+Co-branding UEG permanece apenas como alternativa futura, caso a universidade passe a assinar o produto.
 
 ## 1. Contexto
 
-O produto é o painel e a operação do **Ticket Cultural** para a **SECULT/Teatro Municipal**, com o Administrador da SECULT como persona principal. A UEG aparece no e-mail institucional do administrador e no nome provisório dos tokens (`--color-ueg-green-*`), mas não é a dona do produto segundo a especificação do CU03.
+O produto é o painel e a operação do **Ticket Cultural** para a **SECULT/Teatro Municipal**, com o Administrador da SECULT como persona principal. A UEG aparece no e-mail institucional do administrador e no nome provisório dos tokens (`--color-ueg-green-*`), mas **não é a dona do produto** e suas cores não são usadas na interface.
 
 A interface atual usa:
 
-- verde de ação `#006933` (tokens “UEG green”);
-- navy de painel `#0b2f6b`;
-- azul de dados `#2563c9`;
-- fundo cinza-azulado `#eef2f8`;
-- vermelho de logout e estados de erro.
+- teal institucional `#117871` como ação e seleção;
+- teal profundo `#0A4F4A` na faixa de cabeçalho;
+- papel quente `#F6F1E7` no fundo e `#FFFCF6` nas superfícies;
+- latão `#B07A3A` como régua e marcação de período/parcial;
+- títulos em serifa de sistema e corpo em sans neutra.
 
-O resultado é competente, mas genérico: parece um SaaS administrativo com um banner navy, não um produto da cultura goiana.
+A versão anterior (verde `#006933`, navy `#0b2f6b`, azul `#2563c9` e fundo `#eef2f8`) parecia um SaaS administrativo genérico. A paleta aplicada troca a identidade genérica pela institucional da SECULT e por uma atmosfera de programa de teatro.
 
 ## 2. O que as marcas oficiais dizem
 
@@ -39,13 +39,13 @@ Fonte: [Logotipos e mídias da SECULT](https://goias.gov.br/cultura/logotipos-e-
 
 ### Conclusão
 
-- O verde atual **não é** a cor oficial da UEG (que é o azul `#1D2362`).
-- O navy do painel **não é** o azul oficial da UEG nem o teal da SECULT.
-- O teal da SECULT está ausente da interface.
-- Se a identidade for da SECULT, o teal `#117871` é o sinal institucional mais forte.
-- Se houver co-branding UEG, o azul `#1D2362` entra como tinta institucional, não como segundo acento de ação.
+- O verde anterior **não era** a cor oficial da UEG (que é o azul `#1D2362`).
+- O navy anterior **não era** o azul oficial da UEG nem o teal da SECULT.
+- O teal da SECULT está aplicado na interface.
+- A identidade aplicada é **SECULT-led**; a UEG não assina o produto.
+- Se houver co-branding UEG no futuro, o azul `#1D2362` entra como tinta institucional, não como segundo acento de ação.
 
-## 3. Proposta recomendada: “cortina, programa e bilheteria”
+## 3. Paleta aplicada: “cortina, programa e bilheteria”
 
 Paleta liderada pela SECULT, com um único acento de ação (teal) e um único acento quente (latão) para o período atual.
 
@@ -54,17 +54,18 @@ Paleta liderada pela SECULT, com um único acento de ação (teal) e um único a
 | `brand` | `#117871` | Ação primária, aba/período selecionado, série atual |
 | `brand-strong` | `#0A4F4A` | Faixa escura do cabeçalho, estado pressed |
 | `brand-soft` | `#E4F1EE` | Fundo de seleção e destaque institucional |
-| `ink` | `#1F2A2A` | Texto principal |
-| `muted` | `#5C6B67` | Texto secundário |
+| `ink` | `#1F2A2A` | Títulos e texto forte |
+| `body` | `#5C6B67` | Texto padrão |
+| `muted` | `#64706A` | Legendas e texto secundário |
 | `paper` | `#F6F1E7` | Fundo da página |
 | `surface` | `#FFFCF6` | Cards e superfícies |
 | `border` | `#E2D9C8` | Hairlines |
-| `highlight` | `#B07A3A` | Latão: período atual, marcação “parcial”, detalhe de destaque |
+| `highlight` | `#B07A3A` | Latão: régua do cabeçalho, marcação “parcial”, detalhe de destaque |
 | `highlight-soft` | `#F3E6D2` | Fundo de aviso/parcial |
 | `data-muted` | `#7A8B86` | Série do ano anterior, linhas auxiliares |
 | `danger` | `#A33A32` | Erro; nunca como botão permanente de logout |
 | `warning` | `#8A5A12` | Texto de aviso sobre `#FBF0D9` |
-| `info` | `#2F6F8F` | Texto informativo sobre `#EEF6FA` |
+| `info` | `#2F6F8F` | Texto informativo sobre `#E8F2F0` |
 
 ### Contraste medido (WCAG)
 
@@ -83,31 +84,31 @@ Paleta liderada pela SECULT, com um único acento de ação (teal) e um único a
 
 ### Regras de uso
 
-1. **Um acento de ação.** Teal é a única cor de botão primário e de estado selecionado. O verde florestal atual sai.
+1. **Um acento de ação.** Teal é a única cor de botão primário e de estado selecionado. O verde florestal anterior saiu.
 2. **Latão não é botão.** É régua, marcador de período, ícone de “parcial” ou detalhe de um KPI. Texto pequeno em latão não passa em contraste.
-3. **Papel, não cinza-azulado.** O fundo quente `#F6F1E7` e as superfícies `#FFFCF6` tiram o ar de template SaaS. O navy do painel pode virar `#0A4F4A`.
+3. **Papel, não cinza-azulado.** O fundo quente `#F6F1E7` e as superfícies `#FFFCF6` tiram o ar de template SaaS. O navy anterior virou `#0A4F4A`.
 4. **Dados em teal, não em azul SaaS.** A série atual usa `#117871`; a anterior, `#7A8B86` tracejada. O latão marca somente o ponto/período em foco.
-5. **Vermelho não é marca.** “Sair” deve ser uma ação discreta (texto/ghost), não um bloco vermelho permanente; vermelho fica reservado para erro e destruição.
+5. **Vermelho não é marca.** “Sair” virou uma ação discreta (ghost); vermelho fica reservado para erro e destruição.
 6. **Sem gradientes, glows ou glassmorphism.** A profundidade vem de papel, hairlines e uma faixa escura.
-7. **Uma fonte de display.** Kelson Sans (UEG) se houver licença web; para materiais da SECULT, usar a fonte oficial do manual da SECULT/Governo de Goiás. O corpo fica em uma sans neutra com números tabulares. A `Inter` declarada hoje não é carregada.
+7. **Uma fonte de display.** A aplicação usa uma serifa de sistema (Iowan/Palatino/Georgia) nos títulos e uma sans de sistema no corpo, com números tabulares. Kelson Sans (UEG) ou a fonte oficial da SECULT podem entrar quando houver licença web; a `Inter` foi removida do token do painel.
 
 ### Se houver co-branding UEG
 
 - Use `#1D2362` na faixa escura/cabeçalho e no texto institucional.
 - Mantenha `#117871` como único acento de ação.
-- Não use o verde atual: ele não representa nenhuma das duas marcas.
+- Não reintroduza o verde anterior: ele não representa nenhuma das duas marcas.
 
 ## 4. Composição para sair do SaaS genérico
 
 - A **lista de eventos** é o eixo (livro-caixa da bilheteria), mais larga que o gráfico.
-- O cabeçalho é uma faixa escura única; os cards internos deixam de parecer um app dentro de outro app.
-- KPIs compactos, com números em Kelson/display e legendas pequenas em sans.
-- A hachura de “parcial” e uma régua de latão no período atual viram a assinatura visual, sem ilustrar cortina, máscara ou dourado de folheto.
+- O cabeçalho é uma faixa escura única; filtros e visão viraram seções editoriais com hairlines, sem cards dentro de cards.
+- KPIs em uma única faixa com divisórias, em vez de quatro cards flutuantes.
+- A hachura de “parcial” e a régua de latão no cabeçalho formam a assinatura visual, sem ilustrar cortina, máscara ou dourado de folheto.
 - Estados de erro/aviso continuam semânticos e acessíveis; não entram no sistema de acento.
 
-## 5. Decisão necessária
+## 5. Decisão registrada
 
-1. **SECULT lidera** (recomendado): teal `#117871` como marca/ação; papel quente; latão; o azul UEG só aparece se a UEG for formalmente co-brand.
-2. **UEG co-brand**: azul `#1D2362` no cabeçalho/ink; teal como ação; sem verde.
+1. **SECULT lidera** (aplicado): teal `#117871` como marca/ação; papel quente; latão; a UEG não é usada.
+2. **UEG co-brand** (alternativa futura): azul `#1D2362` no cabeçalho/ink; teal como ação; sem verde.
 
-Depois da escolha, os tokens `dashboard-tokens.css` e o tema global (`styles.css`) podem ser migrados em um único commit de identidade, com verificação de contraste e Lighthouse.
+Os tokens `dashboard-tokens.css` e o tema global (`styles.css`) foram migrados em um commit de identidade; o contraste foi medido e o Lighthouse do painel ficou em 1,0/1,0/1,0.

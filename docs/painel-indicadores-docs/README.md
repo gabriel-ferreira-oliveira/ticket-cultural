@@ -11,7 +11,7 @@ Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. B
 | `specs/plan/painel-indicadores-prototipos-plan.md` | Plano de implementação das telas (componentes, estados, tokens, acessibilidade) |
 | `docs/cu03-lacunas-e-correcoes.md` | Análise original das lacunas e correções, preservada para histórico |
 | `docs/cu03-decisoes.md` | Decisões, rastreabilidade e respostas adotadas para fechar as lacunas |
-| `docs/paleta-e-identidade.md` | Pesquisa de cores oficiais (UEG e SECULT), proposta de paleta e decisão pendente de identidade |
+| `docs/paleta-e-identidade.md` | Pesquisa de cores institucionais, paleta SECULT aplicada e alternativa de co-brand UEG |
 | `prototipos/*.dc.html` | As 6 telas do protótipo (abrem direto no navegador) |
 | `prototipos/previews/*.png` | Imagem de cada tela em 1280 px |
 | `prototipos/canvas.json` | Posição das telas no canvas de design |
@@ -27,9 +27,9 @@ Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. B
 - Backend: 511 testes passando, typecheck, lint e build verdes.
 - Frontend: 169 testes passando, typecheck e build verdes.
 - Lighthouse no painel: acessibilidade 1,0, boas práticas 1,0 e SEO 1,0, sem falhas.
-- Correções da auditoria de 06/12/2026 aplicadas: redirect com roles, consistência 139/161 e 14/15, lista recente com “ver todos”, contraste, foco do diálogo, landmarks, relatório sem evento parcial, filtros com sugestões, supressão explicada, rotas sob demanda e tipografia.
+- Correções da auditoria de 06/12/2026 aplicadas: redirect com roles, consistência 139/161 e 14/15, lista recente com “ver todos”, contraste, foco do diálogo, landmarks, relatório sem evento parcial, filtros com sugestões, supressão explicada, rotas sob demanda, tipografia de leitura e identidade visual SECULT (teal, papel quente e latão).
 - Validação manual no navegador feita com Administrador.
-- Pendências conhecidas: validação manual com Funcionário, e2e autenticado completo, decisão de identidade visual (SECULT lidera ou co-brand UEG; ver `docs/paleta-e-identidade.md`) e exportação em PDF fora da v1.
+- Pendências conhecidas: validação manual com Funcionário, e2e autenticado completo e exportação em PDF fora da v1.
 
 ## Decisões que fecharam as pendências
 
@@ -49,4 +49,4 @@ Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. B
 
 As perguntas Q1 a Q5 de `docs/cu03-decisoes.md` foram confirmadas em 05/12/2026. Não há pendência de negócio para iniciar a implementação.
 
-A paleta de cores da UEG permanece provisória e não bloqueia o desenvolvimento. A troca pelos valores oficiais fica centralizada nos tokens do painel.
+A paleta SECULT foi aplicada em 06/12/2026: teal, papel quente e latão; as cores da UEG não são usadas. A troca fica centralizada nos tokens.
