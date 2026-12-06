@@ -168,6 +168,12 @@
   cursor: pointer;
 }
 
+.filters-sort {
+  margin-left: 4px;
+  color: var(--dash-text-muted);
+  font-size: 0.75rem;
+}
+
 .filters-table tbody th {
   color: var(--dash-text);
   font-weight: 500;
@@ -196,12 +202,15 @@
   font: inherit;
   font-weight: 600;
   text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--dash-brand);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .filters-event-link:hover {
   color: var(--dash-brand-800);
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .filters-event-date {
@@ -313,12 +322,18 @@
 }
 
 .filters-period-list button {
-  border: 0;
-  background: transparent;
+  border: 1px solid var(--dash-error-border);
+  border-radius: 6px;
+  background: var(--dash-surface);
+  padding: 2px 8px;
   color: var(--dash-error-text);
   font-size: 0.8125rem;
   font-weight: 650;
   cursor: pointer;
+}
+
+.filters-period-list button:hover {
+  background: var(--dash-error-bg);
 }
 
 .filters-actions {
@@ -335,15 +350,6 @@
   margin: 0;
   color: var(--dash-text-muted);
   font-size: 0.875rem;
-}
-
-.filters-text-button {
-  border: 0;
-  background: transparent;
-  color: var(--dash-brand-800);
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
 }
 
 .filters-empty {

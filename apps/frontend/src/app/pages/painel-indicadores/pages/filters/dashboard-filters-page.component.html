@@ -89,7 +89,13 @@
         @if (eventItems().length === 0) {
           <div class="filters-empty">
             <strong>Nenhum evento encontrado para os filtros informados.</strong>
-            <button type="button" class="filters-text-button" (click)="clearFilters()">
+            <button
+              ui-button
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="clearFilters()"
+            >
               Limpar filtros
             </button>
           </div>
@@ -109,7 +115,18 @@
                         : 'none'
                     "
                   >
-                    <button type="button" (click)="sort('name')">Evento</button>
+                    <button type="button" (click)="sort('name')">
+                      Evento
+                      <span class="filters-sort" aria-hidden="true">
+                        {{
+                          sortBy() === 'name'
+                            ? sortDir() === 'asc'
+                              ? '▲'
+                              : '▼'
+                            : '↕'
+                        }}
+                      </span>
+                    </button>
                   </th>
                   <th scope="col">Categoria</th>
                   <th
@@ -124,6 +141,15 @@
                   >
                     <button type="button" (click)="sort('occupancyRate')">
                       Ocupação
+                      <span class="filters-sort" aria-hidden="true">
+                        {{
+                          sortBy() === 'occupancyRate'
+                            ? sortDir() === 'asc'
+                              ? '▲'
+                              : '▼'
+                            : '↕'
+                        }}
+                      </span>
                     </button>
                   </th>
                   <th scope="col">Faixa predominante</th>

@@ -103,10 +103,15 @@ export class TrendChartComponent {
       6,
       Math.min(34, (PLOT_WIDTH / Math.max(1, points.length)) * 0.5),
     );
+    const maxX = WIDTH - PADDING.right - width;
     return points.map((point, index) => {
       const y = this.y(point.occupancyRate);
+      const x = Math.min(
+        maxX,
+        Math.max(PADDING.left, this.x(index, points.length) - width / 2),
+      );
       return {
-        x: this.x(index, points.length) - width / 2,
+        x,
         y,
         value: point.occupancyRate ?? 0,
         label: this.formatBucket(point.bucketStart, point.granularity),

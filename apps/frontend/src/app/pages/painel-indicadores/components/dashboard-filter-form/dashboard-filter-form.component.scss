@@ -98,17 +98,6 @@
   gap: 14px;
 }
 
-.filter-form__clear {
-  border: 0;
-  background: transparent;
-  color: var(--dash-brand-800);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .filter-form--compact .filter-form__fields {
   align-items: flex-end;
 }
