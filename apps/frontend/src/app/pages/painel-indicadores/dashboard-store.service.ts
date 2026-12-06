@@ -176,7 +176,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .events(this.filter(), sortBy, sortDir, page, 20)
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (result) => this.eventsPage.set(result),
         error: (error: unknown) =>
@@ -194,7 +194,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .eventDetail(eventId, this.filter())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (detail) => this.eventDetail.set(detail),
         error: (error: unknown) =>
@@ -213,7 +213,7 @@ export class DashboardStore {
     this.comparison.set(null);
     this.api
       .compare(kind, items, this.filter())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (result) => this.comparison.set(result),
         error: (error: unknown) =>
@@ -266,7 +266,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .updateSettings(update)
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (settings) => {
           this.settings.set(settings);
@@ -304,7 +304,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .overview(this.filter(), trigger, this.comparePreviousYear())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (overview) => {
           this.overview.set(overview);
@@ -329,7 +329,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .profile(this.filter())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (profile) => this.profile.set(profile),
         error: (error: unknown) =>
@@ -347,7 +347,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .accessibility(this.filter())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (accessibility) => this.accessibility.set(accessibility),
         error: (error: unknown) =>
@@ -365,7 +365,7 @@ export class DashboardStore {
     this.beginLoading();
     this.api
       .retention(this.filter())
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.endLoading()))
       .subscribe({
         next: (retention) => this.retention.set(retention),
         error: (error: unknown) =>
@@ -408,9 +408,19 @@ export class DashboardStore {
     }
   }
 
+  private pendingCount = 0;
+
   private beginLoading(): void {
+    this.pendingCount += 1;
     this.loading.set(true);
     this.error.set(null);
+  }
+
+  private endLoading(): void {
+    this.pendingCount = Math.max(0, this.pendingCount - 1);
+    if (this.pendingCount === 0) {
+      this.loading.set(false);
+    }
   }
 
   private handleError(
@@ -434,7 +444,6 @@ export class DashboardStore {
       action,
       blocking,
     });
-    this.loading.set(false);
     this.reportLoading.set(false);
   }
 }

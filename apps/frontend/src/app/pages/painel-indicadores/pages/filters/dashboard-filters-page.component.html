@@ -61,40 +61,31 @@
       </div>
 
       <div class="comparison-tabs" role="tablist" aria-label="Tipo de comparação">
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="kind() === 'EVENTS'"
-          [class.comparison-tabs__button--active]="kind() === 'EVENTS'"
-          class="comparison-tabs__button"
-          (click)="changeKind('EVENTS')"
-        >
-          Eventos
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="kind() === 'CATEGORIES'"
-          [class.comparison-tabs__button--active]="kind() === 'CATEGORIES'"
-          class="comparison-tabs__button"
-          (click)="changeKind('CATEGORIES')"
-        >
-          Categorias
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="kind() === 'PERIODS'"
-          [class.comparison-tabs__button--active]="kind() === 'PERIODS'"
-          class="comparison-tabs__button"
-          (click)="changeKind('PERIODS')"
-        >
-          Períodos
-        </button>
+        @for (option of comparisonKinds; track option.kind; let index = $index) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'comparison-tab-' + option.kind"
+            [attr.aria-selected]="kind() === option.kind"
+            [attr.aria-controls]="'comparison-panel-' + option.kind"
+            [attr.tabindex]="kind() === option.kind ? 0 : -1"
+            [class.comparison-tabs__button--active]="kind() === option.kind"
+            class="comparison-tabs__button"
+            (click)="changeKind(option.kind)"
+            (keydown)="onKindKeydown($event, index)"
+          >
+            {{ option.label }}
+          </button>
+        }
         <span class="comparison-tabs__hint">Compare apenas itens do mesmo tipo.</span>
       </div>
 
-      @if (kind() === 'EVENTS') {
+      <div
+        role="tabpanel"
+        [attr.id]="'comparison-panel-' + kind()"
+        [attr.aria-labelledby]="'comparison-tab-' + kind()"
+      >
+        @if (kind() === 'EVENTS') {
         @if (eventItems().length === 0) {
           <div class="filters-empty">
             <strong>Nenhum evento encontrado para os filtros informados.</strong>
@@ -203,47 +194,48 @@
               </button>
             </div>
           </div>
-        }
-      } @else if (kind() === 'CATEGORIES') {
-        <div class="filters-categories">
-          @for (category of options()?.categories ?? []; track category.id) {
-            <label class="filters-category">
-              <input
-                type="checkbox"
-                [checked]="isCategorySelected(category.id)"
-                (change)="onCategoryCheck($event, category.id)"
-              />
-              <span>{{ category.name }}</span>
-            </label>
-          } @empty {
-            <p class="filters-muted">Nenhuma categoria disponível.</p>
           }
-        </div>
-      } @else {
-        <div class="filters-period">
-          <label>
-            <span>Data inicial</span>
-            <input type="date" [value]="periodStart()" (input)="onPeriodStart($event)" />
-          </label>
-          <label>
-            <span>Data final</span>
-            <input type="date" [value]="periodEnd()" (input)="onPeriodEnd($event)" />
-          </label>
-          <button ui-button type="button" variant="outline" size="sm" (click)="addPeriod()">
-            Adicionar período
-          </button>
-        </div>
-        @if (selectedPeriods().length > 0) {
-          <ul class="filters-period-list">
-            @for (period of selectedPeriods(); track $index; let index = $index) {
-              <li>
-                <span>{{ period.label }}</span>
-                <button type="button" (click)="removePeriod(index)">Remover</button>
-              </li>
+        } @else if (kind() === 'CATEGORIES') {
+          <div class="filters-categories">
+            @for (category of options()?.categories ?? []; track category.id) {
+              <label class="filters-category">
+                <input
+                  type="checkbox"
+                  [checked]="isCategorySelected(category.id)"
+                  (change)="onCategoryCheck($event, category.id)"
+                />
+                <span>{{ category.name }}</span>
+              </label>
+            } @empty {
+              <p class="filters-muted">Nenhuma categoria disponível.</p>
             }
-          </ul>
+          </div>
+        } @else {
+          <div class="filters-period">
+            <label>
+              <span>Data inicial</span>
+              <input type="date" [value]="periodStart()" (input)="onPeriodStart($event)" />
+            </label>
+            <label>
+              <span>Data final</span>
+              <input type="date" [value]="periodEnd()" (input)="onPeriodEnd($event)" />
+            </label>
+            <button ui-button type="button" variant="outline" size="sm" (click)="addPeriod()">
+              Adicionar período
+            </button>
+          </div>
+          @if (selectedPeriods().length > 0) {
+            <ul class="filters-period-list">
+              @for (period of selectedPeriods(); track $index; let index = $index) {
+                <li>
+                  <span>{{ period.label }}</span>
+                  <button type="button" (click)="removePeriod(index)">Remover</button>
+                </li>
+              }
+            </ul>
+          }
         }
-      }
+      </div>
 
       <div class="filters-actions">
         <span class="filters-muted">

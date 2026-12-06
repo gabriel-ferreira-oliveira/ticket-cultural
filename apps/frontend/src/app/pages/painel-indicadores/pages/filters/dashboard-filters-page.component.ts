@@ -66,6 +66,12 @@ export class DashboardFiltersPage {
   readonly sortBy = signal('startsAt');
   readonly sortDir = signal<'asc' | 'desc'>('desc');
 
+  readonly comparisonKinds: { kind: ComparisonKind; label: string }[] = [
+    { kind: 'EVENTS', label: 'Eventos' },
+    { kind: 'CATEGORIES', label: 'Categorias' },
+    { kind: 'PERIODS', label: 'Períodos' },
+  ];
+
   readonly selectedCount = computed(() => {
     if (this.kind() === 'EVENTS') {
       return this.selectedEvents().size;
@@ -131,6 +137,28 @@ export class DashboardFiltersPage {
     this.selectedPeriods.set([]);
     this.selectionNotice.set(null);
     this.store.comparison.set(null);
+  }
+
+  onKindKeydown(event: KeyboardEvent, index: number): void {
+    const last = this.comparisonKinds.length - 1;
+    let next = index;
+    if (event.key === 'ArrowRight') {
+      next = index === last ? 0 : index + 1;
+    } else if (event.key === 'ArrowLeft') {
+      next = index === 0 ? last : index - 1;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = last;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    const kind = this.comparisonKinds[next].kind;
+    this.changeKind(kind);
+    const parent = (event.currentTarget as HTMLElement).parentElement;
+    const buttons = parent?.querySelectorAll<HTMLElement>('[role="tab"]');
+    buttons?.[next]?.focus();
   }
 
   toggleEvent(eventId: string, checked: boolean): void {

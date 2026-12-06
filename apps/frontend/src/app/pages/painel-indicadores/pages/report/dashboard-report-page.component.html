@@ -146,7 +146,8 @@
               <p class="report-output__eyebrow">Relatório analítico</p>
               <h2>{{ data.title }}</h2>
               <p class="report-output__meta">
-                {{ data.parameters.startDate }} a {{ data.parameters.endDate }}
+                {{ formatIsoDate(data.parameters.startDate) }} a
+                {{ formatIsoDate(data.parameters.endDate) }}
                 · gerado em {{ formatDate(data.generatedAt) }}
                 por {{ data.generatedBy }}
               </p>

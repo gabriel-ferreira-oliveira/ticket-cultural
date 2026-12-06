@@ -59,10 +59,11 @@ export class DashboardReportPage {
   readonly categories = computed(() => this.options()?.categories ?? []);
   readonly eventOptions = computed(() => {
     const fromOverview = this.overview()?.events ?? [];
-    if (fromOverview.length > 0) {
-      return fromOverview;
-    }
-    return this.store.eventsPage()?.items ?? [];
+    const all =
+      fromOverview.length > 0
+        ? fromOverview
+        : (this.store.eventsPage()?.items ?? []);
+    return all.filter((event) => !event.isPartial);
   });
 
   readonly form = this.formBuilder.nonNullable.group({
@@ -181,11 +182,15 @@ export class DashboardReportPage {
       this.goBack();
     } else if (action === 'editParams') {
       this.changeParameters();
-    } else if (
-      action === 'retry' &&
-      this.error()?.code.startsWith('DASHBOARD_REPORT')
-    ) {
-      this.generate();
+    } else if (action === 'retry') {
+      const code = this.error()?.code;
+      if (code === 'DASHBOARD_REPORT_FAILED') {
+        this.generate();
+      } else if (code?.startsWith('DASHBOARD_REPORT')) {
+        this.changeParameters();
+      } else {
+        this.store.retry();
+      }
     } else {
       this.store.retry();
     }
@@ -197,5 +202,12 @@ export class DashboardReportPage {
       timeStyle: 'short',
       timeZone: 'America/Sao_Paulo',
     }).format(new Date(iso));
+  }
+
+  formatIsoDate(iso: string): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(`${iso}T12:00:00Z`));
   }
 }
