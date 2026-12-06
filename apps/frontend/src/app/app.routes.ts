@@ -12,10 +12,6 @@ import { CategoriasPageComponent } from './pages/categorias/categorias-page.comp
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import { FilmesPageComponent } from './pages/filmes/filmes-page.component';
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
-import { DashboardOverviewPage } from './pages/painel-indicadores/pages/overview/dashboard-overview-page.component';
-import { DashboardEventDetailPage } from './pages/painel-indicadores/pages/event-detail/dashboard-event-detail-page.component';
-import { DashboardFiltersPage } from './pages/painel-indicadores/pages/filters/dashboard-filters-page.component';
-import { DashboardReportPage } from './pages/painel-indicadores/pages/report/dashboard-report-page.component';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
 
@@ -91,19 +87,31 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: DashboardOverviewPage,
+        loadComponent: () =>
+          import(
+            './pages/painel-indicadores/pages/overview/dashboard-overview-page.component'
+          ).then((module) => module.DashboardOverviewPage),
       },
       {
         path: 'eventos/:eventId',
-        component: DashboardEventDetailPage,
+        loadComponent: () =>
+          import(
+            './pages/painel-indicadores/pages/event-detail/dashboard-event-detail-page.component'
+          ).then((module) => module.DashboardEventDetailPage),
       },
       {
         path: 'filtros',
-        component: DashboardFiltersPage,
+        loadComponent: () =>
+          import(
+            './pages/painel-indicadores/pages/filters/dashboard-filters-page.component'
+          ).then((module) => module.DashboardFiltersPage),
       },
       {
         path: 'relatorio',
-        component: DashboardReportPage,
+        loadComponent: () =>
+          import(
+            './pages/painel-indicadores/pages/report/dashboard-report-page.component'
+          ).then((module) => module.DashboardReportPage),
       },
     ],
   },
