@@ -16,7 +16,7 @@ import type {
 } from '../../domain/facts';
 
 const DAY_MS = 86_400_000;
-const POOL_SIZE = 400;
+const POOL_SIZE = 1600;
 
 const CATEGORIES = [
   { id: 'c1', name: 'Música' },
@@ -121,7 +121,7 @@ export class DemoDashboardDataAdapter implements DashboardDataPort {
 
   private buildPeople(): DemoPerson[] {
     return Array.from({ length: POOL_SIZE }, (_, index) => {
-      const ageToday = 8 + ((index * 17) % 68);
+      const ageToday = 8 + (index % 68);
       const birthDate = new Date(
         Date.UTC(
           this.today.getUTCFullYear() - ageToday,

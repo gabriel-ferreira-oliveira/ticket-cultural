@@ -4,6 +4,7 @@ import type {
   AgeDistribution,
   AnalyticalReport,
   DashboardOverview,
+  DisabilityType,
   LocationDistribution,
   ProtectedCount,
   RetentionIndicator,
@@ -16,6 +17,13 @@ const AGE_BAND_LABELS: Record<AgeBand, string> = {
   AGE_30_44: '30 a 44 anos',
   AGE_45_59: '45 a 59 anos',
   AGE_60_PLUS: '60 anos ou mais',
+};
+
+const DISABILITY_LABELS: Record<DisabilityType, string> = {
+  VISUAL: 'Visual',
+  AUDITIVA: 'Auditiva',
+  MOBILIDADE_REDUZIDA: 'Mobilidade reduzida',
+  OUTRA: 'Outra',
 };
 
 const REVIEW_NOTICE =
@@ -40,7 +48,10 @@ function formatPercent(value: number | null): string {
 }
 
 function formatProtected(value: ProtectedCount): string {
-  return value.suppressed ? 'menos de 5' : String(value.value ?? 0);
+  if (!value.suppressed) {
+    return String(value.value ?? 0);
+  }
+  return value.reason === 'COMPLEMENTARY' ? 'valor suprimido' : 'menos de 5';
 }
 
 function formatWindow(window: RetentionIndicator['window']): string {
@@ -133,7 +144,10 @@ function buildAccessibilitySection(input: ReportInput): string {
   if (visibleTypes.length > 0) {
     parts.push(
       `Distribuição por tipo: ${visibleTypes
-        .map((item) => `${item.type} (${formatProtected(item.count)})`)
+        .map(
+          (item) =>
+            `${DISABILITY_LABELS[item.type]} (${formatProtected(item.count)})`,
+        )
         .join(', ')}.`,
     );
   }

@@ -5,7 +5,7 @@ export function protectCount(
   min = MIN_GROUP_SIZE,
 ): ProtectedCount {
   return value > 0 && value < min
-    ? { value: null, suppressed: true }
+    ? { value: null, suppressed: true, reason: 'SMALL_GROUP' }
     : { value, suppressed: false };
 }
 
@@ -28,7 +28,11 @@ export function protectDistribution<K extends string>(
       .filter((key) => !result[key].suppressed && counts[key] > 0)
       .sort((a, b) => counts[a] - counts[b])[0];
     if (smallestVisible) {
-      result[smallestVisible] = { value: null, suppressed: true };
+      result[smallestVisible] = {
+        value: null,
+        suppressed: true,
+        reason: 'COMPLEMENTARY',
+      };
     }
   }
 

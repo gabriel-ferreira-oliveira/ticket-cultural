@@ -137,7 +137,11 @@ describe('Indicadores', () => {
     );
     expect(
       result.byType.find((item) => item.type === 'AUDITIVA')?.count,
-    ).toEqual({ value: null, suppressed: true });
+    ).toEqual({
+      value: null,
+      suppressed: true,
+      reason: 'SMALL_GROUP',
+    });
   });
 
   it('calcula retenção com base e retorno protegidos', () => {
@@ -165,7 +169,11 @@ describe('Indicadores', () => {
     });
     expect(result.rate).toBe(50);
     expect(result.baseSize).toEqual({ value: 6, suppressed: false });
-    expect(result.returned).toEqual({ value: null, suppressed: true });
+    expect(result.returned).toEqual({
+      value: null,
+      suppressed: true,
+      reason: 'SMALL_GROUP',
+    });
     expect(result.mostFrequentAgeBand).toBeNull();
   });
 
