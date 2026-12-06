@@ -105,9 +105,11 @@
         <app-dashboard-filter-form
           [filter]="filter()"
           [options]="options()"
+          [optionsFailed]="store.optionsFailed()"
           [compact]="true"
           (apply)="onFilterApply($event)"
           (clear)="onFilterClear()"
+          (retry)="store.reloadOptions()"
         />
       </section>
 

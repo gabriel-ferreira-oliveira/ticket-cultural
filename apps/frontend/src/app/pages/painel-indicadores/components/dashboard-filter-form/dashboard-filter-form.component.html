@@ -59,7 +59,28 @@
               <span>{{ category.name }}</span>
             </label>
           } @empty {
-            <span class="filter-form__hint">Nenhuma categoria disponível.</span>
+            @if (options() === null) {
+              <span class="filter-form__hint">
+                {{
+                  optionsFailed()
+                    ? 'Não foi possível carregar as opções de filtro.'
+                    : 'Carregando opções de filtro…'
+                }}
+                @if (optionsFailed()) {
+                  <button
+                    type="button"
+                    class="filter-form__retry"
+                    (click)="retryOptions()"
+                  >
+                    Tentar novamente
+                  </button>
+                }
+              </span>
+            } @else {
+              <span class="filter-form__hint">
+                Nenhuma categoria disponível.
+              </span>
+            }
           }
         </div>
       </fieldset>
@@ -86,8 +107,14 @@
           class="filter-form__control"
           type="text"
           formControlName="neighborhoods"
+          list="dashboard-neighborhood-options"
           placeholder="Ex.: Centro, Setor Bueno"
         />
+        <datalist id="dashboard-neighborhood-options">
+          @for (item of options()?.neighborhoods ?? []; track item) {
+            <option [value]="item"></option>
+          }
+        </datalist>
       </label>
 
       <label class="filter-form__field">
@@ -96,8 +123,14 @@
           class="filter-form__control"
           type="text"
           formControlName="postalCodes"
+          list="dashboard-postal-code-options"
           placeholder="Ex.: 74000"
         />
+        <datalist id="dashboard-postal-code-options">
+          @for (item of options()?.postalCodes ?? []; track item) {
+            <option [value]="item"></option>
+          }
+        </datalist>
       </label>
 
       <fieldset class="filter-form__field filter-form__field--wide">

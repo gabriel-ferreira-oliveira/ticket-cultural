@@ -80,6 +80,18 @@
   font-size: 0.72rem;
 }
 
+.filter-form__retry {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--dash-navy);
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .filter-form__actions {
   display: flex;
   align-items: center;

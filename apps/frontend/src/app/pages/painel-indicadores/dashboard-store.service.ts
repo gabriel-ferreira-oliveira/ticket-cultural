@@ -73,6 +73,7 @@ export class DashboardStore {
   readonly reportLoading = signal(false);
   readonly error = signal<DashboardError | null>(null);
   readonly notice = signal<string | null>(null);
+  readonly optionsFailed = signal(false);
 
   readonly lastUpdated = computed(
     () => this.overview()?.generatedAt ?? null,
@@ -378,10 +379,21 @@ export class DashboardStore {
       });
   }
 
+  reloadOptions(): void {
+    this.optionsFailed.set(false);
+    this.loadOptions();
+  }
+
   private loadOptions(): void {
     this.api.filterOptions().subscribe({
-      next: (options) => this.options.set(options),
-      error: () => this.options.set(null),
+      next: (options) => {
+        this.options.set(options);
+        this.optionsFailed.set(false);
+      },
+      error: () => {
+        this.options.set(null);
+        this.optionsFailed.set(true);
+      },
     });
   }
 

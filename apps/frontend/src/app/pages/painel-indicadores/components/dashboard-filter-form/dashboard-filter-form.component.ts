@@ -40,10 +40,12 @@ export class DashboardFilterFormComponent {
 
   readonly filter = input.required<DashboardFilter>();
   readonly options = input<DashboardFilterOptions | null>(null);
+  readonly optionsFailed = input(false);
   readonly compact = input(false);
 
   readonly apply = output<DashboardFilter>();
   readonly clear = output<void>();
+  readonly retry = output<void>();
 
   readonly ageBands = AGE_BANDS;
   readonly disabilityTypes = DISABILITY_TYPES;
@@ -66,6 +68,10 @@ export class DashboardFilterFormComponent {
       const value = this.filter();
       untracked(() => this.patchForm(value));
     });
+  }
+
+  retryOptions(): void {
+    this.retry.emit();
   }
 
   onPresetChange(preset: PeriodPreset): void {
