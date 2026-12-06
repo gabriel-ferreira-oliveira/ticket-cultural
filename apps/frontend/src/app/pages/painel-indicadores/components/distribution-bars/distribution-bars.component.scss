@@ -29,12 +29,12 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--dash-blue);
+  background: var(--dash-brand);
   transition: width 220ms ease;
 }
 
 .distribution--green .distribution__bar {
-  background: var(--dash-green);
+  background: var(--dash-brand);
 }
 
 .distribution__value {
@@ -64,7 +64,7 @@
 
 .distribution-table summary {
   cursor: pointer;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-weight: 600;
 }
 

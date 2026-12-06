@@ -1,8 +1,6 @@
 .detail-page {
   min-height: calc(100vh - 65px);
-  border-radius: 18px;
-  background: var(--dash-bg);
-  padding: 18px;
+  padding: 0;
   color: var(--dash-text);
   font-family: var(--dash-font);
 }
@@ -32,7 +30,7 @@
 }
 
 .detail-back {
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-weight: 700;
 }
 
@@ -41,9 +39,10 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
-  border-radius: 16px;
-  background: var(--dash-navy);
-  padding: 18px 22px;
+  border-radius: var(--dash-radius-card);
+  border-bottom: 2px solid var(--dash-highlight);
+  background: var(--dash-brand-800);
+  padding: 20px 24px;
   color: var(--dash-surface);
 }
 
@@ -54,20 +53,21 @@
 
 .detail-header__eyebrow {
   margin: 0 0 2px;
-  color: var(--dash-on-navy-muted);
+  color: var(--dash-on-brand-muted);
   font-size: 0.875rem;
 }
 
 .detail-header h1 {
   margin: 0;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-family: var(--dash-font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .detail-header__meta {
   margin: 3px 0 0;
-  color: var(--dash-on-navy-muted);
+  color: var(--dash-on-brand-muted);
   font-size: 0.875rem;
 }
 
@@ -107,8 +107,17 @@
 .detail-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-card);
+  background: var(--dash-border);
   margin-top: 14px;
+}
+
+.detail-kpis app-kpi-card {
+  display: block;
+  background: var(--dash-surface);
 }
 
 .detail-card {
@@ -138,8 +147,10 @@
 .detail-card__header h2 {
   margin: 0;
   color: var(--dash-text-strong);
-  font-size: 0.92rem;
-  font-weight: 650;
+  font-family: var(--dash-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .detail-card p,
@@ -217,8 +228,9 @@
 .detail-subsection h3 {
   margin: 0 0 6px;
   color: var(--dash-text-strong);
-  font-size: 0.82rem;
-  font-weight: 650;
+  font-family: var(--dash-font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .detail-footer {
@@ -239,7 +251,7 @@
 
 @media (max-width: 640px) {
   .detail-page {
-    padding: 10px;
+    padding: 0;
   }
 
   .detail-kpis {

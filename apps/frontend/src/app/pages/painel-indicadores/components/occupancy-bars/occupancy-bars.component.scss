@@ -23,7 +23,7 @@
 }
 
 .occupancy-row:focus-visible {
-  outline: 2px solid var(--dash-blue);
+  outline: 2px solid var(--dash-brand);
   outline-offset: 1px;
 }
 
@@ -65,15 +65,15 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--dash-blue);
+  background: var(--dash-brand);
   transition: width 220ms ease;
 }
 
 .occupancy-row__bar--partial {
   background: repeating-linear-gradient(
     135deg,
-    var(--dash-blue),
-    var(--dash-blue) 5px,
+    var(--dash-brand),
+    var(--dash-brand) 5px,
     var(--dash-partial-stripe) 5px,
     var(--dash-partial-stripe) 9px
   );

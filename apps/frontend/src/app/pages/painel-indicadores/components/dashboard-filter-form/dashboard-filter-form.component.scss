@@ -48,7 +48,7 @@
 }
 
 .filter-form__control:focus-visible {
-  border-color: var(--dash-blue);
+  border-color: var(--dash-brand);
   outline: 2px solid var(--dash-focus-soft);
   outline-offset: 1px;
 }
@@ -72,7 +72,7 @@
 .filter-form__check input {
   width: 14px;
   height: 14px;
-  accent-color: var(--dash-navy);
+  accent-color: var(--dash-brand-800);
 }
 
 .filter-form__hint {
@@ -84,7 +84,7 @@
   border: 0;
   background: transparent;
   padding: 0;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-size: 0.875rem;
   font-weight: 650;
   text-decoration: underline;
@@ -101,7 +101,7 @@
 .filter-form__clear {
   border: 0;
   background: transparent;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-size: 0.8125rem;
   font-weight: 650;
   cursor: pointer;

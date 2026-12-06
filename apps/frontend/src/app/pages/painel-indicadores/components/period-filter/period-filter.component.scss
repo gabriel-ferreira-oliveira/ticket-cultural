@@ -30,7 +30,7 @@
 }
 
 .period-filter__button--active {
-  background: var(--dash-navy);
+  background: var(--dash-brand-800);
   color: var(--dash-surface);
 }
 
@@ -62,11 +62,11 @@
 
 .period-filter__apply {
   height: 36px;
-  border: 1px solid var(--dash-navy);
+  border: 1px solid var(--dash-brand-800);
   border-radius: 8px;
   background: var(--dash-surface);
   padding: 0 12px;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;

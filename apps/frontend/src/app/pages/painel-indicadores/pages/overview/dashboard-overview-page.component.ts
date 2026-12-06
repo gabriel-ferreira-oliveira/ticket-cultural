@@ -135,7 +135,7 @@ export class DashboardOverviewPage implements OnInit {
     (this.store.profile()?.locationDistribution.items ?? []).map((item) => ({
       label:
         item.neighborhood === 'NOT_INFORMED'
-          ? 'NÃ£o informado'
+          ? 'Não informado'
           : item.postalCode
             ? `${item.neighborhood} (${item.postalCode})`
             : item.neighborhood,
@@ -337,7 +337,7 @@ export class DashboardOverviewPage implements OnInit {
 
   formatPercent(value: number | null | undefined): string {
     return value === null || value === undefined
-      ? 'â€”'
+      ? '—'
       : `${value.toFixed(1).replace('.', ',')}%`;
   }
 
@@ -369,7 +369,7 @@ export class DashboardOverviewPage implements OnInit {
           : 'dias'
         : window.unit === 'MONTH'
           ? window.value === 1
-            ? 'mÃªs'
+            ? 'mês'
             : 'meses'
           : window.value === 1
             ? 'ano'

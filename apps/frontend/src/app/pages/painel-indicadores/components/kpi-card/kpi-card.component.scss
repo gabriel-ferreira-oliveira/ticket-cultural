@@ -1,18 +1,15 @@
 .kpi {
   display: flex;
-  min-height: 116px;
+  height: 100%;
+  min-height: 112px;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius-card);
-  background: var(--dash-surface);
-  padding: 18px 20px;
+  padding: 20px 22px;
 }
 
 .kpi--accent {
-  border-color: var(--dash-accent-border);
-  background: var(--dash-info-bg);
+  background: var(--dash-brand-soft);
 }
 
 .kpi__value {

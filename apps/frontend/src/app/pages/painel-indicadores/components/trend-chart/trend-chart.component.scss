@@ -21,7 +21,7 @@
 
 .trend__line {
   fill: none;
-  stroke: var(--dash-blue);
+  stroke: var(--dash-brand);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3;
@@ -37,11 +37,11 @@
 }
 
 .trend__dot {
-  fill: var(--dash-blue);
+  fill: var(--dash-brand);
 }
 
 .trend__bar {
-  fill: var(--dash-blue);
+  fill: var(--dash-brand);
 }
 
 .trend__caption {
@@ -64,7 +64,7 @@
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: var(--dash-blue);
+  background: var(--dash-brand);
 }
 
 .trend__legend--previous {
@@ -91,7 +91,7 @@
 
 .trend-table summary {
   cursor: pointer;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-weight: 600;
 }
 

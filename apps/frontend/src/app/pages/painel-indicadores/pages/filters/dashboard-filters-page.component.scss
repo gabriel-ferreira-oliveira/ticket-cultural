@@ -1,8 +1,6 @@
 .filters-page {
   min-height: calc(100vh - 65px);
-  border-radius: 18px;
-  background: var(--dash-bg);
-  padding: 18px;
+  padding: 0;
   color: var(--dash-text);
   font-family: var(--dash-font);
 }
@@ -32,7 +30,7 @@
 }
 
 .filters-back {
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-weight: 700;
 }
 
@@ -41,28 +39,30 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
-  border-radius: 16px;
-  background: var(--dash-navy);
-  padding: 18px 22px;
+  border-radius: var(--dash-radius-card);
+  border-bottom: 2px solid var(--dash-highlight);
+  background: var(--dash-brand-800);
+  padding: 20px 24px;
   color: var(--dash-surface);
 }
 
 .filters-header__eyebrow {
   margin: 0 0 2px;
-  color: var(--dash-on-navy-muted);
+  color: var(--dash-on-brand-muted);
   font-size: 0.875rem;
 }
 
 .filters-header h1 {
   margin: 0;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-family: var(--dash-font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .filters-header__meta {
   margin: 3px 0 0;
-  color: var(--dash-on-navy-muted);
+  color: var(--dash-on-brand-muted);
   font-size: 0.875rem;
 }
 
@@ -85,8 +85,10 @@
 .filters-card__header h2 {
   margin: 0;
   color: var(--dash-text-strong);
-  font-size: 0.92rem;
-  font-weight: 650;
+  font-family: var(--dash-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .filters-card__header p {
@@ -123,7 +125,7 @@
 }
 
 .comparison-tabs__button--active {
-  background: var(--dash-navy);
+  background: var(--dash-brand-800);
   color: var(--dash-surface);
 }
 
@@ -178,7 +180,7 @@
 .filters-table__check input {
   width: 15px;
   height: 15px;
-  accent-color: var(--dash-navy);
+  accent-color: var(--dash-brand-800);
 }
 
 .filters-table__check input:disabled {
@@ -198,7 +200,7 @@
 }
 
 .filters-event-link:hover {
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   text-decoration: underline;
 }
 
@@ -261,7 +263,7 @@
 }
 
 .filters-category input {
-  accent-color: var(--dash-navy);
+  accent-color: var(--dash-brand-800);
 }
 
 .filters-period {
@@ -338,7 +340,7 @@
 .filters-text-button {
   border: 0;
   background: transparent;
-  color: var(--dash-navy);
+  color: var(--dash-brand-800);
   font-weight: 700;
   cursor: pointer;
   text-decoration: underline;
@@ -400,7 +402,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--dash-blue);
+  background: var(--dash-brand);
 }
 
 .comparison-row__value {
@@ -413,7 +415,7 @@
 
 @media (max-width: 640px) {
   .filters-page {
-    padding: 10px;
+    padding: 0;
   }
 
   .filters-header {
