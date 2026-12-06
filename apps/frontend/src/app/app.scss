@@ -60,63 +60,6 @@
   transform: translateY(0);
 }
 
-/* Botões do design system adaptados ao painel (o restante do sistema continua SECULT). */
-.dashboard-shell [ui-button] {
-  height: 38px;
-  min-height: 38px;
-  border-radius: var(--dash-radius-control);
-  padding: 0 18px;
-  font-family: var(--dash-font);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.dashboard-shell [ui-button][data-variant='default'] {
-  border: 0;
-  background: linear-gradient(180deg, var(--dash-navy-hi), var(--dash-navy));
-  color: var(--dash-text-on-dark);
-  box-shadow: var(--dash-shadow-button);
-}
-
-.dashboard-shell [ui-button][data-variant='default']:hover {
-  background: linear-gradient(180deg, var(--dash-navy), var(--dash-navy-hi));
-}
-
-.dashboard-shell [ui-button][data-variant='secondary'],
-.dashboard-shell [ui-button][data-variant='outline'] {
-  border: 0;
-  background: var(--dash-surface);
-  color: var(--dash-navy);
-  box-shadow: inset 0 0 0 1px var(--dash-control-border);
-}
-
-.dashboard-shell [ui-button][data-variant='secondary']:hover,
-.dashboard-shell [ui-button][data-variant='outline']:hover {
-  background: var(--dash-hover);
-}
-
-.dashboard-shell [ui-button][data-variant='ghost'],
-.dashboard-shell [ui-button][data-variant='link'] {
-  border: 0;
-  background: transparent;
-  padding: 0 6px;
-  color: var(--dash-navy);
-  box-shadow: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.dashboard-shell [ui-button]:focus-visible {
-  outline: 2px solid var(--dash-blue);
-  outline-offset: 2px;
-}
-
-.dashboard-shell [ui-button]:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 @media (max-width: 760px) {
   .dashboard-shell {
     flex-direction: column;

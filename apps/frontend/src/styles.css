@@ -1,5 +1,6 @@
 @import 'tailwindcss' source('./app');
 @import './styles/dashboard-tokens.css';
+@import './styles/dashboard-shell.css';
 @import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
