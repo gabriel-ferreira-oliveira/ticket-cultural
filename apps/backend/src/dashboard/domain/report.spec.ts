@@ -111,7 +111,7 @@ describe('Relatório analítico', () => {
     expect(report.reviewNotice).toContain('Apoio à decisão');
   });
 
-  it('inclui a comparação de períodos quando informada', () => {
+  it('inclui a comparação de períodos com os valores dos dois recortes', () => {
     const base = input();
     const report = buildAnalyticalReport({
       ...base,
@@ -119,12 +119,19 @@ describe('Relatório analítico', () => {
         ...base.parameters,
         comparePeriod: { startDate: '2025-06-05', endDate: '2025-12-05' },
       },
+      comparisonOverview: {
+        ...base.overview,
+        kpis: {
+          ...base.overview.kpis,
+          averageOccupancyRate: 50,
+        },
+      },
     });
-    expect(
-      report.sections.some(
-        (section) => section.heading === 'Comparação de períodos',
-      ),
-    ).toBe(true);
+    const section = report.sections.find(
+      (item) => item.heading === 'Comparação de períodos',
+    );
+    expect(section?.body).toContain('Período comparado');
+    expect(section?.body).toContain('50,0%');
   });
 
   it('declara dados insuficientes sem inventar conclusões', () => {

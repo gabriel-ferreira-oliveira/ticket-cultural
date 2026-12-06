@@ -1,6 +1,7 @@
 import {
   DASHBOARD_PERMISSIONS,
   type AnalyticalReport,
+  type DashboardOverview,
   type ReportRequest,
 } from '@repo/utils';
 import { DateRange, parseIsoDate } from '../../domain/date-range';
@@ -124,6 +125,38 @@ export class GenerateReportUseCase {
           const personIds = new Set(
             eligibleAudience.map((attendance) => attendance.attendeeId),
           );
+          let comparisonOverview: DashboardOverview | undefined;
+          if (input.request.comparePeriod) {
+            const comparisonRange = DateRange.of(
+              parseIsoDate(input.request.comparePeriod.startDate),
+              parseIsoDate(input.request.comparePeriod.endDate),
+            );
+            const comparisonSnapshot = await this.deps.data.loadSnapshot({
+              range: comparisonRange.toIso(),
+              categoryIds: input.request.categoryId
+                ? [input.request.categoryId]
+                : undefined,
+            });
+            const comparisonFilter = {
+              ...filter,
+              startDate: input.request.comparePeriod.startDate,
+              endDate: input.request.comparePeriod.endDate,
+            };
+            comparisonOverview = buildOverview({
+              snapshot: {
+                ...comparisonSnapshot,
+                attendances: filterAudience(
+                  comparisonSnapshot.attendances,
+                  comparisonFilter,
+                ),
+              },
+              filter: comparisonFilter,
+              window: settings.retention,
+              now,
+              granularity: 'MONTH',
+              range: comparisonRange.toIso(),
+            });
+          }
           const report = await this.deps.reportGenerator.generate({
             generatedAt: now,
             generatedBy: input.actor.name,
@@ -135,6 +168,7 @@ export class GenerateReportUseCase {
               comparePeriod: input.request.comparePeriod ?? null,
             },
             overview,
+            comparisonOverview,
             ageDistribution: buildAgeDistribution(eligibleAudience),
             locationDistribution: buildLocationDistribution(eligibleAudience),
             accessibility: buildAccessibilityIndicator(eligibleAudience),

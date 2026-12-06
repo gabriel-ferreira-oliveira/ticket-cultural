@@ -185,6 +185,25 @@ describe('GenerateReportUseCase', () => {
     expect(JSON.stringify(report)).not.toContain('CPF');
   });
 
+  it('inclui a comparação de períodos no relatório', async () => {
+    const { useCase } = build();
+    const report = await useCase.execute({
+      actor: actorWith(DASHBOARD_PERMISSIONS.REPORT),
+      request: {
+        ...validRequest,
+        comparePeriod: {
+          startDate: '2026-08-01',
+          endDate: '2026-09-30',
+        },
+      },
+    });
+    expect(
+      report.sections.some(
+        (section) => section.heading === 'Comparação de períodos',
+      ),
+    ).toBe(true);
+  });
+
   it('nega relatório sem dashboard:report', async () => {
     const { useCase } = build();
     await expectBusinessError(

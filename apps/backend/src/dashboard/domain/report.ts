@@ -34,6 +34,7 @@ export interface ReportInput {
   generatedBy: string;
   parameters: AnalyticalReport['parameters'];
   overview: DashboardOverview;
+  comparisonOverview?: DashboardOverview;
   ageDistribution: AgeDistribution;
   locationDistribution: LocationDistribution;
   accessibility: AccessibilityIndicator;
@@ -171,10 +172,16 @@ function buildRetentionSection(input: ReportInput): string {
 }
 
 function buildComparisonSection(input: ReportInput): string | null {
-  if (!input.parameters.comparePeriod) {
+  if (!input.parameters.comparePeriod || !input.comparisonOverview) {
     return null;
   }
-  return `Comparação entre ${input.parameters.startDate} a ${input.parameters.endDate} e ${input.parameters.comparePeriod.startDate} a ${input.parameters.comparePeriod.endDate}.`;
+  const current = input.overview.kpis.averageOccupancyRate;
+  const comparison = input.comparisonOverview.kpis.averageOccupancyRate;
+  const difference =
+    current !== null && comparison !== null
+      ? `${(current - comparison).toFixed(1).replace('.', ',')} pontos percentuais`
+      : 'diferença não disponível';
+  return `Período principal (${input.parameters.startDate} a ${input.parameters.endDate}): ocupação média de ${formatPercent(current)}. Período comparado (${input.parameters.comparePeriod.startDate} a ${input.parameters.comparePeriod.endDate}): ocupação média de ${formatPercent(comparison)}. Diferença: ${difference}.`;
 }
 
 export function buildAnalyticalReport(input: ReportInput): AnalyticalReport {
@@ -209,6 +216,11 @@ export function buildAnalyticalReport(input: ReportInput): AnalyticalReport {
     conclusions.push(
       `A taxa de retenção foi de ${formatPercent(input.retention.rate)} na janela de ${formatWindow(input.retention.window)}.`,
     );
+    if (input.parameters.comparePeriod && input.comparisonOverview) {
+      conclusions.push(
+        `A ocupação média do período comparado foi de ${formatPercent(input.comparisonOverview.kpis.averageOccupancyRate)}.`,
+      );
+    }
   }
   conclusions.push(
     'Os resultados devem ser interpretados com cautela e revisados por uma pessoa responsável.',
