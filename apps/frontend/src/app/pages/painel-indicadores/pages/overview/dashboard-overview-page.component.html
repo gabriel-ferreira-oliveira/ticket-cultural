@@ -319,14 +319,17 @@
     @if (settingsOpen()) {
       <div class="dashboard-modal-backdrop" (click)="closeSettings()">
         <section
+          #settingsDialog
           class="dashboard-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="dashboard-settings-title"
+          aria-describedby="dashboard-settings-description"
+          (keydown)="onSettingsKeydown($event)"
           (click)="$event.stopPropagation()"
         >
           <h2 id="dashboard-settings-title">Configurações do painel</h2>
-          <p>
+          <p id="dashboard-settings-description">
             O período padrão vale para a próxima abertura. A janela de retenção
             vale para o painel e para os relatórios.
           </p>
@@ -356,6 +359,9 @@
                 <option value="YEAR">Anos</option>
               </select>
             </label>
+            @if (settingsError(); as message) {
+              <p class="dashboard-modal__error" role="alert">{{ message }}</p>
+            }
             <div class="dashboard-modal__actions">
               <button
                 ui-button

@@ -377,6 +377,16 @@
   margin-top: 8px;
 }
 
+.dashboard-modal__error {
+  margin: 0;
+  border: 1px solid var(--dash-error-border);
+  border-radius: 8px;
+  background: var(--dash-error-bg);
+  padding: 7px 9px;
+  color: var(--dash-error-text);
+  font-size: 0.72rem;
+}
+
 @media (max-width: 980px) {
   .dashboard-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));

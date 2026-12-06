@@ -1,7 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   OnInit,
+  ViewChild,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -65,8 +69,14 @@ export class DashboardOverviewPage implements OnInit {
   readonly store = inject(DashboardStore);
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  @ViewChild('settingsDialog') settingsDialog?: ElementRef<HTMLElement>;
 
   readonly settingsOpen = signal(false);
+  readonly settingsError = signal<string | null>(null);
+  private settingsTrigger: HTMLElement | null = null;
+  private previousBodyOverflow = '';
   readonly settingsForm = this.formBuilder.nonNullable.group({
     defaultPeriodPreset: this.formBuilder.nonNullable.control<
       Exclude<PeriodPreset, 'CUSTOM'>
@@ -147,6 +157,21 @@ export class DashboardOverviewPage implements OnInit {
       }
       untracked(() => this.store.initialize());
     });
+    afterRenderEffect(() => {
+      if (!this.settingsOpen()) {
+        return;
+      }
+      const dialog = this.settingsDialog?.nativeElement;
+      if (!dialog || dialog.contains(document.activeElement)) {
+        return;
+      }
+      dialog
+        .querySelector<HTMLElement>(
+          'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])',
+        )
+        ?.focus();
+    });
+    this.destroyRef.onDestroy(() => this.restoreAfterClose());
   }
 
   ngOnInit(): void {
@@ -200,11 +225,19 @@ export class DashboardOverviewPage implements OnInit {
       retentionUnit: settings.retention.unit,
       version: settings.version,
     });
+    this.settingsError.set(null);
+    this.settingsTrigger =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     this.settingsOpen.set(true);
   }
 
   closeSettings(): void {
     this.settingsOpen.set(false);
+    this.restoreAfterClose();
   }
 
   saveSettings(): void {
@@ -213,6 +246,21 @@ export class DashboardOverviewPage implements OnInit {
       return;
     }
     const value = this.settingsForm.getRawValue();
+    const maxByUnit =
+      value.retentionUnit === 'DAY' ? 3650 : value.retentionUnit === 'MONTH' ? 120 : 10;
+    if (value.retentionValue > maxByUnit) {
+      const unitLabel =
+        value.retentionUnit === 'DAY'
+          ? 'dias'
+          : value.retentionUnit === 'MONTH'
+            ? 'meses'
+            : 'anos';
+      this.settingsError.set(
+        `A janela de retenção é limitada a 10 anos. Informe no máximo ${maxByUnit} ${unitLabel}.`,
+      );
+      return;
+    }
+    this.settingsError.set(null);
     this.store.updateSettings({
       defaultPeriodPreset: value.defaultPeriodPreset,
       retention: {
@@ -224,6 +272,48 @@ export class DashboardOverviewPage implements OnInit {
     this.settingsOpen.set(false);
   }
 
+  restoreAfterClose(): void {
+    document.body.style.overflow = this.previousBodyOverflow;
+    const trigger = this.settingsTrigger;
+    this.settingsTrigger = null;
+    trigger?.focus();
+  }
+
+  onSettingsKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeSettings();
+      return;
+    }
+    if (event.key !== 'Tab') {
+      return;
+    }
+    const dialog = this.settingsDialog?.nativeElement;
+    if (!dialog) {
+      return;
+    }
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (focusables.length === 0) {
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    const activeInside =
+      active instanceof HTMLElement && dialog.contains(active);
+    if (event.shiftKey && (!activeInside || active === first)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (!activeInside || active === last)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   handleErrorAction(action: DashboardErrorAction): void {
     if (action === 'clearFilters') {
       this.store.clearFilters();
@@ -231,6 +321,15 @@ export class DashboardOverviewPage implements OnInit {
       void this.router.navigate(['/login']);
     } else if (action === 'back') {
       void this.router.navigate(['/dashboard']);
+    } else if (
+      this.error()?.code === 'DASHBOARD_RETENTION_WINDOW_INVALID' ||
+      this.error()?.code === 'DASHBOARD_SETTINGS_CONFLICT'
+    ) {
+      this.openSettings();
+    } else if (this.error()?.code === 'DASHBOARD_NO_PRIOR_YEAR_DATA') {
+      this.store.setComparePreviousYear(false);
+    } else if (this.error()?.code === 'DASHBOARD_INVALID_PERIOD') {
+      void this.router.navigate(['/dashboard/filtros']);
     } else {
       this.store.retry();
     }
