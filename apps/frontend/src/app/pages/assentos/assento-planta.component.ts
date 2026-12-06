@@ -14,6 +14,7 @@ import {
   PLANTA_V4,
   gerarPlanta,
   type AssentoPlantaPosicionado,
+  type RotuloFileiraPlanta,
 } from './assento-planta.component.geometry';
 
 @Component({
@@ -146,6 +147,14 @@ export class AssentoPlantaComponent {
     }
     const giro = this.giroRotulo();
     return giro === 0 ? '' : `rotate(${giro} 0.1 0)`;
+  }
+
+  posicoesRotulo(rotulo: RotuloFileiraPlanta): Array<{ x: number; y: number }> {
+    return [
+      { x: rotulo.xSuperior, y: rotulo.ySuperior },
+      { x: rotulo.xCentral, y: rotulo.yCentral },
+      { x: rotulo.xInferior, y: rotulo.yInferior },
+    ];
   }
 
   selecionarFila(fila: string): void {

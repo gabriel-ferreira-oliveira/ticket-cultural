@@ -64,7 +64,8 @@ describe('AssentoPlantaComponent', () => {
     expect(host.querySelector('.planta-fileira-tag')?.getAttribute('width')).toBe('24');
     expect(host.querySelector('.planta-fileira-tag')?.getAttribute('height')).toBe('24');
     expect(host.querySelectorAll('.planta-fileira')).toHaveLength(1);
-    expect(host.querySelectorAll('.planta-fileira text')).toHaveLength(2);
+    expect(host.querySelectorAll('.planta-fileira text')).toHaveLength(3);
+    expect(host.querySelectorAll('.planta-fileira-tag')).toHaveLength(3);
     expect(host.querySelector('.planta-fileira')?.textContent).toContain('A');
     expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 740 920');
   });

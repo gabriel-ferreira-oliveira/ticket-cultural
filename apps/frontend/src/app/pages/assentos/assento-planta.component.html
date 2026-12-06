@@ -38,52 +38,29 @@
           (keydown.enter)="selecionarFila(rotulo.fila)"
           (keydown.space)="selecionarFila(rotulo.fila); $event.preventDefault()"
         >
-          <g
-            [attr.transform]="
-              'rotate(' + giroRotulo() + ' ' + rotulo.xSuperior + ' ' + rotulo.ySuperior + ')'
-            "
-          >
-            <rect
-              class="planta-fileira-tag"
-              [attr.x]="rotulo.xSuperior - plantaConfig.larguraRotulo / 2"
-              [attr.y]="rotulo.ySuperior - plantaConfig.alturaRotulo / 2"
-              [attr.width]="plantaConfig.larguraRotulo"
-              [attr.height]="plantaConfig.alturaRotulo"
-              rx="8"
-            />
-            <text
-              [attr.x]="rotulo.xSuperior"
-              [attr.y]="rotulo.ySuperior + plantaConfig.deslocamentoTextoRotulo"
-              text-anchor="middle"
-              font-size="12"
-              font-weight="600"
+          @for (tag of posicoesRotulo(rotulo); track tag.y) {
+            <g
+              [attr.transform]="'rotate(' + giroRotulo() + ' ' + tag.x + ' ' + tag.y + ')'"
             >
-              {{ rotulo.fila }}
-            </text>
-          </g>
-          <g
-            [attr.transform]="
-              'rotate(' + giroRotulo() + ' ' + rotulo.xInferior + ' ' + rotulo.yInferior + ')'
-            "
-          >
-            <rect
-              class="planta-fileira-tag"
-              [attr.x]="rotulo.xInferior - plantaConfig.larguraRotulo / 2"
-              [attr.y]="rotulo.yInferior - plantaConfig.alturaRotulo / 2"
-              [attr.width]="plantaConfig.larguraRotulo"
-              [attr.height]="plantaConfig.alturaRotulo"
-              rx="8"
-            />
-            <text
-              [attr.x]="rotulo.xInferior"
-              [attr.y]="rotulo.yInferior + plantaConfig.deslocamentoTextoRotulo"
-              text-anchor="middle"
-              font-size="12"
-              font-weight="600"
-            >
-              {{ rotulo.fila }}
-            </text>
-          </g>
+              <rect
+                class="planta-fileira-tag"
+                [attr.x]="tag.x - plantaConfig.larguraRotulo / 2"
+                [attr.y]="tag.y - plantaConfig.alturaRotulo / 2"
+                [attr.width]="plantaConfig.larguraRotulo"
+                [attr.height]="plantaConfig.alturaRotulo"
+                rx="8"
+              />
+              <text
+                [attr.x]="tag.x"
+                [attr.y]="tag.y + plantaConfig.deslocamentoTextoRotulo"
+                text-anchor="middle"
+                font-size="12"
+                font-weight="600"
+              >
+                {{ rotulo.fila }}
+              </text>
+            </g>
+          }
         </g>
       }
 

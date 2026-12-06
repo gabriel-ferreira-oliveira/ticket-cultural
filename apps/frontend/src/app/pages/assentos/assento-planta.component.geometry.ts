@@ -15,8 +15,10 @@ export interface AssentoPlantaPosicionado {
 export interface RotuloFileiraPlanta {
   fila: string;
   xSuperior: number;
+  xCentral: number;
   xInferior: number;
   ySuperior: number;
+  yCentral: number;
   yInferior: number;
 }
 
@@ -38,6 +40,8 @@ const RAIO_BASE = 930;
 const RAIO_PALCO = 880;
 const CORREDOR_FILEIRAS = 26;
 const INDICE_CORREDOR = 5;
+const ESPACO_DUPLO = 10;
+const DESLOCAMENTO_ROTULO_CENTRAL = 16;
 
 export const PLANTA_V4 = {
   largura: 740,
@@ -51,6 +55,8 @@ export const PLANTA_V4 = {
   margemPalco: 40,
   corredorFileiras: CORREDOR_FILEIRAS,
   indiceCorredor: INDICE_CORREDOR,
+  espacoDuplo: ESPACO_DUPLO,
+  deslocamentoRotuloCentral: DESLOCAMENTO_ROTULO_CENTRAL,
   centrosBlocos: {
     SUPERIOR: 170,
     CENTRAL: CENTRO_Y,
@@ -95,6 +101,7 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
     const corredor = indiceColuna >= INDICE_CORREDOR ? CORREDOR_FILEIRAS : 0;
     const raio = RAIO_BASE + indiceColuna * PASSO_RAIO + corredor;
     const assentosFila = porFila.get(fila) ?? [];
+    let centralPrimeiroY: number | null = null;
 
     for (const bloco of PLANTA_V4.ordemBlocos) {
       const setor = PLANTA_V4.setores[bloco];
@@ -102,14 +109,33 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
         .filter((assento) => assento.layout.setor === setor)
         .sort((a, b) => a.layout.numero - b.layout.numero);
       const centroBloco = PLANTA_V4.centrosBlocos[bloco];
-      const inicio =
-        centroBloco - ((assentosBloco.length - 1) * PASSO_VERTICAL) / 2;
+      const posicoes: number[] = [];
+      let acumulado = 0;
 
       assentosBloco.forEach((assento, indice) => {
-        const y = inicio + indice * PASSO_VERTICAL;
+        posicoes.push(acumulado);
+        if (indice < assentosBloco.length - 1) {
+          const proximo = assentosBloco[indice + 1];
+          const extra =
+            assento.layout.tipo === 'DUPLO' || proximo.layout.tipo === 'DUPLO'
+              ? PLANTA_V4.espacoDuplo
+              : 0;
+          acumulado += PASSO_VERTICAL + extra;
+        }
+      });
+
+      const span = posicoes.length > 0 ? posicoes[posicoes.length - 1] : 0;
+      const inicio = centroBloco - span / 2;
+
+      assentosBloco.forEach((assento, indice) => {
+        const y = inicio + posicoes[indice];
         const dy = y - CENTRO_Y;
         const x = FOCO_X + Math.sqrt(raio * raio - dy * dy);
         const angulo = (Math.asin(dy / raio) * 180) / Math.PI;
+
+        if (bloco === 'CENTRAL' && indice === 0) {
+          centralPrimeiroY = y;
+        }
 
         posicionados.push({
           assento,
@@ -122,11 +148,17 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
       });
     }
 
+    const yCentral =
+      (centralPrimeiroY ?? PLANTA_V4.centrosBlocos.CENTRAL) -
+      PLANTA_V4.deslocamentoRotuloCentral;
+
     rotulos.push({
       fila,
       xSuperior: calcularX(raio, PLANTA_V4.yRotuloSuperior),
+      xCentral: calcularX(raio, yCentral),
       xInferior: calcularX(raio, PLANTA_V4.yRotuloInferior),
       ySuperior: PLANTA_V4.yRotuloSuperior,
+      yCentral,
       yInferior: PLANTA_V4.yRotuloInferior,
     });
   });

@@ -109,6 +109,19 @@ describe('geometria da planta v4', () => {
     expect(gapEF).toBeGreaterThan(gapDE + 20);
   });
 
+  it('abre espaço ao redor dos assentos duplos', () => {
+    const comDuplo = [
+      criarAssento('A', 1, 'ESQUERDO'),
+      criarAssento('A', 2, 'ESQUERDO', 'DUPLO'),
+      criarAssento('A', 3, 'ESQUERDO'),
+    ];
+    const planta = gerarPlanta(comDuplo);
+    const ys = planta.assentos.map((item) => item.y).sort((a, b) => a - b);
+
+    expect(ys[1] - ys[0]).toBeGreaterThan(20);
+    expect(ys[2] - ys[1]).toBeGreaterThan(20);
+  });
+
   it('mapeia os setores esquerdo, central e direito nos três blocos', () => {
     const planta = gerarPlanta(inventario);
     const porChave = new Map(
