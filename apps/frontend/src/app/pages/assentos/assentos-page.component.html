@@ -254,39 +254,39 @@
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#7a8b86] bg-surface"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#8b93a7] bg-surface"></span>
             Disponível <b class="text-xs font-medium text-[#64706a]">{{ totalLivres() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#b07a3a] bg-[#f3e6d2]"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#2f4ac0] bg-[#2f4ac0]"></span>
             Selecionado <b class="text-xs font-medium text-[#64706a]">{{ totalSelecionados() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] bg-[#e2d9c8]"></span>
+            <span class="h-4 w-4 rounded-[4px] bg-[#e4e6ee]"></span>
             Ocupado <b class="text-xs font-medium text-[#64706a]">{{ totalOcupados() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-4 rounded-[4px] border border-[#117871] bg-[#e4f1ee]"></span>
+            <span class="h-4 w-4 rounded-[4px] border border-[#0f9aa6] bg-[#e2f6f7]"></span>
             Preferencial
             <b class="text-xs font-medium text-[#64706a]">{{ totalPreferenciais() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
-            <span class="h-4 w-[34px] rounded-md border border-[#7a8b86] bg-surface"></span>
+            <span class="h-4 w-[34px] rounded-md border border-[#8b93a7] bg-surface"></span>
             Duplo <b class="text-xs font-medium text-[#64706a]">{{ totalDuplos() }}</b>
           </span>
           <span
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
             <svg
-              class="h-4 w-4 text-[#0e655f]"
+              class="h-4 w-4 text-[#0f9aa6]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -306,7 +306,7 @@
             class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
           >
             <span
-              class="h-4 w-4 rounded-[4px] border border-[#a33a32] bg-[repeating-linear-gradient(135deg,#fffcf6_0_3px,#f4d7d3_3px_5px)]"
+              class="h-4 w-4 rounded-[4px] border border-[#d9532b] bg-[#fff1eb]"
             ></span>
             Bloqueado <b class="text-xs font-medium text-[#64706a]">{{ totalBloqueados() }}</b>
           </span>
@@ -336,13 +336,28 @@
           </div>
         } @else {
           <div class="mt-4 flex-1 overflow-auto">
-            <div class="mx-auto transition-[width] duration-150" [style.width.%]="zoom() * 100">
-              <app-assento-mapa
-                [assentos]="assentosMapa()"
-                [selecionados]="selecionados()"
-                (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
-                (rowSelect)="aoSelecionarFileira($event)"
-              ></app-assento-mapa>
+            <div
+              class="mx-auto bg-white p-3 transition-[width] duration-150 sm:p-4"
+              [style.width.%]="zoom() * 100"
+            >
+              @if (plantaV4()) {
+                <app-assento-planta
+                  [assentos]="assentosMapa()"
+                  [selecionados]="selecionados()"
+                  [filtroIdentificacao]="filtroIdentificacao()"
+                  [filtroTipo]="filtroTipo()"
+                  [filtroSituacao]="filtroSituacao()"
+                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
+                  (rowSelect)="aoSelecionarFileira($event)"
+                ></app-assento-planta>
+              } @else {
+                <app-assento-mapa
+                  [assentos]="assentosMapa()"
+                  [selecionados]="selecionados()"
+                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
+                  (rowSelect)="aoSelecionarFileira($event)"
+                ></app-assento-mapa>
+              }
             </div>
           </div>
         }

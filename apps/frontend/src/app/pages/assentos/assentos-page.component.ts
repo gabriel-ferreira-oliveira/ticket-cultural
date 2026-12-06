@@ -29,6 +29,7 @@ import type { EventoResumo } from './eventos.service';
 import { AssentoFormModalComponent } from './assento-form-modal.component';
 import { AssentoMapaComponent } from './assento-mapa.component';
 import type { AssentoMapaView } from './assento-mapa.component';
+import { AssentoPlantaComponent } from './assento-planta.component';
 import { AssentosResumoComponent } from './assentos-resumo.component';
 import type { AssentoFormModalData, AssentoFormModalResult } from './assento-form-modal.component';
 import { SequenciaFormModalComponent } from './sequencia-form-modal.component';
@@ -42,7 +43,13 @@ type Visualizacao = 'lista' | 'mapa';
 @Component({
   selector: 'app-assentos-page',
   standalone: true,
-  imports: [ButtonComponent, BadgeComponent, AssentoMapaComponent, AssentosResumoComponent],
+  imports: [
+    ButtonComponent,
+    BadgeComponent,
+    AssentoMapaComponent,
+    AssentoPlantaComponent,
+    AssentosResumoComponent,
+  ],
   templateUrl: './assentos-page.component.html',
   styleUrl: './assentos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +73,7 @@ export class AssentosPageComponent implements OnInit {
   readonly eventos = signal<EventoResumo[]>([]);
   readonly eventoId = signal('');
   readonly visualizacao = signal<Visualizacao>('mapa');
+  readonly plantaV4 = signal(this.lerPlantaV4());
 
   readonly filtroIdentificacao = signal('');
   readonly filtroTipo = signal<TipoAssento | ''>('');
@@ -690,6 +698,13 @@ export class AssentosPageComponent implements OnInit {
       return 'Todos os eventos';
     }
     return this.eventos().find((evento) => evento.id === eventoId)?.nome ?? eventoId;
+  }
+
+  private lerPlantaV4(): boolean {
+    if (typeof window === 'undefined') {
+      return true;
+    }
+    return new URLSearchParams(window.location.search).get('mapa') !== 'v3';
   }
 
   private async recarregarDados(): Promise<void> {

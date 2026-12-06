@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.planta-fileira {
+  cursor: pointer;
+  outline: none;
+}
+
+.planta-fileira text {
+  user-select: none;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.planta-fileira:hover text,
+.planta-fileira:focus-visible text {
+  fill: #2f4ac0;
+}
+
+.assento {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento--ocupado {
+  cursor: not-allowed;
+}
+
+.assento--atenuado {
+  opacity: 0.14;
+}
+
+.assento-almofada {
+  fill: #ffffff;
+  stroke: #8b93a7;
+  stroke-width: 1.2;
+  transition:
+    fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento-encosto {
+  fill: #8b93a7;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento .m {
+  display: none;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.assento--preferencial .assento-almofada,
+.assento--cadeirante .assento-almofada {
+  fill: #e2f6f7;
+  stroke: #0f9aa6;
+}
+
+.assento--preferencial .assento-encosto,
+.assento--cadeirante .assento-encosto {
+  fill: #0f9aa6;
+}
+
+.assento--preferencial .m-pref {
+  display: block;
+  fill: #0f9aa6;
+  stroke: none;
+}
+
+.assento--cadeirante .m-wc {
+  display: block;
+  stroke: #0f9aa6;
+}
+
+.assento--bloqueado .assento-almofada {
+  fill: #fff1eb;
+  stroke: #d9532b;
+}
+
+.assento--bloqueado .assento-encosto {
+  fill: #d9532b;
+}
+
+.assento--bloqueado .m-blk {
+  display: block;
+  stroke: #d9532b;
+}
+
+.assento--ocupado .assento-almofada {
+  fill: #e4e6ee;
+  stroke: #e4e6ee;
+}
+
+.assento--ocupado .assento-encosto {
+  fill: #cdd1de;
+}
+
+.assento--selecionado .assento-almofada {
+  fill: #2f4ac0;
+  stroke: #2f4ac0;
+}
+
+.assento--selecionado .assento-encosto {
+  fill: #1e3190;
+}
+
+.assento--selecionado .m {
+  stroke: #ffffff;
+  fill: #ffffff;
+}
+
+.assento--selecionado .m-wc {
+  fill: none;
+  stroke: #ffffff;
+}
+
+.assento:not(.assento--ocupado):hover .assento-almofada,
+.assento:not(.assento--ocupado):focus-visible .assento-almofada {
+  stroke: #2f4ac0;
+  stroke-width: 2;
+}
+
+.assento:focus-visible .assento-encosto {
+  fill: #2f4ac0;
+}
+
+.planta-ferramenta::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #1f2937;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planta-fileira text,
+  .assento-almofada,
+  .assento-encosto {
+    transition: none;
+  }
+}
