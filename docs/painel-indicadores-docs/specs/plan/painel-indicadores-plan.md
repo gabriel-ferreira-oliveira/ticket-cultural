@@ -26,7 +26,7 @@ Especificação de negócio: [`specs/painel-indicadores.md`](../painel-indicador
 - Backend do CU03 implementado e coberto por testes de domínio, aplicação, controller, módulo, adapters e migrações.
 - Frontend do CU03 implementado com as telas 01 a 06, store de signals, filtros, comparação, relatório, configurações e testes de componentes.
 - Gates executados no backend: 511 testes passando, typecheck, lint e build.
-- Gates executados no frontend: 169 testes passando, typecheck e build.
+- Gates executados no frontend: 170 testes passando, typecheck e build.
 - Lighthouse no painel: acessibilidade 1,0, boas práticas 1,0 e SEO 1,0, sem falhas.
 - Validação manual no navegador feita com Administrador: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório e configurações.
 - Correções da auditoria de 06/12/2026 aplicadas: redirect da raiz com espera de roles, guarda `dashboard:read`, consistência dos eventos elegíveis (139/161 e 14/15), lista de ocupação recente com "ver todos", contraste dos badges, nomes acessíveis, diálogo de configurações com foco/trap/Escape, um único `main`, `tabpanel`, toggle de gráfico só na ocupação, relatório sem evento parcial, ações de erro específicas, sugestões de bairro/CEP, legenda de supressão, carga sob demanda das rotas, tipografia de leitura e identidade visual SECULT (teal, papel e latão).
