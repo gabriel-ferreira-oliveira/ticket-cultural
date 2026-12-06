@@ -43,7 +43,7 @@
       </div>
     </header>
 
-    <main class="dashboard-content">
+    <div class="dashboard-content">
       @if (loading()) {
         <div class="dashboard-loading" role="status" aria-live="polite">
           Calculando indicadores...
@@ -117,27 +117,38 @@
             [active]="activeView()"
             (viewChange)="onViewChange($event)"
           />
-          <div class="dashboard-chart-toggle" role="group" aria-label="Tipo de gráfico">
-            <button
-              type="button"
-              [class.dashboard-chart-toggle__button--active]="chartKind() === 'bars'"
-              class="dashboard-chart-toggle__button"
-              (click)="setChartKind('bars')"
+          @if (activeView() === 'overview') {
+            <div
+              class="dashboard-chart-toggle"
+              role="group"
+              aria-label="Tipo de gráfico"
             >
-              Barras
-            </button>
-            <button
-              type="button"
-              [class.dashboard-chart-toggle__button--active]="chartKind() === 'lines'"
-              class="dashboard-chart-toggle__button"
-              (click)="setChartKind('lines')"
-            >
-              Linhas
-            </button>
-          </div>
+              <button
+                type="button"
+                [class.dashboard-chart-toggle__button--active]="chartKind() === 'bars'"
+                class="dashboard-chart-toggle__button"
+                (click)="setChartKind('bars')"
+              >
+                Barras
+              </button>
+              <button
+                type="button"
+                [class.dashboard-chart-toggle__button--active]="chartKind() === 'lines'"
+                class="dashboard-chart-toggle__button"
+                (click)="setChartKind('lines')"
+              >
+                Linhas
+              </button>
+            </div>
+          }
         </div>
 
-        @if (insufficientData()) {
+        <div
+          role="tabpanel"
+          [attr.id]="'dashboard-panel-' + activeView()"
+          [attr.aria-labelledby]="'dashboard-tab-' + activeView()"
+        >
+          @if (insufficientData()) {
           <div class="dashboard-empty">
             <strong>Não há dados suficientes para gerar os indicadores.</strong>
             <span>Ajuste os filtros ou aguarde novos registros.</span>
@@ -296,13 +307,14 @@
             </div>
           }
         }
+        </div>
       </section>
 
       <p class="dashboard-footer">
         Indicadores calculados pelo sistema, com dados agregados e anonimizados.
         Somente consulta.
       </p>
-    </main>
+    </div>
 
     @if (settingsOpen()) {
       <div class="dashboard-modal-backdrop" (click)="closeSettings()">

@@ -6,6 +6,7 @@
       class="view-tabs__button"
       [class.view-tabs__button--active]="active() === tab.id"
       [attr.aria-selected]="active() === tab.id"
+      [attr.aria-controls]="'dashboard-panel-' + tab.id"
       [attr.tabindex]="active() === tab.id ? 0 : -1"
       [id]="'dashboard-tab-' + tab.id"
       (click)="select(tab.id)"
