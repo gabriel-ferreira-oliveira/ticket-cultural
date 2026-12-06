@@ -320,6 +320,35 @@ describe('AssentosPageComponent', () => {
     expect(component.zoom()).toBe(1.4);
   });
 
+  it('gira o mapa em 90 graus e responde ao atalho R', async () => {
+    await setup(todasAsRoles);
+    expect(component.rotacaoMapa()).toBe(0);
+
+    component.girarMapa();
+    expect(component.rotacaoMapa()).toBe(90);
+    component.girarMapa();
+    component.girarMapa();
+    expect(component.rotacaoMapa()).toBe(270);
+    component.girarMapa();
+    expect(component.rotacaoMapa()).toBe(0);
+
+    const preventDefault = vi.fn();
+    component.onAtalhoRotacao({
+      key: 'r',
+      preventDefault,
+      target: document.body,
+    } as unknown as KeyboardEvent);
+    expect(component.rotacaoMapa()).toBe(90);
+    expect(preventDefault).toHaveBeenCalled();
+
+    component.onAtalhoRotacao({
+      key: 'r',
+      preventDefault,
+      target: document.createElement('input'),
+    } as unknown as KeyboardEvent);
+    expect(component.rotacaoMapa()).toBe(90);
+  });
+
   it('seleciona os assentos disponíveis ao acionar a fileira', async () => {
     await setup(todasAsRoles);
     component.eventoId.set('evento-1');

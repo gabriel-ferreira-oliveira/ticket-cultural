@@ -90,6 +90,7 @@ export class AssentosPageComponent implements OnInit {
   readonly erroMapa = signal<string | null>(null);
   readonly selecionados = signal<Set<string>>(new Set());
   readonly zoom = signal(1);
+  readonly rotacaoMapa = signal(0);
   private readonly ultimoSelecionado = signal<string | null>(null);
 
   readonly podeCriar = computed(() => this.authService.hasRole(ASSENTO_ROLES.create));
@@ -355,6 +356,39 @@ export class AssentosPageComponent implements OnInit {
 
   ajustarZoom(): void {
     this.zoom.set(1);
+  }
+
+  girarMapa(): void {
+    this.rotacaoMapa.update((valor) => (valor + 90) % 360);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onAtalhoRotacao(event: KeyboardEvent): void {
+    if (
+      !this.plantaV4() ||
+      this.visualizacao() !== 'mapa' ||
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.key.toLowerCase() !== 'r'
+    ) {
+      return;
+    }
+
+    const alvo = event.target as HTMLElement | null;
+    const digitando =
+      alvo?.tagName === 'INPUT' ||
+      alvo?.tagName === 'TEXTAREA' ||
+      alvo?.tagName === 'SELECT' ||
+      alvo?.isContentEditable;
+
+    if (digitando) {
+      return;
+    }
+
+    event.preventDefault();
+    this.girarMapa();
   }
 
   onFiltroIdentificacaoInput(event: Event): void {

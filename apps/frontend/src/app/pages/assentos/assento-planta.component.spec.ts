@@ -50,16 +50,45 @@ describe('AssentoPlantaComponent', () => {
     fixture.detectChanges();
   };
 
-  it('desenha a planta com rotação e sem números dentro das poltronas', async () => {
+  it('desenha números, tags das fileiras e rotação das poltronas', async () => {
     await setup();
     const host = fixture.nativeElement as HTMLElement;
     const grupos = host.querySelectorAll('g.assento');
 
     expect(grupos).toHaveLength(3);
-    expect(grupos[0].getAttribute('transform')).toContain('rotate(');
-    expect(grupos[0].querySelectorAll('text')).toHaveLength(0);
-    expect(host.querySelector('.planta-fileira')).toBeTruthy();
+    expect(grupos[0].getAttribute('transform')).toContain('rotate(-18.2)');
+    expect(grupos[0].querySelector('.assento-numero')?.textContent?.trim()).toBe('1');
+    expect(grupos[0].querySelector('.assento-numero')?.getAttribute('transform')).toContain(
+      'rotate(18.2 -2 0)',
+    );
+    expect(host.querySelectorAll('.planta-fileira')).toHaveLength(1);
+    expect(host.querySelectorAll('.planta-fileira text')).toHaveLength(2);
+    expect(host.querySelector('.planta-fileira')?.textContent).toContain('A');
     expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 740 920');
+  });
+
+  it('rotaciona o mapa em 90 graus mantendo textos legíveis', async () => {
+    await setup();
+    fixture.componentRef.setInput('rotacaoMapa', 90);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const numero = host.querySelector('g.assento .assento-numero');
+
+    expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 920 740');
+    expect(host.querySelector('.planta-conteudo')?.getAttribute('transform')).toBe(
+      'translate(920 0) rotate(90)',
+    );
+    expect(numero?.getAttribute('transform')).toContain('rotate(-71.8 -2 0)');
+    expect(host.querySelector('g.assento--duplo .assento-forma-grupo')?.getAttribute('transform')).toBe(
+      'rotate(-90 -2 0)',
+    );
+    expect(host.querySelector('.planta-fileira > g')?.getAttribute('transform')).toContain(
+      'rotate(-90',
+    );
+    expect(host.querySelector('svg g text')?.getAttribute('transform')).toContain(
+      'rotate(-90 70 460)',
+    );
   });
 
   it('emite o clique com Shift e mantém o rótulo acessível', async () => {
@@ -100,6 +129,7 @@ describe('AssentoPlantaComponent', () => {
     expect(
       grupos[1].querySelector('.assento-almofada')?.getAttribute('width'),
     ).toBe('24');
-    expect(fixture.nativeElement.querySelector('.m-wc')).toBeTruthy();
+    expect(grupos[2].querySelector('.assento-icone')).toBeTruthy();
+    expect(grupos[2].querySelector('.assento-numero')).toBeNull();
   });
 });

@@ -31,14 +31,46 @@ export class AssentoPlantaComponent {
   readonly filtroIdentificacao = input('');
   readonly filtroTipo = input<TipoAssento | ''>('');
   readonly filtroSituacao = input<SituacaoNoEvento | ''>('');
+  readonly rotacaoMapa = input(0);
   readonly seatClick = output<CliqueAssentoMapa>();
   readonly rowSelect = output<string>();
+
+  readonly plantaConfig = PLANTA_V4;
 
   readonly focoAtual = signal<string | null>(null);
   readonly assentoDestacado = signal<AssentoPlantaPosicionado | null>(null);
 
   readonly planta = computed(() => gerarPlanta(this.assentos()));
-  readonly viewBox = `0 0 ${PLANTA_V4.largura} ${PLANTA_V4.altura}`;
+  private readonly rotacaoNormalizada = computed(
+    () => ((this.rotacaoMapa() % 360) + 360) % 360,
+  );
+
+  readonly viewBox = computed(() =>
+    this.rotacaoNormalizada() % 180 === 0
+      ? `0 0 ${PLANTA_V4.largura} ${PLANTA_V4.altura}`
+      : `0 0 ${PLANTA_V4.altura} ${PLANTA_V4.largura}`,
+  );
+
+  readonly transformacaoMapa = computed(() => {
+    switch (this.rotacaoNormalizada()) {
+      case 90:
+        return `translate(${PLANTA_V4.altura} 0) rotate(90)`;
+      case 180:
+        return `translate(${PLANTA_V4.largura} ${PLANTA_V4.altura}) rotate(180)`;
+      case 270:
+        return `translate(0 ${PLANTA_V4.largura}) rotate(-90)`;
+      default:
+        return '';
+    }
+  });
+
+  readonly giroRotulo = computed(() => -this.rotacaoNormalizada());
+
+  readonly rotacaoPalco = computed(() => {
+    const rotacao = this.rotacaoNormalizada();
+    const alvo = rotacao % 180 === 0 ? -90 : 0;
+    return alvo - rotacao;
+  });
 
   readonly assentosOrdenados = computed(() =>
     [...this.planta().assentos].sort((a, b) => {
@@ -59,9 +91,10 @@ export class AssentoPlantaComponent {
     if (!assento) {
       return null;
     }
+    const tela = this.coordenadaTela(assento);
     return {
-      left: Math.min(88, Math.max(12, (assento.x / PLANTA_V4.largura) * 100)),
-      top: Math.min(96, Math.max(4, (assento.y / PLANTA_V4.altura) * 100)),
+      left: Math.min(88, Math.max(12, (tela.x / tela.largura) * 100)),
+      top: Math.min(96, Math.max(4, (tela.y / tela.altura) * 100)),
     };
   });
 
@@ -97,6 +130,22 @@ export class AssentoPlantaComponent {
   clicar(assento: AssentoMapaView, event: Event): void {
     const shift = event instanceof MouseEvent ? event.shiftKey : false;
     this.seatClick.emit({ assento, shift });
+  }
+
+  transformacao(item: AssentoPlantaPosicionado): string {
+    return `translate(${item.x.toFixed(1)} ${item.y.toFixed(1)}) rotate(${item.angulo.toFixed(1)})`;
+  }
+
+  rotacaoConteudo(item: AssentoPlantaPosicionado): string {
+    return (-(this.rotacaoNormalizada() + item.angulo)).toFixed(1);
+  }
+
+  rotacaoForma(assento: AssentoMapaView): string {
+    if (assento.layout.tipo !== 'DUPLO') {
+      return '';
+    }
+    const giro = this.giroRotulo();
+    return giro === 0 ? '' : `rotate(${giro} -2 0)`;
   }
 
   selecionarFila(fila: string): void {
@@ -193,6 +242,27 @@ export class AssentoPlantaComponent {
       return `Fileira ${assento.layout.fila} · assento duplo ${assento.layout.numero}`;
     }
     return `Fileira ${assento.layout.fila} · assento ${assento.layout.numero}`;
+  }
+
+  private coordenadaTela(item: AssentoPlantaPosicionado): {
+    x: number;
+    y: number;
+    largura: number;
+    altura: number;
+  } {
+    const largura = PLANTA_V4.largura;
+    const altura = PLANTA_V4.altura;
+
+    switch (this.rotacaoNormalizada()) {
+      case 90:
+        return { x: altura - item.y, y: item.x, largura: altura, altura: largura };
+      case 180:
+        return { x: largura - item.x, y: altura - item.y, largura, altura };
+      case 270:
+        return { x: item.y, y: largura - item.x, largura: altura, altura: largura };
+      default:
+        return { x: item.x, y: item.y, largura, altura };
+    }
   }
 
   private ordemBloco(bloco: string): number {

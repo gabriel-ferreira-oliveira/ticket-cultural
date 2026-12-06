@@ -7,9 +7,25 @@
   outline: none;
 }
 
+.planta-fileira-tag {
+  fill: #f3ede2;
+  stroke: rgba(31, 42, 42, 0.08);
+  stroke-width: 1;
+  transition:
+    fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .planta-fileira text {
+  fill: #5c6b67;
   user-select: none;
   transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.planta-fileira:hover .planta-fileira-tag,
+.planta-fileira:focus-visible .planta-fileira-tag {
+  fill: #efe8da;
+  stroke: #2f4ac0;
 }
 
 .planta-fileira:hover text,
@@ -46,6 +62,13 @@
   transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.assento-numero {
+  fill: #5c6b67;
+  pointer-events: none;
+  user-select: none;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .assento .m {
   display: none;
   fill: none;
@@ -65,15 +88,29 @@
   fill: #0f9aa6;
 }
 
+.assento-icone {
+  color: #0f9aa6;
+  pointer-events: none;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento--ocupado .assento-icone {
+  color: #7b8499;
+}
+
+.assento--bloqueado .assento-icone {
+  color: #a33a32;
+}
+
 .assento--preferencial .m-pref {
   display: block;
   fill: #0f9aa6;
   stroke: none;
 }
 
-.assento--cadeirante .m-wc {
-  display: block;
-  stroke: #0f9aa6;
+.assento--preferencial .assento-numero,
+.assento--cadeirante .assento-numero {
+  fill: #0e655f;
 }
 
 .assento--bloqueado .assento-almofada {
@@ -90,6 +127,10 @@
   stroke: #d9532b;
 }
 
+.assento--bloqueado .assento-numero {
+  fill: #a33a32;
+}
+
 .assento--ocupado .assento-almofada {
   fill: #e4e6ee;
   stroke: #e4e6ee;
@@ -97,6 +138,10 @@
 
 .assento--ocupado .assento-encosto {
   fill: #cdd1de;
+}
+
+.assento--ocupado .assento-numero {
+  fill: #7b8499;
 }
 
 .assento--selecionado .assento-almofada {
@@ -108,14 +153,17 @@
   fill: #1e3190;
 }
 
+.assento--selecionado .assento-numero {
+  fill: #ffffff;
+}
+
 .assento--selecionado .m {
   stroke: #ffffff;
   fill: #ffffff;
 }
 
-.assento--selecionado .m-wc {
-  fill: none;
-  stroke: #ffffff;
+.assento--selecionado .assento-icone {
+  color: #ffffff;
 }
 
 .assento:not(.assento--ocupado):hover .assento-almofada,
@@ -140,9 +188,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .planta-fileira-tag,
   .planta-fileira text,
   .assento-almofada,
-  .assento-encosto {
+  .assento-encosto,
+  .assento-icone,
+  .assento-numero {
     transition: none;
   }
 }

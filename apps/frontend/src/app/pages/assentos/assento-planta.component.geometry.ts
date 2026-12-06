@@ -58,9 +58,11 @@ export const PLANTA_V4 = {
     INFERIOR: 'DIREITO',
   } satisfies Record<BlocoPlanta, SetorAssento>,
   ordemBlocos: ['SUPERIOR', 'CENTRAL', 'INFERIOR'] as const,
-  yRotuloSuperior: 24,
+  yRotuloSuperior: 18,
   yRotuloInferior: 902,
-  deslocamentoRotuloTopo: 6,
+  larguraRotulo: 22,
+  alturaRotulo: 18,
+  deslocamentoTextoRotulo: 4,
   palcoLabelX: 70,
   palcoLabelY: CENTRO_Y,
 } as const;
