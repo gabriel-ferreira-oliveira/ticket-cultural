@@ -1,6 +1,6 @@
 # Paleta e identidade visual do Ticket Cultural
 
-Status: **aplicada em 06/12/2026.** Identidade liderada pela SECULT (teal, papel quente e latão); as cores da UEG não são usadas no produto.
+Status: **aplicada em 06/12/2026 no painel e nas telas de assentos.** Identidade liderada pela SECULT (teal, papel quente e latão); as cores da UEG não são usadas no produto.
 Co-branding UEG permanece apenas como alternativa futura, caso a universidade passe a assinar o produto.
 
 ## 1. Contexto

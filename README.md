@@ -75,6 +75,7 @@ Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A re
 - Bloqueio por manutenção ou reserva.
 - Edição de bloqueio e desbloqueio com confirmação.
 - Sem remoção de assento. Um assento fora de operação deve ser bloqueado por manutenção.
+- Interface alinhada à identidade SECULT (teal, papel quente e latão), com mapa, lista, filtros e diálogos no mesmo sistema visual do painel.
 
 ### Painel de indicadores
 
