@@ -33,6 +33,7 @@ import {
   SolicitarRecuperacaoSenha,
 } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -44,6 +45,7 @@ export class AuthController {
     private readonly consultarRolesUsuario: ConsultarRolesUsuario,
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
+    private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -176,6 +178,38 @@ export class AuthController {
     const { token, newPassword } = resetPasswordDto;
     try {
       return await this.redefinirSenha.executar(token, newPassword);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
+  }
+
+  @Post('change-password-first-access')
+  @ApiOperation({
+    summary: 'Troca de senha no primeiro acesso',
+    description:
+      'Atualiza a senha do usuário no primeiro acesso, utilizando o token recebido por e-mail.',
+  })
+  @ApiBody({ type: ResetPasswordDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Senha atualizada com sucesso.',
+    schema: {
+      properties: {
+        message: {
+          type: 'string',
+          example: 'Senha redefinida com sucesso.',
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Token inválido ou expirado (AUTH_INVALID_TOKEN).',
+  })
+  async changePasswordFirstAccess(@Body() resetPasswordDto: ResetPasswordDto) {
+    const { token, newPassword } = resetPasswordDto;
+    try {
+      return await this.trocarSenhaPrimeiroAcesso.executar(token, newPassword);
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }
