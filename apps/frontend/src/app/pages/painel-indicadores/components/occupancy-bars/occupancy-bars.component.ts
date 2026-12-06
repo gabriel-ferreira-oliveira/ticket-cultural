@@ -20,7 +20,9 @@ export class OccupancyBarsComponent {
   readonly eventSelected = output<string>();
 
   readonly visibleEvents = computed(() =>
-    this.events().slice(0, this.limit()),
+    [...this.events()]
+      .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
+      .slice(0, this.limit()),
   );
 
   formatDate(iso: string): string {
