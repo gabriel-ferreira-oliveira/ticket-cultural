@@ -13,11 +13,11 @@
 
 .mapa-fileira:hover rect,
 .mapa-fileira:focus-visible rect {
-  fill: #e9eaed;
+  fill: #efe8da;
 }
 
 .mapa-fileira:focus-visible rect {
-  stroke: #2f4ac0;
+  stroke: #0e655f;
   stroke-width: 2;
 }
 
@@ -39,14 +39,14 @@
 
 .assento:not(.assento--ocupado):hover .assento-forma,
 .assento:not(.assento--ocupado):focus-visible .assento-forma {
-  stroke: #2f4ac0;
+  stroke: #0e655f;
   stroke-width: 2;
 }
 
 .assento--selecionado:hover .assento-forma,
 .assento--selecionado:focus-visible .assento-forma {
-  filter: drop-shadow(0 0 0.5px #2f4ac0);
-  stroke: #3b5bdb;
+  stroke: #b07a3a;
+  stroke-width: 2.5;
 }
 
 .assento text {
@@ -62,7 +62,7 @@
   width: 10px;
   height: 10px;
   transform: translateX(-50%) rotate(45deg);
-  background: #1f2937;
+  background: #0a4f4a;
 }
 
 @media (prefers-reduced-motion: reduce) {

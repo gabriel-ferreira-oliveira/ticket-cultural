@@ -1,15 +1,15 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white text-[#171717]">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
   <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="text-[20px] font-semibold text-[#171717]">Cadastrar em sequência</h2>
-      <p class="mt-1 text-xs text-[#4b5563]">
+      <h2 class="font-serif text-[20px] font-semibold text-[#1f2a2a]">Cadastrar em sequência</h2>
+      <p class="mt-1 text-xs text-[#5c6b67]">
         Gere a prévia antes de gravar. Conflitos impedem o cadastro do lote inteiro.
       </p>
     </div>
     <button
       type="button"
       (click)="onClose()"
-      class="cursor-pointer rounded-md p-1 text-[#737373] transition-colors hover:bg-[#f4f4f5] hover:text-[#171717]"
+      class="cursor-pointer rounded-md p-1 text-[#64706a] transition-colors hover:bg-[#f3ede2] hover:text-[#1f2a2a]"
       aria-label="Fechar"
     >
       <svg
@@ -35,7 +35,7 @@
     (ngSubmit)="salvar()"
   >
     @if (erro()) {
-      <div class="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+      <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
         {{ erro() }}
       </div>
     }
@@ -45,28 +45,28 @@
         label="Fileira *"
         formControlName="prefixo"
         placeholder="A"
-        [class]="'h-11 rounded-lg border-[#cbd5e1] bg-white text-[#171717]'"
+        [class]="'h-11 rounded-lg border-[#cfc4b2] bg-surface text-[#1f2a2a]'"
       />
       <ui-input
         label="Início *"
         type="number"
         formControlName="inicio"
-        [class]="'h-11 rounded-lg border-[#cbd5e1] bg-white text-[#171717]'"
+        [class]="'h-11 rounded-lg border-[#cfc4b2] bg-surface text-[#1f2a2a]'"
       />
       <ui-input
         label="Fim *"
         type="number"
         formControlName="fim"
-        [class]="'h-11 rounded-lg border-[#cbd5e1] bg-white text-[#171717]'"
+        [class]="'h-11 rounded-lg border-[#cfc4b2] bg-surface text-[#1f2a2a]'"
       />
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <label class="flex flex-col gap-1 text-sm font-semibold text-[#171717]">
+      <label class="flex flex-col gap-1 text-sm font-semibold text-[#1f2a2a]">
         Tipo
         <select
           formControlName="tipo"
-          class="h-11 rounded-lg border border-[#cbd5e1] bg-white px-3 text-sm font-normal text-[#171717] focus:border-transparent focus:ring-2 focus:ring-[#3b5bdb] focus:outline-hidden"
+          class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
         >
           @for (item of tipos; track item) {
             <option [value]="item">{{ item }}</option>
@@ -75,16 +75,16 @@
       </label>
 
       <label
-        class="flex cursor-pointer items-start gap-3 self-end rounded-lg border border-[#e6e9ef] bg-white px-3 py-2.5 transition-colors hover:bg-[#fafbfc]"
+        class="flex cursor-pointer items-start gap-3 self-end rounded-lg border border-[#e2d9c8] bg-surface px-3 py-2.5 transition-colors hover:bg-[#f9f4ea]"
       >
         <input
           type="checkbox"
           formControlName="preferencial"
-          class="mt-1 h-4 w-4 rounded border-[#cbd5e1] text-[#3b5bdb] focus:ring-[#3b5bdb]"
+          class="mt-1 h-4 w-4 rounded border-[#cfc4b2] text-[#117871] focus:ring-[#117871]"
         />
         <span class="flex flex-col">
-          <span class="text-sm font-semibold text-[#171717]">Assentos preferenciais</span>
-          <span class="text-xs text-[#525252]">Aplicar a todos os assentos da sequência</span>
+          <span class="text-sm font-semibold text-[#1f2a2a]">Assentos preferenciais</span>
+          <span class="text-xs text-[#5c6b67]">Aplicar a todos os assentos da sequência</span>
         </span>
       </label>
     </div>
@@ -96,24 +96,24 @@
         variant="outline"
         (click)="previsualizar()"
         [disabled]="validando()"
-        class="border-[#cbd5e1] text-[#171717]"
+        class="border-[#cfc4b2] text-[#1f2a2a]"
       >
         {{ validando() ? 'Gerando...' : 'Pré-visualizar' }}
       </button>
     </div>
 
     @if (previa(); as resultado) {
-      <div class="rounded-lg border border-[#e6e9ef]">
-        <div class="flex items-center justify-between border-b border-[#e6e9ef] px-4 py-2 text-xs">
-          <span class="font-semibold text-[#171717]"
+      <div class="rounded-lg border border-[#e2d9c8]">
+        <div class="flex items-center justify-between border-b border-[#e2d9c8] px-4 py-2 text-xs">
+          <span class="font-semibold text-[#1f2a2a]"
             >{{ resultado.quantidade }} assento(s) previsto(s)</span
           >
           @if (resultado.conflitos.length > 0) {
-            <span class="font-semibold text-red-700"
+            <span class="font-semibold text-destructive"
               >{{ resultado.conflitos.length }} conflito(s)</span
             >
           } @else {
-            <span class="font-semibold text-emerald-700">Sem conflitos</span>
+            <span class="font-semibold text-success">Sem conflitos</span>
           }
         </div>
         <div class="max-h-56 overflow-y-auto p-4">
@@ -123,8 +123,8 @@
                 class="rounded-full border px-2 py-0.5 text-xs font-medium"
                 [class]="
                   resultado.conflitos.includes(assento.identificacao)
-                    ? 'border-red-300 bg-red-50 text-red-700'
-                    : 'border-[#e6e9ef] bg-[#f4f5f6] text-[#525252]'
+                    ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                    : 'border-[#e2d9c8] bg-[#f3ede2] text-[#5c6b67]'
                 "
               >
                 {{ assento.identificacao }}
@@ -142,7 +142,7 @@
         variant="outline"
         (click)="onClose()"
         [disabled]="submitting()"
-        class="border-[#cbd5e1] text-[#171717]"
+        class="border-[#cfc4b2] text-[#1f2a2a]"
       >
         Cancelar
       </button>
@@ -150,7 +150,7 @@
         ui-button
         type="submit"
         [disabled]="!podeSalvar()"
-        class="bg-[#3b5bdb] hover:bg-[#2f4ac0]"
+        class="bg-[#117871] hover:bg-[#0e655f]"
       >
         {{ submitting() ? 'Cadastrando...' : 'Cadastrar sequência' }}
       </button>
