@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { LayoutAssentoDto, SetorAssento } from '@repo/utils';
+import type { LayoutAssentoDto } from '@repo/utils';
 import type { AssentoMapaView } from './assento-mapa.component';
-import { PLANTA_V4, gerarPlanta } from './assento-planta.component.geometry';
+import {
+  MEDIDAS_ASSENTO,
+  PLANTA_V4,
+  calcularX,
+  gerarPlanta,
+  spanAssento,
+  type AssentoPlantaPosicionado,
+  type RetanguloAssento,
+} from './assento-planta.component.geometry';
+import { REFERENCIA_PLATEIA } from './assento-planta.referencia';
 
 const FILEIRAS: ReadonlyArray<{
   fila: string;
@@ -22,13 +31,43 @@ const FILEIRAS: ReadonlyArray<{
   { fila: 'K', esquerdo: 8, central: 14, direito: 9 },
 ];
 
+const DUPLOS = new Set([
+  'A11',
+  'A22',
+  'C25',
+  'D12',
+  'F12',
+  'F24',
+  'F25',
+  'G12',
+  'G26',
+  'H25',
+]);
+
+const CADEIRANTES = new Set([
+  'E5',
+  'E7',
+  'E9',
+  'E11',
+  'E13',
+  'E15',
+  'E20',
+  'E22',
+]);
+
 function criarAssento(
   fila: string,
   numero: number,
-  setor: SetorAssento,
-  tipo: LayoutAssentoDto['tipo'] = 'SIMPLES',
+  setor: LayoutAssentoDto['setor'],
   exibirNoMapa = true,
 ): AssentoMapaView {
+  const identificacao = `${fila}${numero}`;
+  const tipo: LayoutAssentoDto['tipo'] = DUPLOS.has(identificacao)
+    ? 'DUPLO'
+    : CADEIRANTES.has(identificacao)
+      ? 'CADEIRANTE'
+      : 'SIMPLES';
+
   return {
     layout: {
       fila,
@@ -47,7 +86,7 @@ function criarAssento(
   };
 }
 
-function criarInventario(): AssentoMapaView[] {
+function criarDadosReais(): AssentoMapaView[] {
   const assentos: AssentoMapaView[] = [];
 
   for (const { fila, esquerdo, central, direito } of FILEIRAS) {
@@ -65,142 +104,315 @@ function criarInventario(): AssentoMapaView[] {
   }
 
   assentos.push(
-    criarAssento('IMP', 1, 'IMPRENSA', 'SIMPLES', false),
-    criarAssento('IMP', 2, 'IMPRENSA', 'SIMPLES', false),
+    criarAssento('IMP', 1, 'IMPRENSA', false),
+    criarAssento('IMP', 2, 'IMPRENSA', false),
   );
 
   return assentos;
 }
 
-const inventario = criarInventario();
+const todos = criarDadosReais();
+const mapa = todos.filter(
+  (assento) => assento.layout.exibirNoMapa && assento.layout.fila !== 'IMP',
+);
+const planta = gerarPlanta(todos);
 
-describe('geometria da planta v4', () => {
-  it('desenha os 388 lugares do mapa nas fileiras A-K', () => {
-    const planta = gerarPlanta(inventario);
+interface Ponto {
+  x: number;
+  y: number;
+}
 
+function cantos(item: AssentoPlantaPosicionado, retangulo: RetanguloAssento): Ponto[] {
+  const rad = (item.angulo * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+
+  return [
+    [retangulo.x0, retangulo.y0],
+    [retangulo.x1, retangulo.y0],
+    [retangulo.x1, retangulo.y1],
+    [retangulo.x0, retangulo.y1],
+  ].map(([x, y]) => ({
+    x: item.x + x * cos - y * sin,
+    y: item.y + x * sin + y * cos,
+  }));
+}
+
+function eixos(pontos: Ponto[]): Ponto[] {
+  const resultado: Ponto[] = [];
+  for (let i = 0; i < pontos.length; i += 1) {
+    const atual = pontos[i];
+    const proximo = pontos[(i + 1) % pontos.length];
+    const dx = proximo.x - atual.x;
+    const dy = proximo.y - atual.y;
+    const norma = Math.hypot(dx, dy);
+    if (norma > 0) {
+      resultado.push({ x: -dy / norma, y: dx / norma });
+    }
+  }
+  return resultado;
+}
+
+function projetar(pontos: Ponto[], eixo: Ponto): [number, number] {
+  const valores = pontos.map((ponto) => ponto.x * eixo.x + ponto.y * eixo.y);
+  return [Math.min(...valores), Math.max(...valores)];
+}
+
+function retangulosSeCruzam(a: Ponto[], b: Ponto[]): boolean {
+  for (const eixo of [...eixos(a), ...eixos(b)]) {
+    const [minA, maxA] = projetar(a, eixo);
+    const [minB, maxB] = projetar(b, eixo);
+    if (maxA <= minB + 1e-6 || maxB <= minA + 1e-6) {
+      return false;
+    }
+  }
+  return true;
+}
+
+describe('geometria da planta v4 conforme a referência', () => {
+  it('mantém os 388 assentos do mapa e os tipos reais', () => {
+    expect(mapa).toHaveLength(388);
     expect(planta.assentos).toHaveLength(388);
-    expect(planta.rotulos.map((rotulo) => rotulo.fila)).toEqual([
-      'A',
-      'B',
-      'C',
-      'D',
-      'E',
-      'F',
-      'G',
-      'H',
-      'I',
-      'J',
-      'K',
-    ]);
-    expect(planta.largura).toBe(740);
-    expect(planta.altura).toBe(920);
+    expect(planta.assentos.filter((item) => item.assento.layout.tipo === 'DUPLO')).toHaveLength(10);
+    expect(
+      planta.assentos.filter((item) => item.assento.layout.tipo === 'CADEIRANTE'),
+    ).toHaveLength(8);
+    expect(planta.assentos.some((item) => item.assento.layout.fila === 'IMP')).toBe(false);
   });
 
-  it('preserva a passagem entre as fileiras E e F', () => {
-    const umaPorFileira = FILEIRAS.map(({ fila }) => criarAssento(fila, 1, 'ESQUERDO'));
-    const planta = gerarPlanta(umaPorFileira);
-    const x = (fila: string): number =>
-      planta.assentos.find((item) => item.assento.layout.fila === fila)?.x ?? 0;
+  it('numera cada fileira de 1..N sem repetição nem buraco', () => {
+    const porFila = new Map<string, number[]>();
 
-    const gapDE = x('E') - x('D');
-    const gapEF = x('F') - x('E');
+    for (const assento of mapa) {
+      const fila = assento.layout.fila;
+      const numeros = porFila.get(fila) ?? [];
+      numeros.push(assento.layout.numero);
+      porFila.set(fila, numeros);
+    }
 
-    expect(planta.assentos).toHaveLength(FILEIRAS.length);
-    expect(gapEF).toBeGreaterThan(gapDE + 20);
+    for (const numeros of porFila.values()) {
+      const ordenados = [...numeros].sort((a, b) => a - b);
+      expect(ordenados).toEqual(
+        Array.from({ length: ordenados.length }, (_, indice) => indice + 1),
+      );
+    }
   });
 
-  it('abre espaço ao redor dos assentos duplos somente quando a planta gira', () => {
-    const comDuplo = [
-      criarAssento('A', 1, 'ESQUERDO'),
-      criarAssento('A', 2, 'ESQUERDO', 'DUPLO'),
-      criarAssento('A', 3, 'ESQUERDO'),
-    ];
-    const normal = gerarPlanta(comDuplo);
-    const ysNormal = normal.assentos.map((item) => item.y).sort((a, b) => a - b);
-
-    expect(ysNormal[1] - ysNormal[0]).toBeCloseTo(20, 6);
-    expect(ysNormal[2] - ysNormal[1]).toBeCloseTo(20, 6);
-
-    const girada = gerarPlanta(comDuplo, 90);
-    const ysGirada = girada.assentos.map((item) => item.y).sort((a, b) => a - b);
-
-    expect(ysGirada[1] - ysGirada[0]).toBeGreaterThan(20);
-    expect(ysGirada[2] - ysGirada[1]).toBeGreaterThan(20);
-  });
-
-  it('mapeia os setores esquerdo, central e direito nos três blocos', () => {
-    const planta = gerarPlanta(inventario);
-    const porChave = new Map(
+  it('bate com referencia-coords.json para todos os assentos', () => {
+    expect(REFERENCIA_PLATEIA).toHaveLength(388);
+    const porId = new Map(
       planta.assentos.map((item) => [
-        `${item.assento.layout.fila}:${item.assento.layout.numero}`,
+        `${item.coluna}${item.assento.layout.numero}`,
         item,
       ]),
     );
 
-    expect(porChave.get('A:1')?.bloco).toBe('SUPERIOR');
-    expect(porChave.get('A:12')?.bloco).toBe('CENTRAL');
-    expect(porChave.get('A:23')?.bloco).toBe('INFERIOR');
-    expect(porChave.get('A:1')?.angulo).toBeLessThan(0);
-    expect(porChave.get('A:23')?.angulo).toBeGreaterThan(0);
+    for (const esperado of REFERENCIA_PLATEIA) {
+      const item = porId.get(esperado.id);
+      expect(item, esperado.id).toBeTruthy();
+      expect(item?.bloco, esperado.id).toBe(esperado.bloco);
+      expect(item?.span, esperado.id).toBe(esperado.span);
+      expect(item?.assento.layout.tipo === 'CADEIRANTE', esperado.id).toBe(
+        esperado.cadeirante,
+      );
+      expect(Math.abs((item?.x ?? 0) - esperado.x), esperado.id).toBeLessThanOrEqual(0.5);
+      expect(Math.abs((item?.y ?? 0) - esperado.y), esperado.id).toBeLessThanOrEqual(0.5);
+      expect(Math.abs((item?.angulo ?? 0) - esperado.angulo), esperado.id).toBeLessThanOrEqual(
+        0.1,
+      );
+    }
   });
 
-  it('usa a curvatura e a rotação da v4', () => {
-    const planta = gerarPlanta(inventario);
-    const primeiro = planta.assentos.find(
-      (item) => item.assento.layout.fila === 'A' && item.assento.layout.numero === 1,
+  it('aplica a regra provisória de alinhamento por bloco', () => {
+    const porFila = new Map<string, AssentoPlantaPosicionado[]>();
+    for (const item of planta.assentos) {
+      const lista = porFila.get(item.coluna) ?? [];
+      lista.push(item);
+      porFila.set(item.coluna, lista);
+    }
+
+    for (const [fila, itens] of porFila) {
+      const porBloco = new Map<string, AssentoPlantaPosicionado[]>();
+      for (const item of itens) {
+        const lista = porBloco.get(item.bloco) ?? [];
+        lista.push(item);
+        porBloco.set(item.bloco, lista);
+      }
+
+      for (const [bloco, assentos] of porBloco) {
+        const ordenados = [...assentos].sort((a, b) => a.slot - b.slot);
+        const primeiro = ordenados[0];
+        const base =
+          primeiro.y - (primeiro.slot + primeiro.span / 2) * PLANTA_V4.passoVertical;
+        const totalSlots = ordenados.reduce((total, item) => total + item.span, 0);
+        const capacidade = PLANTA_V4.capacidades[primeiro.bloco];
+        const offsetEsperado =
+          primeiro.bloco === 'SUPERIOR'
+            ? capacidade - totalSlots
+            : primeiro.bloco === 'CENTRAL'
+              ? (capacidade - totalSlots) / 2
+              : 0;
+
+        expect(primeiro.slot, `${fila}/${bloco}`).toBeCloseTo(offsetEsperado, 6);
+        expect(base, `${fila}/${bloco}`).toBeCloseTo(PLANTA_V4.y0s[primeiro.bloco], 6);
+
+        for (let indice = 1; indice < ordenados.length; indice += 1) {
+          const anterior = ordenados[indice - 1];
+          const atual = ordenados[indice];
+          expect(atual.slot, `${fila}/${bloco}`).toBeCloseTo(
+            anterior.slot + anterior.span,
+            6,
+          );
+          expect(atual.y, `${fila}/${bloco}`).toBeCloseTo(
+            base + (atual.slot + atual.span / 2) * PLANTA_V4.passoVertical,
+            6,
+          );
+        }
+      }
+    }
+  });
+
+  it('mantém o passo radial constante e gira cada assento para o foco', () => {
+    const raioPorFila = new Map<string, number>();
+    for (const item of planta.assentos) {
+      raioPorFila.set(item.coluna, item.raio);
+    }
+
+    const filas = [...raioPorFila.keys()].sort((a, b) => a.localeCompare(b));
+    for (let indice = 1; indice < filas.length; indice += 1) {
+      const anterior = raioPorFila.get(filas[indice - 1]) ?? 0;
+      const atual = raioPorFila.get(filas[indice]) ?? 0;
+      expect(atual - anterior, `${filas[indice - 1]}-${filas[indice]}`).toBeCloseTo(
+        PLANTA_V4.passoRaio,
+        6,
+      );
+    }
+
+    for (const item of planta.assentos) {
+      const distancia = Math.hypot(
+        item.x - PLANTA_V4.focoX,
+        item.y - PLANTA_V4.centroY,
+      );
+      const anguloEsperado =
+        (Math.asin((item.y - PLANTA_V4.centroY) / item.raio) * 180) / Math.PI;
+
+      expect(distancia, `${item.coluna}:${item.assento.layout.numero}`).toBeCloseTo(
+        item.raio,
+        6,
+      );
+      expect(item.angulo).toBeCloseTo(anguloEsperado, 6);
+    }
+  });
+
+  it('coloca as letras no topo, na base e coladas no primeiro assento central', () => {
+    const centralPorFila = new Map<string, AssentoPlantaPosicionado[]>();
+    for (const item of planta.assentos) {
+      if (item.bloco !== 'CENTRAL') {
+        continue;
+      }
+      const lista = centralPorFila.get(item.coluna) ?? [];
+      lista.push(item);
+      centralPorFila.set(item.coluna, lista);
+    }
+
+    expect(planta.rotulos).toHaveLength(11);
+
+    for (const rotulo of planta.rotulos) {
+      const raio =
+        PLANTA_V4.raioBase +
+        [...centralPorFila.keys()].sort((a, b) => a.localeCompare(b)).indexOf(rotulo.fila) *
+          PLANTA_V4.passoRaio;
+      const centrais = centralPorFila.get(rotulo.fila) ?? [];
+      const primeiroTopo = Math.min(
+        ...centrais.map(
+          (item) =>
+            item.y -
+            (item.span * PLANTA_V4.passoVertical - 5) / 2,
+        ),
+      );
+
+      expect(rotulo.ySuperior).toBe(PLANTA_V4.yRotuloSuperior);
+      expect(rotulo.yInferior).toBe(PLANTA_V4.yRotuloInferior);
+      expect(rotulo.yCentral).toBeCloseTo(
+        primeiroTopo - PLANTA_V4.deslocamentoRotuloCentral,
+        6,
+      );
+      expect(rotulo.xSuperior).toBeCloseTo(
+        calcularX(raio, PLANTA_V4.yRotuloSuperior),
+        6,
+      );
+      expect(rotulo.xInferior).toBeCloseTo(
+        calcularX(raio, PLANTA_V4.yRotuloInferior),
+        6,
+      );
+      expect(rotulo.xCentral).toBeCloseTo(calcularX(raio, rotulo.yCentral), 6);
+    }
+  });
+
+  it('não sobrepõe nenhum par de assentos, considerando os retângulos girados', () => {
+    const colisoes: string[] = [];
+
+    for (let i = 0; i < planta.assentos.length; i += 1) {
+      const a = planta.assentos[i];
+      const formaA = cantos(
+        a,
+        MEDIDAS_ASSENTO[a.assento.layout.tipo === 'DUPLO' ? 'DUPLO' : 'SIMPLES']
+          .retangulo,
+      );
+
+      for (let j = i + 1; j < planta.assentos.length; j += 1) {
+        const b = planta.assentos[j];
+        const formaB = cantos(
+          b,
+          MEDIDAS_ASSENTO[b.assento.layout.tipo === 'DUPLO' ? 'DUPLO' : 'SIMPLES']
+            .retangulo,
+        );
+
+        if (retangulosSeCruzam(formaA, formaB)) {
+          colisoes.push(
+            `${a.coluna}${a.assento.layout.numero} x ${b.coluna}${b.assento.layout.numero}`,
+          );
+        }
+      }
+    }
+
+    expect(colisoes).toEqual([]);
+  });
+
+  it('espelha ESQUERDO para baixo e DIREITO para cima', () => {
+    const a1 = planta.assentos.find(
+      (item) => item.coluna === 'A' && item.assento.layout.numero === 1,
     );
-    const raio = PLANTA_V4.raioBase;
-    const dy = primeiro ? primeiro.y - PLANTA_V4.centroY : 0;
-    const xEsperado = PLANTA_V4.focoX + Math.sqrt(raio * raio - dy * dy);
-    const anguloEsperado = (Math.asin(dy / raio) * 180) / Math.PI;
-
-    expect(primeiro).toBeTruthy();
-    expect(primeiro?.x).toBeCloseTo(xEsperado, 6);
-    expect(primeiro?.angulo).toBeCloseTo(anguloEsperado, 6);
-    expect(primeiro?.y).toBe(70);
-  });
-
-  it('mantém todas as poltronas dentro da área de desenho', () => {
-    const planta = gerarPlanta(inventario);
-
-    expect(
-      planta.assentos.every(
-        (item) =>
-          item.x > 0 &&
-          item.x < PLANTA_V4.largura &&
-          item.y - 7.5 > 0 &&
-          item.y + 7.5 < PLANTA_V4.altura,
-      ),
-    ).toBe(true);
-  });
-
-  it('não duplica chaves e gera coordenadas finitas', () => {
-    const planta = gerarPlanta(inventario);
-    const chaves = planta.assentos.map(
-      (item) => `${item.assento.layout.fila}:${item.assento.layout.numero}`,
+    const a12 = planta.assentos.find(
+      (item) => item.coluna === 'A' && item.assento.layout.numero === 12,
+    );
+    const a23 = planta.assentos.find(
+      (item) => item.coluna === 'A' && item.assento.layout.numero === 23,
     );
 
-    expect(new Set(chaves).size).toBe(chaves.length);
-    expect(planta.assentos.every((item) => Number.isFinite(item.x))).toBe(true);
-    expect(planta.assentos.every((item) => Number.isFinite(item.y))).toBe(true);
-    expect(planta.assentos.every((item) => Number.isFinite(item.angulo))).toBe(true);
+    expect(a1?.bloco).toBe('INFERIOR');
+    expect(a12?.bloco).toBe('CENTRAL');
+    expect(a23?.bloco).toBe('SUPERIOR');
   });
 
-  it('remove assentos fora do mapa, inclusive a imprensa', () => {
-    const comOculto = [
-      ...inventario,
-      criarAssento('A', 99, 'ESQUERDO', 'SIMPLES', false),
-    ];
+  it('representa o duplo com largura de simples e altura de 2 slots menos 5', () => {
+    const duplo = MEDIDAS_ASSENTO.DUPLO;
+    const simples = MEDIDAS_ASSENTO.SIMPLES;
 
-    expect(gerarPlanta(comOculto).assentos).toHaveLength(388);
+    expect(spanAssento('DUPLO')).toBe(2);
+    expect(spanAssento('SIMPLES')).toBe(1);
+    expect(duplo.retangulo.x1 - duplo.retangulo.x0).toBe(
+      simples.retangulo.x1 - simples.retangulo.x0,
+    );
+    expect(duplo.altura).toBe(2 * PLANTA_V4.passoVertical - 5);
   });
 
-  it('gera o palco à esquerda com a borda curva', () => {
-    const planta = gerarPlanta(inventario);
-
-    expect(planta.palco.startsWith('M 0 40')).toBe(true);
-    expect(planta.palco.endsWith('L 0 880 Z')).toBe(true);
+  it('gera o palco e o viewBox da referência', () => {
+    expect(planta.largura).toBe(640);
+    expect(planta.altura).toBe(960);
+    expect(planta.palco.startsWith('M 0 30')).toBe(true);
+    expect(planta.palco.endsWith('L 0 910 Z')).toBe(true);
     expect(planta.palcoLabelX).toBe(70);
-    expect(planta.palcoLabelY).toBe(460);
+    expect(planta.palcoLabelY).toBe(470);
   });
 });

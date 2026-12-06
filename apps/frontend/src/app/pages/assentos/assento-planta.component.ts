@@ -41,7 +41,7 @@ export class AssentoPlantaComponent {
   readonly focoAtual = signal<string | null>(null);
   readonly assentoDestacado = signal<AssentoPlantaPosicionado | null>(null);
 
-  readonly planta = computed(() => gerarPlanta(this.assentos(), this.rotacaoMapa()));
+  readonly planta = computed(() => gerarPlanta(this.assentos()));
   private readonly rotacaoNormalizada = computed(
     () => ((this.rotacaoMapa() % 360) + 360) % 360,
   );
@@ -141,15 +141,6 @@ export class AssentoPlantaComponent {
     return (-(this.rotacaoNormalizada() + item.angulo)).toFixed(1);
   }
 
-  rotacaoForma(item: AssentoPlantaPosicionado): string {
-    const giro = -this.rotacaoNormalizada();
-    if (giro === 0) {
-      return '';
-    }
-    const centroY = item.assento.layout.tipo === 'DUPLO' ? 2.1 : 0;
-    return `rotate(${giro.toFixed(1)} 0.1 ${centroY})`;
-  }
-
   posicoesRotulo(rotulo: RotuloFileiraPlanta): Array<{ x: number; y: number }> {
     return [
       { x: rotulo.xSuperior, y: rotulo.ySuperior },
@@ -223,12 +214,20 @@ export class AssentoPlantaComponent {
     }
   }
 
-  larguraAssento(assento: AssentoMapaView): number {
-    return assento.layout.tipo === 'DUPLO' ? 24 : 14;
+  larguraAssento(_assento: AssentoMapaView): number {
+    return 14;
   }
 
-  almofadaX(assento: AssentoMapaView): number {
-    return assento.layout.tipo === 'DUPLO' ? -14 : -9;
+  almofadaX(_assento: AssentoMapaView): number {
+    return -9;
+  }
+
+  alturaAssento(assento: AssentoMapaView): number {
+    return assento.layout.tipo === 'DUPLO' ? 35 : 15;
+  }
+
+  encostoY(assento: AssentoMapaView): number {
+    return assento.layout.tipo === 'DUPLO' ? -17.5 : -7.5;
   }
 
   rotuloSituacao(situacao: SituacaoNoEvento): string {

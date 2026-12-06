@@ -1,4 +1,4 @@
-import type { SetorAssento } from '@repo/utils';
+import type { SetorAssento, TipoAssento } from '@repo/utils';
 import type { AssentoMapaView } from './assento-mapa.component';
 
 export type BlocoPlanta = 'SUPERIOR' | 'CENTRAL' | 'INFERIOR';
@@ -10,6 +10,9 @@ export interface AssentoPlantaPosicionado {
   angulo: number;
   bloco: BlocoPlanta;
   coluna: string;
+  slot: number;
+  span: number;
+  raio: number;
 }
 
 export interface RotuloFileiraPlanta {
@@ -32,55 +35,126 @@ export interface PlantaGerada {
   altura: number;
 }
 
-const CENTRO_Y = 460;
-const FOCO_X = -620;
-const PASSO_VERTICAL = 20;
-const PASSO_RAIO = 28;
-const RAIO_BASE = 930;
-const RAIO_PALCO = 880;
-const CORREDOR_FILEIRAS = 26;
-const INDICE_CORREDOR = 5;
-const ESPACO_DUPLO = 10;
-const DESLOCAMENTO_ROTULO_CENTRAL = 16;
+export interface RetanguloAssento {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+export interface MedidasAssento {
+  retangulo: RetanguloAssento;
+  altura: number;
+}
+
+const P = 20;
+const AISLE = 26;
+const FP = 28;
+const X0 = -790;
+const R0 = 1100;
+const RS = 1040;
+const YC = 470;
+const W = 640;
+const H = 960;
+const CAP_SUPERIOR = 13;
+const CAP_CENTRAL = 14;
+const CAP_INFERIOR = 14;
+
+interface BlocoConfig {
+  bloco: BlocoPlanta;
+  setor: SetorAssento;
+  y0: number;
+  capacidade: number;
+  regra: 'fim' | 'centro' | 'inicio';
+}
+
+const BLOCOS: readonly BlocoConfig[] = [
+  {
+    bloco: 'SUPERIOR',
+    setor: 'DIREITO',
+    y0: YC - 140 - AISLE - CAP_SUPERIOR * P,
+    capacidade: CAP_SUPERIOR,
+    regra: 'fim',
+  },
+  {
+    bloco: 'CENTRAL',
+    setor: 'CENTRAL',
+    y0: YC - 140,
+    capacidade: CAP_CENTRAL,
+    regra: 'centro',
+  },
+  {
+    bloco: 'INFERIOR',
+    setor: 'ESQUERDO',
+    y0: YC + 140 + AISLE,
+    capacidade: CAP_INFERIOR,
+    regra: 'inicio',
+  },
+];
 
 export const PLANTA_V4 = {
-  largura: 740,
-  altura: 920,
-  centroY: CENTRO_Y,
-  focoX: FOCO_X,
-  passoVertical: PASSO_VERTICAL,
-  passoRaio: PASSO_RAIO,
-  raioBase: RAIO_BASE,
-  raioPalco: RAIO_PALCO,
-  margemPalco: 40,
-  corredorFileiras: CORREDOR_FILEIRAS,
-  indiceCorredor: INDICE_CORREDOR,
-  espacoDuplo: ESPACO_DUPLO,
-  deslocamentoRotuloCentral: DESLOCAMENTO_ROTULO_CENTRAL,
-  centrosBlocos: {
-    SUPERIOR: 170,
-    CENTRAL: CENTRO_Y,
-    INFERIOR: 750,
+  largura: W,
+  altura: H,
+  centroY: YC,
+  focoX: X0,
+  passoVertical: P,
+  passoCorredor: AISLE,
+  passoRaio: FP,
+  raioBase: R0,
+  raioPalco: RS,
+  margemPalco: 440,
+  capacidades: {
+    SUPERIOR: CAP_SUPERIOR,
+    CENTRAL: CAP_CENTRAL,
+    INFERIOR: CAP_INFERIOR,
   } satisfies Record<BlocoPlanta, number>,
-  setores: {
-    SUPERIOR: 'ESQUERDO',
-    CENTRAL: 'CENTRAL',
-    INFERIOR: 'DIREITO',
-  } satisfies Record<BlocoPlanta, SetorAssento>,
   ordemBlocos: ['SUPERIOR', 'CENTRAL', 'INFERIOR'] as const,
-  yRotuloSuperior: 18,
-  yRotuloInferior: 902,
-  larguraRotulo: 24,
-  alturaRotulo: 24,
+  y0s: {
+    SUPERIOR: BLOCOS[0].y0,
+    CENTRAL: BLOCOS[1].y0,
+    INFERIOR: BLOCOS[2].y0,
+  } satisfies Record<BlocoPlanta, number>,
+  yRotuloSuperior: 22,
+  yRotuloInferior: 940,
+  deslocamentoRotuloCentral: 15,
+  larguraRotulo: 22,
+  alturaRotulo: 22,
   deslocamentoTextoRotulo: 4,
   palcoLabelX: 70,
-  palcoLabelY: CENTRO_Y,
+  palcoLabelY: YC,
 } as const;
 
-export function gerarPlanta(
-  assentos: readonly AssentoMapaView[],
-  rotacaoMapa = 0,
-): PlantaGerada {
+export const MEDIDAS_ASSENTO: Record<'SIMPLES' | 'DUPLO', MedidasAssento> = {
+  SIMPLES: {
+    retangulo: { x0: -9, x1: 9.2, y0: -7.5, y1: 7.5 },
+    altura: 15,
+  },
+  DUPLO: {
+    retangulo: { x0: -9, x1: 9.2, y0: -17.5, y1: 17.5 },
+    altura: 35,
+  },
+};
+
+export function spanAssento(tipo: TipoAssento): number {
+  return tipo === 'DUPLO' ? 2 : 1;
+}
+
+export function alturaAssento(tipo: TipoAssento): number {
+  return MEDIDAS_ASSENTO[tipo === 'DUPLO' ? 'DUPLO' : 'SIMPLES'].altura;
+}
+
+function offset(regra: BlocoConfig['regra'], capacidade: number, slots: number): number {
+  switch (regra) {
+    case 'fim':
+      return capacidade - slots;
+    case 'centro':
+      return (capacidade - slots) / 2;
+    case 'inicio':
+      return 0;
+  }
+}
+
+export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada {
   const porFila = new Map<string, AssentoMapaView[]>();
 
   for (const assento of assentos) {
@@ -99,47 +173,34 @@ export function gerarPlanta(
   const filas = [...porFila.keys()].sort((a, b) => a.localeCompare(b));
   const posicionados: AssentoPlantaPosicionado[] = [];
   const rotulos: RotuloFileiraPlanta[] = [];
-  const espacoDuplo =
-    Math.abs(rotacaoMapa) % 180 === 0 ? 0 : PLANTA_V4.espacoDuplo;
 
   filas.forEach((fila, indiceColuna) => {
-    const corredor = indiceColuna >= INDICE_CORREDOR ? CORREDOR_FILEIRAS : 0;
-    const raio = RAIO_BASE + indiceColuna * PASSO_RAIO + corredor;
+    const raio = R0 + indiceColuna * FP;
     const assentosFila = porFila.get(fila) ?? [];
-    let centralPrimeiroY: number | null = null;
+    let centralPrimeiroTopo: number | null = null;
 
-    for (const bloco of PLANTA_V4.ordemBlocos) {
-      const setor = PLANTA_V4.setores[bloco];
+    for (const config of BLOCOS) {
       const assentosBloco = assentosFila
-        .filter((assento) => assento.layout.setor === setor)
+        .filter((assento) => assento.layout.setor === config.setor)
         .sort((a, b) => a.layout.numero - b.layout.numero);
-      const centroBloco = PLANTA_V4.centrosBlocos[bloco];
-      const posicoes: number[] = [];
-      let acumulado = 0;
+      const slots = assentosBloco.reduce(
+        (total, assento) => total + spanAssento(assento.layout.tipo),
+        0,
+      );
+      let slot = offset(config.regra, config.capacidade, slots);
 
-      assentosBloco.forEach((assento, indice) => {
-        posicoes.push(acumulado);
-        if (indice < assentosBloco.length - 1) {
-          const proximo = assentosBloco[indice + 1];
-          const extra =
-            assento.layout.tipo === 'DUPLO' || proximo.layout.tipo === 'DUPLO'
-              ? espacoDuplo
-              : 0;
-          acumulado += PASSO_VERTICAL + extra;
-        }
-      });
-
-      const span = posicoes.length > 0 ? posicoes[posicoes.length - 1] : 0;
-      const inicio = centroBloco - span / 2;
-
-      assentosBloco.forEach((assento, indice) => {
-        const y = inicio + posicoes[indice];
-        const dy = y - CENTRO_Y;
-        const x = FOCO_X + Math.sqrt(raio * raio - dy * dy);
+      for (const assento of assentosBloco) {
+        const span = spanAssento(assento.layout.tipo);
+        const y = config.y0 + (slot + span / 2) * P;
+        const dy = y - YC;
+        const x = X0 + Math.sqrt(raio * raio - dy * dy);
         const angulo = (Math.asin(dy / raio) * 180) / Math.PI;
 
-        if (bloco === 'CENTRAL' && indice === 0) {
-          centralPrimeiroY = y;
+        if (config.bloco === 'CENTRAL') {
+          const topo = y - alturaAssento(assento.layout.tipo) / 2;
+          if (centralPrimeiroTopo === null || topo < centralPrimeiroTopo) {
+            centralPrimeiroTopo = topo;
+          }
         }
 
         posicionados.push({
@@ -147,15 +208,19 @@ export function gerarPlanta(
           x,
           y,
           angulo,
-          bloco,
+          bloco: config.bloco,
           coluna: fila,
+          slot,
+          span,
+          raio,
         });
-      });
+
+        slot += span;
+      }
     }
 
     const yCentral =
-      (centralPrimeiroY ?? PLANTA_V4.centrosBlocos.CENTRAL) -
-      PLANTA_V4.deslocamentoRotuloCentral;
+      (centralPrimeiroTopo ?? YC) - PLANTA_V4.deslocamentoRotuloCentral;
 
     rotulos.push({
       fila,
@@ -174,26 +239,23 @@ export function gerarPlanta(
     palco: gerarPalco(),
     palcoLabelX: PLANTA_V4.palcoLabelX,
     palcoLabelY: PLANTA_V4.palcoLabelY,
-    largura: PLANTA_V4.largura,
-    altura: PLANTA_V4.altura,
+    largura: W,
+    altura: H,
   };
 }
 
 export function calcularX(raio: number, y: number): number {
-  const dy = y - CENTRO_Y;
-  return FOCO_X + Math.sqrt(raio * raio - dy * dy);
+  const dy = y - YC;
+  return X0 + Math.sqrt(raio * raio - dy * dy);
 }
 
 function gerarPalco(): string {
-  const inicioY = CENTRO_Y - (PLANTA_V4.altura / 2 - PLANTA_V4.margemPalco);
-  const fimY = CENTRO_Y + (PLANTA_V4.altura / 2 - PLANTA_V4.margemPalco);
   const pontos: string[] = [];
 
-  for (let y = inicioY; y <= fimY; y += 30) {
-    const dy = y - CENTRO_Y;
-    const x = FOCO_X + Math.sqrt(RAIO_PALCO * RAIO_PALCO - dy * dy) - 6;
-    pontos.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  for (let d = -PLANTA_V4.margemPalco; d <= PLANTA_V4.margemPalco; d += 40) {
+    const x = X0 + Math.sqrt(RS * RS - d * d) - 8;
+    pontos.push(`${x.toFixed(1)},${(YC + d).toFixed(1)}`);
   }
 
-  return `M 0 ${inicioY} L ${pontos.join(' L ')} L 0 ${fimY} Z`;
+  return `M 0 ${YC - PLANTA_V4.margemPalco} L ${pontos.join(' L ')} L 0 ${YC + PLANTA_V4.margemPalco} Z`;
 }

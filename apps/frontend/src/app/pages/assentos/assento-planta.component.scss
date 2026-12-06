@@ -8,7 +8,7 @@
 }
 
 .planta-fileira-tag {
-  fill: #f3ede2;
+  fill: #f1ebdd;
   stroke: rgba(31, 42, 42, 0.08);
   stroke-width: 1;
   transition:
@@ -17,7 +17,7 @@
 }
 
 .planta-fileira text {
-  fill: #5c6b67;
+  fill: #4b5563;
   user-select: none;
   transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -63,7 +63,7 @@
 }
 
 .assento-numero {
-  fill: #4b5563;
+  fill: #374151;
   pointer-events: none;
   user-select: none;
   transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);

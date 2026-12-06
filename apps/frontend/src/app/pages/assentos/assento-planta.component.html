@@ -48,7 +48,7 @@
                 [attr.y]="tag.y - plantaConfig.alturaRotulo / 2"
                 [attr.width]="plantaConfig.larguraRotulo"
                 [attr.height]="plantaConfig.alturaRotulo"
-                rx="8"
+                rx="6"
               />
               <text
                 [attr.x]="tag.x"
@@ -93,42 +93,31 @@
           (pointerenter)="destacar(item)"
           (pointerleave)="limparDestaque()"
         >
-          <g class="assento-forma-grupo" [attr.transform]="rotacaoForma(item)">
+          <g class="assento-forma-grupo">
             <rect
               class="assento-hit"
-              [attr.x]="assento.layout.tipo === 'DUPLO' ? -17 : -14"
-              y="-9"
-              [attr.width]="assento.layout.tipo === 'DUPLO' ? 34 : 28"
-              [attr.height]="assento.layout.tipo === 'DUPLO' ? 22 : 18"
+              x="-14"
+              [attr.y]="assento.layout.tipo === 'DUPLO' ? -18.5 : -9"
+              width="28"
+              [attr.height]="assento.layout.tipo === 'DUPLO' ? 37 : 18"
               fill="transparent"
             />
             <rect
               class="assento-almofada"
               [attr.x]="almofadaX(assento)"
-              y="-7.5"
+              [attr.y]="-alturaAssento(assento) / 2"
               [attr.width]="largura"
-              height="15"
+              [attr.height]="alturaAssento(assento)"
               rx="3.5"
             />
-            @if (assento.layout.tipo === 'DUPLO') {
-              <rect
-                class="assento-encosto"
-                [attr.x]="almofadaX(assento)"
-                y="8.5"
-                [attr.width]="largura"
-                height="3.2"
-                rx="1.6"
-              />
-            } @else {
-              <rect
-                class="assento-encosto"
-                [attr.x]="almofadaX(assento) + largura + 1"
-                y="-7.5"
-                width="3.2"
-                height="15"
-                rx="1.6"
-              />
-            }
+            <rect
+              class="assento-encosto"
+              [attr.x]="almofadaX(assento) + largura + 1"
+              [attr.y]="encostoY(assento)"
+              width="3.2"
+              [attr.height]="alturaAssento(assento)"
+              rx="1.6"
+            />
             @if (assento.layout.preferencial) {
               <path
                 class="m m-pref"
@@ -149,40 +138,32 @@
           @if (assento.layout.tipo !== 'CADEIRANTE') {
             <text
               class="assento-numero"
-              x="0.1"
-              [attr.y]="assento.layout.tipo === 'DUPLO' ? 5.1 : 3"
+              x="-2"
+              y="3.4"
               text-anchor="middle"
-              font-size="8.5"
-              font-weight="600"
+              font-size="9.5"
+              font-weight="400"
               style="font-variant-numeric: tabular-nums"
-              [attr.transform]="
-                'rotate(' +
-                rotacaoConteudo(item) +
-                ' 0.1 ' +
-                (assento.layout.tipo === 'DUPLO' ? 2.1 : 0) +
-                ')'
-              "
+              [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'"
             >
               {{ assento.layout.numero }}
             </text>
           }
 
           @if (assento.layout.tipo === 'CADEIRANTE') {
-            <g [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' 0.1 0)'">
+            <g [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'">
               <g
                 class="assento-icone"
-                transform="translate(-6.4 -6) scale(0.5)"
+                transform="translate(-8 -6)"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.15"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <circle cx="11" cy="4" r="1.8" fill="currentColor" stroke="none" />
-                <path d="M11 8v7h5.2l2.3 4.5" />
-                <path d="M11 11.2h4.6" />
-                <path d="M7.4 12.2a5.6 5.6 0 1 0 7 7.6" />
+                <circle cx="6" cy="2" r="1.1" fill="currentColor" stroke="none" />
+                <path d="M6 3.6V7.6H9.4L10.8 10.4M6 5.4H8.6M4.4 6.4A3.2 3.2 0 1 0 8.4 10.6" />
               </g>
             </g>
           }

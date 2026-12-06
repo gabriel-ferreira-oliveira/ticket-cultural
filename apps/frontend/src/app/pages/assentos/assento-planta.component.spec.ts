@@ -50,50 +50,65 @@ describe('AssentoPlantaComponent', () => {
     fixture.detectChanges();
   };
 
+  const buscar = (fila: string, numero: number): SVGGElement | null =>
+    (fixture.nativeElement as HTMLElement).querySelector(
+      `[data-assento="${fila}:${numero}"]`,
+    );
+
   it('desenha números, tags das fileiras e rotação das poltronas', async () => {
     await setup();
     const host = fixture.nativeElement as HTMLElement;
-    const grupos = host.querySelectorAll('g.assento');
+    const a1 = buscar('A', 1);
+    const a2 = buscar('A', 2);
+    const a3 = buscar('A', 3);
 
-    expect(grupos).toHaveLength(3);
-    expect(grupos[0].getAttribute('transform')).toContain('rotate(-18.2)');
-    expect(grupos[0].querySelector('.assento-numero')?.textContent?.trim()).toBe('1');
-    expect(grupos[0].querySelector('.assento-numero')?.getAttribute('transform')).toContain(
-      'rotate(18.2 0.1 0)',
+    expect(host.querySelectorAll('g.assento')).toHaveLength(3);
+    expect(a1?.getAttribute('transform')).toContain('rotate(9.2)');
+    expect(a1?.querySelector('.assento-numero')?.textContent?.trim()).toBe('1');
+    expect(a1?.querySelector('.assento-numero')?.getAttribute('x')).toBe('-2');
+    expect(a1?.querySelector('.assento-numero')?.getAttribute('y')).toBe('3.4');
+    expect(a1?.querySelector('.assento-numero')?.getAttribute('transform')).toContain(
+      'rotate(-9.2 -2 0)',
     );
-    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('width')).toBe('24');
-    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('height')).toBe('24');
+    expect(a2?.querySelector('.assento-numero')?.textContent?.trim()).toBe('2');
+    expect(a2?.querySelector('.assento-almofada')?.getAttribute('width')).toBe('14');
+    expect(a2?.querySelector('.assento-almofada')?.getAttribute('height')).toBe('35');
+    expect(a3?.querySelector('.assento-numero')).toBeNull();
+    expect(a3?.querySelector('.assento-icone')).toBeTruthy();
     expect(host.querySelectorAll('.planta-fileira')).toHaveLength(1);
     expect(host.querySelectorAll('.planta-fileira text')).toHaveLength(3);
     expect(host.querySelectorAll('.planta-fileira-tag')).toHaveLength(3);
-    expect(host.querySelector('.planta-fileira')?.textContent).toContain('A');
-    expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 740 920');
+    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('width')).toBe('22');
+    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('height')).toBe('22');
+    expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 640 960');
   });
 
-  it('rotaciona o mapa em 90 graus mantendo textos legíveis', async () => {
+  it('rotaciona o mapa sem mudar a rotação da poltrona e mantém o texto reto', async () => {
     await setup();
     fixture.componentRef.setInput('rotacaoMapa', 90);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const numero = host.querySelector('g.assento .assento-numero');
+    const a1 = buscar('A', 1);
+    const a2 = buscar('A', 2);
 
-    expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 920 740');
+    expect(host.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 960 640');
     expect(host.querySelector('.planta-conteudo')?.getAttribute('transform')).toBe(
-      'translate(920 0) rotate(90)',
+      'translate(960 0) rotate(90)',
     );
-    expect(numero?.getAttribute('transform')).toContain('rotate(-71.8 0.1 0)');
-    expect(host.querySelector('g.assento--duplo .assento-forma-grupo')?.getAttribute('transform')).toBe(
-      'rotate(-90.0 0.1 2.1)',
+    expect(a1?.getAttribute('transform')).toContain('rotate(9.2)');
+    expect(a1?.querySelector('.assento-numero')?.getAttribute('transform')).toContain(
+      'rotate(-99.2 -2 0)',
     );
-    expect(
-      host.querySelector('g.assento:not(.assento--duplo) .assento-forma-grupo')?.getAttribute('transform'),
-    ).toBe('rotate(-90.0 0.1 0)');
+    expect(a2?.querySelector('.assento-numero')?.getAttribute('transform')).toContain(
+      'rotate(-90.0 -2 0)',
+    );
+    expect(a2?.querySelector('.assento-almofada')?.getAttribute('height')).toBe('35');
     expect(host.querySelector('.planta-fileira > g')?.getAttribute('transform')).toContain(
       'rotate(-90',
     );
     expect(host.querySelector('svg g text')?.getAttribute('transform')).toContain(
-      'rotate(-90 70 460)',
+      'rotate(-90 70 470)',
     );
   });
 
@@ -101,8 +116,7 @@ describe('AssentoPlantaComponent', () => {
     await setup();
     const emit = vi.fn();
     component.seatClick.subscribe(emit);
-    const host = fixture.nativeElement as HTMLElement;
-    const grupo = host.querySelector('g.assento');
+    const grupo = buscar('A', 1);
 
     expect(grupo?.getAttribute('aria-label')).toContain('Fileira A · assento 1');
 
@@ -119,23 +133,23 @@ describe('AssentoPlantaComponent', () => {
     fixture.componentRef.setInput('filtroIdentificacao', 'A2');
     fixture.detectChanges();
 
-    const grupos = fixture.nativeElement.querySelectorAll('g.assento');
-    expect(grupos[0].classList.contains('assento--atenuado')).toBe(true);
-    expect(grupos[1].classList.contains('assento--atenuado')).toBe(false);
-    expect(grupos[2].classList.contains('assento--atenuado')).toBe(true);
+    expect(buscar('A', 1)?.classList.contains('assento--atenuado')).toBe(true);
+    expect(buscar('A', 2)?.classList.contains('assento--atenuado')).toBe(false);
+    expect(buscar('A', 3)?.classList.contains('assento--atenuado')).toBe(true);
   });
 
   it('marca seleção, duplo e cadeirante com classes próprias', async () => {
     await setup();
-    const grupos = fixture.nativeElement.querySelectorAll('g.assento');
+    const a1 = buscar('A', 1);
+    const a2 = buscar('A', 2);
+    const a3 = buscar('A', 3);
 
-    expect(grupos[0].classList.contains('assento--selecionado')).toBe(true);
-    expect(grupos[1].classList.contains('assento--duplo')).toBe(true);
-    expect(grupos[2].classList.contains('assento--cadeirante')).toBe(true);
-    expect(
-      grupos[1].querySelector('.assento-almofada')?.getAttribute('width'),
-    ).toBe('24');
-    expect(grupos[2].querySelector('.assento-icone')).toBeTruthy();
-    expect(grupos[2].querySelector('.assento-numero')).toBeNull();
+    expect(a1?.classList.contains('assento--selecionado')).toBe(true);
+    expect(a2?.classList.contains('assento--duplo')).toBe(true);
+    expect(a3?.classList.contains('assento--cadeirante')).toBe(true);
+    expect(a2?.querySelector('.assento-almofada')?.getAttribute('width')).toBe('14');
+    expect(a2?.querySelector('.assento-almofada')?.getAttribute('height')).toBe('35');
+    expect(a3?.querySelector('.assento-icone')).toBeTruthy();
+    expect(a3?.querySelector('.assento-numero')).toBeNull();
   });
 });
