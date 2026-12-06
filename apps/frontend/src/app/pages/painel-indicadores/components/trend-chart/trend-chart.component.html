@@ -7,6 +7,17 @@
       role="img"
       [attr.aria-label]="chartLabel()"
     >
+      <defs>
+        <linearGradient id="trend-area-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop class="trend__area-start" offset="0%" />
+          <stop class="trend__area-end" offset="100%" />
+        </linearGradient>
+        <linearGradient id="trend-bar-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop class="trend__bar-start" offset="0%" />
+          <stop class="trend__bar-end" offset="100%" />
+        </linearGradient>
+      </defs>
+
       @for (grid of gridValues; track grid) {
         <line
           [attr.x1]="padding.left"
@@ -37,6 +48,10 @@
           />
         }
       } @else {
+        <path
+          [attr.d]="currentArea()"
+          class="trend__area"
+        />
         <polyline
           [attr.points]="currentLine()"
           class="trend__line"
@@ -45,7 +60,7 @@
           <circle
             [attr.cx]="point.x"
             [attr.cy]="point.y"
-            r="4"
+            r="4.5"
             class="trend__dot"
           />
         }

@@ -61,6 +61,26 @@ import { SidebarIconName } from './sidebar-menu.config';
             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       }
+      @case ('filter') {
+        <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 5h16M7 12h10M10 19h4" />
+        </svg>
+      }
+      @case ('report') {
+        <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M7 3h7l4 4v14H7a1 1 0 01-1-1V4a1 1 0 011-1z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M14 3v5h5M9 13h6M9 17h6" />
+        </svg>
+      }
+      @case ('logout') {
+        <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M15 3h4a1 1 0 011 1v16a1 1 0 01-1 1h-4M10 17l5-5-5-5M15 12H3" />
+        </svg>
+      }
       @default {
         <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

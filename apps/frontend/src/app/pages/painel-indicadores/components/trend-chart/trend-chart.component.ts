@@ -18,9 +18,9 @@ interface ChartBar extends ChartPoint {
   height: number;
 }
 
-const WIDTH = 620;
-const HEIGHT = 230;
-const PADDING = { top: 18, right: 18, bottom: 30, left: 36 };
+const WIDTH = 400;
+const HEIGHT = 190;
+const PADDING = { top: 18, right: 14, bottom: 26, left: 32 };
 const PLOT_WIDTH = WIDTH - PADDING.left - PADDING.right;
 const PLOT_HEIGHT = HEIGHT - PADDING.top - PADDING.bottom;
 
@@ -57,6 +57,7 @@ export class TrendChartComponent {
   readonly previousLine = computed(() =>
     this.toPolyline(this.previousPoints()),
   );
+  readonly currentArea = computed(() => this.toArea(this.currentPoints()));
 
   readonly chartLabel = computed(() => {
     const values = this.trend()
@@ -123,6 +124,16 @@ export class TrendChartComponent {
 
   private toPolyline(points: ChartPoint[]): string {
     return points.map((point) => `${point.x},${point.y}`).join(' ');
+  }
+
+  private toArea(points: ChartPoint[]): string {
+    if (points.length < 2) {
+      return '';
+    }
+    const baseline = PADDING.top + PLOT_HEIGHT;
+    const line = points.map((point) => `${point.x} ${point.y}`).join(' L ');
+    const last = points[points.length - 1];
+    return `M ${points[0].x} ${baseline} L ${line} L ${last.x} ${baseline} Z`;
   }
 
   private formatBucket(

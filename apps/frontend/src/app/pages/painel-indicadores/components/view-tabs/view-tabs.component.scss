@@ -1,29 +1,45 @@
 .view-tabs {
   display: inline-flex;
+  max-width: 100%;
   flex-wrap: wrap;
-  gap: 3px;
-  border-radius: 10px;
-  background: var(--dash-neutral-100);
-  padding: 3px;
+  gap: 2px;
+  border-radius: 14px;
+  background: rgb(11 47 107 / 7%);
+  padding: 4px;
 }
 
 .view-tabs__button {
   min-height: 34px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
-  padding: 6px 13px;
+  padding: 8px 16px;
   color: var(--dash-text);
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-family: var(--dash-font);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .view-tabs__button:hover {
-  background: var(--dash-neutral-250);
+  background: rgb(255 255 255 / 55%);
 }
 
 .view-tabs__button--active {
-  background: var(--dash-brand-800);
-  color: var(--dash-surface);
+  background: var(--dash-surface);
+  color: var(--dash-navy);
+  box-shadow: 0 2px 6px -2px rgb(25 45 90 / 30%);
+}
+
+.view-tabs__button:focus-visible {
+  outline: 2px solid var(--dash-blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .view-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
 }

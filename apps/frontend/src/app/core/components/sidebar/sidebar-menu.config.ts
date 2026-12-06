@@ -8,6 +8,9 @@ export type SidebarIconName =
   | 'layers'
   | 'seat'
   | 'chart'
+  | 'filter'
+  | 'report'
+  | 'logout'
   | 'settings';
 
 export interface SidebarMenuItem {

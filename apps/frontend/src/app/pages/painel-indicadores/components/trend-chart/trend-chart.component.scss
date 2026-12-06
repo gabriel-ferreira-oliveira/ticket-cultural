@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 .trend {
   margin: 0;
 }
@@ -16,32 +20,56 @@
 
 .trend__axis-label {
   fill: var(--dash-text-muted);
-  font-size: 10px;
+  font-size: 11px;
+}
+
+.trend__area {
+  fill: url('#trend-area-gradient');
+}
+
+.trend__area-start {
+  stop-color: var(--dash-blue);
+  stop-opacity: 0.28;
+}
+
+.trend__area-end {
+  stop-color: var(--dash-blue);
+  stop-opacity: 0;
 }
 
 .trend__line {
   fill: none;
-  stroke: var(--dash-brand);
+  stroke: var(--dash-blue);
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 3;
+  stroke-width: 3.5;
 }
 
 .trend__line-previous {
   fill: none;
   stroke: var(--dash-chart-muted);
-  stroke-dasharray: 5 5;
+  stroke-dasharray: 5 4;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
 }
 
 .trend__dot {
-  fill: var(--dash-brand);
+  fill: var(--dash-surface);
+  stroke: var(--dash-blue);
+  stroke-width: 2.5;
 }
 
 .trend__bar {
-  fill: var(--dash-brand);
+  fill: url('#trend-bar-gradient');
+}
+
+.trend__bar-start {
+  stop-color: var(--dash-blue-light);
+}
+
+.trend__bar-end {
+  stop-color: var(--dash-navy);
 }
 
 .trend__caption {
@@ -50,7 +78,7 @@
   gap: 12px;
   margin-top: 4px;
   color: var(--dash-text-muted);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .trend__legend-item {
@@ -64,7 +92,7 @@
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: var(--dash-brand);
+  background: var(--dash-blue);
 }
 
 .trend__legend--previous {
@@ -80,19 +108,19 @@
 .trend-empty {
   margin: 0;
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
+  font-size: 13px;
 }
 
 .trend-table {
   margin-top: 10px;
   color: var(--dash-text);
-  font-size: 0.8125rem;
+  font-size: 12px;
 }
 
 .trend-table summary {
   cursor: pointer;
-  color: var(--dash-brand-800);
-  font-weight: 600;
+  color: var(--dash-navy);
+  font-weight: 500;
 }
 
 .trend-table table {
@@ -103,15 +131,15 @@
 
 .trend-table th,
 .trend-table td {
-  border-bottom: 1px solid var(--dash-border);
+  border-bottom: 1px solid var(--dash-divider);
   padding: 6px 4px;
   text-align: left;
 }
 
 .trend-table thead th {
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .trend-table td {
