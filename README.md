@@ -136,7 +136,7 @@ A planta operacional foi substituída pela linguagem visual do preview v4. A mud
 - A posição horizontal de cada fileira segue um arco: `x = -790 + √(r² - dy²)`, com `r = 1100 + 28 * indiceDaFileira` e `YC = 470`.
 - A rotação individual de cada poltrona segue `asin(dy / r)` em graus. A poltrona gira com o arco e com a planta; apenas o texto do número é contra-rotacionado para permanecer reto.
 - O palco fica à esquerda. Pela convenção da plateia, o bloco ESQUERDO fica embaixo, o CENTRAL no meio e o DIREITO em cima.
-- As tags aparecem no topo (`y = 22`), na base (`y = 940`) e coladas no primeiro assento do bloco central. As etiquetas do central ficam escalonadas de propósito, acompanhando o arco de cada fileira.
+- As tags aparecem no topo (`y = 12`), na base (`y = 940`) e coladas no primeiro assento do bloco central. A linha do topo foi deslocada de 22 para 12 porque, após o espelhamento, o assento C26 ocupa o topo e encostava na etiqueta C. As etiquetas do central ficam escalonadas de propósito, acompanhando o arco de cada fileira.
 - O rótulo de cada assento é o número do registro. O `span` 2 do duplo serve só para a geometria; ele não soma `n + 1` ao rótulo. O ícone de cadeirante é o mesmo do mapa v3 e ocupa o lugar do número nesses assentos.
 - Os assentos duplos têm a largura de um assento comum e altura de dois slots menos a folga, `2 * 20 - 5 = 35`. Eles não invadem a fileira vizinha.
 - A tecla `R` e o botão Girar alternam a orientação da planta entre 0, 90, 180 e 270 graus.
@@ -410,7 +410,7 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 43 suítes e 186 testes |
+| Frontend | 43 suítes e 187 testes |
 | Backend | 87 suítes e 513 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |

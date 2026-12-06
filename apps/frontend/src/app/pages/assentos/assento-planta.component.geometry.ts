@@ -114,7 +114,7 @@ export const PLANTA_V4 = {
     CENTRAL: BLOCOS[1].y0,
     INFERIOR: BLOCOS[2].y0,
   } satisfies Record<BlocoPlanta, number>,
-  yRotuloSuperior: 22,
+  yRotuloSuperior: 12,
   yRotuloInferior: 940,
   deslocamentoRotuloCentral: 15,
   larguraRotulo: 22,

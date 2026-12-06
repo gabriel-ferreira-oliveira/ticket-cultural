@@ -379,6 +379,43 @@ describe('geometria da planta v4 conforme a referência', () => {
     expect(colisoes).toEqual([]);
   });
 
+  it('não encosta nenhuma etiqueta de fileira em assento', () => {
+    const colisoes: string[] = [];
+    const meia = PLANTA_V4.larguraRotulo / 2;
+
+    for (const rotulo of planta.rotulos) {
+      const posicoes = [
+        { x: rotulo.xSuperior, y: rotulo.ySuperior },
+        { x: rotulo.xCentral, y: rotulo.yCentral },
+        { x: rotulo.xInferior, y: rotulo.yInferior },
+      ];
+
+      for (const posicao of posicoes) {
+        const etiqueta: Ponto[] = [
+          { x: posicao.x - meia, y: posicao.y - meia },
+          { x: posicao.x + meia, y: posicao.y - meia },
+          { x: posicao.x + meia, y: posicao.y + meia },
+          { x: posicao.x - meia, y: posicao.y + meia },
+        ];
+
+        for (const item of planta.assentos) {
+          const forma = cantos(
+            item,
+            MEDIDAS_ASSENTO[item.assento.layout.tipo === 'DUPLO' ? 'DUPLO' : 'SIMPLES']
+              .retangulo,
+          );
+          if (retangulosSeCruzam(etiqueta, forma)) {
+            colisoes.push(
+              `${rotulo.fila}@${posicao.y.toFixed(1)} x ${item.coluna}${item.assento.layout.numero}`,
+            );
+          }
+        }
+      }
+    }
+
+    expect(colisoes).toEqual([]);
+  });
+
   it('espelha ESQUERDO para baixo e DIREITO para cima', () => {
     const a1 = planta.assentos.find(
       (item) => item.coluna === 'A' && item.assento.layout.numero === 1,
