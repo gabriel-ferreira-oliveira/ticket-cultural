@@ -29,7 +29,7 @@ O **Manual da Marca UEG** define a cor institucional como:
 
 Observação: o PNG oficial de download da marca usa `#00226B`, ligeiramente diferente do `#1D2362` do manual. O manual é a referência de especificação; o arquivo vetorial/PNG deve ser conferido antes de gerar assets.
 
-Fonte: [Manual da Marca UEG](https://ueg.br/luziania/noticia/30663_nova_marca_da_ueg_download_e_manual_de_identidade_visual_).
+Fonte: [Manual da Marca UEG](https://ueg.br/luziania/noticia/30663_nova_marca_da_ueg_download_e_manual_de_identidade_visual_) (publicado em 2017; se houver manual mais recente, ele prevalece).
 
 ### SECULT Goiás
 
