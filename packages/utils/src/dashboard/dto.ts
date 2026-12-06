@@ -89,6 +89,12 @@ export interface DashboardProfile {
   locationDistribution: LocationDistribution;
 }
 
+export interface DashboardFilterOptions {
+  categories: { id: string; name: string }[];
+  neighborhoods: string[];
+  postalCodes: string[];
+}
+
 export interface RetentionIndicator {
   rate: number | null;
   baseSize: ProtectedCount;
