@@ -46,12 +46,12 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
               <span class="text-sm font-medium text-foreground leading-tight">{{
                 authService.currentUser()?.nome
               }}</span>
-              <ui-badge [variant]="authService.hasRole('users:read') ? 'info' : 'success'">
+              <ui-badge variant="outline">
                 {{ authService.hasRole('users:read') ? 'ADMIN' : 'USUÁRIO' }}
               </ui-badge>
             </div>
 
-            <button ui-button variant="destructive" size="sm" (click)="logout()" class="gap-1.5">
+            <button ui-button variant="ghost" size="sm" (click)="logout()" class="gap-1.5">
               <svg
                 class="w-4 h-4"
                 fill="none"

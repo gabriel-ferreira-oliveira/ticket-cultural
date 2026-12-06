@@ -58,7 +58,7 @@ export class AppSidebarComponent {
     const isCollapsed = this.collapsed();
     const isMobileOpen = this.mobileOpen();
     return cn(
-      'fixed inset-y-0 left-0 z-50 flex flex-col bg-surface text-surface-foreground border-r border-border shadow-xl transition-all duration-200 ease-in-out md:static md:z-20 md:translate-x-0 md:shadow-none',
+      'fixed inset-y-0 left-0 z-50 flex flex-col bg-surface text-surface-foreground border-r border-border transition-all duration-200 ease-in-out md:static md:z-20 md:translate-x-0 md:shadow-none',
       isMobileOpen ? 'translate-x-0 w-72' : '-translate-x-full',
       isCollapsed ? 'md:w-16 md:overflow-visible' : 'md:w-64',
     );

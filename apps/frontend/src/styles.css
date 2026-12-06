@@ -3,50 +3,50 @@
 @import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
-  /* === PALETA UEG === */
-  --color-ueg-green-50: oklch(96% 0.03 155);
-  --color-ueg-green-100: oklch(90% 0.06 155);
-  --color-ueg-green-200: oklch(82% 0.09 155);
-  --color-ueg-green-300: oklch(72% 0.12 155);
-  --color-ueg-green-400: oklch(62% 0.14 155);
-  --color-ueg-green-500: oklch(52% 0.14 155);
-  --color-ueg-green-600: oklch(45% 0.13 155);
-  --color-ueg-green-700: oklch(38% 0.11 155);
-  --color-ueg-green-800: oklch(32% 0.09 155);
-  --color-ueg-green-900: oklch(25% 0.07 155);
-  --color-ueg-green-950: oklch(18% 0.05 155);
+  /* === MARCA TICKET CULTURAL / SECULT === */
+  --color-brand-50: #e4f1ee;
+  --color-brand-100: #c9e4df;
+  --color-brand-200: #9acfc7;
+  --color-brand-300: #6bb8ad;
+  --color-brand-400: #3e9e92;
+  --color-brand-500: #1c857a;
+  --color-brand-600: #117871;
+  --color-brand-700: #0e655f;
+  --color-brand-800: #0a4f4a;
+  --color-brand-900: #083d39;
+  --color-brand-950: #052a27;
 
   /* === TOKENS SEMÂNTICOS (Light) === */
-  --color-primary: var(--color-ueg-green-600);
-  --color-primary-foreground: oklch(98% 0 0);
-  --color-primary-hover: var(--color-ueg-green-700);
+  --color-primary: var(--color-brand-600);
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: var(--color-brand-700);
 
-  --color-background: oklch(98% 0.005 264);
-  --color-foreground: oklch(20% 0.02 264);
+  --color-background: #f6f1e7;
+  --color-foreground: #1f2a2a;
 
-  --color-surface: oklch(100% 0 0);
-  --color-surface-foreground: oklch(20% 0.02 264);
+  --color-surface: #fffcf6;
+  --color-surface-foreground: #1f2a2a;
 
-  --color-muted: oklch(95% 0.005 264);
-  --color-muted-foreground: oklch(45% 0.02 264);
+  --color-muted: #efe8da;
+  --color-muted-foreground: #5c6b67;
 
-  --color-border: oklch(90% 0.01 264);
-  --color-ring: var(--color-ueg-green-500);
+  --color-border: #e2d9c8;
+  --color-ring: var(--color-brand-500);
 
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-surface-foreground);
 
-  --color-success: oklch(51% 0.13 150);
-  --color-success-foreground: oklch(98% 0 0);
+  --color-success: #2f7d4a;
+  --color-success-foreground: #ffffff;
 
-  --color-warning: oklch(75% 0.15 75);
-  --color-warning-foreground: oklch(25% 0.05 75);
+  --color-warning: #f0d9b5;
+  --color-warning-foreground: #3a2a12;
 
-  --color-destructive: oklch(55% 0.2 27);
-  --color-destructive-foreground: oklch(98% 0 0);
+  --color-destructive: #a33a32;
+  --color-destructive-foreground: #ffffff;
 
-  --color-info: oklch(48% 0.13 254);
-  --color-info-foreground: oklch(98% 0 0);
+  --color-info: #2f6f8f;
+  --color-info-foreground: #ffffff;
 
   /* === RADIUS === */
   --radius-sm: 0.25rem;
@@ -110,21 +110,21 @@
 
 /* Dark mode theme overrides */
 .dark {
-  --color-background: oklch(15% 0.02 264);
-  --color-foreground: oklch(92% 0.01 264);
+  --color-background: #121a19;
+  --color-foreground: #f1ede4;
 
-  --color-surface: oklch(20% 0.02 264);
-  --color-surface-foreground: oklch(92% 0.01 264);
+  --color-surface: #1a2423;
+  --color-surface-foreground: #f1ede4;
 
-  --color-muted: oklch(25% 0.015 264);
-  --color-muted-foreground: oklch(65% 0.02 264);
+  --color-muted: #22302e;
+  --color-muted-foreground: #a9b8b2;
 
-  --color-border: oklch(28% 0.02 264);
-  --color-ring: var(--color-ueg-green-400);
+  --color-border: #2e3d3a;
+  --color-ring: var(--color-brand-400);
 
-  --color-primary: var(--color-ueg-green-400);
-  --color-primary-foreground: oklch(15% 0.02 155);
-  --color-primary-hover: var(--color-ueg-green-500);
+  --color-primary: var(--color-brand-400);
+  --color-primary-foreground: #052a27;
+  --color-primary-hover: var(--color-brand-300);
 
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-surface-foreground);
