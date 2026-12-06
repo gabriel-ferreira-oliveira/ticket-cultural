@@ -448,7 +448,7 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 - Integração com Emissão pendente. O contrato de consulta de ingressos ainda usa adaptador fake e o `FOR SHARE` na emissão depende do time responsável.
 - O painel de indicadores usa dados de demonstração determinísticos até Eventos, Emissão e Público existirem. A troca do adapter não altera domínio, contratos ou interface (ADR-012).
 - A validação manual do painel foi feita com Administrador. O teste com Funcionário e o e2e autenticado completo ainda estão pendentes.
-- A paleta do painel é provisória e será substituída pelos valores oficiais da UEG; a decisão do acento visual único (verde global ou navy do painel) também está pendente. A exportação do relatório em PDF está fora da v1.
+- A paleta do painel é provisória. A pesquisa de identidade está em `docs/painel-indicadores-docs/docs/paleta-e-identidade.md` (UEG `#1D2362`, SECULT `#117871`); a decisão do acento único (SECULT lidera ou co-brand UEG) está pendente. A exportação do relatório em PDF está fora da v1.
 - Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
 - A tela de TV, a ocupação pública e o destaque de guichê estão fora do escopo desta entrega.

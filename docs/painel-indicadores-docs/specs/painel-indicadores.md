@@ -1,7 +1,7 @@
 ---
 feature: painel-indicadores
 origem: CU03 v1.2 (05/12/2026) e RF003 (RF003.01 a RF003.09)
-status: aprovado e implementado em 06/12/2026, sem pendências abertas
+status: implementado em 06/12/2026; validação e identidade visual pendentes
 decisoes: docs/cu03-decisoes.md
 plano: specs/plan/painel-indicadores-plan.md
 protótipo: prototipos/*.dc.html
@@ -9,7 +9,7 @@ protótipo: prototipos/*.dc.html
 
 # Painel de Indicadores · Especificação de negócio
 
-**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. Todas as decisões de negócio foram confirmadas em 05/12/2026 e não há questão aberta. O manual de marca da UEG pode ser aplicado depois nos tokens; a paleta provisória não bloqueia a implementação. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
+**Legenda.** **[DECISÃO]** é uma decisão de projeto registrada em `docs/cu03-decisoes.md`. Todas as decisões de negócio foram confirmadas em 05/12/2026. A identidade visual foi pesquisada em `docs/paleta-e-identidade.md`; a paleta provisória não bloqueia a implementação, mas a decisão do acento único está pendente. Nada nesta spec depende de módulo de Evento ou Ingresso já implementado: a porta `DashboardDataPort` isola a fonte de dados.
 
 ## 1. Visão geral e atores
 
@@ -118,7 +118,7 @@ Datas trafegam como string ISO (`YYYY-MM-DD` ou ISO 8601). Percentuais são numb
 - **RN-01 Acesso.** Só o Administrador acessa. Funcionário e sem sessão são negados. O item de menu não aparece para o Funcionário (RF003.08).
 - **RN-02 Somente leitura.** Nenhum endpoint do painel altera evento, ingresso, assento ou cadastro. As únicas escritas são `DashboardSettings` e `DashboardAccessLog`.
 - **RN-03 Cálculo sob demanda.** Cada requisição recalcula e devolve `generatedAt`. Trocar entre barras e linhas é só no cliente e não chama a API (RF003.09).
-- **RN-04 Escopo de eventos [DECISÃO D-05].** Entram eventos não excluídos, não cancelados e não desabilitados com início dentro do período. Evento futuro aparece na lista e no detalhe com `isPartial = true`, mas fica fora de médias, tendência e retenção.
+- **RN-04 Escopo de eventos [DECISÃO D-05].** Entram eventos não excluídos, não cancelados e não desabilitados com início dentro do período. Evento futuro aparece na lista e no detalhe com `isPartial = true`, mas fica fora dos indicadores agregados (médias, tendência, retenção, perfil e acessibilidade), para que o KPI e a visão usem o mesmo conjunto elegível.
 - **RN-05 Capacidade líquida.** `netCapacity` = assentos ativos do teatro − assentos distintos com bloqueio ativo que alcança o evento (`TODOS` ou `eventoId` igual ao do evento). Vale para manutenção e reserva.
 - **RN-06 Taxa de ocupação do evento [DECISÃO D-04].** `validTickets ÷ netCapacity × 100`, arredondada a uma casa (meio para cima). `netCapacity = 0` resulta em `null`. Ingresso cancelado não conta. `issuedTickets` é exibido separado de `validTickets`. Exemplo: 126 ÷ 388 = 32,5%.
 - **RN-07 Ocupação média do período [DECISÃO D-04].** `Σ validTickets ÷ Σ netCapacity` dos eventos elegíveis (não parciais). A média simples das taxas distorce eventos de capacidade diferente.

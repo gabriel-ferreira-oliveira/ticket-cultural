@@ -30,7 +30,7 @@ Especificação de negócio: [`specs/painel-indicadores.md`](../painel-indicador
 - Lighthouse no painel: acessibilidade 1,0, boas práticas 1,0 e SEO 1,0, sem falhas.
 - Validação manual no navegador feita com Administrador: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório e configurações.
 - Correções da auditoria de 06/12/2026 aplicadas: redirect da raiz com espera de roles, guarda `dashboard:read`, consistência dos eventos elegíveis (139/161 e 14/15), lista de ocupação recente com “ver todos”, contraste dos badges, nomes acessíveis, diálogo de configurações com foco/trap/Escape, um único `main`, `tabpanel`, toggle de gráfico só na ocupação, relatório sem evento parcial, ações de erro específicas, sugestões de bairro/CEP, legenda de supressão, carga sob demanda das rotas e tipografia de leitura.
-- Pendências conhecidas: teste manual com Funcionário, e2e autenticado completo, e2e do relatório em produção, paleta oficial da UEG, decisão de acento visual único (verde global vs. navy do painel) e exportação em PDF fora da v1.
+- Pendências conhecidas: teste manual com Funcionário, e2e autenticado completo, e2e do relatório em produção, decisão de identidade visual (SECULT lidera ou co-brand UEG; pesquisa em `docs/paleta-e-identidade.md`) e exportação em PDF fora da v1.
 
 ## 1. Estrutura real
 
