@@ -126,6 +126,10 @@ export class AuthService {
     return this.http.patch<User>(`${this.usersApiUrl}/${id}/activate`, {});
   }
 
+  resetPassowordFirstAccess(id: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.usersApiUrl}/${id}/reset-password-first-access`, {});
+  }
+
   resetUserPassword(id: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.usersApiUrl}/${id}/reset-password`, {});
   }
