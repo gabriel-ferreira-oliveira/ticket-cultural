@@ -38,6 +38,16 @@ export function isPartial(event: EventFact, now: Date): boolean {
   return event.startsAt.getTime() > now.getTime();
 }
 
+export function eligibleEventIds(events: EventFact[], now: Date): Set<string> {
+  const eligible = new Set<string>();
+  for (const event of events) {
+    if (!isPartial(event, now)) {
+      eligible.add(event.id);
+    }
+  }
+  return eligible;
+}
+
 export function toEventOccupancy(
   event: EventFact,
   predominantAgeBand: AgeBand | null,

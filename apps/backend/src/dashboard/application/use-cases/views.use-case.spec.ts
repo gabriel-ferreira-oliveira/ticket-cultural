@@ -10,7 +10,7 @@ import {
   InMemoryDashboardData,
   InMemoryDashboardSettings,
 } from '../testing/fakes';
-import { makeAttendance, makeSnapshot } from '../testing/fixtures';
+import { makeAttendance, makeEvent, makeSnapshot } from '../testing/fixtures';
 
 const filter = { preset: 'SIX_MONTHS' as const };
 
@@ -79,6 +79,84 @@ describe('Casos de uso das visões', () => {
         suppressed: false,
       },
     );
+  });
+
+  it('ignora evento futuro no perfil do público', async () => {
+    const past = makeEvent({ id: 'e1' });
+    const future = makeEvent({
+      id: 'e-future',
+      startsAt: new Date('2026-12-10T22:00:00Z'),
+      startsAtLocalDate: '2026-12-10',
+    });
+    const attendances = [
+      ...Array.from({ length: 6 }, (_, i) =>
+        makeAttendance({ attendeeId: `a${i}`, eventId: 'e1', ageAtEvent: 50 }),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        makeAttendance({
+          attendeeId: `b${i}`,
+          eventId: 'e-future',
+          ageAtEvent: 20,
+        }),
+      ),
+    ];
+    const useCase = new GetProfileUseCase({
+      data: new InMemoryDashboardData(() =>
+        makeSnapshot([past, future], attendances),
+      ),
+      accessLog: new InMemoryAccessLog(),
+      clock: new FixedClock(),
+    });
+    const result = await useCase.execute({
+      actor: actorWith(DASHBOARD_PERMISSIONS.READ),
+      filter,
+    });
+    expect(result.ageDistribution.predominantAgeBand).toBe('AGE_45_59');
+    const total = result.ageDistribution.items.reduce(
+      (sum, item) => sum + (item.count.value ?? 0),
+      0,
+    );
+    expect(total).toBe(6);
+  });
+
+  it('ignora evento futuro na acessibilidade', async () => {
+    const past = makeEvent({ id: 'e1' });
+    const future = makeEvent({
+      id: 'e-future',
+      startsAt: new Date('2026-12-10T22:00:00Z'),
+      startsAtLocalDate: '2026-12-10',
+    });
+    const attendances = [
+      ...Array.from({ length: 6 }, (_, i) =>
+        makeAttendance({
+          attendeeId: `a${i}`,
+          eventId: 'e1',
+          disabilityTypes: ['VISUAL'],
+        }),
+      ),
+      ...Array.from({ length: 5 }, (_, i) =>
+        makeAttendance({
+          attendeeId: `b${i}`,
+          eventId: 'e-future',
+          disabilityTypes: ['AUDITIVA'],
+        }),
+      ),
+    ];
+    const useCase = new GetAccessibilityUseCase({
+      data: new InMemoryDashboardData(() =>
+        makeSnapshot([past, future], attendances),
+      ),
+      accessLog: new InMemoryAccessLog(),
+      clock: new FixedClock(),
+    });
+    const result = await useCase.execute({
+      actor: actorWith(DASHBOARD_PERMISSIONS.READ),
+      filter,
+    });
+    expect(result.totalPeople).toEqual({ value: 6, suppressed: false });
+    expect(
+      result.byType.find((item) => item.type === 'AUDITIVA')?.count,
+    ).toEqual({ value: 0, suppressed: false });
   });
 
   it('usa a janela configurada no cálculo de retenção', async () => {

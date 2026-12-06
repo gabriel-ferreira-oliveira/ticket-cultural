@@ -96,7 +96,8 @@ export class DemoDashboardDataAdapter implements DashboardDataPort {
     const future = this.events.find((event) => event.id === 'e-future');
     if (
       future &&
-      query.range.end >= localDateString(this.today) &&
+      future.startsAtLocalDate >= query.range.start &&
+      future.startsAtLocalDate <= query.range.end &&
       matchesCategory(future) &&
       !events.some((event) => event.id === future.id)
     ) {

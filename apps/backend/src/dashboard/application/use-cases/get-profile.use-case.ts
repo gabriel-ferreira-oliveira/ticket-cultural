@@ -9,6 +9,7 @@ import {
   buildLocationDistribution,
   filterAudience,
 } from '../../domain/indicators';
+import { eligibleEventIds } from '../../domain/occupancy';
 import { authorize, withAudit, type Actor, type AuditDeps } from '../audit';
 import { mapDomainError } from '../dashboard-errors';
 import type { DashboardDataPort } from '../ports/dashboard-data.port';
@@ -46,7 +47,14 @@ export class GetProfileUseCase {
             range: range.toIso(),
             categoryIds: input.filter.categoryIds,
           });
-          const audience = filterAudience(snapshot.attendances, input.filter);
+          const eligibleIds = eligibleEventIds(
+            snapshot.events,
+            this.deps.clock.now(),
+          );
+          const audience = filterAudience(
+            snapshot.attendances,
+            input.filter,
+          ).filter((attendance) => eligibleIds.has(attendance.eventId));
           return {
             ageDistribution: buildAgeDistribution(audience),
             locationDistribution: buildLocationDistribution(audience),

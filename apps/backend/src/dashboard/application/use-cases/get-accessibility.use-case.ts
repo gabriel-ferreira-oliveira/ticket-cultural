@@ -8,6 +8,7 @@ import {
   buildAccessibilityIndicator,
   filterAudience,
 } from '../../domain/indicators';
+import { eligibleEventIds } from '../../domain/occupancy';
 import { authorize, withAudit, type Actor, type AuditDeps } from '../audit';
 import { mapDomainError } from '../dashboard-errors';
 import type { DashboardDataPort } from '../ports/dashboard-data.port';
@@ -45,8 +46,14 @@ export class GetAccessibilityUseCase {
             range: range.toIso(),
             categoryIds: input.filter.categoryIds,
           });
+          const eligibleIds = eligibleEventIds(
+            snapshot.events,
+            this.deps.clock.now(),
+          );
           return buildAccessibilityIndicator(
-            filterAudience(snapshot.attendances, input.filter),
+            filterAudience(snapshot.attendances, input.filter).filter(
+              (attendance) => eligibleIds.has(attendance.eventId),
+            ),
           );
         } catch (error) {
           mapDomainError(error);

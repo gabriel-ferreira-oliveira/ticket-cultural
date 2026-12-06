@@ -9,19 +9,29 @@ const clock = {
 describe('DemoDashboardDataAdapter', () => {
   const adapter = new DemoDashboardDataAdapter(clock);
 
-  it('devolve 14 eventos do período e o evento futuro como parcial', async () => {
+  it('devolve 14 eventos do período sem o evento futuro fora do período', async () => {
     const snapshot = await adapter.loadSnapshot({
       range: { start: '2026-05-30', end: '2026-11-30' },
     });
-    const future = snapshot.events.find((event) => event.id === 'e-future');
-    expect(snapshot.events).toHaveLength(15);
-    expect(future).toBeDefined();
-    expect(future?.name).toContain('em breve');
+    expect(snapshot.events).toHaveLength(14);
+    expect(snapshot.events.every((event) => event.id !== 'e-future')).toBe(
+      true,
+    );
     expect(
       snapshot.attendances.filter(
         (attendance) => attendance.eventId === 'e-current-0',
       ),
     ).toHaveLength(126);
+  });
+
+  it('inclui o evento futuro como parcial quando o período o alcança', async () => {
+    const snapshot = await adapter.loadSnapshot({
+      range: { start: '2026-05-30', end: '2026-12-20' },
+    });
+    const future = snapshot.events.find((event) => event.id === 'e-future');
+    expect(snapshot.events).toHaveLength(15);
+    expect(future).toBeDefined();
+    expect(future?.name).toContain('em breve');
   });
 
   it('devolve os eventos do ano anterior sem o evento futuro', async () => {
