@@ -122,7 +122,8 @@
 .detail-card--accent {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 4px;
+  align-self: start;
   background: var(--dash-info-bg);
 }
 

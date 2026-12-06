@@ -43,6 +43,26 @@ const EVENT_NAMES = [
   'Encontro de corais',
 ] as const;
 
+const EVENT_CATEGORY_INDEX = [
+  'c1',
+  'c3',
+  'c2',
+  'c1',
+  'c4',
+  'c5',
+  'c1',
+  'c3',
+  'c1',
+  'c2',
+  'c4',
+  'c1',
+  'c3',
+  'c1',
+] as const;
+
+const CATEGORY_BY_ID: Record<string, { id: string; name: string }> =
+  Object.fromEntries(CATEGORIES.map((category) => [category.id, category]));
+
 const VALID_TICKETS = [
   126, 303, 353, 214, 248, 182, 320, 280, 150, 210, 260, 190, 230, 300,
 ] as const;
@@ -199,7 +219,8 @@ export class DemoDashboardDataAdapter implements DashboardDataPort {
     future: boolean,
   ): EventFact {
     const startsAt = this.eventDate(offsetDays);
-    const category = CATEGORIES[index % CATEGORIES.length];
+    const categoryId = EVENT_CATEGORY_INDEX[index];
+    const category = CATEGORY_BY_ID[categoryId];
     const validTickets = VALID_TICKETS[index % VALID_TICKETS.length];
     const issuedTickets = validTickets + 5;
     const name = future

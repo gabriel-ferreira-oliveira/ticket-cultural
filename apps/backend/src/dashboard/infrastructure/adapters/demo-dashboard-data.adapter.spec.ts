@@ -55,6 +55,19 @@ describe('DemoDashboardDataAdapter', () => {
     expect(snapshot.events.length).toBeGreaterThan(0);
   });
 
+  it('mantém nome e categoria coerentes para cada evento', async () => {
+    const snapshot = await adapter.loadSnapshot({
+      range: { start: '2026-05-30', end: '2026-11-30' },
+    });
+    const byName = new Map(
+      snapshot.events.map((event) => [event.name, event.categoryName]),
+    );
+    expect(byName.get('Cinema comentado')).toBe('Cinema');
+    expect(byName.get('Noite de jazz')).toBe('Música');
+    expect(byName.get('Mostra de cinema')).toBe('Cinema');
+    expect(byName.get('Peça de outono')).toBe('Teatro');
+  });
+
   it('é determinístico e mantém grupos pequenos para a proteção', async () => {
     const first = await adapter.loadSnapshot({
       range: { start: '2026-05-30', end: '2026-11-30' },
