@@ -117,14 +117,28 @@ O mapa operacional exibe os 388 assentos fixos. `IMP1` e `IMP2` aparecem na list
 ### Mapa e interface
 
 - Composição baseada no preview de referência da feature, com cartão de filtros, cartão do mapa, resumo lateral e título da página.
-- Mapa em três setores, com fileiras A a K, palco, passagem entre as fileiras E e F e assentos desenhados de forma legível.
+- Mapa em planta 2D com palco à esquerda, fileiras A a K como colunas e os setores ESQUERDO, CENTRAL e DIREITO como três blocos em arcos concêntricos.
+- Assentos com número visível, tags de fileira, almofada e encosto. Os assentos duplos usam uma almofada mais larga.
 - Abas Mapa e Lista.
 - Zoom com controles de diminuir, aumentar e ajustar.
+- Botão Girar e atalho `R` para rotacionar a planta em passos de 90 graus, mantendo tags, números e ícones legíveis.
 - Legenda com estados e tipos de assento.
 - Seleção por clique, Shift mais clique, rótulo da fileira e teclado.
 - Tooltip com fileira, número e situação.
 - Barra flutuante de ações para os assentos selecionados.
 - Cadastro e bloqueio em modais, sem uso de `confirm()` ou `alert()`.
+
+### Planta de assentos v4
+
+A planta operacional foi substituída pela linguagem visual do preview v4. A mudança é apenas de apresentação: os mesmos 388 assentos fixos, identificadores, tipos, bloqueios e vínculos com ingressos são preservados.
+
+- A posição horizontal de cada fileira segue um arco: `x = -620 + √(r² - dy²)`, com `r = 930 + 28 * indiceDaFileira`.
+- A rotação individual de cada poltrona segue `asin(dy / r)` em graus.
+- O palco fica à esquerda e os setores ESQUERDO, CENTRAL e DIREITO ocupam os blocos superior, central e inferior.
+- As tags das fileiras e os números das poltronas foram mantidos do modelo anterior. O ícone de cadeirante é o mesmo do mapa v3 e ocupa o lugar do número nesses assentos.
+- Os assentos duplos continuam horizontais quando a planta é girada.
+- A tecla `R` e o botão Girar alternam a orientação da planta entre 0, 90, 180 e 270 graus. Tags, números e ícones são contra-rotacionados para permanecerem legíveis.
+- O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
 
 ## Arquitetura
 
@@ -393,9 +407,9 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 34 suítes e 154 testes |
-| Backend | 67 suítes e 411 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
-| Utils | 3 suítes e 20 testes |
+| Frontend | 43 suítes e 183 testes |
+| Backend | 87 suítes e 512 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
 
