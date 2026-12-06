@@ -235,6 +235,8 @@ Não são erros: lista de eventos vazia (200, `items = []`, a tela mostra “Nen
 
 ## 6. Critérios de aceitação
 
+**Status da verificação.** A implementação foi validada com Administrador e com os gates automatizados; os critérios abaixo permanecem como roteiro de aceitação. O teste com Funcionário e o e2e autenticado completo ainda não foram executados.
+
 ### Acesso e log
 
 - [ ] AC-01 Administrador abre o painel e vê KPIs, barras por evento e tendência dos últimos 6 meses.
@@ -288,7 +290,7 @@ Protótipo de referência: `prototipos/*.dc.html` (6 telas: 01 painel, 02 perfil
 
 ## 8. Documentação do CU03
 
-As lacunas L1 a L13 e as correções C1 a C15 foram resolvidas em 05/12/2026. As decisões de negócio foram confirmadas na mesma data e não há pendência aberta para iniciar a implementação. O registro está em `docs/cu03-decisoes.md`. O CU03 v1.2 e o RF003 foram atualizados para refletir as decisões.
+As lacunas L1 a L13 e as correções C1 a C15 foram resolvidas em 05/12/2026. As decisões de negócio foram confirmadas na mesma data e não havia pendência de negócio para iniciar a implementação. O registro está em `docs/cu03-decisoes.md`. O CU03 v1.2 e o RF003 foram atualizados para refletir as decisões.
 
 ## 9. Decisões confirmadas
 
