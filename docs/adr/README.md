@@ -10,6 +10,7 @@ Registro das decisões da refatoração hexagonal do starter.
 | [ADR-004](./004-testes-de-caracterizacao.md) | Usar testes de caracterização como rede de segurança | Aceito |
 | [ADR-005](./005-crud-generico-como-adapter.md) | Manter o CRUD genérico como adapter de infraestrutura | Aceito |
 | [ADR-006](./006-quality-gates.md) | Quality gates obrigatórios por fase | Aceito |
+| [ADR-012](./012-painel-indicadores-fonte-de-dados.md) | Painel de Indicadores sobre porta de leitura com fonte temporária | Aceito |
 
 ## Convenções
 

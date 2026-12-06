@@ -34,10 +34,21 @@ export class App {
   readonly rotaLarga = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.startsWith('/assentos')),
-      startWith(this.router.url.startsWith('/assentos')),
+      map(
+        (event) =>
+          event.urlAfterRedirects.startsWith('/assentos') ||
+          event.urlAfterRedirects.startsWith('/dashboard'),
+      ),
+      startWith(
+        this.router.url.startsWith('/assentos') ||
+          this.router.url.startsWith('/dashboard'),
+      ),
     ),
-    { initialValue: this.router.url.startsWith('/assentos') },
+    {
+      initialValue:
+        this.router.url.startsWith('/assentos') ||
+        this.router.url.startsWith('/dashboard'),
+    },
   );
 
   toggleSidebar(): void {

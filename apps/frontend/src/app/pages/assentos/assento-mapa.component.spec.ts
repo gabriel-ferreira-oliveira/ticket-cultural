@@ -70,9 +70,9 @@ describe('AssentoMapaComponent', () => {
     await setup(new Set(['assento-1']));
 
     expect(component.estaSelecionado(assentos[0])).toBe(true);
-    expect(component.preenchimento(assentos[0])).toBe('#dce3ff');
+    expect(component.preenchimento(assentos[0])).toBe('#f3e6d2');
     expect(component.preenchimento(assentos[1])).toBe('url(#padrao-manutencao)');
-    expect(component.borda(assentos[1])).toBe('#c9592a');
+    expect(component.borda(assentos[1])).toBe('#a33a32');
   });
 
   it('emite a fileira ao acionar o rótulo lateral', async () => {

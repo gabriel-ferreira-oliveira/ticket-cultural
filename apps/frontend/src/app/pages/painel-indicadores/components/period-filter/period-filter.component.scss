@@ -1,0 +1,88 @@
+.period-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period-filter__options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  border-radius: 10px;
+  background: var(--dash-neutral-100);
+  padding: 3px;
+}
+
+.period-filter__button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 6px 12px;
+  color: var(--dash-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.period-filter__button:hover {
+  background: var(--dash-neutral-250);
+}
+
+.period-filter__button--active {
+  background: var(--dash-brand-800);
+  color: var(--dash-surface);
+}
+
+.period-filter__custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.period-filter__date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dash-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.period-filter__date input {
+  height: 36px;
+  border: 1px solid var(--dash-control-border);
+  border-radius: 8px;
+  background: var(--dash-surface);
+  padding: 0 10px;
+  color: var(--dash-text-strong);
+  font-size: 0.8rem;
+}
+
+.period-filter__apply {
+  height: 36px;
+  border: 1px solid var(--dash-brand-800);
+  border-radius: 8px;
+  background: var(--dash-surface);
+  padding: 0 12px;
+  color: var(--dash-brand-800);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.period-filter__apply:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.period-filter__error {
+  margin: 0;
+  color: var(--dash-error-text);
+  font-size: 0.875rem;
+}
+
+.period-filter--compact .period-filter__options {
+  max-width: 100%;
+}

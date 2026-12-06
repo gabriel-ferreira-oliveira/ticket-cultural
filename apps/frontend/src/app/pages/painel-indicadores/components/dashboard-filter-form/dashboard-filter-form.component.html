@@ -1,0 +1,166 @@
+<form
+  class="filter-form"
+  [class.filter-form--compact]="compact()"
+  [formGroup]="form"
+  (ngSubmit)="applyFilters()"
+>
+  <div class="filter-form__fields">
+    <div class="filter-form__field filter-form__field--period">
+      <span class="filter-form__label">Período</span>
+      <app-period-filter
+        [preset]="form.controls.preset.value"
+        [startDate]="form.controls.startDate.value || undefined"
+        [endDate]="form.controls.endDate.value || undefined"
+        [compact]="compact()"
+        (presetChange)="onPresetChange($event)"
+        (customApply)="onCustomApply($event)"
+      />
+    </div>
+
+    @if (compact()) {
+      <label class="filter-form__field">
+        <span class="filter-form__label">Categoria</span>
+        <select
+          class="filter-form__control"
+          [value]="firstCategory()"
+          (change)="setSingleCategory($event)"
+        >
+          <option value="">Todas as categorias</option>
+          @for (category of options()?.categories ?? []; track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-form__field">
+        <span class="filter-form__label">Faixa etária</span>
+        <select
+          class="filter-form__control"
+          [value]="firstAgeBand()"
+          (change)="setSingleAgeBand($event)"
+        >
+          <option value="">Todas as faixas</option>
+          @for (ageBand of ageBands; track ageBand) {
+            <option [value]="ageBand">{{ ageBandLabels[ageBand] }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <fieldset class="filter-form__field filter-form__field--wide">
+        <legend class="filter-form__label">Categorias do evento</legend>
+        <div class="filter-form__checks">
+          @for (category of options()?.categories ?? []; track category.id) {
+            <label class="filter-form__check">
+              <input
+                type="checkbox"
+                [checked]="isCategorySelected(category.id)"
+                (change)="onCategoryCheck($event, category.id)"
+              />
+              <span>{{ category.name }}</span>
+            </label>
+          } @empty {
+            @if (options() === null) {
+              <span class="filter-form__hint">
+                {{
+                  optionsFailed()
+                    ? 'Não foi possível carregar as opções de filtro.'
+                    : 'Carregando opções de filtro…'
+                }}
+                @if (optionsFailed()) {
+                  <button
+                    type="button"
+                    class="filter-form__retry"
+                    (click)="retryOptions()"
+                  >
+                    Tentar novamente
+                  </button>
+                }
+              </span>
+            } @else {
+              <span class="filter-form__hint">
+                Nenhuma categoria disponível.
+              </span>
+            }
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="filter-form__field">
+        <legend class="filter-form__label">Faixa etária</legend>
+        <div class="filter-form__checks">
+          @for (ageBand of ageBands; track ageBand) {
+            <label class="filter-form__check">
+              <input
+                type="checkbox"
+                [checked]="isAgeBandSelected(ageBand)"
+                (change)="onAgeBandCheck($event, ageBand)"
+              />
+              <span>{{ ageBandLabels[ageBand] }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <label class="filter-form__field">
+        <span class="filter-form__label">Bairro</span>
+        <input
+          class="filter-form__control"
+          type="text"
+          formControlName="neighborhoods"
+          list="dashboard-neighborhood-options"
+          placeholder="Ex.: Centro, Setor Bueno"
+        />
+        <datalist id="dashboard-neighborhood-options">
+          @for (item of options()?.neighborhoods ?? []; track item) {
+            <option [value]="item"></option>
+          }
+        </datalist>
+      </label>
+
+      <label class="filter-form__field">
+        <span class="filter-form__label">CEP</span>
+        <input
+          class="filter-form__control"
+          type="text"
+          formControlName="postalCodes"
+          list="dashboard-postal-code-options"
+          placeholder="Ex.: 74000"
+        />
+        <datalist id="dashboard-postal-code-options">
+          @for (item of options()?.postalCodes ?? []; track item) {
+            <option [value]="item"></option>
+          }
+        </datalist>
+      </label>
+
+      <fieldset class="filter-form__field filter-form__field--wide">
+        <legend class="filter-form__label">Tipo de deficiência</legend>
+        <div class="filter-form__checks">
+          @for (type of disabilityTypes; track type) {
+            <label class="filter-form__check">
+              <input
+                type="checkbox"
+                [checked]="isDisabilitySelected(type)"
+                (change)="onDisabilityCheck($event, type)"
+              />
+              <span>{{ disabilityLabels[type] }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+  </div>
+
+  <div class="filter-form__actions">
+    <button ui-button type="submit" size="sm">Aplicar filtros</button>
+    <button
+      ui-button
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="clearFilters()"
+    >
+      Limpar filtros
+    </button>
+  </div>
+</form>

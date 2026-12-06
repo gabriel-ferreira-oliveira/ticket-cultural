@@ -9,6 +9,8 @@ import { Filme } from '../filmes/entities/filme.entity';
 import { Assento } from '../assentos/entities/assento.entity';
 import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
+import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
+import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
 
 export const postgresDataSourceOptions: DataSourceOptions = {
   type: 'postgres',
@@ -27,6 +29,8 @@ export const postgresDataSourceOptions: DataSourceOptions = {
     Assento,
     BloqueioAssento,
     LogAuditoria,
+    DashboardSettings,
+    DashboardAccessLog,
   ],
   migrations: [join(__dirname, 'migrations-postgres', '*{.ts,.js}')],
   synchronize: false,

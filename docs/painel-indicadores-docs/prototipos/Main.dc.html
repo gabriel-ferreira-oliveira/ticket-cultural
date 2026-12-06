@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>01 · Painel de indicadores</title><script src="./support.js"></script></head><body><x-dc><helmet><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,sans-serif}
+body{margin:0}
+.f{width:100%;min-height:800px;background:#EEF2F8;display:flex;flex-direction:column;color:#525252;font-size:12px;line-height:1.4}
+.hd{background:#0B2F6B;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.hd h1{margin:0;font-size:20px;color:#fff;font-weight:600}
+.m{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:20px 28px}
+.s{width:290px;flex:none;display:flex;flex-direction:column;gap:16px}
+.s h1{margin:8px 0 0;font-size:26px;color:#fff;font-weight:600}
+.sb{margin:2px 0 0;color:#C9D6F2;font-size:12.5px}
+.c{background:#fff;border:1px solid #DCE3EF;border-radius:16px;padding:18px 20px}
+.c h2{margin:0 0 2px;font-size:14px;color:#171717;font-weight:600}
+.mu{color:#5E6877}
+.r{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fl{display:flex;flex-direction:column;gap:6px;min-width:150px;font-weight:600}
+.in{height:36px;border:1px solid #D2D5D8;border-radius:8px;padding:0 10px;background:#fff;color:#525252;font-size:12px}
+.b{height:36px;border-radius:8px;padding:0 16px;font-size:12px;font-weight:600;border:1px solid #D2D5D8;background:#fff;color:#0B2F6B}
+.b.p{background:#0B2F6B;border-color:#0B2F6B;color:#fff}
+.b.o{background:none;border-color:#8FA6D6;color:#fff}
+.b.w{background:#fff;border-color:#fff;color:#0B2F6B}
+.b.l{border-color:transparent;background:none}
+.tabs{display:inline-flex;background:#F4F4F5;border-radius:8px;padding:3px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:6px;font-weight:600;font-size:12px;color:#525252}
+.tabs .on{background:#0B2F6B;color:#fff}
+.bar{height:10px;border-radius:5px;background:#E6E9EF}
+.bar i{display:block;height:100%;border-radius:5px;background:#2563C9}
+.hb{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:11px 0}
+.hb b{text-align:right;color:#171717}
+.k{font-size:28px;font-weight:600;color:#171717;line-height:1.1}
+.st{border:1px solid #E6E9EF;border-radius:12px;padding:12px 14px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F0F1F4}
+.kv b{color:#171717}
+.al{border-radius:10px;padding:10px 12px;border:1px solid}
+.err{background:#FFF1F1;border-color:#F3C5C5;color:#8A1C1C}
+.wr{background:#FFF8E1;border-color:#F0DCA0;color:#6B4400}
+.inf{background:#EEF2FF;border-color:#C9D3F5;color:#2A3F9E}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;background:#EEF2FF;color:#2A3F9E;font-weight:600;margin:0 4px 4px 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;color:#5E6877;font-weight:600;padding:8px;border-bottom:1px solid #E6E9EF}
+td{padding:8px;border-bottom:1px solid #F0F1F4}
+@media (max-width:760px){
+.f{flex-direction:column}
+.s{width:auto}
+.g2{grid-template-columns:1fr}
+}</style></helmet><div class="f"><header class="hd"><div><h1>Painel de Indicadores</h1><p class="sb">Secretaria Municipal de Cultura · Administrador</p></div><div class="r" style="align-items:center"><span style="color:#C9D6F2">Atualizado em 29/11/2026 · 10:12</span><button class="b o">Atualizar</button><button class="b w">Gerar relatório</button></div></header><div class="m"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px"><div class="st" style="background:#fff"><div class="k">61,3%</div><b>Ocupação média</b><div class="mu">14 eventos no período</div></div><div class="st" style="background:#fff"><div class="k">1.842</div><b>Ingressos válidos</b><div class="mu">cancelados não entram</div></div><div class="st" style="background:#fff"><div class="k">38,4%</div><b>Retenção</b><div class="mu">janela de retorno: 12 meses</div></div><div class="st" style="background:#fff"><div class="k">148</div><b>Pessoas com deficiência</b><div class="mu">titulares e dependentes atendidos</div></div></div><section class="c" style=""><h2></h2><div class="r" style="justify-content:space-between"><div><div style="font-weight:600;margin-bottom:6px">Período</div><div class="tabs"><button class="">1 mês</button><button class="">2 meses</button><button class="on">6 meses</button><button class="">1 ano</button><button class="">Personalizado</button></div></div><label class="fl">Categoria<select class="in"><option>Todas as categorias</option></select></label><label class="fl">Faixa etária<select class="in"><option>Todas as faixas</option></select></label><button class="b p">Aplicar filtros</button><button class="b l">Limpar filtros</button></div></section><section class="c" style="flex:1"><h2></h2><div class="r" style="margin-bottom:16px;justify-content:space-between"><div class="tabs"><button class="on">Ocupação</button><button class="">Perfil do público</button><button class="">Acessibilidade</button><button class="">Retenção</button></div><div class="tabs"><button class="on">Barras</button><button class="">Linhas</button></div></div><div class="g2"><div><h2>Taxa de ocupação por evento</h2><p class="mu" style="margin:0">Clique em um evento para detalhar</p><div class="hb"><span>Concerto de câmara · 16/12</span><div class="bar"><i style="width:32.5%;background:#2563C9"></i></div><b>32,5%</b></div><div class="hb"><span>Sarau de dezembro · 09/12</span><div class="bar"><i style="width:78%;background:#2563C9"></i></div><b>78%</b></div><div class="hb"><span>Teatro infantil · 02/12</span><div class="bar"><i style="width:91%;background:#2563C9"></i></div><b>91%</b></div><div class="hb"><span>Roda de choro · 25/11</span><div class="bar"><i style="width:55%;background:#2563C9"></i></div><b>55%</b></div><div class="hb"><span>Cinema comentado · 18/11</span><div class="bar"><i style="width:64%;background:#2563C9"></i></div><b>64%</b></div><div class="hb"><span>Dança contemporânea · 11/11</span><div class="bar"><i style="width:47%;background:#2563C9"></i></div><b>47%</b></div></div><div><h2>Evolução da taxa de ocupação</h2><label class="mu" style="display:block;margin:2px 0 10px"><input type="checkbox" checked> Comparar com o ano anterior (tracejado)</label><svg viewBox="0 0 400 165" role="img" aria-label="Taxa de ocupação de junho a novembro: 48, 52, 57, 55, 63 e 61 por cento" style="width:100%"><polyline fill="none" stroke="#8A97B1" stroke-width="2" stroke-dasharray="5 4" points="20,124 92,100 164,104 236,68 308,72 380,64"/><polyline fill="none" stroke="#2563C9" stroke-width="3" points="20,108 92,92 164,72 236,80 308,48 380,56"/><circle cx="20" cy="108" r="4" fill="#2563C9"/><text x="20" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Jun</text><circle cx="92" cy="92" r="4" fill="#2563C9"/><text x="92" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Jul</text><circle cx="164" cy="72" r="4" fill="#2563C9"/><text x="164" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Ago</text><circle cx="236" cy="80" r="4" fill="#2563C9"/><text x="236" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Set</text><circle cx="308" cy="48" r="4" fill="#2563C9"/><text x="308" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Out</text><circle cx="380" cy="56" r="4" fill="#2563C9"/><text x="380" y="160" font-size="11" text-anchor="middle" fill="#5E6877">Nov</text></svg></div></div></section><p class="mu" style="margin:0">Indicadores calculados pelo sistema, com dados agregados e anonimizados. Somente consulta.</p></div></div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>class Component extends DCLogic { renderVals() { return {}; } }</script></body></html>

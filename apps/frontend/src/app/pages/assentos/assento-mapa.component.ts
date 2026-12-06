@@ -200,41 +200,44 @@ export class AssentoMapaComponent {
 
   preenchimento(assento: AssentoMapaView): string {
     if (this.estaSelecionado(assento)) {
-      return '#dce3ff';
+      return '#f3e6d2';
     }
     switch (assento.situacao) {
       case 'OCUPADO':
-        return '#e6e9ef';
+        return '#efe8da';
       case 'BLOQUEADO_MANUTENCAO':
         return 'url(#padrao-manutencao)';
       case 'BLOQUEADO_RESERVA':
         return 'url(#padrao-reserva)';
       default:
-        return assento.layout.preferencial ? '#e3f6f8' : '#ffffff';
+        return assento.layout.preferencial ? '#e4f1ee' : '#fffcf6';
     }
   }
 
   borda(assento: AssentoMapaView): string {
     if (this.estaSelecionado(assento)) {
-      return '#dce3ff';
+      return '#b07a3a';
     }
     switch (assento.situacao) {
       case 'OCUPADO':
         return 'transparent';
       case 'BLOQUEADO_MANUTENCAO':
-        return '#c9592a';
+        return '#a33a32';
       case 'BLOQUEADO_RESERVA':
-        return '#7c3aed';
+        return '#a33a32';
       default:
         if (assento.layout.tipo === 'CADEIRANTE') {
-          return '#2c859e';
+          return '#117871';
         }
-        return assento.layout.preferencial ? '#43a5af' : '#7b8697';
+        return assento.layout.preferencial ? '#117871' : '#7a8b86';
     }
   }
 
   larguraBorda(assento: AssentoMapaView): number {
-    if (this.estaSelecionado(assento) || assento.situacao === 'OCUPADO') {
+    if (this.estaSelecionado(assento)) {
+      return 1.5;
+    }
+    if (assento.situacao === 'OCUPADO') {
       return 0;
     }
     return assento.layout.tipo === 'CADEIRANTE' ||
@@ -246,24 +249,24 @@ export class AssentoMapaComponent {
 
   texto(assento: AssentoMapaView): string {
     if (this.estaSelecionado(assento)) {
-      return '#2f4ac0';
+      return '#8a5a12';
     }
     switch (assento.situacao) {
       case 'BLOQUEADO_MANUTENCAO':
-        return '#a8420f';
+        return '#8f2f28';
       case 'BLOQUEADO_RESERVA':
-        return '#5b21b6';
+        return '#8f2f28';
       default:
-        return '#525252';
+        return '#5c6b67';
     }
   }
 
   corIcone(assento: AssentoMapaView): string {
-    return this.estaSelecionado(assento) ? '#2f4ac0' : '#2c859e';
+    return this.estaSelecionado(assento) ? '#8a5a12' : '#0e655f';
   }
 
   corEstrela(assento: AssentoMapaView): string {
-    return this.estaSelecionado(assento) ? '#2f4ac0' : '#2f8f9d';
+    return this.estaSelecionado(assento) ? '#8a5a12' : '#117871';
   }
 
   largura(assento: AssentoMapaView): number {

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>04 · Filtrar e comparar</title><script src="./support.js"></script></head><body><x-dc><helmet><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,sans-serif}
+body{margin:0}
+.f{width:100%;min-height:800px;background:#EEF2F8;display:flex;flex-direction:column;color:#525252;font-size:12px;line-height:1.4}
+.hd{background:#0B2F6B;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.hd h1{margin:0;font-size:20px;color:#fff;font-weight:600}
+.m{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;padding:20px 28px}
+.s{width:290px;flex:none;display:flex;flex-direction:column;gap:16px}
+.s h1{margin:8px 0 0;font-size:26px;color:#fff;font-weight:600}
+.sb{margin:2px 0 0;color:#C9D6F2;font-size:12.5px}
+.c{background:#fff;border:1px solid #DCE3EF;border-radius:16px;padding:18px 20px}
+.c h2{margin:0 0 2px;font-size:14px;color:#171717;font-weight:600}
+.mu{color:#5E6877}
+.r{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fl{display:flex;flex-direction:column;gap:6px;min-width:150px;font-weight:600}
+.in{height:36px;border:1px solid #D2D5D8;border-radius:8px;padding:0 10px;background:#fff;color:#525252;font-size:12px}
+.b{height:36px;border-radius:8px;padding:0 16px;font-size:12px;font-weight:600;border:1px solid #D2D5D8;background:#fff;color:#0B2F6B}
+.b.p{background:#0B2F6B;border-color:#0B2F6B;color:#fff}
+.b.o{background:none;border-color:#8FA6D6;color:#fff}
+.b.w{background:#fff;border-color:#fff;color:#0B2F6B}
+.b.l{border-color:transparent;background:none}
+.tabs{display:inline-flex;background:#F4F4F5;border-radius:8px;padding:3px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:6px;font-weight:600;font-size:12px;color:#525252}
+.tabs .on{background:#0B2F6B;color:#fff}
+.bar{height:10px;border-radius:5px;background:#E6E9EF}
+.bar i{display:block;height:100%;border-radius:5px;background:#2563C9}
+.hb{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;margin:11px 0}
+.hb b{text-align:right;color:#171717}
+.k{font-size:28px;font-weight:600;color:#171717;line-height:1.1}
+.st{border:1px solid #E6E9EF;border-radius:12px;padding:12px 14px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F0F1F4}
+.kv b{color:#171717}
+.al{border-radius:10px;padding:10px 12px;border:1px solid}
+.err{background:#FFF1F1;border-color:#F3C5C5;color:#8A1C1C}
+.wr{background:#FFF8E1;border-color:#F0DCA0;color:#6B4400}
+.inf{background:#EEF2FF;border-color:#C9D3F5;color:#2A3F9E}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;background:#EEF2FF;color:#2A3F9E;font-weight:600;margin:0 4px 4px 0}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;color:#5E6877;font-weight:600;padding:8px;border-bottom:1px solid #E6E9EF}
+td{padding:8px;border-bottom:1px solid #F0F1F4}
+@media (max-width:760px){
+.f{flex-direction:column}
+.s{width:auto}
+.g2{grid-template-columns:1fr}
+}</style></helmet><div class="f"><header class="hd"><div><h1>Painel de Indicadores</h1><p class="sb">Secretaria Municipal de Cultura · Administrador</p></div><div class="r" style="align-items:center"></div></header><div class="m"><section class="c" style=""><h2>Filtros</h2><p class="mu" style="margin:0 0 8px">Combináveis, nenhum é obrigatório</p><div class="r"><label class="fl">Categoria<select class="in"><option>Música, Teatro</option></select></label><label class="fl">Faixa etária<select class="in"><option>30 a 44, 45 a 59</option></select></label><label class="fl">Período<select class="in"><option>Seis meses</option></select></label><label class="fl">Data inicial<input class="in" value="01/06/2026"></label><label class="fl">Data final<input class="in" value="30/11/2026"></label></div><div class="r" style="margin-top:12px"><label class="fl">Localização<select class="in"><option>Bairro ou CEP</option></select></label><label class="fl">Tipo de deficiência<select class="in"><option>Todos</option></select></label><button class="b p">Aplicar filtros</button><button class="b l">Limpar filtros</button></div></section><section class="c" style=""><h2>Eventos encontrados</h2><p class="mu" style="margin:0 0 8px">5 eventos · ordenados por taxa de ocupação</p><div style="margin:4px 0 10px"><div class="tabs"><button class="on">Eventos</button><button class="">Categorias</button><button class="">Períodos</button></div><span class="mu" style="margin-left:10px">Compare apenas itens do mesmo tipo</span></div><table><tr><th></th><th>Evento</th><th>Categoria</th><th>Ocupação</th><th>Faixa predominante</th></tr><tr><td><input type="checkbox" aria-label="Selecionar Concerto de câmara · 16/12" checked></td><td>Concerto de câmara · 16/12</td><td>Música</td><td>32,5%</td><td>45 a 59</td></tr><tr><td><input type="checkbox" aria-label="Selecionar Sarau de dezembro · 09/12" checked></td><td>Sarau de dezembro · 09/12</td><td>Literatura</td><td>78%</td><td>30 a 44</td></tr><tr><td><input type="checkbox" aria-label="Selecionar Teatro infantil · 02/12" checked></td><td>Teatro infantil · 02/12</td><td>Teatro</td><td>91%</td><td>0 a 12</td></tr><tr><td><input type="checkbox" aria-label="Selecionar Roda de choro · 25/11"></td><td>Roda de choro · 25/11</td><td>Música</td><td>55%</td><td>60 ou mais</td></tr><tr><td><input type="checkbox" aria-label="Selecionar Cinema comentado · 18/11"></td><td>Cinema comentado · 18/11</td><td>Cinema</td><td>64%</td><td>18 a 29</td></tr></table><div class="r" style="margin-top:10px;justify-content:space-between"><span class="mu">3 eventos selecionados</span><button class="b p">Comparar</button></div></section><section class="c" style=""><h2>Comparação entre eventos</h2><p class="mu" style="margin:0 0 8px">Ocupação e faixa predominante</p><div class="g2"><div><div class="hb"><span>Concerto de câmara · 16/12</span><div class="bar"><i style="width:32.5%;background:#2563C9"></i></div><b>32,5%</b></div><div class="hb"><span>Sarau de dezembro · 09/12</span><div class="bar"><i style="width:78%;background:#2563C9"></i></div><b>78%</b></div><div class="hb"><span>Teatro infantil · 02/12</span><div class="bar"><i style="width:91%;background:#2563C9"></i></div><b>91%</b></div></div><table><tr><th>Evento</th><th>Faixa</th><th>PcD</th></tr><tr><td>Concerto</td><td>45 a 59</td><td>9</td></tr><tr><td>Sarau</td><td>30 a 44</td><td>14</td></tr><tr><td>Teatro infantil</td><td>0 a 12</td><td>11</td></tr></table></div></section></div></div></x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>class Component extends DCLogic { renderVals() { return {}; } }</script></body></html>

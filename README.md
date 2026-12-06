@@ -35,6 +35,7 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - módulos de exemplo de categorias e filmes, mantidos para demonstrar o CRUD genérico;
 - gerenciamento de assentos do Teatro Municipal, incluindo cadastro unitário, cadastro em sequência, alteração, bloqueio, edição de bloqueio e desbloqueio;
 - auditoria das operações de assento e bloqueio;
+- painel de indicadores com ocupação, perfil demográfico, acessibilidade, retenção, filtros, comparação, detalhe de evento e relatório analítico;
 - interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações.
 
 O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
@@ -74,6 +75,18 @@ Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A re
 - Bloqueio por manutenção ou reserva.
 - Edição de bloqueio e desbloqueio com confirmação.
 - Sem remoção de assento. Um assento fora de operação deve ser bloqueado por manutenção.
+- Interface alinhada à identidade SECULT (teal, papel quente e latão), com mapa, lista, filtros e diálogos no mesmo sistema visual do painel.
+
+### Painel de indicadores
+
+- Rota `/dashboard` protegida por `dashboard:read` e item de menu exclusivo do Administrador.
+- Quatro visões: ocupação, perfil do público, acessibilidade e retenção.
+- Filtros por período, categoria, faixa etária, localização e tipo de deficiência.
+- Comparação de 2 a 5 eventos, categorias ou períodos.
+- Detalhe de evento com capacidade, bloqueados, emitidos, válidos, ocupação e PcD.
+- Relatório analítico determinístico, com parâmetros, eventos considerados e aviso de revisão humana.
+- Configurações globais de período padrão e janela de retenção.
+- Enquanto Eventos e Emissão não existem, o painel usa dados de demonstração pela porta de leitura (ADR-012).
 
 ## Gerenciamento de assentos
 
@@ -145,13 +158,14 @@ apps/
       categorias/          módulo de exemplo do CRUD genérico
       filmes/              módulo de exemplo do CRUD genérico
       assentos/            domínio, casos de uso, HTTP e persistência de assentos
+      dashboard/           painel de indicadores, filtros, comparação e relatório
       common/              CRUD compartilhado, auditoria, filtros e transações
       database/            migrations, seeds e configuração do banco
       mailer/              envio e simulação de e-mails
   frontend/                SPA Angular 21
     src/app/
       core/                autenticação, guards, interceptors e layout
-      pages/               login, administração, módulos de exemplo e assentos
+      pages/               login, administração, módulos de exemplo, assentos e painel
       shared/              componentes de UI, CRUD e layout
 packages/
   utils/                   contratos, DTOs, enums e roles compartilhados
@@ -433,6 +447,9 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 
 - Integração com Eventos pendente. O módulo ainda não expõe listagem de eventos, então a tela de assentos opera em modo de catálogo, sem evento selecionado, situação por evento ou ocupação.
 - Integração com Emissão pendente. O contrato de consulta de ingressos ainda usa adaptador fake e o `FOR SHARE` na emissão depende do time responsável.
+- O painel de indicadores usa dados de demonstração determinísticos até Eventos, Emissão e Público existirem. A troca do adapter não altera domínio, contratos ou interface (ADR-012).
+- A validação manual do painel foi feita com Administrador. O teste com Funcionário e o e2e autenticado completo ainda estão pendentes.
+- O painel usa a identidade visual SECULT desde 06/12/2026: teal `#117871`, papel quente e latão; as cores da UEG não são usadas. A pesquisa e a alternativa de co-brand UEG estão em `docs/painel-indicadores-docs/docs/paleta-e-identidade.md`. A exportação do relatório em PDF está fora da v1.
 - Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
 - A tela de TV, a ocupação pública e o destaque de guichê estão fora do escopo desta entrega.

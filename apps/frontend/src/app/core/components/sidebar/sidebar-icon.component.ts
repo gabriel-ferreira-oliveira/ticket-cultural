@@ -48,6 +48,11 @@ import { SidebarIconName } from './sidebar-menu.config';
             d="M6 10V8a2 2 0 012-2h8a2 2 0 012 2v2M5 10h14a1 1 0 011 1v5a1 1 0 01-1 1h-1v2a1 1 0 01-1 1h-1a1 1 0 01-1-1v-2H8v2a1 1 0 01-1 1H6a1 1 0 01-1-1v-2H4a1 1 0 01-1-1v-5a1 1 0 011-1z" />
         </svg>
       }
+      @case ('chart') {
+        <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20V10m6 10V4m6 16v-7m4 7H2" />
+        </svg>
+      }
       @case ('settings') {
         <svg [class]="svgClass()" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
