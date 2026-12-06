@@ -20,7 +20,7 @@
   background: transparent;
   padding: 6px 12px;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -46,7 +46,7 @@
   flex-direction: column;
   gap: 4px;
   color: var(--dash-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -67,7 +67,7 @@
   background: var(--dash-surface);
   padding: 0 12px;
   color: var(--dash-navy);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -80,7 +80,7 @@
 .period-filter__error {
   margin: 0;
   color: var(--dash-error-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .period-filter--compact .period-filter__options {

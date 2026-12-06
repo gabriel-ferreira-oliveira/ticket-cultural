@@ -50,7 +50,7 @@
 .filters-header__eyebrow {
   margin: 0 0 2px;
   color: var(--dash-on-navy-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .filters-header h1 {
@@ -63,7 +63,7 @@
 .filters-header__meta {
   margin: 3px 0 0;
   color: var(--dash-on-navy-muted);
-  font-size: 0.73rem;
+  font-size: 0.875rem;
 }
 
 .filters-card {
@@ -92,12 +92,12 @@
 .filters-card__header p {
   margin: 3px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .filters-loading {
   color: var(--dash-info-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -117,7 +117,7 @@
   background: transparent;
   padding: 5px 12px;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -130,7 +130,7 @@
 .comparison-tabs__hint {
   margin-left: 8px;
   color: var(--dash-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
 }
 
 .filters-table-wrap {
@@ -140,7 +140,7 @@
 .filters-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .filters-table th,
@@ -152,7 +152,7 @@
 
 .filters-table thead th {
   color: var(--dash-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -205,7 +205,7 @@
 .filters-event-date {
   margin-left: 5px;
   color: var(--dash-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 
@@ -216,7 +216,7 @@
   background: var(--dash-warn-bg);
   padding: 1px 5px;
   color: var(--dash-warn-text);
-  font-size: 0.58rem;
+  font-size: 0.625rem;
   font-weight: 700;
 }
 
@@ -233,7 +233,7 @@
   gap: 8px;
   margin-top: 10px;
   color: var(--dash-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .filters-pagination div {
@@ -256,7 +256,7 @@
   border-radius: 8px;
   padding: 8px 10px;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
@@ -277,7 +277,7 @@
   flex-direction: column;
   gap: 4px;
   color: var(--dash-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -287,7 +287,7 @@
   border-radius: 8px;
   padding: 0 9px;
   color: var(--dash-text);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .filters-period-list {
@@ -307,14 +307,14 @@
   border-radius: 8px;
   padding: 7px 10px;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
 }
 
 .filters-period-list button {
   border: 0;
   background: transparent;
   color: var(--dash-error-text);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   cursor: pointer;
 }
@@ -332,7 +332,7 @@
 .filters-muted {
   margin: 0;
   color: var(--dash-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .filters-text-button {
@@ -353,7 +353,7 @@
   border-radius: 12px;
   padding: 24px;
   color: var(--dash-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 
@@ -364,7 +364,7 @@
 .filters-selection-notice {
   margin: 8px 0 0;
   color: var(--dash-warn-text);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .comparison-bars {
@@ -384,7 +384,7 @@
 .comparison-row__label {
   overflow: hidden;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -405,7 +405,7 @@
 
 .comparison-row__value {
   color: var(--dash-text-strong);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   text-align: right;
   font-variant-numeric: tabular-nums;

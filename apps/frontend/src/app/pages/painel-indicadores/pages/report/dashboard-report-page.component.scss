@@ -50,7 +50,7 @@
 .report-header__eyebrow {
   margin: 0 0 2px;
   color: var(--dash-on-navy-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .report-header h1 {
@@ -63,7 +63,7 @@
 .report-header__meta {
   margin: 3px 0 0;
   color: var(--dash-on-navy-muted);
-  font-size: 0.73rem;
+  font-size: 0.875rem;
 }
 
 .report-grid {
@@ -94,7 +94,7 @@
 .report-card__header p {
   margin: 3px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .report-form {
@@ -112,7 +112,7 @@
   display: grid;
   gap: 4px;
   color: var(--dash-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -124,7 +124,7 @@
   background: var(--dash-surface);
   padding: 0 9px;
   color: var(--dash-text);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .report-input--error {
@@ -152,7 +152,7 @@
   background: var(--dash-error-bg);
   padding: 7px 9px;
   color: var(--dash-error-text);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .report-form__actions {
@@ -166,7 +166,7 @@
   border-top: 1px solid var(--dash-border);
   padding-top: 10px;
   color: var(--dash-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -180,7 +180,7 @@
   gap: 8px;
   margin-bottom: 12px;
   color: var(--dash-info-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
 }
 
 .report-progress__spinner {
@@ -211,7 +211,7 @@
 .report-output__eyebrow {
   margin: 0 0 2px;
   color: var(--dash-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 .report-output__header h2 {
@@ -224,7 +224,7 @@
 .report-output__meta {
   margin: 3px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 .report-events {
@@ -233,7 +233,7 @@
   gap: 4px;
   margin-top: 10px;
   color: var(--dash-text);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .report-sections {
@@ -258,7 +258,7 @@
 .report-sections p {
   margin: 0;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -270,7 +270,7 @@
   margin: 5px 0 0;
   padding-left: 18px;
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -281,7 +281,7 @@
   background: var(--dash-info-bg);
   padding: 9px 10px;
   color: var(--dash-info-text);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 .report-output__actions {
@@ -300,7 +300,7 @@
   border: 1px dashed var(--dash-border);
   border-radius: 12px;
   color: var(--dash-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .report-placeholder strong {

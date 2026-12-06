@@ -14,7 +14,7 @@
 
 .distribution__label {
   color: var(--dash-text);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
 }
 
 .distribution__track {
@@ -39,7 +39,7 @@
 
 .distribution__value {
   color: var(--dash-text-strong);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -53,13 +53,13 @@
 .distribution-empty {
   margin: 0;
   color: var(--dash-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .distribution-table {
   margin-top: 10px;
   color: var(--dash-text);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .distribution-table summary {
@@ -83,7 +83,7 @@
 
 .distribution-table thead th {
   color: var(--dash-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 

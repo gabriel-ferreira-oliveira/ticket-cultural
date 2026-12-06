@@ -55,7 +55,7 @@
 .detail-header__eyebrow {
   margin: 0 0 2px;
   color: var(--dash-on-navy-muted);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
 }
 
 .detail-header h1 {
@@ -68,7 +68,7 @@
 .detail-header__meta {
   margin: 3px 0 0;
   color: var(--dash-on-navy-muted);
-  font-size: 0.73rem;
+  font-size: 0.875rem;
 }
 
 .detail-partial {
@@ -79,7 +79,7 @@
   background: var(--dash-warn-bg);
   padding: 1px 7px;
   color: var(--dash-warn-text);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   vertical-align: 2px;
 }
@@ -91,7 +91,7 @@
   background: var(--dash-info-bg);
   padding: 8px 12px;
   color: var(--dash-info-text);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 
 .detail-notice {
@@ -101,7 +101,7 @@
   background: var(--dash-warn-bg);
   padding: 9px 12px;
   color: var(--dash-warn-text);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .detail-kpis {
@@ -146,7 +146,7 @@
 .detail-card__header p {
   margin: 3px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -166,7 +166,7 @@
 .detail-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .detail-table th,
@@ -179,7 +179,7 @@
 .detail-table thead th,
 .detail-table tfoot th {
   color: var(--dash-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -224,7 +224,7 @@
 .detail-footer {
   margin: 14px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.68rem;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 980px) {

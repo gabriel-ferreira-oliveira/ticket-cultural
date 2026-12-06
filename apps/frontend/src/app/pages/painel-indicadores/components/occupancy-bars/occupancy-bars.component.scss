@@ -30,7 +30,7 @@
 .occupancy-row__name {
   overflow: hidden;
   color: var(--dash-text-strong);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -49,7 +49,7 @@
   background: var(--dash-warn-bg);
   padding: 1px 6px;
   color: var(--dash-warn-text);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   vertical-align: 1px;
 }
@@ -81,7 +81,7 @@
 
 .occupancy-row__rate {
   color: var(--dash-text-strong);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -90,5 +90,5 @@
 .occupancy-empty {
   margin: 0;
   color: var(--dash-text-muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
