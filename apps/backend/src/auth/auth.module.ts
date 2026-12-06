@@ -56,6 +56,8 @@ import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/type
 import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { TrocaSenhaPrimeiroAcessoPort } from './application/ports/troca-senha-primeiro-acesso.port';
 
 @Module({
   imports: [
@@ -166,6 +168,18 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
         EMAIL_RECUPERACAO_PORT,
       ],
     },
+    {
+      provide: TrocarSenhaPrimeiroAcesso,
+      useFactory: (
+        usuarios: TrocaSenhaPrimeiroAcessoPort,
+        geradorHash: GeradorHashSenhaPort,
+      ) => new TrocarSenhaPrimeiroAcesso(usuarios, geradorHash),
+      inject: [
+        TOKEN_RECUPERACAO_PORT,
+        USUARIO_RECUPERACAO_PORT,
+        GERADOR_HASH_SENHA_PORT,
+      ],
+    }
   ],
   exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
 })
