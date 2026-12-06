@@ -36,6 +36,8 @@ const PASSO_VERTICAL = 20;
 const PASSO_RAIO = 28;
 const RAIO_BASE = 930;
 const RAIO_PALCO = 880;
+const CORREDOR_FILEIRAS = 26;
+const INDICE_CORREDOR = 5;
 
 export const PLANTA_V4 = {
   largura: 740,
@@ -47,6 +49,8 @@ export const PLANTA_V4 = {
   raioBase: RAIO_BASE,
   raioPalco: RAIO_PALCO,
   margemPalco: 40,
+  corredorFileiras: CORREDOR_FILEIRAS,
+  indiceCorredor: INDICE_CORREDOR,
   centrosBlocos: {
     SUPERIOR: 170,
     CENTRAL: CENTRO_Y,
@@ -60,8 +64,8 @@ export const PLANTA_V4 = {
   ordemBlocos: ['SUPERIOR', 'CENTRAL', 'INFERIOR'] as const,
   yRotuloSuperior: 18,
   yRotuloInferior: 902,
-  larguraRotulo: 22,
-  alturaRotulo: 18,
+  larguraRotulo: 24,
+  alturaRotulo: 24,
   deslocamentoTextoRotulo: 4,
   palcoLabelX: 70,
   palcoLabelY: CENTRO_Y,
@@ -88,7 +92,8 @@ export function gerarPlanta(assentos: readonly AssentoMapaView[]): PlantaGerada 
   const rotulos: RotuloFileiraPlanta[] = [];
 
   filas.forEach((fila, indiceColuna) => {
-    const raio = RAIO_BASE + indiceColuna * PASSO_RAIO;
+    const corredor = indiceColuna >= INDICE_CORREDOR ? CORREDOR_FILEIRAS : 0;
+    const raio = RAIO_BASE + indiceColuna * PASSO_RAIO + corredor;
     const assentosFila = porFila.get(fila) ?? [];
 
     for (const bloco of PLANTA_V4.ordemBlocos) {

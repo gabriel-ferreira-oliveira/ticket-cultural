@@ -49,13 +49,13 @@
               [attr.y]="rotulo.ySuperior - plantaConfig.alturaRotulo / 2"
               [attr.width]="plantaConfig.larguraRotulo"
               [attr.height]="plantaConfig.alturaRotulo"
-              rx="6"
+              rx="8"
             />
             <text
               [attr.x]="rotulo.xSuperior"
               [attr.y]="rotulo.ySuperior + plantaConfig.deslocamentoTextoRotulo"
               text-anchor="middle"
-              font-size="11"
+              font-size="12"
               font-weight="600"
             >
               {{ rotulo.fila }}
@@ -72,13 +72,13 @@
               [attr.y]="rotulo.yInferior - plantaConfig.alturaRotulo / 2"
               [attr.width]="plantaConfig.larguraRotulo"
               [attr.height]="plantaConfig.alturaRotulo"
-              rx="6"
+              rx="8"
             />
             <text
               [attr.x]="rotulo.xInferior"
               [attr.y]="rotulo.yInferior + plantaConfig.deslocamentoTextoRotulo"
               text-anchor="middle"
-              font-size="11"
+              font-size="12"
               font-weight="600"
             >
               {{ rotulo.fila }}
@@ -142,7 +142,12 @@
               rx="1.6"
             />
             @if (assento.layout.preferencial) {
-              <circle class="m m-pref" cx="3" cy="4.8" r="1.5" aria-hidden="true" />
+              <path
+                class="m m-pref"
+                transform="translate(1 -7.5) scale(0.18)"
+                d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"
+                aria-hidden="true"
+              />
             }
             @if (assento.situacao.startsWith('BLOQUEADO')) {
               <path
@@ -156,23 +161,23 @@
           @if (assento.layout.tipo !== 'CADEIRANTE') {
             <text
               class="assento-numero"
-              x="-2"
-              y="2.5"
+              x="0.1"
+              y="3"
               text-anchor="middle"
-              font-size="7"
+              font-size="8.5"
               font-weight="600"
               style="font-variant-numeric: tabular-nums"
-              [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'"
+              [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' 0.1 0)'"
             >
               {{ assento.layout.numero }}
             </text>
           }
 
           @if (assento.layout.tipo === 'CADEIRANTE') {
-            <g [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'">
+            <g [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' 0.1 0)'">
               <g
                 class="assento-icone"
-                transform="translate(-8.5 -6) scale(0.5)"
+                transform="translate(-6.4 -6) scale(0.5)"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="2"

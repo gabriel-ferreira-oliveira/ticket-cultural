@@ -134,8 +134,9 @@ A planta operacional foi substituída pela linguagem visual do preview v4. A mud
 
 - A posição horizontal de cada fileira segue um arco: `x = -620 + √(r² - dy²)`, com `r = 930 + 28 * indiceDaFileira`.
 - A rotação individual de cada poltrona segue `asin(dy / r)` em graus.
-- O palco fica à esquerda e os setores ESQUERDO, CENTRAL e DIREITO ocupam os blocos superior, central e inferior.
-- As tags das fileiras e os números das poltronas foram mantidos do modelo anterior. O ícone de cadeirante é o mesmo do mapa v3 e ocupa o lugar do número nesses assentos.
+- O palco fica à esquerda e os setores ESQUERDO, CENTRAL e DIREITO ocupam os blocos superior, central e inferior. A passagem entre as fileiras E e F foi preservada por um corredor de 26 unidades.
+- As tags das fileiras e os números das poltronas foram mantidos do modelo anterior. O ícone de cadeirante é o mesmo do mapa v3 e ocupa o lugar do número nesses assentos. Assentos preferenciais usam a estrela do modelo anterior.
+- Os números são centralizados no conjunto da poltrona e contra-rotacionados para permanecerem legíveis.
 - Os assentos duplos continuam horizontais quando a planta é girada.
 - A tecla `R` e o botão Girar alternam a orientação da planta entre 0, 90, 180 e 270 graus. Tags, números e ícones são contra-rotacionados para permanecerem legíveis.
 - O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
@@ -407,7 +408,7 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 43 suítes e 183 testes |
+| Frontend | 43 suítes e 184 testes |
 | Backend | 87 suítes e 512 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |

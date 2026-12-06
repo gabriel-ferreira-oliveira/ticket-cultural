@@ -96,6 +96,19 @@ describe('geometria da planta v4', () => {
     expect(planta.altura).toBe(920);
   });
 
+  it('preserva a passagem entre as fileiras E e F', () => {
+    const umaPorFileira = FILEIRAS.map(({ fila }) => criarAssento(fila, 1, 'ESQUERDO'));
+    const planta = gerarPlanta(umaPorFileira);
+    const x = (fila: string): number =>
+      planta.assentos.find((item) => item.assento.layout.fila === fila)?.x ?? 0;
+
+    const gapDE = x('E') - x('D');
+    const gapEF = x('F') - x('E');
+
+    expect(planta.assentos).toHaveLength(FILEIRAS.length);
+    expect(gapEF).toBeGreaterThan(gapDE + 20);
+  });
+
   it('mapeia os setores esquerdo, central e direito nos três blocos', () => {
     const planta = gerarPlanta(inventario);
     const porChave = new Map(

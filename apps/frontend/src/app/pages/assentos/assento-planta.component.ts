@@ -145,7 +145,7 @@ export class AssentoPlantaComponent {
       return '';
     }
     const giro = this.giroRotulo();
-    return giro === 0 ? '' : `rotate(${giro} -2 0)`;
+    return giro === 0 ? '' : `rotate(${giro} 0.1 0)`;
   }
 
   selecionarFila(fila: string): void {

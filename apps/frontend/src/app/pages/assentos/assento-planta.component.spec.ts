@@ -59,8 +59,10 @@ describe('AssentoPlantaComponent', () => {
     expect(grupos[0].getAttribute('transform')).toContain('rotate(-18.2)');
     expect(grupos[0].querySelector('.assento-numero')?.textContent?.trim()).toBe('1');
     expect(grupos[0].querySelector('.assento-numero')?.getAttribute('transform')).toContain(
-      'rotate(18.2 -2 0)',
+      'rotate(18.2 0.1 0)',
     );
+    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('width')).toBe('24');
+    expect(host.querySelector('.planta-fileira-tag')?.getAttribute('height')).toBe('24');
     expect(host.querySelectorAll('.planta-fileira')).toHaveLength(1);
     expect(host.querySelectorAll('.planta-fileira text')).toHaveLength(2);
     expect(host.querySelector('.planta-fileira')?.textContent).toContain('A');
@@ -79,9 +81,9 @@ describe('AssentoPlantaComponent', () => {
     expect(host.querySelector('.planta-conteudo')?.getAttribute('transform')).toBe(
       'translate(920 0) rotate(90)',
     );
-    expect(numero?.getAttribute('transform')).toContain('rotate(-71.8 -2 0)');
+    expect(numero?.getAttribute('transform')).toContain('rotate(-71.8 0.1 0)');
     expect(host.querySelector('g.assento--duplo .assento-forma-grupo')?.getAttribute('transform')).toBe(
-      'rotate(-90 -2 0)',
+      'rotate(-90 0.1 0)',
     );
     expect(host.querySelector('.planta-fileira > g')?.getAttribute('transform')).toContain(
       'rotate(-90',
