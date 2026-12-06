@@ -120,7 +120,10 @@ export class TypeOrmUsuarioRepositoryAdapter
       .getManyAndCount();
 
     return {
-      dados: usuarios.map((usuario) => this.paraResumo(usuario)),
+      dados: usuarios.map((usuario) => ({
+        ...this.paraResumo(usuario),
+        ...(input.incluirCpf ? { cpf: usuario.funcionario.pessoa.cpf } : {}),
+      })),
       total,
       pagina: input.pagina,
       limite: input.limite,

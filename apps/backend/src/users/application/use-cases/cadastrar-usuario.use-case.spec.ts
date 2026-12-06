@@ -72,6 +72,7 @@ describe('CadastrarUsuarioUseCase', () => {
     expect(usuarioSalvo?.obterEmail()).toBe('ana@exemplo.com');
     expect(usuarioSalvo?.obterCpf()).toBe('52998224725');
     expect(usuarioSalvo?.obterTelefone()).toBe('62999991234');
+    expect(usuarioSalvo?.exigeTrocaDeSenha()).toBe(true);
     expect(repositorio.salvar.mock.calls).toEqual([
       [usuarioSalvo, 'hash-interno'],
     ]);

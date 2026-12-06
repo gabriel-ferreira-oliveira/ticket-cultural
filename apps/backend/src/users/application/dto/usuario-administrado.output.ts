@@ -18,7 +18,7 @@ export interface UsuarioAdministradoOutput {
 export type UsuarioResumoOutput = Pick<
   UsuarioAdministradoOutput,
   'id' | 'nomeCompleto' | 'email' | 'telefone' | 'perfil' | 'ativo'
->;
+> & { cpf?: string };
 
 export interface ListaUsuariosOutput {
   dados: UsuarioResumoOutput[];
@@ -32,6 +32,7 @@ export interface ConsultaUsuariosInput {
   limite: number;
   busca?: string;
   ativo?: boolean;
+  incluirCpf?: boolean;
 }
 
 export type AtualizarUsuarioInput = Partial<

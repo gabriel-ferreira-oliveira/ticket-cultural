@@ -61,7 +61,7 @@ export class CadastrarUsuarioUseCase {
       bairro: dados.bairro,
       perfil: dados.perfil,
       ativo: true,
-      exigeTrocaSenha: false,
+      exigeTrocaSenha: true,
     });
 
     const usuarioSalvo = await this.usuarioRepository.salvar(

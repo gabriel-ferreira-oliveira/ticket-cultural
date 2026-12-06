@@ -77,13 +77,16 @@ describe('UsersController', () => {
 
   it('lista usuários com paginação e filtro tipados', async () => {
     consultar.listar.mockResolvedValue({ dados: [usuario], total: 1 });
-    await controller.listar('2', '10', 'ana', 'true');
-    expect(consultar.listar).toHaveBeenCalledWith({
-      pagina: 2,
-      limite: 10,
-      busca: 'ana',
-      ativo: true,
-    });
+    await controller.listar('2', '10', 'ana', 'true', actor);
+    expect(consultar.listar).toHaveBeenCalledWith(
+      {
+        pagina: 2,
+        limite: 10,
+        busca: 'ana',
+        ativo: true,
+      },
+      actor.id,
+    );
   });
 
   it('consulta e atualiza usuário por ID numérico', async () => {

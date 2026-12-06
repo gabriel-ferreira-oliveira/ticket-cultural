@@ -95,6 +95,7 @@ export class UsersController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('ativo') ativo?: string,
+    @CurrentUser() ator?: AuthenticatedUser | null,
   ) {
     const input: ConsultaUsuariosInput = {
       pagina: this.numeroQuery(page, 1, 'page'),
@@ -102,7 +103,46 @@ export class UsersController {
       busca: search?.trim() || undefined,
       ativo: this.booleanQuery(ativo),
     };
-    return this.consultarUsuarios.listar(input);
+    return this.consultarUsuarios.listar(
+      input,
+      this.obterIdNumericoDoAtor(ator ?? null),
+    );
+  }
+
+  @Post('verificar-duplicidade')
+  @HttpCode(HttpStatus.OK)
+  @Operation('users:update-self')
+  async verificarDuplicidade(
+    @Body() dados: { campo?: unknown; valor?: unknown; usuarioId?: unknown },
+    @CurrentUser() ator: AuthenticatedUser | null,
+  ) {
+    const campo = dados.campo;
+    if (
+      (campo !== 'email' && campo !== 'cpf' && campo !== 'telefone') ||
+      typeof dados.valor !== 'string' ||
+      !dados.valor.trim() ||
+      (dados.usuarioId != null &&
+        (!Number.isSafeInteger(dados.usuarioId) ||
+          Number(dados.usuarioId) <= 0))
+    ) {
+      throw new BusinessException(
+        'Dados inválidos',
+        'DADOS_INVALIDOS',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    try {
+      return {
+        duplicado: await this.consultarUsuarios.verificarDuplicidade(
+          campo,
+          dados.valor,
+          this.obterIdNumericoDoAtor(ator),
+          dados.usuarioId == null ? null : Number(dados.usuarioId),
+        ),
+      };
+    } catch (erro: unknown) {
+      this.mapearErro(erro);
+    }
   }
 
   @Get(':id')
