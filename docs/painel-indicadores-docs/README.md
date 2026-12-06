@@ -24,7 +24,7 @@ Atualizado em 06/12/2026. As pendências L1 a L13 e C1 a C15 foram resolvidas. B
 - Backend em `apps/backend/src/dashboard/`: domínio, casos de uso, portas, HTTP, configurações, log de acesso, migrações SQLite/PostgreSQL e adapter de demonstração.
 - Frontend em `apps/frontend/src/app/pages/painel-indicadores/`: painel, perfil, acessibilidade, retenção, detalhe, filtros, comparação, relatório, configurações e estados de erro.
 - Backend: 511 testes passando, typecheck, lint e build verdes.
-- Frontend: 167 testes passando, typecheck e build verdes.
+- Frontend: 169 testes passando, typecheck e build verdes.
 - Lighthouse no painel: acessibilidade 1,0, boas práticas 1,0 e SEO 1,0, sem falhas.
 - Correções da auditoria de 06/12/2026 aplicadas: redirect com roles, consistência 139/161 e 14/15, lista recente com “ver todos”, contraste, foco do diálogo, landmarks, relatório sem evento parcial, filtros com sugestões, supressão explicada, rotas sob demanda e tipografia.
 - Validação manual no navegador feita com Administrador.
