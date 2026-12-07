@@ -76,6 +76,14 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
         exact: true,
         roles: ['assentos:read'],
       },
+      {
+        id: 'tv-guiche',
+        label: 'Guichê da TV (demo)',
+        icon: 'seat',
+        route: '/tv/guiche',
+        exact: true,
+        roles: ['assentos:read'],
+      },
     ],
   },
   {

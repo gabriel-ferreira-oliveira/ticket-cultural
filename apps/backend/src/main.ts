@@ -10,10 +10,14 @@ async function bootstrap() {
   };
   httpAdapter.set('etag', false);
 
+  const origensPadrao = [
+    process.env.FRONTEND_URL ?? 'http://localhost:4200',
+    'http://localhost:4300',
+  ];
   app.enableCors({
     origin: process.env.CORS_ORIGIN
       ? process.env.CORS_ORIGIN.split(',')
-      : [process.env.FRONTEND_URL ?? 'http://localhost:4200'],
+      : [...new Set(origensPadrao)],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
   });

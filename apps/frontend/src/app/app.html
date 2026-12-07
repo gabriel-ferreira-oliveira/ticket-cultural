@@ -1,4 +1,6 @@
-@if (authService.isAuth()) {
+@if (rotaTv()) {
+  <router-outlet></router-outlet>
+} @else if (authService.isAuth()) {
   <ui-shell [wide]="rotaLarga()">
     <app-header
       [showSidebarToggle]="true"

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpStatus,
+  Optional,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -20,6 +21,7 @@ import { ASSENTO_ROLES, BloqueioDto, PageResult } from '@repo/utils';
 import { CurrentUser } from '../../../../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../../../common/crud/crud.types';
 import { BusinessException } from '../../../../common/exceptions/business.exception';
+import { PublicadorDeMapa } from '../../../../common/events/publicador-de-mapa.service';
 import { Operation } from '../../../../auth/permissions/operation.decorator';
 import { BloquearAssentos } from '../../../application/use-cases/bloquear-assentos.use-case';
 import { DesbloquearAssentos } from '../../../application/use-cases/desbloquear-assentos.use-case';
@@ -45,6 +47,8 @@ export class BloqueiosController {
     private readonly editarBloqueio: EditarBloqueio,
     private readonly desbloquearAssentos: DesbloquearAssentos,
     private readonly listarBloqueios: ListarBloqueios,
+    @Optional()
+    private readonly publicadorDeMapa?: PublicadorDeMapa,
   ) {}
 
   @Post()
@@ -55,7 +59,7 @@ export class BloqueiosController {
     @Body() dto: CreateBlockBodyDto,
     @CurrentUser() user: AuthenticatedUser | null,
   ): Promise<BloqueioDto[]> {
-    return this.executar(async () =>
+    return this.executarComMapa(async () =>
       (await this.bloquearAssentos.executar(dto, this.atorId(user))).map(
         toBloqueioDto,
       ),
@@ -98,7 +102,7 @@ export class BloqueiosController {
     @Body() dto: UpdateBlockBodyDto,
     @CurrentUser() user: AuthenticatedUser | null,
   ): Promise<BloqueioDto> {
-    return this.executar(async () =>
+    return this.executarComMapa(async () =>
       toBloqueioDto(
         await this.editarBloqueio.executar(id, dto, this.atorId(user)),
       ),
@@ -112,7 +116,7 @@ export class BloqueiosController {
     @Body() dto: UnblockSeatsBodyDto,
     @CurrentUser() user: AuthenticatedUser | null,
   ): Promise<BloqueioDto[]> {
-    return this.executar(async () =>
+    return this.executarComMapa(async () =>
       (await this.desbloquearAssentos.executar(dto, this.atorId(user))).map(
         toBloqueioDto,
       ),
@@ -128,6 +132,12 @@ export class BloqueiosController {
       );
     }
     return user.id;
+  }
+
+  private async executarComMapa<T>(acao: () => Promise<T>): Promise<T> {
+    const resultado = await this.executar(acao);
+    this.publicadorDeMapa?.publicar();
+    return resultado;
   }
 
   private async executar<T>(acao: () => Promise<T>): Promise<T> {

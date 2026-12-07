@@ -14,8 +14,10 @@ import { PerfisModule } from './perfis/perfis.module';
 import { CategoriasModule } from './categorias/categorias.module';
 import { FilmesModule } from './filmes/filmes.module';
 import { AssentosModule } from './assentos/assentos.module';
+import { TvModule } from './tv/tv.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { TransactionModule } from './common/transaction/transaction.module';
+import { PublicadorDeMapaModule } from './common/events/publicador-de-mapa.module';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
@@ -33,11 +35,13 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
     CategoriasModule,
     FilmesModule,
     AssentosModule,
+    TvModule,
     DashboardModule,
     UsersModule,
     AuthModule,
     MailerModule,
     TransactionModule,
+    PublicadorDeMapaModule,
   ],
   controllers: [AppController],
   providers: [

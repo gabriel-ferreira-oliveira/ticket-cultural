@@ -37,18 +37,30 @@ export class App {
       map(
         (event) =>
           event.urlAfterRedirects.startsWith('/assentos') ||
-          event.urlAfterRedirects.startsWith('/dashboard'),
+          event.urlAfterRedirects.startsWith('/dashboard') ||
+          event.urlAfterRedirects.startsWith('/tv/guiche'),
       ),
       startWith(
         this.router.url.startsWith('/assentos') ||
-          this.router.url.startsWith('/dashboard'),
+          this.router.url.startsWith('/dashboard') ||
+          this.router.url.startsWith('/tv/guiche'),
       ),
     ),
     {
       initialValue:
         this.router.url.startsWith('/assentos') ||
-        this.router.url.startsWith('/dashboard'),
+        this.router.url.startsWith('/dashboard') ||
+        this.router.url.startsWith('/tv/guiche'),
     },
+  );
+
+  readonly rotaTv = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.split('?')[0] === '/tv'),
+      startWith(this.router.url.split('?')[0] === '/tv'),
+    ),
+    { initialValue: this.router.url.split('?')[0] === '/tv' },
   );
 
   toggleSidebar(): void {
