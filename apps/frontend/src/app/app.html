@@ -1,5 +1,5 @@
 @if (authService.isAuth()) {
-  <ui-shell>
+  <ui-shell [wide]="rotaLarga()">
     <app-header
       [showSidebarToggle]="true"
       [sidebarCollapsed]="sidebarCollapsed()"

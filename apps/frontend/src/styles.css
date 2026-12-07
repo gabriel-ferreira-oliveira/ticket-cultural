@@ -1,19 +1,20 @@
-@import "tailwindcss" source("./app");
-@import "@angular/cdk/overlay-prebuilt.css";
+@import 'tailwindcss' source('./app');
+@import './styles/dashboard-tokens.css';
+@import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
-  /* === PALETA UEG === */
-  --color-ueg-green-50:  oklch(96% 0.03 155);
-  --color-ueg-green-100: oklch(90% 0.06 155);
-  --color-ueg-green-200: oklch(82% 0.09 155);
-  --color-ueg-green-300: oklch(72% 0.12 155);
-  --color-ueg-green-400: oklch(62% 0.14 155);
-  --color-ueg-green-500: oklch(52% 0.14 155);
-  --color-ueg-green-600: oklch(45% 0.13 155);
-  --color-ueg-green-700: oklch(38% 0.11 155);
-  --color-ueg-green-800: oklch(32% 0.09 155);
-  --color-ueg-green-900: oklch(25% 0.07 155);
-  --color-ueg-green-950: oklch(18% 0.05 155);
+  /* === MARCA TICKET CULTURAL / SECULT === */
+  --color-brand-50: #e4f1ee;
+  --color-brand-100: #c9e4df;
+  --color-brand-200: #9acfc7;
+  --color-brand-300: #6bb8ad;
+  --color-brand-400: #3e9e92;
+  --color-brand-500: #1c857a;
+  --color-brand-600: #117871;
+  --color-brand-700: #0e655f;
+  --color-brand-800: #0a4f4a;
+  --color-brand-900: #083d39;
+  --color-brand-950: #052a27;
 
   /* === TOKENS SEMÂNTICOS (Light) === */
   --color-primary:            #3262a5;
@@ -23,11 +24,11 @@
   --color-background:          #f1f1f3;
   --color-foreground:          oklch(20% 0.02 264);
 
-  --color-surface:             oklch(100% 0 0);
-  --color-surface-foreground:  oklch(20% 0.02 264);
+  --color-surface: #fffcf6;
+  --color-surface-foreground: #1f2a2a;
 
-  --color-muted:               oklch(95% 0.005 264);
-  --color-muted-foreground:    oklch(45% 0.02 264);
+  --color-muted: #efe8da;
+  --color-muted-foreground: #5c6b67;
 
   --color-border:              oklch(90% 0.01 264);
   --color-ring:                #3262a5;
@@ -35,23 +36,26 @@
   --color-card:                var(--color-surface);
   --color-card-foreground:     var(--color-surface-foreground);
 
-  --color-success:             oklch(60% 0.16 145);
-  --color-success-foreground:  oklch(98% 0 0);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-surface-foreground);
 
-  --color-warning:             oklch(75% 0.15 75);
-  --color-warning-foreground:  oklch(25% 0.05 75);
+  --color-success: #2f7d4a;
+  --color-success-foreground: #ffffff;
 
-  --color-destructive:         oklch(55% 0.2 27);
-  --color-destructive-foreground: oklch(98% 0 0);
+  --color-warning: #f0d9b5;
+  --color-warning-foreground: #3a2a12;
 
-  --color-info:                oklch(60% 0.15 250);
-  --color-info-foreground:     oklch(98% 0 0);
+  --color-destructive: #a33a32;
+  --color-destructive-foreground: #ffffff;
+
+  --color-info: #2f6f8f;
+  --color-info-foreground: #ffffff;
 
   /* === RADIUS === */
-  --radius-sm:  0.25rem;
-  --radius-md:  0.5rem;
-  --radius-lg:  0.75rem;
-  --radius-xl:  1rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius-full: 9999px;
 
   /* === SOMBRAS === */
@@ -65,20 +69,42 @@
   --animate-slide-in-right: slide-in-right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 
   @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   @keyframes slide-up {
-    from { opacity: 0; transform: translateY(0.5rem); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
   @keyframes slide-left {
-    from { opacity: 0; transform: translateX(-1rem); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(-1rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
   @keyframes slide-in-right {
-    from { opacity: 0; transform: translateX(2rem); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+      opacity: 0;
+      transform: translateX(2rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 }
 
@@ -111,8 +137,14 @@
   * {
     @apply border-border;
   }
-  
+
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary transition-colors duration-200;
+  }
+
+  .assentos-dialog {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
   }
 }

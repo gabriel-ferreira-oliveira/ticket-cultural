@@ -7,7 +7,9 @@
 
 <aside [class]="asideClasses()" aria-label="Menu lateral">
   <!-- Mobile header inside drawer -->
-  <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 md:hidden">
+  <div
+    class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 md:hidden"
+  >
     <span class="font-bold text-primary">Menu</span>
     <button
       type="button"
@@ -16,7 +18,12 @@
       aria-label="Fechar menu"
     >
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
       </svg>
     </button>
   </div>
@@ -68,8 +75,12 @@
                   (mouseleave)="onCollapsedItemLeave(item.id)"
                   class="absolute left-full top-0 z-50 pl-2"
                 >
-                  <div class="min-w-52 rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg">
-                    <div class="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border mb-1">
+                  <div
+                    class="min-w-52 rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg"
+                  >
+                    <div
+                      class="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground border-b border-border mb-1"
+                    >
                       {{ item.label }}
                     </div>
                     <ng-container
@@ -117,12 +128,15 @@
   <!-- Footer -->
   <div class="mt-auto border-t border-border p-3 bg-muted/20 shrink-0">
     @if (collapsed()) {
-      <div class="text-[10px] font-semibold text-muted-foreground text-center" title="Ticket Cultural">
+      <div
+        class="text-[10px] font-semibold text-muted-foreground text-center"
+        title="Ticket Cultural"
+      >
         TC
       </div>
     } @else {
       <div class="text-xs text-muted-foreground text-center">
-        Ticket Cultural
+        Ticket Cultural<br />Teatro Municipal
       </div>
     }
   </div>
@@ -193,7 +207,9 @@
           </span>
         </span>
         @if (item.badge) {
-          <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+          <span
+            class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
+          >
             {{ item.badge }}
           </span>
         }

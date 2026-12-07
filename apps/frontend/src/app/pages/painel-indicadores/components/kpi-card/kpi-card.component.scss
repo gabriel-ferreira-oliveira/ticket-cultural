@@ -1,0 +1,37 @@
+.kpi {
+  display: flex;
+  height: 100%;
+  min-height: 112px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 20px 22px;
+}
+
+.kpi--accent {
+  background: var(--dash-brand-soft);
+}
+
+.kpi__value {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__label {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.kpi__caption {
+  margin: 2px 0 0;
+  color: var(--dash-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}

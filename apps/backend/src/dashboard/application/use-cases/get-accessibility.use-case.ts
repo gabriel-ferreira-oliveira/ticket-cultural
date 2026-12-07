@@ -1,0 +1,64 @@
+import {
+  DASHBOARD_PERMISSIONS,
+  type AccessibilityIndicator,
+  type DashboardFilter,
+} from '@repo/utils';
+import { DateRange } from '../../domain/date-range';
+import {
+  buildAccessibilityIndicator,
+  filterAudience,
+} from '../../domain/indicators';
+import { eligibleEventIds } from '../../domain/occupancy';
+import { authorize, withAudit, type Actor, type AuditDeps } from '../audit';
+import { mapDomainError } from '../dashboard-errors';
+import type { DashboardDataPort } from '../ports/dashboard-data.port';
+
+export interface GetAccessibilityInput {
+  actor: Actor;
+  filter: DashboardFilter;
+}
+
+export class GetAccessibilityUseCase {
+  constructor(private readonly deps: AuditDeps & { data: DashboardDataPort }) {}
+
+  async execute(input: GetAccessibilityInput): Promise<AccessibilityIndicator> {
+    await authorize(
+      this.deps,
+      input.actor,
+      DASHBOARD_PERMISSIONS.READ,
+      'VIEW',
+      { ...input.filter },
+    );
+
+    return withAudit(
+      this.deps,
+      input.actor,
+      'VIEW',
+      { ...input.filter },
+      'DASHBOARD_DATA_LOAD_FAILED',
+      async () => {
+        try {
+          const range = DateRange.fromFilter(
+            input.filter,
+            this.deps.clock.todayLocal(),
+          );
+          const snapshot = await this.deps.data.loadSnapshot({
+            range: range.toIso(),
+            categoryIds: input.filter.categoryIds,
+          });
+          const eligibleIds = eligibleEventIds(
+            snapshot.events,
+            this.deps.clock.now(),
+          );
+          return buildAccessibilityIndicator(
+            filterAudience(snapshot.attendances, input.filter).filter(
+              (attendance) => eligibleIds.has(attendance.eventId),
+            ),
+          );
+        } catch (error) {
+          mapDomainError(error);
+        }
+      },
+    );
+  }
+}

@@ -26,7 +26,10 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
     <div class="min-h-screen flex items-center justify-center bg-background text-foreground p-4">
       <ui-card class="w-full max-w-md">
         <ui-card-header>
-          <ui-card-title class="text-center text-3xl mb-1 bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+          <p class="text-center text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-primary mb-2">
+            SECULT · Teatro Municipal
+          </p>
+          <ui-card-title class="text-center text-3xl mb-1 font-serif text-foreground">
             Bem-vindo de volta
           </ui-card-title>
           <p class="text-muted-foreground text-center">Faça login na sua conta para continuar</p>

@@ -1,0 +1,44 @@
+@if (items().length === 0) {
+  <p class="distribution-empty">{{ emptyMessage() }}</p>
+} @else {
+  <div class="distribution" [class.distribution--green]="tone() === 'green'">
+    @for (item of items(); track item.label) {
+      <div class="distribution__row">
+        <span class="distribution__label">{{ item.label }}</span>
+        <div class="distribution__track" aria-hidden="true">
+          @if (!item.count.suppressed) {
+            <span
+              class="distribution__bar"
+              [style.width.%]="width(item.count.value)"
+            ></span>
+          }
+        </div>
+        <span class="distribution__value">
+          <app-protected-value [value]="item.count" />
+        </span>
+      </div>
+    }
+  </div>
+
+  <details class="distribution-table">
+    <summary>Ver dados em tabela</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Recorte</th>
+          <th scope="col">Pessoas</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.label) {
+          <tr>
+            <th scope="row">{{ item.label }}</th>
+            <td>
+              <app-protected-value [value]="item.count" />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+}

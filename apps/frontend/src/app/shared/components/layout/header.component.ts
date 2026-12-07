@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <header class="sticky top-0 z-40 w-full bg-primary shadow-sm">
+    <header class="sticky top-0 z-40 w-full border-b border-border bg-surface">
       <div class="flex h-16 items-center px-4 md:px-6">
         <!-- Sidebar Toggle (Desktop & Mobile) -->
         @if (showMenuToggle()) {

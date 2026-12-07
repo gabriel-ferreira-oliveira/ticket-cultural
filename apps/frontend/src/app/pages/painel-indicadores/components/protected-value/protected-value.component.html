@@ -1,0 +1,15 @@
+@if (value(); as protectedValue) {
+  @if (protectedValue.suppressed) {
+    <span class="protected-value protected-value--suppressed">
+      {{
+        protectedValue.reason === 'COMPLEMENTARY'
+          ? 'suprimido'
+          : 'menos de 5'
+      }}
+    </span>
+  } @else {
+    <span class="protected-value">{{ protectedValue.value ?? 0 }}</span>
+  }
+} @else {
+  <span class="protected-value">{{ zeroLabel() }}</span>
+}

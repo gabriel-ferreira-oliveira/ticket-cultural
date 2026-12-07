@@ -1,0 +1,155 @@
+@if (!allowed()) {
+  <div class="detail-page detail-page--denied" role="alert">
+    <section class="detail-denied">
+      <h1>Detalhe do evento</h1>
+      <p>Você não possui permissão para acessar o painel de indicadores.</p>
+      <a routerLink="/" class="detail-back">Voltar</a>
+    </section>
+  </div>
+} @else {
+  <div class="detail-page">
+    <header class="detail-header">
+      <button ui-button type="button" variant="secondary" size="sm" (click)="back()">
+        ← Voltar
+      </button>
+      @if (detail(); as event) {
+        <div class="detail-header__title">
+          <p class="detail-header__eyebrow">Detalhe do evento</p>
+          <h1>
+            {{ event.name }}
+            @if (event.isPartial) {
+              <span class="detail-partial">parcial</span>
+            }
+          </h1>
+          <p class="detail-header__meta">
+            {{ formatDate(event.startsAt) }} · {{ event.categoryName }} · Teatro Municipal
+          </p>
+        </div>
+      }
+    </header>
+
+    @if (loading()) {
+      <div class="detail-loading" role="status" aria-live="polite">
+        Carregando detalhe do evento...
+      </div>
+    }
+
+    @if (error(); as dashboardError) {
+      <app-error-state
+        [error]="dashboardError"
+        (action)="handleErrorAction($event)"
+      />
+    }
+
+    @if (detail(); as event) {
+      <section class="detail-kpis" aria-label="Indicadores do evento">
+        <app-kpi-card
+          label="Capacidade líquida"
+          [value]="formatNumber(event.netCapacity)"
+          [caption]="event.blockedSeats + ' assentos bloqueados'"
+        />
+        <app-kpi-card
+          label="Ocupados"
+          [value]="formatNumber(event.validTickets)"
+          [caption]="event.issuedTickets + ' emitidos'"
+        />
+        <app-kpi-card
+          label="Taxa de ocupação"
+          [value]="formatPercent(event.occupancyRate)"
+          [caption]="event.validTickets + ' válidos de ' + event.netCapacity"
+        />
+        <app-kpi-card
+          label="Faixa predominante"
+          [value]="
+            event.predominantAgeBand
+              ? ageBandLabel(event.predominantAgeBand)
+              : '—'
+          "
+          caption="idade na data do evento"
+        />
+      </section>
+
+      @if (event.isPartial) {
+        <div class="detail-notice" role="status">
+          Este evento ainda não aconteceu. A ocupação é parcial e não entra nas
+          médias, na tendência nem na retenção.
+        </div>
+      }
+
+      <section class="detail-card">
+        <div class="detail-card__header">
+          <div>
+            <h2>Ocupação por tipo de assento</h2>
+            <p>Inclui espaços para cadeirante. Bloqueados são descontados da capacidade.</p>
+          </div>
+        </div>
+        <div class="detail-table-wrap">
+          <table class="detail-table">
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">Cadastrados</th>
+                <th scope="col">Ocupados</th>
+                <th scope="col">Bloqueados</th>
+                <th scope="col">Disponíveis</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of event.seatsByType; track row.seatType) {
+                <tr>
+                  <th scope="row">{{ seatTypeLabel(row.seatType) }}</th>
+                  <td>{{ formatNumber(row.registered) }}</td>
+                  <td>{{ formatNumber(row.occupied) }}</td>
+                  <td>{{ formatNumber(row.blocked) }}</td>
+                  <td>{{ formatNumber(row.available) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td>{{ formatNumber(event.totalSeats) }}</td>
+                <td>{{ formatNumber(event.validTickets) }}</td>
+                <td>{{ formatNumber(event.blockedSeats) }}</td>
+                <td>{{ formatNumber(event.netCapacity - event.validTickets) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <div class="detail-grid">
+        <section class="detail-card">
+          <div class="detail-card__header">
+            <div>
+              <h2>Perfil do público</h2>
+              <p>Faixa etária e localização dos presentes neste evento.</p>
+            </div>
+          </div>
+          <app-distribution-bars [items]="ageItems()" />
+          <div class="detail-subsection">
+            <h3>Bairro e CEP</h3>
+            <app-distribution-bars [items]="locationItems()" />
+          </div>
+        </section>
+
+        <section class="detail-card detail-card--accent">
+          <p class="detail-feature-value">
+            {{ formatProtected(event.peopleWithDisability) }}
+          </p>
+          <h2>Pessoas com deficiência atendidas</h2>
+          <p>
+            Titulares e dependentes com ao menos uma deficiência neste evento.
+            Contagens de 1 a 4 aparecem como “menos de 5”; a proteção
+            complementar exibe “suprimido”.
+          </p>
+        </section>
+      </div>
+
+      <p class="detail-footer">
+        Indicadores calculados pelo sistema, com dados agregados e anonimizados.
+        Somente consulta.
+      </p>
+    }
+  </div>
+}

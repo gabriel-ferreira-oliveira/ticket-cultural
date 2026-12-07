@@ -1,0 +1,199 @@
+:host {
+  display: block;
+}
+
+.planta-fileira {
+  cursor: pointer;
+  outline: none;
+}
+
+.planta-fileira-tag {
+  fill: #f1ebdd;
+  stroke: rgba(31, 42, 42, 0.08);
+  stroke-width: 1;
+  transition:
+    fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.planta-fileira text {
+  fill: #4b5563;
+  user-select: none;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.planta-fileira:hover .planta-fileira-tag,
+.planta-fileira:focus-visible .planta-fileira-tag {
+  fill: #efe8da;
+  stroke: #2f4ac0;
+}
+
+.planta-fileira:hover text,
+.planta-fileira:focus-visible text {
+  fill: #2f4ac0;
+}
+
+.assento {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento--ocupado {
+  cursor: not-allowed;
+}
+
+.assento--atenuado {
+  opacity: 0.14;
+}
+
+.assento-almofada {
+  fill: #ffffff;
+  stroke: #8b93a7;
+  stroke-width: 1.2;
+  transition:
+    fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento-encosto {
+  fill: #8b93a7;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento-numero {
+  fill: #374151;
+  pointer-events: none;
+  user-select: none;
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento .m {
+  display: none;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.assento--preferencial .assento-almofada,
+.assento--cadeirante .assento-almofada {
+  fill: #e2f6f7;
+  stroke: #0f9aa6;
+}
+
+.assento--preferencial .assento-encosto,
+.assento--cadeirante .assento-encosto {
+  fill: #0f9aa6;
+}
+
+.assento-icone {
+  color: #0f9aa6;
+  pointer-events: none;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento--ocupado .assento-icone {
+  color: #7b8499;
+}
+
+.assento--bloqueado .assento-icone {
+  color: #a33a32;
+}
+
+.assento--preferencial .m-pref {
+  display: block;
+  fill: #0f9aa6;
+  stroke: none;
+}
+
+.assento--preferencial .assento-numero,
+.assento--cadeirante .assento-numero {
+  fill: #0e655f;
+}
+
+.assento--bloqueado .assento-almofada {
+  fill: #fff1eb;
+  stroke: #d9532b;
+}
+
+.assento--bloqueado .assento-encosto {
+  fill: #d9532b;
+}
+
+.assento--bloqueado .m-blk {
+  display: block;
+  stroke: #d9532b;
+}
+
+.assento--bloqueado .assento-numero {
+  fill: #a33a32;
+}
+
+.assento--ocupado .assento-almofada {
+  fill: #e4e6ee;
+  stroke: #e4e6ee;
+}
+
+.assento--ocupado .assento-encosto {
+  fill: #cdd1de;
+}
+
+.assento--ocupado .assento-numero {
+  fill: #7b8499;
+}
+
+.assento--selecionado .assento-almofada {
+  fill: #2f4ac0;
+  stroke: #2f4ac0;
+}
+
+.assento--selecionado .assento-encosto {
+  fill: #1e3190;
+}
+
+.assento--selecionado .assento-numero {
+  fill: #ffffff;
+}
+
+.assento--selecionado .m {
+  stroke: #ffffff;
+  fill: #ffffff;
+}
+
+.assento--selecionado .assento-icone {
+  color: #ffffff;
+}
+
+.assento:not(.assento--ocupado):hover .assento-almofada,
+.assento:not(.assento--ocupado):focus-visible .assento-almofada {
+  stroke: #2f4ac0;
+  stroke-width: 2;
+}
+
+.assento:focus-visible .assento-encosto {
+  fill: #2f4ac0;
+}
+
+.planta-ferramenta::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #1f2937;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planta-fileira-tag,
+  .planta-fileira text,
+  .assento-almofada,
+  .assento-encosto,
+  .assento-icone,
+  .assento-numero {
+    transition: none;
+  }
+}

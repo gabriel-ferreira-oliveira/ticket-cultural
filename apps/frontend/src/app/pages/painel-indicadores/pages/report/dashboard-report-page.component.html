@@ -1,0 +1,219 @@
+@if (!allowed()) {
+  <div class="report-page report-page--denied" role="alert">
+    <section class="report-denied">
+      <h1>Gerar relatório</h1>
+      <p>Você não possui permissão para gerar relatórios do painel de indicadores.</p>
+      <a routerLink="/" class="report-back">Voltar</a>
+    </section>
+  </div>
+} @else {
+  <div class="report-page">
+    <header class="report-header">
+      <button ui-button type="button" variant="secondary" size="sm" (click)="goBack()">
+        ← Voltar
+      </button>
+      <div>
+        <p class="report-header__eyebrow">Painel de Indicadores</p>
+        <h1>Gerar relatório analítico</h1>
+        <p class="report-header__meta">
+          Os parâmetros partem dos filtros do painel e podem ser revisados.
+        </p>
+      </div>
+    </header>
+
+    @if (error(); as dashboardError) {
+      <app-error-state
+        [error]="dashboardError"
+        (action)="handleErrorAction($event)"
+      />
+    }
+
+    <div class="report-grid">
+      <section class="report-card" id="report-form">
+        <div class="report-card__header">
+          <div>
+            <h2>Parâmetros do relatório</h2>
+            <p>Período obrigatório. Categoria e evento são opcionais e exclusivos.</p>
+          </div>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="generate()" class="report-form">
+          <div class="report-form__row">
+            <label>
+              <span>Data inicial *</span>
+              <input
+                type="date"
+                formControlName="startDate"
+                [class.report-input--error]="
+                  form.controls.startDate.touched && form.controls.startDate.invalid
+                "
+              />
+            </label>
+            <label>
+              <span>Data final *</span>
+              <input
+                type="date"
+                formControlName="endDate"
+                [class.report-input--error]="
+                  form.controls.endDate.touched && form.controls.endDate.invalid
+                "
+              />
+            </label>
+          </div>
+
+          <label>
+            <span>Categoria</span>
+            <select formControlName="categoryId" (change)="onCategoryChange()">
+              <option value="">Todas as categorias do período</option>
+              @for (category of categories(); track category.id) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            <span>Evento</span>
+            <select formControlName="eventId" (change)="onEventChange()">
+              <option value="">Todos os eventos do período</option>
+              @for (event of eventOptions(); track event.eventId) {
+                <option [value]="event.eventId">{{ event.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="report-check">
+            <input type="checkbox" formControlName="compare" />
+            <span>Comparar com outro período, inclusive o mesmo mês do ano anterior</span>
+          </label>
+
+          @if (form.controls.compare.value) {
+            <div class="report-form__row">
+              <label>
+                <span>Comparação: data inicial</span>
+                <input type="date" formControlName="compareStart" />
+              </label>
+              <label>
+                <span>Comparação: data final</span>
+                <input type="date" formControlName="compareEnd" />
+              </label>
+            </div>
+          }
+
+          @if (localError(); as message) {
+            <p class="report-form__error" role="alert">{{ message }}</p>
+          }
+
+          <div class="report-form__actions">
+            <button
+              ui-button
+              type="submit"
+              size="sm"
+              [disabled]="reportLoading()"
+            >
+              Gerar
+            </button>
+            @if (reportLoading()) {
+              <button
+                ui-button
+                type="button"
+                variant="outline"
+                size="sm"
+                (click)="cancel()"
+              >
+                Cancelar
+              </button>
+            }
+          </div>
+        </form>
+
+        <p class="report-form__note">
+          Apenas dados agregados e anonimizados são usados na análise.
+          Nenhum dado pessoal é enviado.
+        </p>
+      </section>
+
+      <section class="report-card report-card--output">
+        @if (reportLoading()) {
+          <div class="report-progress" role="status" aria-live="polite">
+            <span class="report-progress__spinner" aria-hidden="true"></span>
+            Gerando relatório...
+          </div>
+        }
+
+        @if (report(); as data) {
+          <header class="report-output__header">
+            <div>
+              <p class="report-output__eyebrow">Relatório analítico</p>
+              <h2>{{ data.title }}</h2>
+              <p class="report-output__meta">
+                {{ formatIsoDate(data.parameters.startDate) }} a
+                {{ formatIsoDate(data.parameters.endDate) }}
+                · gerado em {{ formatDate(data.generatedAt) }}
+                por {{ data.generatedBy }}
+              </p>
+            </div>
+            <button
+              ui-button
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="changeParameters()"
+            >
+              Alterar parâmetros
+            </button>
+          </header>
+
+          <div class="report-events">
+            <strong>Eventos considerados:</strong>
+            @if (data.eventsConsidered.length > 0) {
+              <span>
+                @for (event of data.eventsConsidered; track event.id; let last = $last) {
+                  {{ event.name }}{{ last ? '' : '; ' }}
+                }
+              </span>
+            } @else {
+              <span>nenhum evento elegível.</span>
+            }
+          </div>
+
+          <div class="report-sections">
+            @for (section of data.sections; track section.heading) {
+              <article>
+                <h3>{{ section.heading }}</h3>
+                <p>{{ section.body }}</p>
+              </article>
+            }
+          </div>
+
+          <div class="report-conclusions">
+            <h3>Conclusões</h3>
+            <ul>
+              @for (conclusion of data.conclusions; track conclusion) {
+                <li>{{ conclusion }}</li>
+              }
+            </ul>
+          </div>
+
+          <p class="report-review">{{ data.reviewNotice }}</p>
+
+          <div class="report-output__actions">
+            <button
+              ui-button
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="closeReport()"
+            >
+              Fechar
+            </button>
+          </div>
+        } @else if (!reportLoading()) {
+          <div class="report-placeholder">
+            <strong>O relatório aparece aqui.</strong>
+            <span>Informe o período e clique em Gerar.</span>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+}

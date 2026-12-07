@@ -4,16 +4,16 @@ services:
     container_name: ${APP_NAME:-ueg-arquitetura}-postgres
     restart: always
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ticket_cultural}
-      POSTGRES_USER: ${POSTGRES_USER:-ticket_cultural}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente}
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
+      - POSTGRES_DB=${DB_NAME:-ticket_cultural}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-ticket_cultural}"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
   backend:
     build:
@@ -27,11 +27,11 @@ services:
       - backend_data:/data
     environment:
       - PORT=3000
-      - DATABASE_HOST=postgres
-      - DATABASE_PORT=5432
-      - DATABASE_USER=${POSTGRES_USER:-ticket_cultural}
-      - DATABASE_PASSWORD=${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente}
-      - DATABASE_NAME=${POSTGRES_DB:-ticket_cultural}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - DB_NAME=${DB_NAME:-ticket_cultural}
       - JWT_SECRET=${JWT_SECRET:-super-secret-jwt-key-change-in-production}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@ueg.br}

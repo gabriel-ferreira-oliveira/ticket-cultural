@@ -4,6 +4,13 @@ import { User } from '../users/entities/user.entity';
 import { Perfil } from '../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
+import { Categoria } from '../categorias/entities/categoria.entity';
+import { Filme } from '../filmes/entities/filme.entity';
+import { Assento } from '../assentos/entities/assento.entity';
+import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
+import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
+import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
+import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
 
 describe('Database Migrations Integration', () => {
   let dataSource: DataSource;
@@ -17,6 +24,13 @@ describe('Database Migrations Integration', () => {
         Perfil,
         Funcionalidade,
         FuncionalidadeAcao,
+        Categoria,
+        Filme,
+        Assento,
+        BloqueioAssento,
+        LogAuditoria,
+        DashboardSettings,
+        DashboardAccessLog,
       ],
       migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
       synchronize: false,
@@ -34,7 +48,7 @@ describe('Database Migrations Integration', () => {
 
   it('should apply all migrations on an empty in-memory database', async () => {
     const executedMigrations = await dataSource.runMigrations();
-    expect(executedMigrations.length).toBe(3);
+    expect(executedMigrations.length).toBe(8);
     expect(executedMigrations[0].name).toContain('InitialSchema');
     expect(executedMigrations[1].name).toContain(
       'CreateFuncionalidadesAndAcoes',
@@ -42,6 +56,11 @@ describe('Database Migrations Integration', () => {
     expect(executedMigrations[2].name).toContain(
       'CreateFilmesAndFilmesCategorias',
     );
+    expect(executedMigrations[3].name).toContain('CreateAssentos');
+    expect(executedMigrations[4].name).toContain('CreateLogAuditoria');
+    expect(executedMigrations[5].name).toContain('CreateBloqueiosAssento');
+    expect(executedMigrations[6].name).toContain('CreateDashboardSettings');
+    expect(executedMigrations[7].name).toContain('CreateDashboardAccessLog');
   });
 
   it('should create tables users, perfis, users_perfis, categorias, funcionalidades, funcionalidades_acoes, perfis_funcionalidades_acoes, filmes and filmes_categorias', async () => {
@@ -58,6 +77,11 @@ describe('Database Migrations Integration', () => {
       'perfis_funcionalidades_acoes',
       'filmes',
       'filmes_categorias',
+      'assentos',
+      'log_auditoria',
+      'bloqueios_assento',
+      'dashboard_settings',
+      'dashboard_access_log',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);
@@ -105,6 +129,11 @@ describe('Database Migrations Integration', () => {
 
   it('should revert all migrations cleanly', async () => {
     await dataSource.runMigrations();
+    await dataSource.undoLastMigration(); // Undo CreateDashboardAccessLog
+    await dataSource.undoLastMigration(); // Undo CreateDashboardSettings
+    await dataSource.undoLastMigration(); // Undo CreateBloqueiosAssento
+    await dataSource.undoLastMigration(); // Undo CreateLogAuditoria
+    await dataSource.undoLastMigration(); // Undo CreateAssentos
     await dataSource.undoLastMigration(); // Undo CreateFilmesAndFilmesCategorias
     await dataSource.undoLastMigration(); // Undo CreateFuncionalidadesAndAcoes
     await dataSource.undoLastMigration(); // Undo InitialSchema
@@ -120,6 +149,11 @@ describe('Database Migrations Integration', () => {
       'perfis_funcionalidades_acoes',
       'filmes',
       'filmes_categorias',
+      'assentos',
+      'log_auditoria',
+      'bloqueios_assento',
+      'dashboard_settings',
+      'dashboard_access_log',
     ];
     for (const table of tables) {
       const tableExists = await queryRunner.hasTable(table);

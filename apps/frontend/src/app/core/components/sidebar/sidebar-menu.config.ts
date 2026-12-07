@@ -4,6 +4,8 @@ export type SidebarIconName =
   | 'shield'
   | 'folder'
   | 'layers'
+  | 'seat'
+  | 'chart'
   | 'settings';
 
 export interface SidebarMenuItem {
@@ -40,6 +42,76 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   },
   {
     id: 'users', label: 'Usuários', icon: 'users', route: '/users', exact: true, roles: ['users:read'],
+  },
+  {
+    
+    id: 'dashboard',
+    label: 'Painel de Indicadores',
+    icon: 'chart',
+    route: '/dashboard',
+    exact: false,
+    roles: ['dashboard:read'],
+  },
+  {
+    id: 'catalogo',
+    label: 'Catálogo',
+    icon: 'layers',
+    children: [
+      {
+        id: 'filmes',
+        label: 'Filmes',
+        icon: 'film',
+        route: '/filmes',
+        exact: true,
+        roles: ['filmes:read'],
+      },
+      {
+        id: 'categorias',
+        label: 'Categorias',
+        icon: 'tag',
+        route: '/categorias',
+        exact: true,
+        roles: ['categorias:read'],
+      },
+    ],
+  },
+  {
+    id: 'teatro',
+    label: 'Teatro',
+    icon: 'seat',
+    children: [
+      {
+        id: 'assentos',
+        label: 'Gerenciar assentos',
+        icon: 'seat',
+        route: '/assentos',
+        exact: true,
+        roles: ['assentos:read'],
+      },
+    ],
+  },
+  {
+    id: 'administracao',
+    label: 'Administração',
+    icon: 'settings',
+    children: [
+      {
+        id: 'users',
+        label: 'Usuários',
+        icon: 'users',
+        route: '/admin',
+        exact: true,
+        roles: ['users:read'],
+      },
+      {
+        id: 'perfis',
+        label: 'Perfis',
+        icon: 'shield',
+        route: '/perfis',
+        exact: true,
+        roles: ['perfis:read'],
+      },
+    ],
   },
   { id: 'eventos', label: 'Eventos', icon: 'folder', section: 'Gestão cultural', unavailable: true },
   { id: 'assentos', label: 'Assentos', icon: 'layers', unavailable: true },

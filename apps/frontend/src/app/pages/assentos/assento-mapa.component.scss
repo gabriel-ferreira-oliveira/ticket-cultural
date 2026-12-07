@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.mapa-fileira {
+  cursor: pointer;
+  outline: none;
+}
+
+.mapa-fileira rect {
+  transition: fill 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mapa-fileira:hover rect,
+.mapa-fileira:focus-visible rect {
+  fill: #efe8da;
+}
+
+.mapa-fileira:focus-visible rect {
+  stroke: #0e655f;
+  stroke-width: 2;
+}
+
+.assento {
+  cursor: pointer;
+  outline: none;
+}
+
+.assento--ocupado {
+  cursor: default;
+}
+
+.assento-forma {
+  transition:
+    stroke 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assento:not(.assento--ocupado):hover .assento-forma,
+.assento:not(.assento--ocupado):focus-visible .assento-forma {
+  stroke: #0e655f;
+  stroke-width: 2;
+}
+
+.assento--selecionado:hover .assento-forma,
+.assento--selecionado:focus-visible .assento-forma {
+  stroke: #b07a3a;
+  stroke-width: 2.5;
+}
+
+.assento text {
+  user-select: none;
+  pointer-events: none;
+}
+
+.mapa-ferramenta::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #0a4f4a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa-fileira rect,
+  .assento-forma {
+    transition: none;
+  }
+}

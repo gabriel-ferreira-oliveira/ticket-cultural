@@ -1,0 +1,193 @@
+<div class="relative">
+  <svg
+    [attr.viewBox]="viewBox()"
+    role="group"
+    aria-label="Planta de assentos do Teatro Municipal"
+    class="block h-auto w-full"
+  >
+    <g class="planta-conteudo" [attr.transform]="transformacaoMapa()">
+      <path [attr.d]="planta().palco" fill="#e7e5df" stroke="#cfccc2" />
+      <text
+        [attr.x]="planta().palcoLabelX"
+        [attr.y]="planta().palcoLabelY"
+        text-anchor="middle"
+        font-size="15"
+        font-weight="600"
+        fill="#7c7a70"
+        letter-spacing="2"
+        [attr.transform]="
+          'rotate(' +
+          rotacaoPalco() +
+          ' ' +
+          planta().palcoLabelX +
+          ' ' +
+          planta().palcoLabelY +
+          ')'
+        "
+      >
+        Palco
+      </text>
+
+      @for (rotulo of planta().rotulos; track rotulo.fila) {
+        <g
+          class="planta-fileira"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Selecionar toda a fileira ' + rotulo.fila"
+          (click)="selecionarFila(rotulo.fila)"
+          (keydown.enter)="selecionarFila(rotulo.fila)"
+          (keydown.space)="selecionarFila(rotulo.fila); $event.preventDefault()"
+        >
+          @for (tag of posicoesRotulo(rotulo); track tag.y) {
+            <g
+              [attr.transform]="'rotate(' + giroRotulo() + ' ' + tag.x + ' ' + tag.y + ')'"
+            >
+              <rect
+                class="planta-fileira-tag"
+                [attr.x]="tag.x - plantaConfig.larguraRotulo / 2"
+                [attr.y]="tag.y - plantaConfig.alturaRotulo / 2"
+                [attr.width]="plantaConfig.larguraRotulo"
+                [attr.height]="plantaConfig.alturaRotulo"
+                rx="6"
+              />
+              <text
+                [attr.x]="tag.x"
+                [attr.y]="tag.y + plantaConfig.deslocamentoTextoRotulo"
+                text-anchor="middle"
+                font-size="12"
+                font-weight="600"
+              >
+                {{ rotulo.fila }}
+              </text>
+            </g>
+          }
+        </g>
+      }
+
+      @for (item of planta().assentos; track chave(item.assento)) {
+        @let assento = item.assento;
+        @let selecionado = estaSelecionado(assento);
+        @let atenuado = estaAtenuado(assento);
+        @let largura = larguraAssento(assento);
+        <g
+          class="assento"
+          role="button"
+          [class.assento--ocupado]="assento.situacao === 'OCUPADO'"
+          [class.assento--selecionado]="selecionado"
+          [class.assento--preferencial]="assento.layout.preferencial"
+          [class.assento--cadeirante]="assento.layout.tipo === 'CADEIRANTE'"
+          [class.assento--duplo]="assento.layout.tipo === 'DUPLO'"
+          [class.assento--bloqueado]="assento.situacao.startsWith('BLOQUEADO')"
+          [class.assento--atenuado]="atenuado"
+          [attr.data-assento]="chave(assento)"
+          [attr.tabindex]="tabindex(assento)"
+          [attr.aria-pressed]="selecionado"
+          [attr.aria-label]="
+            rotuloLongo(assento) + ', ' + rotuloSituacao(assento.situacao).toLowerCase()
+          "
+          [attr.transform]="transformacao(item)"
+          (click)="clicar(assento, $event)"
+          (keydown)="aoTeclar($event, item)"
+          (focus)="aoFocar(item)"
+          (blur)="aoSairDoFoco()"
+          (pointerenter)="destacar(item)"
+          (pointerleave)="limparDestaque()"
+        >
+          <g class="assento-forma-grupo">
+            <rect
+              class="assento-hit"
+              x="-14"
+              [attr.y]="assento.layout.tipo === 'DUPLO' ? -18.5 : -9"
+              width="28"
+              [attr.height]="assento.layout.tipo === 'DUPLO' ? 37 : 18"
+              fill="transparent"
+            />
+            <rect
+              class="assento-almofada"
+              [attr.x]="almofadaX(assento)"
+              [attr.y]="-alturaAssento(assento) / 2"
+              [attr.width]="largura"
+              [attr.height]="alturaAssento(assento)"
+              rx="3.5"
+            />
+            <rect
+              class="assento-encosto"
+              [attr.x]="almofadaX(assento) + largura + 1"
+              [attr.y]="encostoY(assento)"
+              width="3.2"
+              [attr.height]="alturaAssento(assento)"
+              rx="1.6"
+            />
+            @if (assento.layout.preferencial) {
+              <path
+                class="m m-pref"
+                transform="translate(1 -7.5) scale(0.18)"
+                d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"
+                aria-hidden="true"
+              />
+            }
+            @if (assento.situacao.startsWith('BLOQUEADO')) {
+              <path
+                class="m m-blk"
+                d="M-8 -6.5L-4.5 -3.5M-4.5 -6.5L-8 -3.5"
+                fill="none"
+                aria-hidden="true"
+              />
+            }
+          </g>
+          @if (assento.layout.tipo !== 'CADEIRANTE') {
+            <text
+              class="assento-numero"
+              x="-2"
+              y="3.4"
+              text-anchor="middle"
+              font-size="9.5"
+              font-weight="400"
+              style="font-variant-numeric: tabular-nums"
+              [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'"
+            >
+              {{ assento.layout.numero }}
+            </text>
+          }
+
+          @if (assento.layout.tipo === 'CADEIRANTE') {
+            <g [attr.transform]="'rotate(' + rotacaoConteudo(item) + ' -2 0)'">
+              <g
+                class="assento-icone"
+                transform="translate(-8 -6)"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.15"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="6" cy="2" r="1.1" fill="currentColor" stroke="none" />
+                <path d="M6 3.6V7.6H9.4L10.8 10.4M6 5.4H8.6M4.4 6.4A3.2 3.2 0 1 0 8.4 10.6" />
+              </g>
+            </g>
+          }
+        </g>
+      }
+    </g>
+  </svg>
+
+  @if (assentoDestacado(); as destaque) {
+    @if (posicaoFerramenta(); as posicao) {
+      <div
+        class="planta-ferramenta pointer-events-none absolute z-10 -mt-2 w-[164px] -translate-x-1/2 -translate-y-full rounded-lg bg-[#1f2937] px-2.5 py-2 text-white shadow-[0_4px_12px_rgba(16,24,40,0.18)]"
+        [style.left.%]="posicao.left"
+        [style.top.%]="posicao.top"
+        role="tooltip"
+      >
+        <p class="text-xs font-semibold">{{ rotuloLongo(destaque.assento) }}</p>
+        <p class="text-xs text-[#d1d5db]">
+          {{ rotuloSituacao(destaque.assento.situacao) }}
+          @if (destaque.assento.layout.preferencial) {
+            · preferencial
+          }
+        </p>
+      </div>
+    }
+  }
+</div>
