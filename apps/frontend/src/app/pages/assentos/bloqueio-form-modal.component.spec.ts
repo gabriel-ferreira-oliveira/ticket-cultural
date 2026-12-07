@@ -19,7 +19,7 @@ const bloqueio: BloqueioDto = {
   motivo: 'MANUTENCAO',
   abrangencia: 'EVENTO',
   observacao: 'Interdição',
-  usuarioId: 'usuario-1',
+  usuarioId: 1,
   bloqueadoEm: '2026-01-02T10:00:00.000Z',
   desbloqueadoEm: null,
   usuarioDesbloqueioId: null,

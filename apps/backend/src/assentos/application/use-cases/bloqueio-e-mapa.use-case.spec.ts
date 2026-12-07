@@ -196,7 +196,7 @@ class FakeBloqueioRepositorio implements BloqueioAssentoRepositorioPort {
 
   desbloquear(
     id: string,
-    usuarioId: string,
+    usuarioId: number,
     quando: Date,
   ): Promise<BloqueioRegistro | null> {
     const indice = this.itens.findIndex((item) => item.id === id);
@@ -357,7 +357,7 @@ describe('Bloqueio e mapa de assentos', () => {
         eventoId: 'evento-1',
         observacao: 'Revisão',
       },
-      'usuario-1',
+      1,
     );
 
     expect(criados).toHaveLength(2);
@@ -365,7 +365,7 @@ describe('Bloqueio e mapa de assentos', () => {
       eventoId: 'evento-1',
       motivo: 'MANUTENCAO',
       abrangencia: 'EVENTO',
-      usuarioId: 'usuario-1',
+      usuarioId: 1,
     });
     expect(auditoria.registros).toHaveLength(2);
   });
@@ -378,7 +378,7 @@ describe('Bloqueio e mapa de assentos', () => {
           motivo: 'RESERVA',
           abrangencia: 'TODOS',
         },
-        'usuario-1',
+        1,
       ),
     ).rejects.toBeInstanceOf(BloqueioEscopoInvalidoError);
   });
@@ -394,7 +394,7 @@ describe('Bloqueio e mapa de assentos', () => {
           abrangencia: 'EVENTO',
           eventoId: 'evento-1',
         },
-        'usuario-1',
+        1,
       ),
     ).rejects.toBeInstanceOf(BloqueioComIngressoError);
   });
@@ -406,7 +406,7 @@ describe('Bloqueio e mapa de assentos', () => {
         motivo: 'MANUTENCAO',
         abrangencia: 'TODOS',
       },
-      'usuario-1',
+      1,
     );
 
     await expect(
@@ -417,7 +417,7 @@ describe('Bloqueio e mapa de assentos', () => {
           abrangencia: 'EVENTO',
           eventoId: 'evento-1',
         },
-        'usuario-1',
+        1,
       ),
     ).rejects.toBeInstanceOf(BloqueioJaExisteError);
   });
@@ -429,13 +429,13 @@ describe('Bloqueio e mapa de assentos', () => {
         motivo: 'MANUTENCAO',
         abrangencia: 'TODOS',
       },
-      'usuario-1',
+      1,
     );
 
     const atualizado = await editar.executar(
       criado.id,
       { observacao: 'Nova observação', version: criado.version },
-      'usuario-2',
+      2,
     );
 
     expect(atualizado.observacao).toBe('Nova observação');
@@ -450,12 +450,12 @@ describe('Bloqueio e mapa de assentos', () => {
         abrangencia: 'EVENTO',
         eventoId: 'evento-1',
       },
-      'usuario-1',
+      1,
     );
 
     const [desbloqueado] = await desbloquear.executar(
       { bloqueioIds: [criado.id] },
-      'usuario-2',
+      2,
     );
     expect(desbloqueado.desbloqueadoEm).not.toBeNull();
 
@@ -466,12 +466,12 @@ describe('Bloqueio e mapa de assentos', () => {
         abrangencia: 'EVENTO',
         eventoId: 'evento-1',
       },
-      'usuario-1',
+      1,
     );
 
     relogio.data = new Date('2026-12-10T19:00:00Z');
     await expect(
-      desbloquear.executar({ bloqueioIds: [outro.id] }, 'usuario-2'),
+      desbloquear.executar({ bloqueioIds: [outro.id] }, 2),
     ).rejects.toBeInstanceOf(BloqueioForaDaJanelaError);
   });
 
@@ -483,7 +483,7 @@ describe('Bloqueio e mapa de assentos', () => {
         abrangencia: 'EVENTO',
         eventoId: 'evento-1',
       },
-      'usuario-1',
+      1,
     );
     ingressos.validos.add(assentoA1.id);
 
@@ -507,7 +507,7 @@ describe('Bloqueio e mapa de assentos', () => {
         abrangencia: 'EVENTO',
         eventoId: 'evento-1',
       },
-      'usuario-1',
+      1,
     );
     ingressos.validos.add(assentoA1.id);
 
@@ -539,7 +539,7 @@ describe('Bloqueio e mapa de assentos', () => {
         abrangencia: 'EVENTO',
         eventoId: 'evento-1',
       },
-      'usuario-1',
+      1,
     );
 
     const todos = await listarBloqueios.executar({ page: 1, limit: 10 });

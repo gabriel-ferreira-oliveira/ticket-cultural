@@ -1,10 +1,10 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../database/testing/postgres-test-data-source';
 import { PerfisService } from './perfis.service';
 import { Perfil } from './entities/perfil.entity';
 import { Funcionalidade } from './entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from './entities/funcionalidade-acao.entity';
 import { User } from '../users/entities/user.entity';
-import { Categoria } from '../categorias/entities/categoria.entity';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { MaskService } from '../common/crud/masking/mask.service';
 import { PermissionsService } from '../auth/permissions/permissions.service';
@@ -55,7 +55,7 @@ describe('PerfisService', () => {
   let acaoDeleted: FuncionalidadeAcao;
 
   const defaultUser: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: 7,
     email: 'admin@ueg.br',
     nome: 'Admin',
   };
@@ -71,13 +71,11 @@ describe('PerfisService', () => {
   });
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      synchronize: true,
-      entities: [Perfil, User, Categoria, Funcionalidade, FuncionalidadeAcao],
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions([Perfil, User, Funcionalidade, FuncionalidadeAcao], {
+        logging: false,
+      }),
+    );
     await dataSource.initialize();
 
     const funcRepo = dataSource.getRepository(Funcionalidade);

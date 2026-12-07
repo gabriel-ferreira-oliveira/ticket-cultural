@@ -33,9 +33,9 @@ export class BloqueioAssento extends BaseEntity {
   @Column({ type: 'varchar', length: 200, nullable: true })
   observacao!: string | null;
 
-  @ApiProperty({ format: 'uuid' })
-  @Column({ type: 'uuid' })
-  usuarioId!: string;
+  @ApiProperty({ example: 1 })
+  @Column({ type: 'integer' })
+  usuarioId!: number;
 
   @ApiProperty()
   @Column({ type: Date })
@@ -45,7 +45,7 @@ export class BloqueioAssento extends BaseEntity {
   @Column({ type: Date, nullable: true })
   desbloqueadoEm!: Date | null;
 
-  @ApiProperty({ format: 'uuid', nullable: true })
-  @Column({ type: 'uuid', nullable: true })
-  usuarioDesbloqueioId!: string | null;
+  @ApiProperty({ nullable: true })
+  @Column({ type: 'integer', nullable: true })
+  usuarioDesbloqueioId!: number | null;
 }

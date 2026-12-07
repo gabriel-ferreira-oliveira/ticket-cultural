@@ -13,5 +13,5 @@ export interface SincronizacaoRolesRepositorioPort {
   criarAcao(funcionalidadeId: string, acao: string): Promise<void>;
   buscarPerfilAdministrador(): Promise<PerfilSincronizacao | null>;
   criarPerfilAdministrador(acaoIds: string[]): Promise<void>;
-  atualizarAcoesPerfil(perfilId: string, acaoIds: string[]): Promise<void>;
+  atualizarAcoesPerfil(perfilId: number, acaoIds: string[]): Promise<void>;
 }

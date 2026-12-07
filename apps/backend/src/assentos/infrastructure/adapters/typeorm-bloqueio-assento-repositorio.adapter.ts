@@ -127,7 +127,7 @@ export class TypeOrmBloqueioAssentoRepositorioAdapter implements BloqueioAssento
 
   async desbloquear(
     id: string,
-    usuarioId: string,
+    usuarioId: number,
     quando: Date,
   ): Promise<BloqueioRegistro | null> {
     const repositorio = this.repositorioAtual();

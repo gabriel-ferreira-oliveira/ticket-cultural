@@ -22,7 +22,12 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
           <button routerLink="/login" class="mt-4 inline-block px-4 py-2 bg-brand-100 hover:bg-brand-200 text-brand-800 rounded-lg transition-colors">Voltar para o Login</button>
         </div>
 
-        <form *ngIf="!successMsg()" [formGroup]="forgotForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <form
+          *ngIf="!successMsg()"
+          [formGroup]="forgotForm"
+          (ngSubmit)="onSubmit()"
+          class="space-y-5"
+        >
           <div>
             <label class="block text-sm font-medium text-foreground mb-1">E-mail</label>
             <input 
@@ -37,8 +42,8 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
             {{ errorMsg() }}
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             [disabled]="forgotForm.invalid || isLoading()"
             class="w-full py-3 px-4 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg font-medium shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center">
             <span *ngIf="isLoading()" class="mr-2">
@@ -54,15 +59,20 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
         </p>
       </div>
     </div>
-  `
+  `,
 })
 export class ForgotPasswordComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
 
   forgotForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
   });
+
+  constructor() {
+    const email: unknown = history.state?.emailRecuperacao;
+    if (typeof email === 'string') this.forgotForm.controls.email.setValue(email);
+  }
 
   isLoading = signal(false);
   errorMsg = signal('');
@@ -72,9 +82,9 @@ export class ForgotPasswordComponent {
     if (this.forgotForm.valid) {
       this.isLoading.set(true);
       this.errorMsg.set('');
-      
+
       const { email } = this.forgotForm.value;
-      
+
       this.authService.forgotPassword(email as string).subscribe({
         next: (res) => {
           this.successMsg.set(res.message);
@@ -83,7 +93,7 @@ export class ForgotPasswordComponent {
         error: (err) => {
           this.errorMsg.set(parseAuthError(err));
           this.isLoading.set(false);
-        }
+        },
       });
     }
   }

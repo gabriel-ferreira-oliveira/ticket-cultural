@@ -29,22 +29,15 @@ describe('AppSidebarComponent', () => {
     },
     {
       id: 'catalogo',
-      label: 'Catálogo',
+      label: 'Relatórios',
       icon: 'layers',
       children: [
         {
-          id: 'filmes',
-          label: 'Filmes',
-          icon: 'film',
-          route: '/filmes',
-          roles: ['filmes:read'],
-        },
-        {
-          id: 'categorias',
-          label: 'Categorias',
-          icon: 'tag',
-          route: '/categorias',
-          roles: ['categorias:read'],
+          id: 'relatorios',
+          label: 'Relatórios',
+          icon: 'folder',
+          route: '/reports',
+          roles: ['reports:read'],
         },
       ],
     },
@@ -65,15 +58,14 @@ describe('AppSidebarComponent', () => {
   ];
 
   beforeEach(async () => {
-    grantedRoles = new Set(['filmes:read', 'categorias:read']);
+    grantedRoles = new Set(['reports:read']);
 
     await TestBed.configureTestingModule({
       imports: [AppSidebarComponent],
       providers: [
         provideRouter([
           { path: 'dashboard', component: DummyRouteComponent },
-          { path: 'filmes', component: DummyRouteComponent },
-          { path: 'categorias', component: DummyRouteComponent },
+          { path: 'reports', component: DummyRouteComponent },
           { path: 'admin', component: DummyRouteComponent },
         ]),
         { provide: AuthService, useValue: mockAuthService },
@@ -89,7 +81,7 @@ describe('AppSidebarComponent', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Início');
-    expect(host.textContent).toContain('Catálogo');
+    expect(host.textContent).toContain('Relatórios');
     // Administração has only 'users:read' which is NOT in grantedRoles
     expect(host.textContent).not.toContain('Administração');
   });
@@ -108,8 +100,7 @@ describe('AppSidebarComponent', () => {
     // Expand group
     catBtn.click();
     fixture.detectChanges();
-    expect(host.textContent).toContain('Filmes');
-    expect(host.textContent).toContain('Categorias');
+    expect(host.textContent).toContain('Relatórios');
 
     // Collapse group
     catBtn.click();
@@ -151,9 +142,7 @@ describe('AppSidebarComponent', () => {
     fixture.detectChanges();
 
     const flyout = host.querySelector('[data-testid="sidebar-flyout-catalogo"]');
-    expect(flyout?.textContent).toContain('Catálogo');
-    expect(flyout?.textContent).toContain('Filmes');
-    expect(flyout?.textContent).toContain('Categorias');
+    expect(flyout?.textContent).toContain('Relatórios');
     expect(flyout?.className).toContain('pl-2');
     expect(flyout?.className).not.toContain('ml-2');
   });

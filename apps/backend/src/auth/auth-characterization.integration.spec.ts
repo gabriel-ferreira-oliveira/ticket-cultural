@@ -1,11 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { existsSync, unlinkSync } from 'fs';
-import { tmpdir } from 'os';
-import { join } from 'path';
 import request from 'supertest';
 import { AppModule } from '../app.module';
-import { dataSourceOptions } from '../database/data-source';
 import { RecoveryService } from './infrastructure/recovery.service';
 
 interface ErrorResponse {
@@ -22,13 +18,6 @@ interface LoginResponse {
   access_token: string;
 }
 
-interface RegisterResponse {
-  id: string;
-  email: string;
-  nome: string;
-  ativo: boolean;
-}
-
 /**
  * Caracterização do contrato HTTP de autenticação. A aplicação é criada a
  * partir do `AppModule`, que concentra a configuração de validação usada
@@ -39,19 +28,17 @@ interface RegisterResponse {
 describe('Auth HTTP characterization (Fase 1)', () => {
   let app: INestApplication;
   let server: Parameters<typeof request>[0];
-  let dbPath: string;
 
   beforeAll(async () => {
-    dbPath = join(tmpdir(), `auth-characterization-${Date.now()}.sqlite`);
-    if (existsSync(dbPath)) {
-      unlinkSync(dbPath);
-    }
-
-    (dataSourceOptions as { database: string }).database = dbPath;
-    process.env.DATABASE_NAME = dbPath;
     process.env.JWT_SECRET = 'auth-characterization-secret-12345';
     process.env.ADMIN_EMAIL = 'admin@ueg.br';
-    process.env.ADMIN_PASSWORD = 'adminPassword123';
+    process.env.ADMIN_PASSWORD = 'AdminPassword123!';
+    process.env.ADMIN_CPF = '529.982.247-25';
+    process.env.ADMIN_DATA_NASCIMENTO = '1970-01-01';
+    process.env.ADMIN_TELEFONE = '62999991234';
+    process.env.ADMIN_CEP = '74000-000';
+    process.env.ADMIN_ENDERECO = 'Rua do Administrador, 1';
+    process.env.ADMIN_BAIRRO = 'Centro';
     process.env.EMAIL_DISABLED = 'true';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -67,19 +54,12 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     if (app) {
       await app.close();
     }
-    if (existsSync(dbPath)) {
-      try {
-        unlinkSync(dbPath);
-      } catch {
-        // ignore
-      }
-    }
   }, 30000);
 
   it('POST /auth/login retorna 201 com access_token no sucesso', async () => {
     const res = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
       .expect(201);
 
     expect((res.body as LoginResponse).access_token).toEqual(
@@ -116,67 +96,11 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     );
   });
 
-  it('POST /auth/register sem campos retorna 400 VALIDATION_ERROR', async () => {
-    const res = await request(server)
-      .post('/auth/register')
-      .send({})
-      .expect(400);
-
-    const body = res.body as ErrorResponse;
-    expect(body.error).toBe('VALIDATION_ERROR');
-    expect(body.stack).toBeUndefined();
-    expect(body.details?.map((detail) => detail.field)).toEqual(
-      expect.arrayContaining(['email', 'nome', 'senha']),
-    );
-  });
-
-  it('POST /auth/register com tipos inválidos retorna 400 VALIDATION_ERROR', async () => {
-    const res = await request(server)
-      .post('/auth/register')
-      .send({ email: 123, nome: 456, senha: 789 })
-      .expect(400);
-
-    const body = res.body as ErrorResponse;
-    expect(body.error).toBe('VALIDATION_ERROR');
-    expect(body.details?.map((detail) => detail.field)).toEqual(
-      expect.arrayContaining(['email', 'nome', 'senha']),
-    );
-  });
-
-  it('POST /auth/register com dados válidos mantém 201 e ativo=false', async () => {
-    const email = `fase1-${Date.now()}@ueg.br`;
-    const res = await request(server)
-      .post('/auth/register')
-      .send({ email, nome: 'Usuário Fase 1', senha: 'senha123' })
-      .expect(201);
-
-    const body = res.body as RegisterResponse;
-    expect(body).toEqual(
-      expect.objectContaining({
-        email,
-        nome: 'Usuário Fase 1',
-        ativo: false,
-      }),
-    );
-    expect(body.id).toEqual(expect.any(String));
-  });
-
-  it('POST /auth/register com e-mail já cadastrado retorna 400 AUTH_EMAIL_EXISTS', async () => {
-    const email = `duplicado-${Date.now()}@ueg.br`;
-
+  it('POST /auth/register não permite auto-cadastro público', async () => {
     await request(server)
       .post('/auth/register')
-      .send({ email, nome: 'Usuário Duplicado', senha: 'senha123' })
-      .expect(201);
-
-    const res = await request(server)
-      .post('/auth/register')
-      .send({ email, nome: 'Outro Nome', senha: 'outraSenha123' })
-      .expect(400);
-
-    const body = res.body as ErrorResponse;
-    expect(body.error).toBe('AUTH_EMAIL_EXISTS');
-    expect(body.message).toBe('E-mail já está em uso');
+      .send({ email: 'novo@ueg.br', nome: 'Novo', senha: 'SenhaForte123!' })
+      .expect(404);
   });
 
   it('POST /auth/forgot-password sem e-mail retorna 400 VALIDATION_ERROR', async () => {
@@ -258,19 +182,12 @@ describe('Auth HTTP characterization (Fase 1)', () => {
   it('POST /users/:id/reset-password com admin autenticado dispara a recuperação', async () => {
     const login = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
       .expect(201);
     const adminToken = (login.body as LoginResponse).access_token;
 
-    const email = `reset-admin-${Date.now()}@ueg.br`;
-    const registro = await request(server)
-      .post('/auth/register')
-      .send({ email, nome: 'Usuário Reset', senha: 'senha123' })
-      .expect(201);
-    const usuarioId = (registro.body as RegisterResponse).id;
-
     const res = await request(server)
-      .post(`/users/${usuarioId}/reset-password`)
+      .post('/users/1/reset-password')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(201);
 
@@ -279,19 +196,19 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     });
   });
 
-  it('POST /users/:id/reset-password com usuário inexistente retorna 404 USER_NOT_FOUND', async () => {
+  it('POST /users/:id/reset-password com usuário inexistente retorna 404 RESOURCE_NOT_FOUND', async () => {
     const login = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
       .expect(201);
     const adminToken = (login.body as LoginResponse).access_token;
 
     const res = await request(server)
-      .post('/users/33333333-3333-3333-3333-333333333333/reset-password')
+      .post('/users/999999/reset-password')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(404);
 
-    expect((res.body as ErrorResponse).error).toBe('USER_NOT_FOUND');
+    expect((res.body as ErrorResponse).error).toBe('RESOURCE_NOT_FOUND');
   });
 
   it('POST /auth/reset-password com token válido redefine a senha e consome o token', async () => {

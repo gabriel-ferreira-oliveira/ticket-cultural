@@ -17,7 +17,7 @@ import { CommonModule } from '@angular/common';
             [attr.title]="toggleTitle()"
             [attr.aria-label]="toggleTitle()"
             [attr.aria-expanded]="!sidebarCollapsed()"
-            class="mr-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface hover:bg-muted text-foreground transition-colors cursor-pointer"
+            class="mr-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white bg-primary hover:bg-primary-hover text-white transition-colors cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
               <rect width="18" height="18" x="3" y="3" rx="2" />
@@ -27,12 +27,12 @@ import { CommonModule } from '@angular/common';
         }
         
         <!-- Logo Area -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-1 justify-center items-center gap-2">
           <ng-content select="[logo]"></ng-content>
         </div>
 
         <!-- Spacer -->
-        <div class="flex-1">
+        <div>
           <ng-content select="[center]"></ng-content>
         </div>
 

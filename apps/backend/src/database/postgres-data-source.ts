@@ -1,16 +1,18 @@
 import { join } from 'path';
 import { DataSource, DataSourceOptions } from 'typeorm';
-import { User } from '../users/entities/user.entity';
 import { Perfil } from '../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
-import { Categoria } from '../categorias/entities/categoria.entity';
-import { Filme } from '../filmes/entities/filme.entity';
+import { Pessoa } from '../users/infrastructure/persistence/entities/pessoa.orm-entity';
+import { FuncionarioOrmEntity } from '../users/infrastructure/persistence/entities/funcionario.orm-entity';
+import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { Assento } from '../assentos/entities/assento.entity';
 import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
 import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
+
+const isTest = process.env.NODE_ENV === 'test';
 
 export const postgresDataSourceOptions: DataSourceOptions = {
   type: 'postgres',
@@ -18,14 +20,16 @@ export const postgresDataSourceOptions: DataSourceOptions = {
   port: Number(process.env.DB_PORT ?? 5433),
   username: process.env.DB_USER ?? 'postgres',
   password: process.env.DB_PASSWORD ?? '',
-  database: process.env.DB_NAME ?? 'ticket_cultural',
+  database: isTest
+    ? (process.env.DB_NAME_TEST ?? 'ticket_cultural_test')
+    : (process.env.DB_NAME ?? 'ticket_cultural'),
   entities: [
-    User,
     Perfil,
     Funcionalidade,
     FuncionalidadeAcao,
-    Categoria,
-    Filme,
+    Pessoa,
+    FuncionarioOrmEntity,
+    UsuarioOrmEntity,
     Assento,
     BloqueioAssento,
     LogAuditoria,
@@ -33,8 +37,9 @@ export const postgresDataSourceOptions: DataSourceOptions = {
     DashboardAccessLog,
   ],
   migrations: [join(__dirname, 'migrations-postgres', '*{.ts,.js}')],
-  synchronize: false,
-  migrationsRun: true,
+  synchronize: isTest,
+  dropSchema: isTest,
+  migrationsRun: !isTest,
   logging: ['error', 'warn', 'migration'],
 };
 

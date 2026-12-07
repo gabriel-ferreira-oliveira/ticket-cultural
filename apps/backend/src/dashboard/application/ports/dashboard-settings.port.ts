@@ -9,7 +9,7 @@ export interface UpdateDashboardSettingsCommand {
   windowValue: number;
   windowUnit: RetentionUnit;
   expectedVersion: number;
-  updatedBy: string;
+  updatedBy: number;
 }
 
 export type UpdateDashboardSettingsResult =

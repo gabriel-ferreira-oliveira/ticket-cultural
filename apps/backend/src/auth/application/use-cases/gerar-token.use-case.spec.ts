@@ -10,7 +10,7 @@ describe('GerarToken', () => {
     };
     const useCase = new GerarToken(geradorToken);
     const usuario: UsuarioAutenticado = {
-      id: '1',
+      id: 1,
       email: 'test@test.com',
       nome: 'Test',
       ativo: true,

@@ -73,14 +73,16 @@ export class PerfisService extends CrudService<
     const nome = ctx.input.nome?.trim();
     if (!nome) return;
     const existing = ctx.existing;
-    if (existing && existing.nome.toLowerCase() === nome.toLowerCase()) {
+    if (!existing) {
       return;
     }
-    const targetId = existing ? existing.id : ctx.id!;
+    if (existing.nome.toLowerCase() === nome.toLowerCase()) {
+      return;
+    }
     const count = await ctx.manager.getRepository(Perfil).count({
       where: {
         nome: Raw((alias) => `LOWER(${alias}) = LOWER(:nome)`, { nome }),
-        id: Not(targetId),
+        id: Not(existing.id),
       },
     });
     if (count > 0) {

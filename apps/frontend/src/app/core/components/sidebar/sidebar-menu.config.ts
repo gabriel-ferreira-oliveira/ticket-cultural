@@ -2,15 +2,18 @@ export type SidebarIconName =
   | 'home'
   | 'users'
   | 'shield'
-  | 'tag'
-  | 'film'
   | 'folder'
   | 'layers'
   | 'seat'
   | 'chart'
+  | 'filter'
+  | 'report'
+  | 'logout'
   | 'settings';
 
 export interface SidebarMenuItem {
+  section?: string;
+  unavailable?: boolean;
   /** Identificador único do item de menu */
   id: string;
   /** Título exibido no menu e no tooltip quando recolhido */
@@ -33,39 +36,34 @@ export interface SidebarMenuItem {
 
 export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   {
+    id: 'perfil',
+    label: 'Perfil',
+    section: 'Conta e acesso',
+    icon: 'shield',
+    route: '/perfil',
+    exact: true,
+  },
+  {
+    id: 'users',
+    label: 'Usuários',
+    icon: 'users',
+    route: '/users',
+    exact: true,
+    roles: ['users:read'],
+  },
+  {
     id: 'dashboard',
     label: 'Painel de Indicadores',
+    section: 'Análise',
     icon: 'chart',
     route: '/dashboard',
     exact: false,
     roles: ['dashboard:read'],
   },
   {
-    id: 'catalogo',
-    label: 'Catálogo',
-    icon: 'layers',
-    children: [
-      {
-        id: 'filmes',
-        label: 'Filmes',
-        icon: 'film',
-        route: '/filmes',
-        exact: true,
-        roles: ['filmes:read'],
-      },
-      {
-        id: 'categorias',
-        label: 'Categorias',
-        icon: 'tag',
-        route: '/categorias',
-        exact: true,
-        roles: ['categorias:read'],
-      },
-    ],
-  },
-  {
     id: 'teatro',
     label: 'Teatro',
+    section: 'Gestão cultural',
     icon: 'seat',
     children: [
       {
@@ -89,6 +87,7 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   {
     id: 'administracao',
     label: 'Administração',
+    section: 'Administração',
     icon: 'settings',
     children: [
       {

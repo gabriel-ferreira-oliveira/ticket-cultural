@@ -6,7 +6,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -60,11 +59,11 @@ class BaseTestUserDto {
     entityRelationValueKey: 'id',
     order: 4,
   })
-  @ApiPropertyOptional({ type: [String] })
+  @ApiPropertyOptional({ type: [Number] })
   @IsOptional()
   @IsArray()
-  @IsUUID('4', { each: true })
-  perfilIds?: string[];
+  @IsInt({ each: true })
+  perfilIds?: number[];
 
   @FormFieldMeta({
     label: 'Valor Sensível (R$)',

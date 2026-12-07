@@ -14,7 +14,7 @@ export interface FuncionalidadeSincronizacao {
 }
 
 export interface PerfilSincronizacao {
-  id: string;
+  id: number;
   nome: string;
   acaoIds: string[];
 }

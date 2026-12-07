@@ -6,7 +6,7 @@ import { CrudPermissoesPort } from '../../application/ports/crud-permissoes.port
 export class PermissionsServiceCrudAdapter implements CrudPermissoesPort {
   constructor(private readonly permissionsService: PermissionsService) {}
 
-  obterRoles(usuarioId: string): Promise<ReadonlySet<string>> {
+  obterRoles(usuarioId: number): Promise<ReadonlySet<string>> {
     return this.permissionsService.getEffectiveRoles(usuarioId);
   }
 }

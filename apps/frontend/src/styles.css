@@ -1,5 +1,6 @@
 @import 'tailwindcss' source('./app');
 @import './styles/dashboard-tokens.css';
+@import './styles/dashboard-shell.css';
 @import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
@@ -17,12 +18,12 @@
   --color-brand-950: #052a27;
 
   /* === TOKENS SEMÂNTICOS (Light) === */
-  --color-primary: var(--color-brand-600);
-  --color-primary-foreground: #ffffff;
-  --color-primary-hover: var(--color-brand-700);
+  --color-primary:            #3262a5;
+  --color-primary-foreground:  oklch(98% 0 0);
+  --color-primary-hover:       #254d87;
 
-  --color-background: #f6f1e7;
-  --color-foreground: #1f2a2a;
+  --color-background:          #f1f1f3;
+  --color-foreground:          oklch(20% 0.02 264);
 
   --color-surface: #fffcf6;
   --color-surface-foreground: #1f2a2a;
@@ -30,8 +31,11 @@
   --color-muted: #efe8da;
   --color-muted-foreground: #5c6b67;
 
-  --color-border: #e2d9c8;
-  --color-ring: var(--color-brand-500);
+  --color-border:              oklch(90% 0.01 264);
+  --color-ring:                #3262a5;
+  
+  --color-card:                var(--color-surface);
+  --color-card-foreground:     var(--color-surface-foreground);
 
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-surface-foreground);
@@ -110,24 +114,24 @@
 
 /* Dark mode theme overrides */
 .dark {
-  --color-background: #121a19;
-  --color-foreground: #f1ede4;
-
-  --color-surface: #1a2423;
-  --color-surface-foreground: #f1ede4;
-
-  --color-muted: #22302e;
-  --color-muted-foreground: #a9b8b2;
-
-  --color-border: #2e3d3a;
-  --color-ring: var(--color-brand-400);
-
-  --color-primary: var(--color-brand-400);
-  --color-primary-foreground: #052a27;
-  --color-primary-hover: var(--color-brand-300);
-
-  --color-card: var(--color-surface);
-  --color-card-foreground: var(--color-surface-foreground);
+  --color-background:         oklch(15% 0.02 264);
+  --color-foreground:         oklch(92% 0.01 264);
+  
+  --color-surface:            oklch(20% 0.02 264);
+  --color-surface-foreground: oklch(92% 0.01 264);
+  
+  --color-muted:              oklch(25% 0.015 264);
+  --color-muted-foreground:   oklch(65% 0.02 264);
+  
+  --color-border:             oklch(28% 0.02 264);
+  --color-ring:               #7ea9e2;
+  
+  --color-primary:            #5688c9;
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover:      #3262a5;
+  
+  --color-card:               var(--color-surface);
+  --color-card-foreground:    var(--color-surface-foreground);
 }
 
 @layer base {

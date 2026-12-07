@@ -13,7 +13,7 @@ import type {
 import type { ClockPort } from './ports/clock.port';
 
 export interface Actor {
-  userId: string;
+  userId: number;
   name: string;
   roles: ReadonlySet<string>;
 }

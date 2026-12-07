@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../database/testing/postgres-test-data-source';
 import * as bcrypt from 'bcrypt';
 import { ADMIN_PERFIL_NOME } from '@repo/utils';
 import { UsersService } from './users.service';
@@ -6,7 +7,6 @@ import { User } from './entities/user.entity';
 import { Perfil } from '../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../perfis/entities/funcionalidade-acao.entity';
-import { Categoria } from '../categorias/entities/categoria.entity';
 import { TransactionRunner } from '../common/crud/transaction-runner';
 import { MaskService } from '../common/crud/masking/mask.service';
 import { PermissionsService } from '../auth/permissions/permissions.service';
@@ -50,19 +50,17 @@ describe('UsersService', () => {
   let service: UsersService;
 
   const defaultActor: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: 7,
     email: 'admin@ueg.br',
     nome: 'Super Admin',
   };
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      synchronize: true,
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions([User, Perfil, Funcionalidade, FuncionalidadeAcao], {
+        logging: false,
+      }),
+    );
     await dataSource.initialize();
 
     runner = new TransactionRunner(dataSource);
@@ -229,7 +227,7 @@ describe('UsersService', () => {
           email: 'u1@ueg.br',
           nome: 'U1',
           senha: 'password123',
-          perfilIds: ['00000000-0000-0000-0000-000000000000'],
+          perfilIds: [999999],
         },
         defaultActor,
       ),

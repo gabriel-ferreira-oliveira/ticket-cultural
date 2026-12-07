@@ -10,8 +10,8 @@ export class LogAuditoria {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 36, nullable: true })
-  usuarioId!: string | null;
+  @Column({ type: 'integer', nullable: true })
+  usuarioId!: number | null;
 
   @Column({ type: 'varchar', length: 50 })
   acao!: string;

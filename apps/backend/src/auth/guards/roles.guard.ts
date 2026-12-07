@@ -4,6 +4,7 @@ import {
   CanActivate,
   ExecutionContext,
   ForbiddenException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -13,6 +14,7 @@ import {
   type PermissoesUsuarioPort,
 } from '../application/ports/permissoes-usuario.port';
 import { AuthenticatedUser } from '../../common/crud/crud.types';
+import { RegistrarAcessoNegadoUseCase } from '../../auditoria/application/use-cases/registrar-acesso-negado.use-case';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -20,6 +22,8 @@ export class RolesGuard implements CanActivate {
     private readonly reflector: Reflector,
     @Inject(PERMISSOES_USUARIO_PORT)
     private readonly permissoes: PermissoesUsuarioPort,
+    @Optional()
+    private readonly registrarAcessoNegado?: RegistrarAcessoNegadoUseCase,
   ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -32,20 +36,31 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Acesso negado');
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<{ user?: AuthenticatedUser }>();
+    const request = context.switchToHttp().getRequest<{
+      user?: AuthenticatedUser;
+      route?: { path?: string };
+    }>();
     const user = request.user;
 
-    if (!user || !user.id) {
+    if (!user || !Number.isSafeInteger(user.id) || user.id <= 0) {
       throw new UnauthorizedException('Usuário não autenticado');
     }
 
     const effectiveRoles = await this.permissoes.obterRolesEfetivas(user.id);
 
     if (!effectiveRoles.has(requiredRole)) {
+      try {
+        await this.registrarAcessoNegado?.executar({
+          usuarioId: user.id,
+          dataHora: new Date(),
+          funcionalidadeTentada: requiredRole,
+          origem: request.route?.path ?? 'API',
+        });
+      } catch {
+        // Qualquer falha de logging mantém a decisão de negar acesso.
+      }
       throw new ForbiddenException(
-        `Acesso negado: requer a role "${requiredRole}"`,
+        'Você não tem permissão para acessar esta funcionalidade',
       );
     }
 

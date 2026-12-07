@@ -31,7 +31,7 @@ describe('ConsultarCrud', () => {
   };
 
   const user: AuthenticatedUser = {
-    id: 'usuario-1',
+    id: 7,
     email: 'usuario@ueg.br',
     nome: 'Usuario',
   };
@@ -83,7 +83,7 @@ describe('ConsultarCrud', () => {
         limit: 5,
       },
     );
-    expect(permissoes.obterRoles).toHaveBeenCalledWith('usuario-1');
+    expect(permissoes.obterRoles).toHaveBeenCalledWith(7);
     expect(lista.listar).toHaveBeenCalledWith(
       expect.objectContaining({ page: 2, limit: 5 }),
     );
@@ -135,7 +135,7 @@ describe('ConsultarCrud', () => {
 
     await expect(useCase.findOne('registro-1', user)).resolves.toBe(mascarado);
     expect(registro.buscarPorId).toHaveBeenCalledWith('registro-1');
-    expect(permissoes.obterRoles).toHaveBeenCalledWith('usuario-1');
+    expect(permissoes.obterRoles).toHaveBeenCalledWith(7);
     expect(mascara.apply).toHaveBeenCalledWith(entity, roles);
   });
 

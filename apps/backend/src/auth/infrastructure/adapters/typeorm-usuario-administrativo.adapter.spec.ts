@@ -1,38 +1,39 @@
-import { UsersService } from '../../../users/users.service';
+import { DataSource } from 'typeorm';
+import { UsuarioOrmEntity } from '../../../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { TypeOrmUsuarioAdministrativoAdapter } from './typeorm-usuario-administrativo.adapter';
 
 describe('TypeOrmUsuarioAdministrativoAdapter', () => {
-  const findById = jest.fn();
-  const usersService = {
-    findById,
-  } as unknown as UsersService;
-  const adapter = new TypeOrmUsuarioAdministrativoAdapter(usersService);
-
-  const usuarioId = '22222222-2222-2222-2222-222222222222';
+  const findOne = jest.fn();
+  const dataSource = {
+    getRepository: jest.fn().mockReturnValue({ findOne }),
+  } as unknown as DataSource;
+  const adapter = new TypeOrmUsuarioAdministrativoAdapter(dataSource);
 
   beforeEach(() => {
-    findById.mockReset();
+    findOne.mockReset();
   });
 
-  it('busca o usuário no UsersService e retorna apenas id e e-mail', async () => {
-    findById.mockResolvedValue({
-      id: usuarioId,
-      email: 'usuario@ueg.br',
-      nome: 'Usuário',
-      senha: 'hash',
-    });
+  it('busca o usuário pelo ID numérico e retorna somente ID e e-mail', async () => {
+    findOne.mockResolvedValue({ id: 42, email: 'usuario@ueg.br' });
 
-    await expect(adapter.buscarPorId(usuarioId)).resolves.toEqual({
-      id: usuarioId,
+    await expect(adapter.buscarPorId(42)).resolves.toEqual({
+      id: 42,
       email: 'usuario@ueg.br',
     });
-    expect(findById).toHaveBeenCalledWith(usuarioId);
+    expect(findOne.mock.calls).toEqual([[{ where: { id: 42 } }]]);
   });
 
-  it('propaga erros do UsersService sem alteração', async () => {
-    const erro = new Error('Usuário não encontrado');
-    findById.mockRejectedValue(erro);
+  it('retorna not found quando não existe usuário com esse ID', async () => {
+    findOne.mockResolvedValue(null);
 
-    await expect(adapter.buscarPorId(usuarioId)).rejects.toBe(erro);
+    await expect(adapter.buscarPorId(42)).rejects.toThrow(
+      'Usuário não encontrado',
+    );
+  });
+
+  it('consulta o repositório da entidade Usuario nova', async () => {
+    findOne.mockResolvedValue({ id: 42, email: 'usuario@ueg.br' });
+    await adapter.buscarPorId(42);
+    expect(dataSource.getRepository).toHaveBeenCalledWith(UsuarioOrmEntity);
   });
 });

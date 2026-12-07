@@ -35,7 +35,14 @@ services:
       - JWT_SECRET=${JWT_SECRET:-super-secret-jwt-key-change-in-production}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@ueg.br}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD no .env}
+      - ADMIN_NOME=${ADMIN_NOME:-Administrador}
+      - ADMIN_CPF=${ADMIN_CPF:-}
+      - ADMIN_DATA_NASCIMENTO=${ADMIN_DATA_NASCIMENTO:-}
+      - ADMIN_TELEFONE=${ADMIN_TELEFONE:-}
+      - ADMIN_CEP=${ADMIN_CEP:-}
+      - ADMIN_ENDERECO=${ADMIN_ENDERECO:-}
+      - ADMIN_BAIRRO=${ADMIN_BAIRRO:-}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost,http://localhost:4200}
       - EMAIL_DISABLED=${EMAIL_DISABLED:-true}

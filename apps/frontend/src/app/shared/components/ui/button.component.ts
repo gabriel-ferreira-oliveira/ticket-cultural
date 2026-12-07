@@ -45,4 +45,14 @@ export class ButtonComponent {
   get hostClasses() {
     return cn(buttonVariants({ variant: this.variant(), size: this.size(), className: this.class() }));
   }
+
+  @HostBinding('attr.data-variant')
+  get variantAttribute() {
+    return this.variant();
+  }
+
+  @HostBinding('attr.data-size')
+  get sizeAttribute() {
+    return this.size();
+  }
 }

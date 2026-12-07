@@ -28,7 +28,7 @@ export class BloquearAssentos {
 
   executar(
     dto: CriarBloqueioDto,
-    usuarioId: string,
+    usuarioId: number,
   ): Promise<BloqueioRegistro[]> {
     return this.transacao.executar(() =>
       this.executarEmTransacao(dto, usuarioId),
@@ -37,7 +37,7 @@ export class BloquearAssentos {
 
   private async executarEmTransacao(
     dto: CriarBloqueioDto,
-    usuarioId: string,
+    usuarioId: number,
   ): Promise<BloqueioRegistro[]> {
     const assentoIds = Array.from(new Set(dto.assentoIds));
     const eventoId =

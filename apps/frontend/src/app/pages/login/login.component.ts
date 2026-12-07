@@ -73,10 +73,6 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
             </button>
           </form>
 
-          <p class="mt-8 text-center text-sm text-muted-foreground">
-            Ainda não tem uma conta? 
-            <a routerLink="/register" class="text-primary hover:underline font-medium transition-colors">Cadastre-se</a>
-          </p>
         </ui-card-content>
       </ui-card>
     </div>

@@ -1,13 +1,14 @@
 import { DataSource } from 'typeorm';
-import { join } from 'path';
+import { postgresTestOptions } from '../testing/postgres-test-data-source';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { SeedService } from './seed.service';
-import { User } from '../../users/entities/user.entity';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
 import { FuncionalidadeAcao } from '../../perfis/entities/funcionalidade-acao.entity';
-import { Categoria } from '../../categorias/entities/categoria.entity';
+import { Pessoa } from '../../users/infrastructure/persistence/entities/pessoa.orm-entity';
+import { FuncionarioOrmEntity } from '../../users/infrastructure/persistence/entities/funcionario.orm-entity';
+import { UsuarioOrmEntity } from '../../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { RolesCatalog } from '../../auth/permissions/roles-catalog';
@@ -21,6 +22,16 @@ describe('SeedService', () => {
   let transactionRunner: TransactionRunner;
   let permissionsServiceMock: Partial<PermissionsService>;
   let configService: ConfigService;
+  const adminConfig: Record<string, string | undefined> = {
+    ADMIN_EMAIL: 'admin@ueg.br',
+    ADMIN_PASSWORD: 'SenhaForte@123',
+    ADMIN_CPF: '529.982.247-25',
+    ADMIN_DATA_NASCIMENTO: '1970-01-01',
+    ADMIN_TELEFONE: '62999991234',
+    ADMIN_CEP: '74000-000',
+    ADMIN_ENDERECO: 'Rua do Administrador, 1',
+    ADMIN_BAIRRO: 'Centro',
+  };
 
   beforeEach(async () => {
     RolesCatalog.clearForTests();
@@ -29,15 +40,19 @@ describe('SeedService', () => {
     RolesCatalog.register('categorias:read');
     RolesCatalog.register(SENSITIVE_DATA_ROLE);
 
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
-      migrations: [join(__dirname, '..', 'migrations', '*{.ts,.js}')],
-      synchronize: false,
-      migrationsRun: true,
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions(
+        [
+          Perfil,
+          Funcionalidade,
+          FuncionalidadeAcao,
+          Pessoa,
+          FuncionarioOrmEntity,
+          UsuarioOrmEntity,
+        ],
+        { logging: false },
+      ),
+    );
     await dataSource.initialize();
     transactionRunner = new TransactionRunner(dataSource);
 
@@ -56,8 +71,9 @@ describe('SeedService', () => {
   const createService = (
     envConfig: Record<string, string | undefined> = {},
   ) => {
+    const configuracao = { ...adminConfig, ...envConfig };
     configService = {
-      get: jest.fn((key: string) => envConfig[key]),
+      get: jest.fn((key: string) => configuracao[key]),
     } as unknown as ConfigService;
 
     const sincronizacao = new TypeOrmSincronizacaoRolesAdapter(
@@ -227,24 +243,29 @@ describe('SeedService', () => {
     expect(adminPerfil?.roles).toContain(SENSITIVE_DATA_ROLE);
   });
 
-  it('should create admin user linked to perfil Administrador with ativo=true and hashed password', async () => {
-    const service = createService({ ADMIN_PASSWORD: 'customPassword123' });
+  it('creates the numeric initial admin with a hashed password and first-login change required', async () => {
+    const senhaInicial = 'SenhaInicial123!';
+    const service = createService({ ADMIN_PASSWORD: senhaInicial });
     await service.onApplicationBootstrap();
 
-    const userRepo = dataSource.getRepository(User);
-    const adminUser = await userRepo.findOne({
-      where: { email: 'admin@ueg.br' },
-      relations: ['perfis'],
-      select: ['id', 'email', 'nome', 'senha', 'ativo'],
-    });
+    const usuarioRepo = dataSource.getRepository(UsuarioOrmEntity);
+    const adminUser = await usuarioRepo
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.senhaHash')
+      .leftJoinAndSelect('usuario.perfil', 'perfil')
+      .leftJoinAndSelect('usuario.funcionario', 'funcionario')
+      .leftJoinAndSelect('funcionario.pessoa', 'pessoa')
+      .where('usuario.email = :email', { email: 'admin@ueg.br' })
+      .getOne();
 
     expect(adminUser).toBeDefined();
-    expect(adminUser?.nome).toBe('Administrador');
-    expect(adminUser?.ativo).toBe(true);
-    expect(adminUser?.perfis[0].nome).toBe(ADMIN_PERFIL_NOME);
-    expect(await bcrypt.compare('customPassword123', adminUser!.senha)).toBe(
-      true,
-    );
+    expect(adminUser?.id).toEqual(expect.any(Number));
+    expect(adminUser?.idPerfil).toBe(2);
+    expect(adminUser?.perfil.nome).toBe(ADMIN_PERFIL_NOME);
+    expect(adminUser?.senhaTrocada).toBe(false);
+    expect(adminUser?.funcionario.pessoa.nome).toBe('Administrador');
+    expect(adminUser?.funcionario.pessoa.cpf).toBe('52998224725');
+    expect(await bcrypt.compare(senhaInicial, adminUser!.senhaHash)).toBe(true);
   });
 
   it('should be idempotent when executed twice (no duplicate perfil or user)', async () => {
@@ -253,15 +274,17 @@ describe('SeedService', () => {
     await service.onApplicationBootstrap();
 
     const perfilRepo = dataSource.getRepository(Perfil);
-    const userRepo = dataSource.getRepository(User);
+    const usuarioRepo = dataSource.getRepository(UsuarioOrmEntity);
 
     const perfis = await perfilRepo.find({
       where: { nome: ADMIN_PERFIL_NOME },
     });
-    const users = await userRepo.find({ where: { email: 'admin@ueg.br' } });
+    const usuarios = await usuarioRepo.find({
+      where: { email: 'admin@ueg.br' },
+    });
 
     expect(perfis.length).toBe(1);
-    expect(users.length).toBe(1);
+    expect(usuarios.length).toBe(1);
   });
 
   it('should re-sync Administrador roles when the catalog gains a new role', async () => {
@@ -281,62 +304,43 @@ describe('SeedService', () => {
     expect(adminPerfil?.roles).toContain('categorias:create');
   });
 
-  it('should not modify an existing admin user', async () => {
-    const service = createService({ ADMIN_PASSWORD: 'originalPassword' });
+  it('does not modify an existing initial admin', async () => {
+    const senhaOriginal = 'SenhaOriginal123!';
+    const service = createService({ ADMIN_PASSWORD: senhaOriginal });
     await service.onApplicationBootstrap();
 
-    const userRepo = dataSource.getRepository(User);
-    const existing = await userRepo.findOne({
-      where: { email: 'admin@ueg.br' },
-      select: ['id', 'senha'],
-    });
+    const usuarioRepo = dataSource.getRepository(UsuarioOrmEntity);
+    const existing = await usuarioRepo
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.senhaHash')
+      .where('usuario.email = :email', { email: 'admin@ueg.br' })
+      .getOne();
 
-    const secondService = createService({
-      ADMIN_PASSWORD: 'differentPassword',
-    });
+    const secondService = createService({ ADMIN_PASSWORD: 'OutraSenha123!' });
     await secondService.onApplicationBootstrap();
 
-    const afterSecond = await userRepo.findOne({
-      where: { email: 'admin@ueg.br' },
-      select: ['id', 'senha'],
-    });
+    const afterSecond = await usuarioRepo
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.senhaHash')
+      .where('usuario.email = :email', { email: 'admin@ueg.br' })
+      .getOne();
 
-    expect(afterSecond?.senha).toBe(existing?.senha);
+    expect(afterSecond?.senhaHash).toBe(existing?.senhaHash);
   });
 
-  it('should call permissionsService.invalidateAll after syncing roles', async () => {
-    const service = createService();
-    await service.onApplicationBootstrap();
-
-    expect(permissionsServiceMock.invalidateAll).toHaveBeenCalled();
-  });
-
-  it('should use admin123 when ADMIN_PASSWORD is missing and NODE_ENV is not production', async () => {
-    const service = createService({ NODE_ENV: 'development' });
-    await service.onApplicationBootstrap();
-
-    const userRepo = dataSource.getRepository(User);
-    const adminUser = await userRepo.findOne({
-      where: { email: 'admin@ueg.br' },
-      select: ['senha'],
-    });
-
-    expect(await bcrypt.compare('admin123', adminUser!.senha)).toBe(true);
-  });
-
-  it('should throw when ADMIN_PASSWORD is missing and NODE_ENV is production', async () => {
-    const service = createService({ NODE_ENV: 'production' });
+  it('requires installation credentials and profile data instead of hard-coded defaults', async () => {
+    const service = createService({ ADMIN_PASSWORD: undefined });
     await expect(service.onApplicationBootstrap()).rejects.toThrow(
-      'ADMIN_PASSWORD é obrigatória em ambiente de produção',
+      'Configuração obrigatória ausente: ADMIN_PASSWORD',
     );
   });
 
-  it('should use ADMIN_EMAIL when provided', async () => {
+  it('uses ADMIN_EMAIL when provided', async () => {
     const service = createService({ ADMIN_EMAIL: 'custom@ueg.br' });
     await service.onApplicationBootstrap();
 
-    const userRepo = dataSource.getRepository(User);
-    const adminUser = await userRepo.findOne({
+    const usuarioRepo = dataSource.getRepository(UsuarioOrmEntity);
+    const adminUser = await usuarioRepo.findOne({
       where: { email: 'custom@ueg.br' },
     });
 

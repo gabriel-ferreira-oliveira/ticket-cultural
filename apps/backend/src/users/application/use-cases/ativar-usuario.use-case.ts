@@ -4,7 +4,7 @@ import { AtivacaoUsuarioPort } from '../ports/ativacao-usuario.port';
 export class AtivarUsuario {
   constructor(private readonly ativacao: AtivacaoUsuarioPort) {}
 
-  executar(id: string, atorId: string | null): Promise<UsuarioAtivado> {
+  executar(id: string, atorId: number | null): Promise<UsuarioAtivado> {
     return this.ativacao.ativar(id, atorId);
   }
 }

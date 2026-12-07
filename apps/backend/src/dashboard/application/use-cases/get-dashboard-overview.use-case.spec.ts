@@ -49,7 +49,7 @@ describe('GetDashboardOverviewUseCase', () => {
     expect(data.calls).toHaveLength(0);
     expect(accessLog.entries).toHaveLength(1);
     expect(accessLog.entries[0]).toMatchObject({
-      userId: 'user-1',
+      userId: 1,
       action: 'VIEW',
       outcome: 'DENIED',
     });

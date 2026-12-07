@@ -1,5 +1,5 @@
 export interface UsuarioComSenha {
-  id: string;
+  id: number;
   email: string;
   nome: string;
   ativo: boolean;

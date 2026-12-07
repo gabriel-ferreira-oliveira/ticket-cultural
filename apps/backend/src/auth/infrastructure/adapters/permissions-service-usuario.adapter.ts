@@ -6,7 +6,7 @@ import { PermissionsService } from '../../permissions/permissions.service';
 export class PermissionsServiceUsuarioAdapter implements PermissoesUsuarioPort {
   constructor(private readonly permissionsService: PermissionsService) {}
 
-  obterRolesEfetivas(usuarioId: string): Promise<ReadonlySet<string>> {
+  obterRolesEfetivas(usuarioId: number): Promise<ReadonlySet<string>> {
     return this.permissionsService.getEffectiveRoles(usuarioId);
   }
 }

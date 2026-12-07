@@ -21,7 +21,7 @@ export class AlterarAssento {
   async executar(
     id: string,
     dto: AlterarAssentoDto,
-    usuarioId: string | null,
+    usuarioId: number | null,
   ): Promise<AssentoRegistro> {
     const existente = await this.assentos.buscarPorId(id);
     if (!existente) {

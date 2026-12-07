@@ -1,5 +1,5 @@
 export interface RegistroAuditoria {
-  usuarioId: string | null;
+  usuarioId: number | null;
   acao: string;
   recurso: string;
   recursoId: string;

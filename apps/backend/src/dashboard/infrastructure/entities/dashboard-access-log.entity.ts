@@ -12,9 +12,9 @@ export class DashboardAccessLog {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ApiProperty({ format: 'uuid', nullable: true })
-  @Column({ type: 'varchar', length: 36, nullable: true })
-  userId!: string | null;
+  @ApiProperty({ example: 1, nullable: true })
+  @Column({ type: 'integer', nullable: true })
+  userId!: number | null;
 
   @ApiProperty({
     enum: [

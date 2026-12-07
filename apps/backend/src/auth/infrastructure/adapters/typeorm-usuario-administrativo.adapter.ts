@@ -1,14 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import { UsuarioAdministrativoPort } from '../../application/ports/usuario-administrativo.port';
 import { UsuarioRecuperacao } from '../../domain/usuario-recuperacao';
-import { UsersService } from '../../../users/users.service';
+import { UsuarioOrmEntity } from '../../../users/infrastructure/persistence/entities/usuario.orm-entity';
 
 @Injectable()
 export class TypeOrmUsuarioAdministrativoAdapter implements UsuarioAdministrativoPort {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly dataSource: DataSource) {}
 
-  async buscarPorId(id: string): Promise<UsuarioRecuperacao> {
-    const usuario = await this.usersService.findById(id);
+  async buscarPorId(id: number): Promise<UsuarioRecuperacao> {
+    const usuario = await this.dataSource
+      .getRepository(UsuarioOrmEntity)
+      .findOne({ where: { id } });
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
     return { id: usuario.id, email: usuario.email };
   }
 }

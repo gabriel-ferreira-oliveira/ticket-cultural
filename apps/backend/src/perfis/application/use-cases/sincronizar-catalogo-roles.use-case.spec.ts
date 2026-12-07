@@ -71,13 +71,13 @@ describe('SincronizarCatalogoRoles', () => {
     buscarPerfilAdministrador: jest.fn(() => Promise.resolve(adminPerfil)),
     criarPerfilAdministrador: jest.fn((acaoIds: string[]) => {
       adminPerfil = {
-        id: 'perfil-admin',
+        id: 2,
         nome: ADMIN_PERFIL_NOME,
         acaoIds,
       };
       return Promise.resolve();
     }),
-    atualizarAcoesPerfil: jest.fn((perfilId: string, acaoIds: string[]) => {
+    atualizarAcoesPerfil: jest.fn((perfilId: number, acaoIds: string[]) => {
       if (adminPerfil) {
         adminPerfil = { ...adminPerfil, id: perfilId, acaoIds };
       }
@@ -170,7 +170,7 @@ describe('SincronizarCatalogoRoles', () => {
       },
     ];
     adminPerfil = {
-      id: 'perfil-admin',
+        id: 2,
       nome: ADMIN_PERFIL_NOME,
       acaoIds: ['acao-legacy'],
     };
@@ -206,7 +206,7 @@ describe('SincronizarCatalogoRoles', () => {
       },
     ];
     adminPerfil = {
-      id: 'perfil-admin',
+      id: 2,
       nome: ADMIN_PERFIL_NOME,
       acaoIds: ['acao-users-read'],
     };

@@ -102,7 +102,7 @@ export class FixedClock {
 }
 
 export const actorWith = (...permissions: string[]): Actor => ({
-  userId: 'user-1',
+  userId: 1,
   name: 'Administrador',
   roles: new Set(permissions),
 });

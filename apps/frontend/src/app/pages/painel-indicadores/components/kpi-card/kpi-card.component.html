@@ -1,7 +1,65 @@
-<article class="kpi" [class.kpi--accent]="tone() === 'accent'">
-  <p class="kpi__value">{{ value() }}</p>
-  <p class="kpi__label">{{ label() }}</p>
-  @if (caption()) {
-    <p class="kpi__caption">{{ caption() }}</p>
+<article
+  class="kpi"
+  [class.kpi--accent]="tone() === 'accent'"
+  [class.kpi--ring]="variant() === 'ring'"
+>
+  @if (variant() === 'ring') {
+    <div class="kpi__ring-wrap">
+      <svg
+        class="kpi__ring"
+        viewBox="0 0 100 100"
+        role="img"
+        [attr.aria-label]="label() + ': ' + value()"
+      >
+        <defs>
+          <linearGradient
+            id="dashboard-ring-gradient"
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="1"
+          >
+            <stop class="kpi__ring-start" offset="0%" />
+            <stop class="kpi__ring-end" offset="100%" />
+          </linearGradient>
+        </defs>
+        <circle class="kpi__ring-track" cx="50" cy="50" r="40" />
+        @if (showRingProgress()) {
+          <circle
+            class="kpi__ring-progress"
+            cx="50"
+            cy="50"
+            r="40"
+            [attr.stroke-dasharray]="ringDash()"
+            transform="rotate(-90 50 50)"
+          />
+        }
+      </svg>
+      <span class="kpi__ring-value">{{ value() }}</span>
+    </div>
+    <p class="kpi__label">{{ label() }}</p>
+    @if (caption()) {
+      <p class="kpi__caption">{{ caption() }}</p>
+    }
+  } @else {
+    <p class="kpi__value">{{ value() }}</p>
+    <p class="kpi__label">{{ label() }}</p>
+    @if (variant() === 'ticks') {
+      <div
+        class="kpi__ticks"
+        [class.kpi__ticks--green]="tickTone() === 'green'"
+        aria-hidden="true"
+      >
+        @for (tick of ticks(); track tick) {
+          <span
+            class="kpi__tick"
+            [class.kpi__tick--filled]="tick < filledTicks()"
+          ></span>
+        }
+      </div>
+    }
+    @if (caption()) {
+      <p class="kpi__caption">{{ caption() }}</p>
+    }
   }
 </article>

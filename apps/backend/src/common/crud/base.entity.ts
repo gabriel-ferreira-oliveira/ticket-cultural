@@ -8,7 +8,16 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 
-export abstract class BaseEntity {
+export interface CrudEntity {
+  id: string | number;
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+  ultimoUsuarioId: number | null;
+}
+
+export abstract class BaseEntity implements CrudEntity {
   @ApiProperty({
     example: 'd84b2c8a-1c32-45c1-8409-51a43ffb90a1',
     description: 'Identificador único (UUID v4)',
@@ -51,6 +60,6 @@ export abstract class BaseEntity {
     nullable: true,
     description: 'ID do último usuário que realizou mutação neste registro',
   })
-  @Column({ type: 'varchar', length: 36, nullable: true })
-  ultimoUsuarioId!: string | null;
+  @Column({ type: 'integer', nullable: true })
+  ultimoUsuarioId!: number | null;
 }

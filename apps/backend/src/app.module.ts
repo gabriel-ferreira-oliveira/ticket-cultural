@@ -9,10 +9,9 @@ import { MailerModule } from './mailer/mailer.module';
 import { dataSourceOptions } from './database/data-source';
 import { SeedService } from './database/seed/seed.service';
 import { PermissionsModule } from './auth/permissions/permissions.module';
+import { AuditoriaModule as AuditoriaLogModule } from './auditoria/auditoria.module';
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
-import { CategoriasModule } from './categorias/categorias.module';
-import { FilmesModule } from './filmes/filmes.module';
 import { AssentosModule } from './assentos/assentos.module';
 import { TvModule } from './tv/tv.module';
 import { DashboardModule } from './dashboard/dashboard.module';
@@ -29,11 +28,10 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
       envFilePath: '.env',
     }),
     TypeOrmModule.forRoot(dataSourceOptions),
+    AuditoriaLogModule,
     PermissionsModule,
     CrudModule,
     PerfisModule,
-    CategoriasModule,
-    FilmesModule,
     AssentosModule,
     TvModule,
     DashboardModule,

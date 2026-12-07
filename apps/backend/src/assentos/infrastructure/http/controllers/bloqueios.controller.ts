@@ -123,7 +123,7 @@ export class BloqueiosController {
     );
   }
 
-  private atorId(user: AuthenticatedUser | null): string {
+  private atorId(user: AuthenticatedUser | null): number {
     if (!user?.id) {
       throw new BusinessException(
         'Não autenticado',
