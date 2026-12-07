@@ -3,7 +3,6 @@ import { CamposObrigatoriosError } from "../../domain/errors/evento_campos-obrig
 import { DataConflitanteErro } from "../../domain/errors/evento_data-conflitante";
 import { CreateEventoDto } from "../../dto/create-evento.dto";
 import { EventoPort } from "../ports/evento.port";
-import { Evento } from "../../entities/evento.entity";
 
 
 export class CriarEventoUseCase {
@@ -29,7 +28,7 @@ export class CriarEventoUseCase {
         criarEvento.status = "Não Iniciado";
         const criado = await this.eventoRepo.criar(criarEvento);
 
-        return criado ? criado : null;
+        return criado
     }
 
     async isEmpty(criarEvento: CreateEventoDto) {

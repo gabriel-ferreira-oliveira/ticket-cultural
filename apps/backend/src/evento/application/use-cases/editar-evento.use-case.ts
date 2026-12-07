@@ -4,7 +4,6 @@ import { EventoNaoEncontradoError } from "../../domain/errors/evento_nao-encontr
 import { UpdateEventoDto } from "../../dto/update-evento.dto";
 import { EventoPort } from "../ports/evento.port";
 import { HttpStatus } from "@nestjs/common";
-import { Evento } from "../../entities/evento.entity";
 import { BusinessException } from "../../../common/exceptions/business.exception";
 import { UpdateEventoInput } from "../../utils/evento.input.util";
 
