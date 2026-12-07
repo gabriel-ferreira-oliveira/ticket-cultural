@@ -6,7 +6,7 @@ export class CreateEventos1793400000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
       `CREATE TABLE "eventos" (
-        "id" integer PRIMARY KEY NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
         "version" integer NOT NULL,
         "createdAt" datetime NOT NULL DEFAULT (datetime('now')),
         "updatedAt" datetime NOT NULL DEFAULT (datetime('now')),
