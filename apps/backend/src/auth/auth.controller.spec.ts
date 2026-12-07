@@ -33,7 +33,7 @@ describe('AuthController (integration)', () => {
     };
     consultarRolesUsuarioMock = {
       executar: jest.fn().mockResolvedValue({
-        roles: ['categorias:read', 'perfis:read', 'users:read'],
+        roles: ['perfis:read', 'users:read'],
       }),
     };
     solicitarRecuperacaoSenhaMock = {
@@ -280,7 +280,7 @@ describe('AuthController (integration)', () => {
 
   it('GET /auth/me/roles should delegate to ConsultarRolesUsuario', async () => {
     const token = jwtService.sign({
-      sub: '22222222-2222-2222-2222-222222222222',
+      sub: 222,
       email: 'user@ueg.br',
       nome: 'Usuario Token',
     });
@@ -291,11 +291,9 @@ describe('AuthController (integration)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(consultarRolesUsuarioMock.executar).toHaveBeenCalledWith(
-      '22222222-2222-2222-2222-222222222222',
-    );
+    expect(consultarRolesUsuarioMock.executar).toHaveBeenCalledWith(222);
     expect(res.body).toEqual({
-      roles: ['categorias:read', 'perfis:read', 'users:read'],
+      roles: ['perfis:read', 'users:read'],
     });
   });
 });

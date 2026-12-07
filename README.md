@@ -1,8 +1,8 @@
 # Ticket Cultural
 
-Plataforma de gestão cultural do Teatro Municipal, com autenticação, administração de usuários e perfis e gerenciamento operacional de assentos. O repositório mantém módulos de exemplo de categorias e filmes para demonstrar o CRUD genérico.
+Plataforma de gestão cultural do Teatro Municipal, com autenticação, administração de usuários e perfis e gerenciamento operacional de assentos.
 
-O projeto é um monorepo com backend NestJS, frontend Angular e contratos compartilhados em TypeScript. O ambiente de desenvolvimento usa PostgreSQL; os testes rápidos usam SQLite em memória e o teste de concorrência usa PostgreSQL real.
+O projeto é um monorepo com backend NestJS, frontend Angular e contratos compartilhados em TypeScript. O ambiente de desenvolvimento usa PostgreSQL; os testes automatizados também usam PostgreSQL, com o banco `ticket_cultural_test`.
 
 ## Sumário
 
@@ -200,7 +200,7 @@ AGENT.md                   governança para agentes de IA
 - Monorepo: pnpm workspaces e Turborepo.
 - Backend: NestJS 11, TypeScript, TypeORM, Passport JWT, Bcrypt e Nodemailer.
 - Banco de desenvolvimento e produção: PostgreSQL 16.
-- Banco dos testes rápidos: SQLite em memória.
+- Banco dos testes automatizados: PostgreSQL 16, banco `ticket_cultural_test`.
 - Frontend: Angular 21, standalone components, signals, Reactive Forms, Tailwind CSS 4 e Angular CDK.
 - Testes: Jest no backend, Vitest com TestBed no frontend.
 - Documentação de API: Swagger.
@@ -363,14 +363,13 @@ Roles da feature de assentos:
 
 ## Banco de dados
 
-O runtime usa PostgreSQL. Os testes rápidos usam SQLite em memória quando `NODE_ENV=test`.
+O runtime e os testes automatizados usam PostgreSQL. O banco de teste é configurado por `DB_NAME_TEST` e deve conter `test` no nome.
 
 | Comando | Descrição |
 |---|---|
 | `pnpm --filter backend migration:run:postgres` | Executa migrations PostgreSQL |
 | `pnpm --filter backend migration:revert:postgres` | Reverte a última migration PostgreSQL |
-| `pnpm --filter backend migration:run` | Executa migrations no banco escolhido por `NODE_ENV` |
-| `pnpm --filter backend migration:revert` | Reverte a última migration no banco escolhido |
+| `pnpm --filter backend test` | Executa a suíte completa contra PostgreSQL |
 
 O teste de concorrência de assentos requer PostgreSQL real:
 

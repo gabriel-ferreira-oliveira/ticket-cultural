@@ -15,7 +15,7 @@ export class CadastrarAssento {
 
   async executar(
     dto: CriarAssentoDto,
-    usuarioId: string | null,
+    usuarioId: number | null,
   ): Promise<AssentoRegistro> {
     const identificacao = IdentificacaoAssento.criar(dto.identificacao);
     const existente = await this.assentos.buscarPorIdentificacao(

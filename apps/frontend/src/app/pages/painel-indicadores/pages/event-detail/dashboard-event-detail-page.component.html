@@ -44,19 +44,24 @@
     @if (detail(); as event) {
       <section class="detail-kpis" aria-label="Indicadores do evento">
         <app-kpi-card
-          label="Capacidade líquida"
+          variant="ring"
+          label="Taxa de ocupação"
+          [value]="formatPercent(event.occupancyRate)"
+          [percent]="event.occupancyRate ?? 0"
+          [caption]="event.validTickets + ' válidos de ' + event.netCapacity"
+        />
+        <app-kpi-card
+          label="Capacidade"
           [value]="formatNumber(event.netCapacity)"
           [caption]="event.blockedSeats + ' assentos bloqueados'"
         />
         <app-kpi-card
+          variant="ticks"
+          [tickCount]="40"
           label="Ocupados"
           [value]="formatNumber(event.validTickets)"
+          [tickPercent]="event.occupancyRate ?? 0"
           [caption]="event.issuedTickets + ' emitidos'"
-        />
-        <app-kpi-card
-          label="Taxa de ocupação"
-          [value]="formatPercent(event.occupancyRate)"
-          [caption]="event.validTickets + ' válidos de ' + event.netCapacity"
         />
         <app-kpi-card
           label="Faixa predominante"

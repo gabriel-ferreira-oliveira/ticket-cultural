@@ -47,7 +47,7 @@ describe('AllExceptionsFilter', () => {
         statusCode: 409,
         error: 'RESOURCE_CONFLICT',
         message: 'Conflito de negócio',
-        path: '/recursos',
+        path: '/categorias',
       }),
     );
   });

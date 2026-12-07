@@ -13,9 +13,9 @@
 } @else {
   <div class="dashboard-page">
     <header class="dashboard-header">
-      <div>
-        <p class="dashboard-header__eyebrow">SECULT · Administrador</p>
-        <h1 class="dashboard-header__title">Painel de Indicadores</h1>
+      <div class="dashboard-header__title">
+        <p class="dashboard-header__crumb">Secretaria Municipal de Cultura</p>
+        <h1>Painel de Indicadores</h1>
       </div>
       <div class="dashboard-header__actions">
         <span class="dashboard-header__updated">
@@ -24,7 +24,7 @@
         <button
           ui-button
           type="button"
-          variant="onBrand"
+          variant="secondary"
           size="sm"
           (click)="store.refresh()"
         >
@@ -34,7 +34,7 @@
           <button
             ui-button
             type="button"
-            variant="secondary"
+            variant="default"
             size="sm"
             (click)="goToReport()"
           >
@@ -63,32 +63,86 @@
       }
 
       @if (overview(); as data) {
-        <section class="dashboard-kpis" aria-label="Indicadores principais">
-          <app-kpi-card
-            label="Ocupação média"
-            [value]="formatPercent(data.kpis.averageOccupancyRate)"
-            [caption]="data.kpis.eventCount + ' eventos no período'"
-          />
-          <app-kpi-card
-            label="Ingressos válidos"
-            [value]="formatNumber(data.kpis.validTickets)"
-            caption="cancelados não entram"
-          />
-          <app-kpi-card
-            label="Retenção"
-            [value]="formatPercent(data.kpis.retentionRate)"
-            [caption]="'janela de retorno: ' + retentionWindowLabel()"
-          />
-          <app-kpi-card
-            label="Pessoas com deficiência"
-            [value]="formatProtected(data.kpis.peopleWithDisability)"
-            caption="titulares e dependentes atendidos"
-          />
+        <section class="dashboard-kpi-groups" aria-label="Indicadores principais">
+          <article class="dashboard-card dashboard-kpi-group">
+            <div class="dashboard-group-heading">
+              <span class="dashboard-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 20V10m6 10V4m6 16v-7m4 7H2"
+                  />
+                </svg>
+              </span>
+              <h2>Ocupação</h2>
+            </div>
+            <div class="dashboard-kpi-grid">
+              <app-kpi-card
+                variant="ring"
+                label="Ocupação média"
+                [value]="formatPercent(data.kpis.averageOccupancyRate)"
+                [percent]="occupancyPercent()"
+                [caption]="occupancyCaption()"
+              />
+              <app-kpi-card
+                variant="ticks"
+                label="Ingressos válidos"
+                [value]="formatNumber(data.kpis.validTickets)"
+                [tickPercent]="validTicketsPercent()"
+                [caption]="ticketsCaption()"
+              />
+            </div>
+          </article>
+
+          <article class="dashboard-card dashboard-kpi-group">
+            <div class="dashboard-group-heading">
+              <span class="dashboard-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                  />
+                </svg>
+              </span>
+              <h2>Público</h2>
+            </div>
+            <div class="dashboard-kpi-grid">
+              <app-kpi-card
+                variant="ticks"
+                label="Retenção"
+                [value]="formatPercent(data.kpis.retentionRate)"
+                [tickPercent]="retentionPercent()"
+                [caption]="'janela de retorno: ' + retentionWindowLabel()"
+              />
+              <app-kpi-card
+                variant="ticks"
+                tickTone="green"
+                label="Pessoas com deficiência"
+                [value]="formatProtected(data.kpis.peopleWithDisability)"
+                [tickPercent]="accessibilityPercent()"
+                caption="titulares e dependentes atendidos"
+              />
+            </div>
+          </article>
         </section>
       } @else {
-        <section class="dashboard-kpis" aria-label="Indicadores principais">
-          @for (item of [1, 2, 3, 4]; track item) {
-            <div class="kpi-skeleton" aria-hidden="true"></div>
+        <section class="dashboard-kpi-groups" aria-label="Indicadores principais">
+          @for (group of [1, 2]; track group) {
+            <div class="dashboard-card dashboard-kpi-group">
+              <div
+                class="dashboard-kpi-skeleton dashboard-kpi-skeleton--heading"
+                aria-hidden="true"
+              ></div>
+              <div class="dashboard-kpi-grid">
+                @for (item of [1, 2]; track item) {
+                  <div class="dashboard-kpi-skeleton" aria-hidden="true"></div>
+                }
+              </div>
+            </div>
           }
         </section>
       }
@@ -114,8 +168,8 @@
         />
       </section>
 
-      <section class="dashboard-card dashboard-view-card">
-        <div class="dashboard-view-card__top">
+      <section class="dashboard-view-section">
+        <div class="dashboard-view-toolbar">
           <app-view-tabs
             [active]="activeView()"
             (viewChange)="onViewChange($event)"
@@ -152,37 +206,36 @@
           [attr.aria-labelledby]="'dashboard-tab-' + activeView()"
         >
           @if (insufficientData()) {
-          <div class="dashboard-empty">
-            <strong>Não há dados suficientes para gerar os indicadores.</strong>
-            <span>Ajuste os filtros ou aguarde novos registros.</span>
-          </div>
-        } @else if (activeView() === 'overview') {
-          @if (overview(); as data) {
-            <div class="dashboard-overview-grid">
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Taxa de ocupação por evento</h3>
-                    <p>Clique em um evento para ver o detalhamento.</p>
+            <div class="dashboard-empty">
+              <strong>Não há dados suficientes para gerar os indicadores.</strong>
+              <span>Ajuste os filtros ou aguarde novos registros.</span>
+            </div>
+          } @else if (activeView() === 'overview') {
+            @if (overview(); as data) {
+              <div class="dashboard-overview-grid">
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Ocupação por evento</h2>
+                      <p>Clique em um evento para ver o detalhamento.</p>
+                    </div>
+                    <a routerLink="/dashboard/filtros" class="dashboard-link">
+                      Ver todos os eventos
+                    </a>
                   </div>
-                  <a
-                    routerLink="/dashboard/filtros"
-                    class="dashboard-link"
-                  >
-                    Ver todos os eventos
-                  </a>
-                </div>
-                <app-occupancy-bars
-                  [events]="data.events"
-                  (eventSelected)="openEvent($event)"
-                />
-              </article>
+                  <app-occupancy-bars
+                    [events]="data.events"
+                    (eventSelected)="openEvent($event)"
+                  />
+                </article>
 
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Evolução da taxa de ocupação</h3>
-                    <label class="dashboard-check">
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Tendência de ocupação</h2>
+                      <p>Evolução da taxa ao longo do período filtrado.</p>
+                    </div>
+                    <label class="dashboard-compare-box">
                       <input
                         type="checkbox"
                         [checked]="store.comparePreviousYear()"
@@ -191,128 +244,129 @@
                       Comparar com o ano anterior
                     </label>
                   </div>
-                </div>
-                <app-trend-chart
-                  [trend]="data.trend"
-                  [previousYear]="data.previousYearTrend"
-                  [kind]="chartKind()"
-                />
-              </article>
-            </div>
-          }
-        } @else if (activeView() === 'profile') {
-          @if (store.profile(); as profile) {
-            <div class="dashboard-overview-grid">
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Faixa etária</h3>
-                    <p>
-                      Predominante:
-                      <strong>
-                        {{
-                          profile.ageDistribution.predominantAgeBand
-                            ? ageBandLabel(profile.ageDistribution.predominantAgeBand)
-                            : 'não disponível'
-                        }}
-                      </strong>
-                    </p>
+                  <app-trend-chart
+                    [trend]="data.trend"
+                    [previousYear]="data.previousYearTrend"
+                    [kind]="chartKind()"
+                  />
+                </article>
+              </div>
+            }
+          } @else if (activeView() === 'profile') {
+            @if (store.profile(); as profile) {
+              <div class="dashboard-overview-grid">
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Faixa etária</h2>
+                      <p>
+                        Predominante:
+                        <strong>
+                          {{
+                            profile.ageDistribution.predominantAgeBand
+                              ? ageBandLabel(profile.ageDistribution.predominantAgeBand)
+                              : 'não disponível'
+                          }}
+                        </strong>
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <app-distribution-bars [items]="ageItems()" />
-              </article>
+                  <app-distribution-bars [items]="ageItems()" />
+                </article>
 
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Bairro e CEP</h3>
-                    <p>Cadastros sem o dado aparecem como “Não informado”.</p>
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Bairro e CEP</h2>
+                      <p>Cadastros sem o dado aparecem como “Não informado”.</p>
+                    </div>
                   </div>
-                </div>
-                <app-distribution-bars [items]="locationItems()" />
-                <p class="dashboard-muted">
-                  Sem bairro ou CEP:
-                  {{ formatProtected(profile.locationDistribution.notInformed) }}
-                </p>
-              </article>
-            </div>
-          }
-        } @else if (activeView() === 'accessibility') {
-          @if (store.accessibility(); as accessibility) {
-            <div class="dashboard-overview-grid">
-              <article class="dashboard-section dashboard-section--highlight">
-                <p class="dashboard-feature-value">
-                  {{ formatProtected(accessibility.totalPeople) }}
-                </p>
-                <h3>Pessoas com deficiência atendidas</h3>
-                <p>
-                  Titulares e dependentes com ao menos uma deficiência.
-                  A soma por tipo pode superar o total.
-                </p>
-              </article>
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Distribuição por tipo</h3>
-                    <p>
-                      Contagens de 1 a 4 aparecem como “menos de 5”; a
-                      proteção complementar exibe “suprimido”.
-                    </p>
+                  <app-distribution-bars [items]="locationItems()" />
+                  <p class="dashboard-muted">
+                    Sem bairro ou CEP:
+                    {{ formatProtected(profile.locationDistribution.notInformed) }}
+                  </p>
+                </article>
+              </div>
+            }
+          } @else if (activeView() === 'accessibility') {
+            @if (store.accessibility(); as accessibility) {
+              <div class="dashboard-overview-grid">
+                <article class="dashboard-card dashboard-feature-card">
+                  <span class="dashboard-feature-icon" aria-hidden="true">✓</span>
+                  <p class="dashboard-feature-value">
+                    {{ formatProtected(accessibility.totalPeople) }}
+                  </p>
+                  <h2>Pessoas com deficiência atendidas</h2>
+                  <p>
+                    Titulares e dependentes com ao menos uma deficiência.
+                    A soma por tipo pode superar o total.
+                  </p>
+                </article>
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Distribuição por tipo</h2>
+                      <p>
+                        Contagens de 1 a 4 aparecem como “menos de 5”; a
+                        proteção complementar exibe “suprimido”.
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <app-distribution-bars
-                  [items]="accessibilityItems()"
-                  tone="green"
-                />
-              </article>
-            </div>
-          }
-        } @else {
-          @if (store.retention(); as retention) {
-            <div class="dashboard-overview-grid">
-              <article class="dashboard-section dashboard-section--highlight">
-                <p class="dashboard-feature-value">
-                  {{ formatPercent(retention.rate) }}
-                </p>
-                <h3>Taxa de retenção</h3>
-                <p>
-                  {{ formatProtected(retention.baseSize) }} pessoas na base,
-                  {{ formatProtected(retention.returned) }} retornaram.
-                </p>
-                <div class="dashboard-retention-window">
-                  <span>Janela de retenção</span>
-                  <strong>{{ formatWindow(retention.window) }}</strong>
-                  @if (canManageSettings()) {
-                    <button
-                      ui-button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      (click)="openSettings()"
-                    >
-                      Alterar
-                    </button>
-                  }
-                </div>
-              </article>
-              <article class="dashboard-section">
-                <div class="dashboard-section__header">
-                  <div>
-                    <h3>Público mais frequente</h3>
-                    <p>Faixa etária entre as pessoas que retornaram.</p>
+                  <app-distribution-bars
+                    [items]="accessibilityItems()"
+                    tone="green"
+                  />
+                </article>
+              </div>
+            }
+          } @else {
+            @if (store.retention(); as retention) {
+              <div class="dashboard-overview-grid">
+                <article class="dashboard-card dashboard-feature-card">
+                  <span class="dashboard-feature-icon" aria-hidden="true">↺</span>
+                  <p class="dashboard-feature-value">
+                    {{ formatPercent(retention.rate) }}
+                  </p>
+                  <h2>Taxa de retenção</h2>
+                  <p>
+                    {{ formatProtected(retention.baseSize) }} pessoas na base,
+                    {{ formatProtected(retention.returned) }} retornaram.
+                  </p>
+                  <div class="dashboard-retention-window">
+                    <span>Janela de retenção</span>
+                    <strong>{{ formatWindow(retention.window) }}</strong>
+                    @if (canManageSettings()) {
+                      <button
+                        ui-button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        (click)="openSettings()"
+                      >
+                        Alterar
+                      </button>
+                    }
                   </div>
-                </div>
-                <p class="dashboard-predominant">
-                  {{
-                    retention.mostFrequentAgeBand
-                      ? ageBandLabel(retention.mostFrequentAgeBand)
-                      : 'Não disponível'
-                  }}
-                </p>
-              </article>
-            </div>
+                </article>
+                <article class="dashboard-card dashboard-chart-card">
+                  <div class="dashboard-section__header">
+                    <div>
+                      <h2>Público mais frequente</h2>
+                      <p>Faixa etária entre as pessoas que retornaram.</p>
+                    </div>
+                  </div>
+                  <p class="dashboard-predominant">
+                    {{
+                      retention.mostFrequentAgeBand
+                        ? ageBandLabel(retention.mostFrequentAgeBand)
+                        : 'Não disponível'
+                    }}
+                  </p>
+                </article>
+              </div>
+            }
           }
-        }
         </div>
       </section>
 
@@ -372,13 +426,15 @@
               <button
                 ui-button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 (click)="closeSettings()"
               >
                 Cancelar
               </button>
-              <button ui-button type="submit" size="sm">Salvar</button>
+              <button ui-button type="submit" variant="default" size="sm">
+                Salvar
+              </button>
             </div>
           </form>
         </section>

@@ -1,0 +1,71 @@
+<nav class="rail" aria-label="Navegação do painel de indicadores">
+  <a
+    class="rail__item"
+    routerLink="/dashboard"
+    routerLinkActive="rail__item--active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    [class.rail__item--active]="eventDetailActive()"
+    aria-label="Painel de indicadores"
+    title="Painel de indicadores"
+  >
+    <app-sidebar-icon name="chart" svgClass="rail__icon" />
+  </a>
+
+  <a
+    class="rail__item"
+    routerLink="/dashboard/filtros"
+    routerLinkActive="rail__item--active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    aria-label="Filtrar e comparar"
+    title="Filtrar e comparar"
+  >
+    <app-sidebar-icon name="filter" svgClass="rail__icon" />
+  </a>
+
+  <a
+    class="rail__item"
+    routerLink="/dashboard/relatorio"
+    routerLinkActive="rail__item--active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    aria-label="Gerar relatório"
+    title="Gerar relatório"
+  >
+    <app-sidebar-icon name="report" svgClass="rail__icon" />
+  </a>
+
+  @if (canSeeSeats()) {
+    <a
+      class="rail__item"
+      routerLink="/assentos"
+      routerLinkActive="rail__item--active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      aria-label="Gerenciar assentos"
+      title="Gerenciar assentos"
+    >
+      <app-sidebar-icon name="seat" svgClass="rail__icon" />
+    </a>
+  }
+
+  @if (canSeeAdmin()) {
+    <a
+      class="rail__item"
+      [routerLink]="adminRoute()"
+      aria-label="Administração do sistema"
+      title="Administração do sistema"
+    >
+      <app-sidebar-icon name="settings" svgClass="rail__icon" />
+    </a>
+  }
+
+  <span class="rail__spacer"></span>
+
+  <button
+    type="button"
+    class="rail__item rail__item--logout"
+    [attr.aria-label]="'Sair da conta de ' + currentUserName()"
+    [title]="'Sair · ' + currentUserName()"
+    (click)="logout()"
+  >
+    <app-sidebar-icon name="logout" svgClass="rail__icon" />
+  </button>
+</nav>

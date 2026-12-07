@@ -23,7 +23,7 @@ function mockUseCase<T>(): MockedUseCase<T> {
 }
 
 const user: AuthenticatedUser = {
-  id: 'user-1',
+  id: 1,
   email: 'admin@ueg.br',
   nome: 'Administrador',
 };
@@ -84,10 +84,10 @@ describe('DashboardController', () => {
       trigger: 'OPEN',
       comparePreviousYear: false,
     });
-    expect(obterRolesEfetivas).toHaveBeenCalledWith('user-1');
+    expect(obterRolesEfetivas).toHaveBeenCalledWith(1);
     expect(overview.execute).toHaveBeenCalledWith({
       actor: {
-        userId: 'user-1',
+        userId: 1,
         name: 'Administrador',
         roles: new Set(['dashboard:read']),
       },
@@ -108,7 +108,7 @@ describe('DashboardController', () => {
     const calls = listEvents.execute.mock.calls as Array<
       [
         {
-          actor: { userId: string };
+          actor: { userId: number };
           filter: { preset: string };
           sortBy: string;
           sortDir: string;
@@ -118,7 +118,7 @@ describe('DashboardController', () => {
       ]
     >;
     expect(calls[0][0]).toMatchObject({
-      actor: { userId: 'user-1' },
+      actor: { userId: 1 },
       filter: { preset: 'SIX_MONTHS' },
       sortBy: 'startsAt',
       sortDir: 'desc',
@@ -132,7 +132,7 @@ describe('DashboardController', () => {
     const calls = report.execute.mock.calls as Array<
       [
         {
-          actor: { userId: string };
+          actor: { userId: number };
           request: {
             startDate: string;
             endDate: string;
@@ -143,7 +143,7 @@ describe('DashboardController', () => {
         },
       ]
     >;
-    expect(calls[0][0].actor).toMatchObject({ userId: 'user-1' });
+    expect(calls[0][0].actor).toMatchObject({ userId: 1 });
     expect(calls[0][0].request).toEqual({
       startDate: '',
       endDate: '',

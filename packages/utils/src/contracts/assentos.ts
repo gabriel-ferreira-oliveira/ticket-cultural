@@ -76,7 +76,7 @@ export interface AssentoDto {
   version: number;
   createdAt: string;
   updatedAt: string;
-  ultimoUsuarioId: string | null;
+  ultimoUsuarioId: number | null;
 }
 
 export interface AssentoDetalheDto extends AssentoDto {
@@ -133,10 +133,10 @@ export interface BloqueioDto {
   motivo: MotivoBloqueio;
   abrangencia: AbrangenciaBloqueio;
   observacao: string | null;
-  usuarioId: string;
+  usuarioId: number;
   bloqueadoEm: string;
   desbloqueadoEm: string | null;
-  usuarioDesbloqueioId: string | null;
+  usuarioDesbloqueioId: number | null;
   version: number;
 }
 

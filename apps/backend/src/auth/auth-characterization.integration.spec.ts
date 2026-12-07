@@ -1,11 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { existsSync, unlinkSync } from 'fs';
-import { tmpdir } from 'os';
-import { join } from 'path';
 import request from 'supertest';
 import { AppModule } from '../app.module';
-import { dataSourceOptions } from '../database/data-source';
 import { RecoveryService } from './infrastructure/recovery.service';
 
 interface ErrorResponse {
@@ -32,16 +28,8 @@ interface LoginResponse {
 describe('Auth HTTP characterization (Fase 1)', () => {
   let app: INestApplication;
   let server: Parameters<typeof request>[0];
-  let dbPath: string;
 
   beforeAll(async () => {
-    dbPath = join(tmpdir(), `auth-characterization-${Date.now()}.sqlite`);
-    if (existsSync(dbPath)) {
-      unlinkSync(dbPath);
-    }
-
-    (dataSourceOptions as { database: string }).database = dbPath;
-    process.env.DATABASE_NAME = dbPath;
     process.env.JWT_SECRET = 'auth-characterization-secret-12345';
     process.env.ADMIN_EMAIL = 'admin@ueg.br';
     process.env.ADMIN_PASSWORD = 'AdminPassword123!';
@@ -65,13 +53,6 @@ describe('Auth HTTP characterization (Fase 1)', () => {
   afterAll(async () => {
     if (app) {
       await app.close();
-    }
-    if (existsSync(dbPath)) {
-      try {
-        unlinkSync(dbPath);
-      } catch {
-        // ignore
-      }
     }
   }, 30000);
 
@@ -215,7 +196,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     });
   });
 
-  it('POST /users/:id/reset-password com usuário inexistente retorna 404 USER_NOT_FOUND', async () => {
+  it('POST /users/:id/reset-password com usuário inexistente retorna 404 RESOURCE_NOT_FOUND', async () => {
     const login = await request(server)
       .post('/auth/login')
       .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
@@ -227,7 +208,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(404);
 
-    expect((res.body as ErrorResponse).error).toBe('USER_NOT_FOUND');
+    expect((res.body as ErrorResponse).error).toBe('RESOURCE_NOT_FOUND');
   });
 
   it('POST /auth/reset-password com token válido redefine a senha e consome o token', async () => {

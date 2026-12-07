@@ -7,10 +7,10 @@ export interface BloqueioRegistro {
   motivo: MotivoBloqueio;
   abrangencia: AbrangenciaBloqueio;
   observacao: string | null;
-  usuarioId: string;
+  usuarioId: number;
   bloqueadoEm: Date;
   desbloqueadoEm: Date | null;
-  usuarioDesbloqueioId: string | null;
+  usuarioDesbloqueioId: number | null;
   version: number;
 }
 
@@ -20,7 +20,7 @@ export interface NovoBloqueio {
   motivo: MotivoBloqueio;
   abrangencia: AbrangenciaBloqueio;
   observacao: string | null;
-  usuarioId: string;
+  usuarioId: number;
   bloqueadoEm: Date;
 }
 
@@ -54,7 +54,7 @@ export interface BloqueioAssentoRepositorioPort {
   ): Promise<BloqueioRegistro | null>;
   desbloquear(
     id: string,
-    usuarioId: string,
+    usuarioId: number,
     quando: Date,
   ): Promise<BloqueioRegistro | null>;
 }

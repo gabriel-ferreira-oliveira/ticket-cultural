@@ -1,28 +1,31 @@
 .filters-page {
-  min-height: calc(100vh - 65px);
-  padding: 0;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
   color: var(--dash-text);
   font-family: var(--dash-font);
 }
 
 .filters-page--denied {
+  padding: 28px;
   display: grid;
   place-items: center;
 }
 
 .filters-denied {
   max-width: 520px;
-  border: 1px solid var(--dash-border);
-  border-radius: 16px;
-  background: var(--dash-surface);
+  border-radius: var(--dash-radius-card);
+  background: var(--dash-card);
   padding: 28px;
+  box-shadow: var(--dash-shadow-card);
   text-align: center;
 }
 
 .filters-denied h1 {
   margin: 0 0 8px;
   color: var(--dash-text-strong);
-  font-size: 1.2rem;
+  font-size: 30px;
+  font-weight: 500;
 }
 
 .filters-denied p {
@@ -30,48 +33,51 @@
 }
 
 .filters-back {
-  color: var(--dash-brand-800);
-  font-weight: 700;
+  color: var(--dash-navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .filters-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 14px;
-  border-radius: var(--dash-radius-card);
-  border-bottom: 2px solid var(--dash-highlight);
-  background: var(--dash-brand-800);
-  padding: 20px 24px;
-  color: var(--dash-surface);
+  align-items: flex-end;
+  gap: 16px;
+  padding: 22px 28px 6px;
 }
 
 .filters-header__eyebrow {
-  margin: 0 0 2px;
-  color: var(--dash-on-brand-muted);
-  font-size: 0.875rem;
+  margin: 0 0 4px;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
 }
 
 .filters-header h1 {
   margin: 0;
-  font-family: var(--dash-font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  color: var(--dash-text-strong);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
 }
 
 .filters-header__meta {
   margin: 3px 0 0;
-  color: var(--dash-on-brand-muted);
-  font-size: 0.875rem;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
 }
 
 .filters-card {
-  margin-top: 14px;
-  border: 1px solid var(--dash-border);
+  margin: 16px 28px 0;
   border-radius: var(--dash-radius-card);
-  background: var(--dash-surface);
-  padding: 16px 18px;
+  background: var(--dash-card);
+  padding: 18px 20px;
+  box-shadow: var(--dash-shadow-card);
+}
+
+.filters-card:last-child {
+  margin-bottom: 24px;
 }
 
 .filters-card__header {
@@ -79,60 +85,63 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .filters-card__header h2 {
   margin: 0;
   color: var(--dash-text-strong);
-  font-family: var(--dash-font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .filters-card__header p {
   margin: 3px 0 0;
   color: var(--dash-text-muted);
-  font-size: 0.8125rem;
+  font-size: 12.5px;
 }
 
 .filters-loading {
   color: var(--dash-info-text);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .comparison-tabs {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--dash-border);
-  padding-bottom: 10px;
+  gap: 2px;
+  border-radius: 14px;
+  background: rgb(11 47 107 / 7%);
+  padding: 4px;
 }
 
 .comparison-tabs__button {
-  min-height: 32px;
+  min-height: 34px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  padding: 5px 12px;
+  padding: 8px 16px;
   color: var(--dash-text);
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-family: var(--dash-font);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .comparison-tabs__button--active {
-  background: var(--dash-brand-800);
-  color: var(--dash-surface);
+  background: var(--dash-surface);
+  color: var(--dash-navy);
+  box-shadow: 0 2px 6px -2px rgb(25 45 90 / 30%);
 }
 
 .comparison-tabs__hint {
   margin-left: 8px;
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
+  font-size: 12.5px;
 }
 
 .filters-table-wrap {
@@ -142,20 +151,20 @@
 .filters-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 12.5px;
 }
 
 .filters-table th,
 .filters-table td {
-  border-bottom: 1px solid var(--dash-border);
-  padding: 9px 8px;
+  border-bottom: 1px solid var(--dash-divider);
+  padding: 9px 10px;
   text-align: left;
 }
 
 .filters-table thead th {
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -171,7 +180,7 @@
 .filters-sort {
   margin-left: 4px;
   color: var(--dash-text-muted);
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 
 .filters-table tbody th {
@@ -183,10 +192,9 @@
   width: 34px;
 }
 
-.filters-table__check input {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--dash-brand-800);
+.filters-table__check input,
+.filters-category input {
+  accent-color: var(--dash-navy);
 }
 
 .filters-table__check input:disabled {
@@ -200,35 +208,38 @@
   padding: 0;
   color: var(--dash-text-strong);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   text-decoration: underline;
-  text-decoration-color: var(--dash-brand);
+  text-decoration-color: var(--dash-blue);
   text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .filters-event-link:hover {
-  color: var(--dash-brand-800);
-  text-decoration-thickness: 2px;
+  color: var(--dash-navy);
 }
 
 .filters-event-date {
   margin-left: 5px;
   color: var(--dash-text-muted);
-  font-size: 0.8125rem;
+  font-size: 12px;
   font-weight: 400;
 }
 
 .filters-partial {
+  display: inline-block;
   margin-left: 5px;
-  border: 1px solid var(--dash-warn-border);
-  border-radius: 999px;
-  background: var(--dash-warn-bg);
-  padding: 1px 5px;
-  color: var(--dash-warn-text);
-  font-size: 0.625rem;
-  font-weight: 700;
+  border-radius: 9px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--dash-partial-soft) 0 3px,
+    var(--dash-blue-soft) 3px 6px
+  );
+  padding: 2px 7px;
+  color: var(--dash-blue-ink);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .filters-number {
@@ -244,7 +255,7 @@
   gap: 8px;
   margin-top: 10px;
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
+  font-size: 12.5px;
 }
 
 .filters-pagination div {
@@ -263,16 +274,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid var(--dash-border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-tile);
+  padding: 10px 12px;
   color: var(--dash-text);
-  font-size: 0.8125rem;
+  font-size: 13px;
   cursor: pointer;
-}
-
-.filters-category input {
-  accent-color: var(--dash-brand-800);
 }
 
 .filters-period {
@@ -287,18 +294,21 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: var(--dash-text);
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--dash-text-strong);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .filters-period input {
-  height: 36px;
-  border: 1px solid var(--dash-control-border);
-  border-radius: 8px;
-  padding: 0 9px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-control);
+  box-shadow: inset 0 0 0 1px var(--dash-control-inset);
+  padding: 0 12px;
   color: var(--dash-text);
-  font-size: 0.875rem;
+  font-family: var(--dash-font);
+  font-size: 13px;
 }
 
 .filters-period-list {
@@ -314,26 +324,23 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid var(--dash-border);
-  border-radius: 8px;
-  padding: 7px 10px;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-tile);
+  padding: 8px 12px;
   color: var(--dash-text);
-  font-size: 0.8125rem;
+  font-size: 12.5px;
 }
 
 .filters-period-list button {
-  border: 1px solid var(--dash-error-border);
-  border-radius: 6px;
-  background: var(--dash-surface);
+  border: 0;
+  border-radius: 8px;
+  background: var(--dash-error-bg);
   padding: 2px 8px;
   color: var(--dash-error-text);
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-family: var(--dash-font);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-}
-
-.filters-period-list button:hover {
-  background: var(--dash-error-bg);
 }
 
 .filters-actions {
@@ -341,15 +348,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-top: 1px solid var(--dash-border);
   margin-top: 12px;
+  border-top: 1px solid var(--dash-divider);
   padding-top: 12px;
 }
 
 .filters-muted {
   margin: 0;
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
+  font-size: 12.5px;
 }
 
 .filters-empty {
@@ -357,22 +364,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  border: 1px dashed var(--dash-border);
-  border-radius: 12px;
+  border: 1px dashed var(--dash-control-border);
+  border-radius: var(--dash-radius-card);
+  background: var(--dash-card);
   padding: 24px;
   color: var(--dash-text-muted);
-  font-size: 0.875rem;
+  font-size: 13px;
   text-align: center;
 }
 
 .filters-empty strong {
   color: var(--dash-text-strong);
+  font-weight: 500;
 }
 
 .filters-selection-notice {
   margin: 8px 0 0;
   color: var(--dash-warn-text);
-  font-size: 0.8125rem;
+  font-size: 12.5px;
 }
 
 .comparison-bars {
@@ -392,15 +401,15 @@
 .comparison-row__label {
   overflow: hidden;
   color: var(--dash-text);
-  font-size: 0.8125rem;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .comparison-row__track {
-  height: 10px;
+  height: 12px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--dash-track);
 }
 
@@ -408,22 +417,37 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--dash-brand);
+  background: linear-gradient(90deg, var(--dash-blue-light), var(--dash-navy));
 }
 
 .comparison-row__value {
   color: var(--dash-text-strong);
-  font-size: 0.8125rem;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 500;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
-  .filters-page {
-    padding: 0;
+@media (max-width: 760px) {
+  .filters-header {
+    padding: 20px 20px 6px;
   }
 
+  .filters-header h1 {
+    font-size: 26px;
+  }
+
+  .filters-card {
+    margin: 14px 20px 0;
+    padding: 16px;
+  }
+
+  .filters-card:last-child {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 640px) {
   .filters-header {
     flex-direction: column;
   }

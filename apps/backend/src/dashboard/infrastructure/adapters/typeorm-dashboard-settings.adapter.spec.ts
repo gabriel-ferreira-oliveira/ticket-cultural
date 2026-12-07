@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../../../database/testing/postgres-test-data-source';
 import { TypeOrmDashboardSettingsAdapter } from './typeorm-dashboard-settings.adapter';
 import { DashboardSettings } from '../entities/dashboard-settings.entity';
 
@@ -7,12 +8,7 @@ describe('TypeOrmDashboardSettingsAdapter', () => {
   let adapter: TypeOrmDashboardSettingsAdapter;
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [DashboardSettings],
-      synchronize: true,
-    });
+    dataSource = new DataSource(postgresTestOptions([DashboardSettings]));
     await dataSource.initialize();
     adapter = new TypeOrmDashboardSettingsAdapter(
       dataSource.getRepository(DashboardSettings),
@@ -41,7 +37,7 @@ describe('TypeOrmDashboardSettingsAdapter', () => {
       windowValue: 6,
       windowUnit: 'MONTH',
       expectedVersion: 1,
-      updatedBy: 'user-1',
+      updatedBy: 1,
     });
     expect(result).toMatchObject({
       ok: true,
@@ -60,14 +56,14 @@ describe('TypeOrmDashboardSettingsAdapter', () => {
       windowValue: 12,
       windowUnit: 'MONTH',
       expectedVersion: 1,
-      updatedBy: 'user-1',
+      updatedBy: 1,
     });
     const result = await adapter.update({
       defaultPeriodPreset: 'ONE_MONTH',
       windowValue: 3,
       windowUnit: 'MONTH',
       expectedVersion: 1,
-      updatedBy: 'user-2',
+      updatedBy: 2,
     });
     expect(result).toMatchObject({
       ok: false,

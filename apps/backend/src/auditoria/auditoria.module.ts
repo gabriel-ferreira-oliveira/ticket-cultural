@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, Global } from '@nestjs/common';
 import { LOG_AUDITORIA_PORT } from './application/ports/log-auditoria.port';
 import { LOG_ACESSO_PORT } from './application/ports/log-acesso.port';
 import { LOG_SISTEMA_PORT } from './application/ports/log-sistema.port';
@@ -7,6 +7,7 @@ import { NestLogAuditoriaAdapter } from './infrastructure/adapters/nest-log-audi
 import { NestLogAcessoAdapter } from './infrastructure/adapters/nest-log-acesso.adapter';
 import { NestLogSistemaAdapter } from './infrastructure/adapters/nest-log-sistema.adapter';
 
+@Global()
 @Module({
   providers: [
     { provide: LOG_AUDITORIA_PORT, useClass: NestLogAuditoriaAdapter },

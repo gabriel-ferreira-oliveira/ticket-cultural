@@ -6,6 +6,9 @@ export type SidebarIconName =
   | 'layers'
   | 'seat'
   | 'chart'
+  | 'filter'
+  | 'report'
+  | 'logout'
   | 'settings';
 
 export interface SidebarMenuItem {
@@ -41,43 +44,26 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     exact: true,
   },
   {
-    id: 'users', label: 'Usuários', icon: 'users', route: '/users', exact: true, roles: ['users:read'],
+    id: 'users',
+    label: 'Usuários',
+    icon: 'users',
+    route: '/users',
+    exact: true,
+    roles: ['users:read'],
   },
   {
-    
     id: 'dashboard',
     label: 'Painel de Indicadores',
+    section: 'Análise',
     icon: 'chart',
     route: '/dashboard',
     exact: false,
     roles: ['dashboard:read'],
   },
   {
-    id: 'catalogo',
-    label: 'Catálogo',
-    icon: 'layers',
-    children: [
-      {
-        id: 'filmes',
-        label: 'Filmes',
-        icon: 'film',
-        route: '/filmes',
-        exact: true,
-        roles: ['filmes:read'],
-      },
-      {
-        id: 'categorias',
-        label: 'Categorias',
-        icon: 'tag',
-        route: '/categorias',
-        exact: true,
-        roles: ['categorias:read'],
-      },
-    ],
-  },
-  {
     id: 'teatro',
     label: 'Teatro',
+    section: 'Gestão cultural',
     icon: 'seat',
     children: [
       {
@@ -93,6 +79,7 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
   {
     id: 'administracao',
     label: 'Administração',
+    section: 'Administração',
     icon: 'settings',
     children: [
       {
@@ -113,7 +100,4 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
       },
     ],
   },
-  { id: 'eventos', label: 'Eventos', icon: 'folder', section: 'Gestão cultural', unavailable: true },
-  { id: 'assentos', label: 'Assentos', icon: 'layers', unavailable: true },
-  { id: 'dashboard', label: 'Painel de indicadores', icon: 'home', section: 'Análise', route: '/dashboard', exact: true },
 ];

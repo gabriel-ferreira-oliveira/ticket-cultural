@@ -16,7 +16,7 @@ export class CadastrarAssentosEmSequencia {
 
   async executar(
     dto: CriarAssentosEmSequenciaDto,
-    usuarioId: string | null,
+    usuarioId: number | null,
   ): Promise<AssentoRegistro[]> {
     const previa = await this.previsualizar.executar(dto);
 

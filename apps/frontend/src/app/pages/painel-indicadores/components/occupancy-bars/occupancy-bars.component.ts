@@ -16,7 +16,7 @@ import type { EventOccupancy } from '@repo/utils';
 })
 export class OccupancyBarsComponent {
   readonly events = input.required<EventOccupancy[]>();
-  readonly limit = input(10);
+  readonly limit = input(5);
   readonly eventSelected = output<string>();
 
   readonly visibleEvents = computed(() =>
@@ -39,8 +39,9 @@ export class OccupancyBarsComponent {
       : `${value.toFixed(1).replace('.', ',')}%`;
   }
 
-  width(value: number | null): number {
-    return value === null ? 0 : Math.min(100, Math.max(0, value));
+  barHeight(value: number | null): number {
+    const percent = Math.min(100, Math.max(0, value ?? 0));
+    return Math.max(2, percent * 2.1);
   }
 
   select(eventId: string): void {

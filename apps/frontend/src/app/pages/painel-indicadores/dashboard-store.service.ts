@@ -67,7 +67,7 @@ export class DashboardStore {
   readonly comparison = signal<ComparisonResult | null>(null);
   readonly report = signal<AnalyticalReport | null>(null);
   readonly activeView = signal<DashboardView>('overview');
-  readonly chartKind = signal<'bars' | 'lines'>('bars');
+  readonly chartKind = signal<'bars' | 'lines'>('lines');
   readonly comparePreviousYear = signal(false);
   readonly loading = signal(false);
   readonly reportLoading = signal(false);

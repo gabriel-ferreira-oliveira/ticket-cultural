@@ -637,7 +637,7 @@ describe('GenericCrudFormComponent', () => {
     const ativoField = host.querySelector('[data-testid="form-field-ativo"]');
     const fieldError = ativoField?.querySelector('[data-testid="field-error"]');
     expect(fieldError?.textContent).toContain(
-      'Não é possível inativar uma categoria vinculada a filmes ativos',
+      'Não é possível inativar um registro vinculado',
     );
     expect(component.bannerError()).toBeNull();
 

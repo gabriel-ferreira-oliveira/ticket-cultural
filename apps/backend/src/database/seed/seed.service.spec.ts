@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../testing/postgres-test-data-source';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { SeedService } from './seed.service';
@@ -39,21 +40,19 @@ describe('SeedService', () => {
     RolesCatalog.register('categorias:read');
     RolesCatalog.register(SENSITIVE_DATA_ROLE);
 
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [
-        Perfil,
-        Funcionalidade,
-        FuncionalidadeAcao,
-        Pessoa,
-        FuncionarioOrmEntity,
-        UsuarioOrmEntity,
-      ],
-      synchronize: true,
-      migrationsRun: false,
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions(
+        [
+          Perfil,
+          Funcionalidade,
+          FuncionalidadeAcao,
+          Pessoa,
+          FuncionarioOrmEntity,
+          UsuarioOrmEntity,
+        ],
+        { logging: false },
+      ),
+    );
     await dataSource.initialize();
     transactionRunner = new TransactionRunner(dataSource);
 

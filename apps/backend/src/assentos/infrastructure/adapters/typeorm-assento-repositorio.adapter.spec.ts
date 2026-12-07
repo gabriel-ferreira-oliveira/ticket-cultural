@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../../../database/testing/postgres-test-data-source';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import { Assento } from '../../entities/assento.entity';
 import { TypeOrmAssentoRepositorioAdapter } from './typeorm-assento-repositorio.adapter';
@@ -8,12 +9,7 @@ describe('TypeOrmAssentoRepositorioAdapter', () => {
   let adapter: TypeOrmAssentoRepositorioAdapter;
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [Assento],
-      synchronize: true,
-    });
+    dataSource = new DataSource(postgresTestOptions([Assento]));
     await dataSource.initialize();
     adapter = new TypeOrmAssentoRepositorioAdapter(
       dataSource.getRepository(Assento),
@@ -33,7 +29,7 @@ describe('TypeOrmAssentoRepositorioAdapter', () => {
       numero: 1,
       tipo: 'SIMPLES',
       preferencial: false,
-      ultimoUsuarioId: 'usuario-1',
+      ultimoUsuarioId: 1,
     });
 
     expect(criado.id).toBeDefined();
@@ -73,13 +69,13 @@ describe('TypeOrmAssentoRepositorioAdapter', () => {
     const atualizado = await adapter.atualizar(criado.id, {
       preferencial: true,
       version: criado.version,
-      ultimoUsuarioId: 'usuario-2',
+      ultimoUsuarioId: 2,
     });
 
     expect(atualizado).toMatchObject({
       preferencial: true,
       version: 2,
-      ultimoUsuarioId: 'usuario-2',
+      ultimoUsuarioId: 2,
     });
 
     await expect(

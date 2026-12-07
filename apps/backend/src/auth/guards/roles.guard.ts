@@ -4,6 +4,7 @@ import {
   CanActivate,
   ExecutionContext,
   ForbiddenException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -21,7 +22,8 @@ export class RolesGuard implements CanActivate {
     private readonly reflector: Reflector,
     @Inject(PERMISSOES_USUARIO_PORT)
     private readonly permissoes: PermissoesUsuarioPort,
-    private readonly registrarAcessoNegado: RegistrarAcessoNegadoUseCase,
+    @Optional()
+    private readonly registrarAcessoNegado?: RegistrarAcessoNegadoUseCase,
   ) {}
 
   public async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -48,7 +50,7 @@ export class RolesGuard implements CanActivate {
 
     if (!effectiveRoles.has(requiredRole)) {
       try {
-        await this.registrarAcessoNegado.executar({
+        await this.registrarAcessoNegado?.executar({
           usuarioId: user.id,
           dataHora: new Date(),
           funcionalidadeTentada: requiredRole,

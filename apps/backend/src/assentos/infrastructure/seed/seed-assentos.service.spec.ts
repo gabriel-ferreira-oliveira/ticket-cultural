@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../../../database/testing/postgres-test-data-source';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import { Assento } from '../../entities/assento.entity';
 import { TypeOrmAssentoRepositorioAdapter } from '../adapters/typeorm-assento-repositorio.adapter';
@@ -11,12 +12,7 @@ describe('SeedAssentosService', () => {
   let service: SeedAssentosService;
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [Assento],
-      synchronize: true,
-    });
+    dataSource = new DataSource(postgresTestOptions([Assento]));
     await dataSource.initialize();
     repositorio = new TypeOrmAssentoRepositorioAdapter(
       dataSource.getRepository(Assento),

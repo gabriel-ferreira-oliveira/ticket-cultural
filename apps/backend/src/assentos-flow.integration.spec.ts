@@ -1,12 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { join } from 'path';
-import { tmpdir } from 'os';
-import { unlinkSync, existsSync } from 'fs';
 import { DataSource } from 'typeorm';
 import { AppModule } from './app.module';
-import { dataSourceOptions } from './database/data-source';
 import { SeedAssentosService } from './assentos/infrastructure/seed/seed-assentos.service';
 import { Assento } from './assentos/entities/assento.entity';
 
@@ -41,22 +37,14 @@ interface BloqueioResponse {
 describe('Assentos HTTP Integration', () => {
   let app: INestApplication;
   let server: Parameters<typeof request>[0];
-  let dbPath: string;
   let adminToken: string;
   let assentoA1: AssentoResponse;
   let bloqueio: BloqueioResponse;
 
   beforeAll(async () => {
-    dbPath = join(tmpdir(), `assentos-flow-test-${Date.now()}.sqlite`);
-    if (existsSync(dbPath)) {
-      unlinkSync(dbPath);
-    }
-
-    (dataSourceOptions as { database: string }).database = dbPath;
-    process.env.DATABASE_NAME = dbPath;
     process.env.JWT_SECRET = 'assentos-integration-secret-12345';
     process.env.ADMIN_EMAIL = 'admin@ueg.br';
-    process.env.ADMIN_PASSWORD = 'adminPassword123';
+    process.env.ADMIN_PASSWORD = 'AdminPassword123!';
     process.env.EMAIL_DISABLED = 'true';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -72,7 +60,7 @@ describe('Assentos HTTP Integration', () => {
 
     const login = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'adminPassword123' })
+      .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
       .expect(201);
     adminToken = (login.body as LoginResponse).access_token;
   }, 30000);
@@ -80,9 +68,6 @@ describe('Assentos HTTP Integration', () => {
   afterAll(async () => {
     if (app) {
       await app.close();
-    }
-    if (existsSync(dbPath)) {
-      unlinkSync(dbPath);
     }
   });
 

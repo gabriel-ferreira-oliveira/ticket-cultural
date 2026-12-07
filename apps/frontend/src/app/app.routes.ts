@@ -8,11 +8,12 @@ import { ResetPasswordComponent } from './pages/reset-password/reset-password.co
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guard';
-import { FilmesPageComponent } from './pages/filmes/filmes-page.component';
+import {
+  authGuard,
+  guestGuard,
+  roleGuard,
+} from './core/auth/auth.guard';
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
-import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
 
 function defaultLanding(authService: AuthService): string {
@@ -70,16 +71,6 @@ export const routes: Routes = [
     path: 'perfis',
     component: PerfisPageComponent,
     canActivate: [authGuard, roleGuard('perfis:read')],
-  },
-  {
-    path: 'categorias',
-    component: CategoriasPageComponent,
-    canActivate: [authGuard, roleGuard('categorias:read')],
-  },
-  {
-    path: 'filmes',
-    component: FilmesPageComponent,
-    canActivate: [authGuard, roleGuard('filmes:read')],
   },
   {
     path: 'assentos',

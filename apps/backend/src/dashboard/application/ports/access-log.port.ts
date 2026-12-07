@@ -10,7 +10,7 @@ export type AccessAction =
 export type AccessOutcome = 'SUCCESS' | 'DENIED' | 'FAILED';
 
 export interface AccessLogEntry {
-  userId: string | null;
+  userId: number | null;
   action: AccessAction;
   outcome: AccessOutcome;
   parameters: Record<string, unknown>;

@@ -124,6 +124,72 @@ export class DashboardOverviewPage implements OnInit {
     ),
   );
 
+  readonly partialEventCount = computed(
+    () => this.overview()?.events.filter((event) => event.isPartial).length ?? 0,
+  );
+
+  readonly issuedTickets = computed(
+    () =>
+      this.overview()?.events.reduce(
+        (total, event) => total + event.issuedTickets,
+        0,
+      ) ?? 0,
+  );
+
+  readonly occupancyPercent = computed(
+    () => this.overview()?.kpis.averageOccupancyRate ?? 0,
+  );
+
+  readonly retentionPercent = computed(
+    () => this.overview()?.kpis.retentionRate ?? 0,
+  );
+
+  readonly validTicketsPercent = computed(() => {
+    const data = this.overview();
+    if (!data) {
+      return 0;
+    }
+    const issued = this.issuedTickets();
+    if (issued <= 0) {
+      return data.kpis.validTickets > 0 ? 100 : 0;
+    }
+    return Math.min(100, (data.kpis.validTickets / issued) * 100);
+  });
+
+  readonly accessibilityPercent = computed(() => {
+    const data = this.overview();
+    const people = data?.kpis.peopleWithDisability;
+    if (!data || !people || people.suppressed || !people.value) {
+      return 0;
+    }
+    return Math.min(100, (people.value / Math.max(1, data.kpis.validTickets)) * 100);
+  });
+
+  readonly occupancyCaption = computed(() => {
+    const data = this.overview();
+    if (!data) {
+      return '';
+    }
+    const parts = [`${data.kpis.eventCount} eventos no período`];
+    if (this.partialEventCount() > 0) {
+      parts.push(`${this.partialEventCount()} parciais fora da média`);
+    }
+    return parts.join(' · ');
+  });
+
+  readonly ticketsCaption = computed(() => {
+    const data = this.overview();
+    if (!data) {
+      return '';
+    }
+    const issued = this.issuedTickets();
+    if (issued >= data.kpis.validTickets && issued > 0) {
+      const cancelled = issued - data.kpis.validTickets;
+      return `${this.formatNumber(issued)} emitidos · ${this.formatNumber(cancelled)} cancelados`;
+    }
+    return `${this.formatNumber(data.kpis.validTickets)} válidos no período`;
+  });
+
   readonly ageItems = computed(() =>
     (this.store.profile()?.ageDistribution.items ?? []).map((item) => ({
       label: AGE_BAND_LABELS[item.ageBand],

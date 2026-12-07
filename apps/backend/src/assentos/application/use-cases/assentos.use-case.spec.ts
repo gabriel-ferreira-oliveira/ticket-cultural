@@ -171,7 +171,7 @@ describe('Casos de uso de assento', () => {
 
   describe('CadastrarAssento', () => {
     it('grava o assento e registra auditoria', async () => {
-      const assento = await cadastrar.executar(criarDto('C14'), 'usuario-1');
+      const assento = await cadastrar.executar(criarDto('C14'), 1);
 
       expect(assento.fila).toBe('C');
       expect(assento.numero).toBe(14);
@@ -227,7 +227,7 @@ describe('Casos de uso de assento', () => {
     it('grava o lote inteiro', async () => {
       const criados = await cadastrarLote.executar(
         { prefixo: 'B', inicio: 1, fim: 3, tipo: 'SIMPLES' },
-        'usuario-1',
+        1,
       );
 
       expect(criados).toHaveLength(3);
@@ -257,7 +257,7 @@ describe('Casos de uso de assento', () => {
       const alterado = await alterar.executar(
         assento.id,
         { preferencial: true, version: assento.version },
-        'usuario-2',
+        2,
       );
 
       expect(alterado.preferencial).toBe(true);

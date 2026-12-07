@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../database/testing/postgres-test-data-source';
 import { PerfisService } from './perfis.service';
 import { Perfil } from './entities/perfil.entity';
 import { Funcionalidade } from './entities/funcionalidade.entity';
@@ -70,13 +71,11 @@ describe('PerfisService', () => {
   });
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      synchronize: true,
-      entities: [Perfil, User, Funcionalidade, FuncionalidadeAcao],
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions([Perfil, User, Funcionalidade, FuncionalidadeAcao], {
+        logging: false,
+      }),
+    );
     await dataSource.initialize();
 
     const funcRepo = dataSource.getRepository(Funcionalidade);

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import {
   HttpClient,
@@ -14,8 +14,10 @@ import { demoInterceptor } from './demo.interceptor';
 describe('API de demonstração', () => {
   let http: HttpClient;
   const url = environment.apiUrl;
+  const useMockApiOriginal = environment.useMockApi;
 
   beforeEach(() => {
+    environment.useMockApi = true;
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([demoInterceptor])),
@@ -23,6 +25,10 @@ describe('API de demonstração', () => {
       ],
     });
     http = TestBed.inject(HttpClient);
+  });
+
+  afterEach(() => {
+    environment.useMockApi = useMockApiOriginal;
   });
 
   it('autentica funcionário e devolve permissões restritas', async () => {

@@ -5,9 +5,6 @@ import { CrudConfig } from './crud.types';
 import { MaskedFieldMetadata } from './masking/masked.decorator';
 import { BusinessException } from '../exceptions/business.exception';
 
-const validUuid1 = '11111111-1111-4111-8111-111111111111';
-const validUuid2 = '22222222-2222-4222-8222-222222222222';
-
 function expectBusinessError(
   fn: () => unknown,
   expectedCode: string,
@@ -499,7 +496,7 @@ describe('crud-query', () => {
     applyToQueryBuilder(mockQbWithExistingJoin, parsedIn, 'entity');
     expect(leftJoinMock2).not.toHaveBeenCalled();
     expect(andWhereMock2).toHaveBeenCalledWith('perfis.id IN (:...p_0)', {
-      p_0: [validUuid1, validUuid2],
+      p_0: [1, 2],
     });
   });
 });

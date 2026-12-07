@@ -21,13 +21,21 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
 
   async criar(dados: NovoAssento): Promise<AssentoRegistro> {
     const repositorio = this.repositorioAtual();
-    const entity = repositorio.create(dados);
+    const entity = repositorio.create({
+      ...dados,
+      ultimoUsuarioId: dados.ultimoUsuarioId,
+    });
     return this.paraRegistro(await repositorio.save(entity));
   }
 
   async criarEmLote(dados: NovoAssento[]): Promise<AssentoRegistro[]> {
     const repositorio = this.repositorioAtual();
-    const entities = dados.map((item) => repositorio.create(item));
+    const entities = dados.map((item) =>
+      repositorio.create({
+        ...item,
+        ultimoUsuarioId: item.ultimoUsuarioId,
+      }),
+    );
     const salvos = await repositorio.save(entities);
     return salvos.map((item) => this.paraRegistro(item));
   }

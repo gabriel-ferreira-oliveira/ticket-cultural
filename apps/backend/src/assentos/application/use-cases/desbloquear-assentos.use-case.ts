@@ -20,7 +20,7 @@ export class DesbloquearAssentos {
 
   async executar(
     dto: DesbloquearAssentosDto,
-    usuarioId: string,
+    usuarioId: number,
   ): Promise<BloqueioRegistro[]> {
     const ids = Array.from(new Set(dto.bloqueioIds));
     const desbloqueados: BloqueioRegistro[] = [];

@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { join } from 'path';
+import { postgresTestOptions } from '../../database/testing/postgres-test-data-source';
 import { SENSITIVE_DATA_ROLE, ERROR_CODES } from '@repo/utils';
 import { CrudService, CrudDeps } from './crud.service';
 import { CrudConfig, AuthenticatedUser } from './crud.types';
@@ -146,17 +146,12 @@ describe('CrudService', () => {
   };
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
-      migrations: [
-        join(__dirname, '..', '..', 'database', 'migrations', '*{.ts,.js}'),
-      ],
-      synchronize: false,
-      migrationsRun: true,
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions(
+        [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
+        { logging: false },
+      ),
+    );
     await dataSource.initialize();
 
     runner = new TransactionRunner(dataSource);
@@ -694,9 +689,8 @@ describe('CrudService', () => {
     });
 
     it('should throw 409 RESOURCE_IN_USE on foreign key violation in hard mode', async () => {
-      await dataSource.query('PRAGMA foreign_keys = ON');
       await dataSource.query(
-        'CREATE TABLE test_perfil_ref (id varchar PRIMARY KEY, perfilId varchar, CONSTRAINT FK_test_perfil FOREIGN KEY (perfilId) REFERENCES perfis(id) ON DELETE RESTRICT)',
+        'CREATE TABLE test_perfil_ref (id varchar PRIMARY KEY, "perfilId" integer, CONSTRAINT "FK_test_perfil" FOREIGN KEY ("perfilId") REFERENCES perfis(id) ON DELETE RESTRICT)',
       );
 
       const perfilRepo = dataSource.getRepository(Perfil);
@@ -710,8 +704,8 @@ describe('CrudService', () => {
       );
 
       await dataSource.query(
-        'INSERT INTO test_perfil_ref (id, perfilId) VALUES ("ref1", ?)',
-        [p.id],
+        'INSERT INTO test_perfil_ref (id, "perfilId") VALUES ($1, $2)',
+        ['ref1', p.id],
       );
 
       class HardCreateDto {}
@@ -806,19 +800,18 @@ describe('CrudService', () => {
         parceiroId!: string | null;
       }
 
-      const localDs = new DataSource({
-        type: 'sqlite',
-        database: ':memory:',
-        entities: [
-          TestParceiroEntity,
-          TestContratoEntity,
-          Perfil,
-          Funcionalidade,
-          FuncionalidadeAcao,
-        ],
-        synchronize: true,
-        logging: false,
-      });
+      const localDs = new DataSource(
+        postgresTestOptions(
+          [
+            TestParceiroEntity,
+            TestContratoEntity,
+            Perfil,
+            Funcionalidade,
+            FuncionalidadeAcao,
+          ],
+          { logging: false },
+        ),
+      );
       await localDs.initialize();
 
       try {
@@ -949,19 +942,18 @@ describe('CrudService', () => {
         tags!: TestTagEntity[];
       }
 
-      const localDs = new DataSource({
-        type: 'sqlite',
-        database: ':memory:',
-        entities: [
-          TestTagEntity,
-          TestArtigoEntity,
-          Perfil,
-          Funcionalidade,
-          FuncionalidadeAcao,
-        ],
-        synchronize: true,
-        logging: false,
-      });
+      const localDs = new DataSource(
+        postgresTestOptions(
+          [
+            TestTagEntity,
+            TestArtigoEntity,
+            Perfil,
+            Funcionalidade,
+            FuncionalidadeAcao,
+          ],
+          { logging: false },
+        ),
+      );
       await localDs.initialize();
 
       try {

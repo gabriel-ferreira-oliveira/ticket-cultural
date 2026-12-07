@@ -1,0 +1,100 @@
+.rail {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  width: 64px;
+  flex: none;
+  align-self: flex-start;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 85%);
+  padding: 10px;
+  box-shadow: 0 14px 34px -16px rgb(25 45 90 / 35%);
+}
+
+.rail__item {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--dash-text-muted);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.rail__item:hover {
+  background: var(--dash-tile);
+  color: var(--dash-navy);
+}
+
+.rail__item:focus-visible {
+  outline: 2px solid var(--dash-blue);
+  outline-offset: 2px;
+}
+
+.rail__item--active {
+  background: linear-gradient(180deg, var(--dash-navy-hi), var(--dash-navy));
+  color: var(--dash-text-on-dark);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 8px 16px -6px rgb(11 47 107 / 60%);
+}
+
+.rail__item--active:hover {
+  background: linear-gradient(180deg, var(--dash-navy), var(--dash-navy-hi));
+  color: var(--dash-text-on-dark);
+}
+
+.rail__icon {
+  width: 20px;
+  height: 20px;
+}
+
+:host ::ng-deep .rail__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.rail__spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+.rail__item--logout:hover {
+  background: var(--dash-error-bg);
+  color: var(--dash-error-text);
+}
+
+@media (max-width: 760px) {
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 18px;
+    padding: 8px;
+    overflow-x: auto;
+  }
+
+  .rail__spacer {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail__item {
+    transition: none;
+  }
+}

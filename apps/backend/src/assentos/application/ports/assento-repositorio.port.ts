@@ -9,7 +9,7 @@ export interface AssentoRegistro {
   version: number;
   createdAt: Date;
   updatedAt: Date;
-  ultimoUsuarioId: string | null;
+  ultimoUsuarioId: number | null;
 }
 
 export interface NovoAssento {
@@ -17,7 +17,7 @@ export interface NovoAssento {
   numero: number;
   tipo: TipoAssento;
   preferencial: boolean;
-  ultimoUsuarioId: string | null;
+  ultimoUsuarioId: number | null;
 }
 
 export interface AlteracaoAssento {
@@ -26,7 +26,7 @@ export interface AlteracaoAssento {
   tipo?: TipoAssento;
   preferencial?: boolean;
   version: number;
-  ultimoUsuarioId: string | null;
+  ultimoUsuarioId: number | null;
 }
 
 export interface FiltroAssento {

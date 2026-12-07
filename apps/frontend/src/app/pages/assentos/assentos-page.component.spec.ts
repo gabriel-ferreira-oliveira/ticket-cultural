@@ -48,7 +48,7 @@ const bloqueioA2: BloqueioDto = {
   motivo: 'MANUTENCAO',
   abrangencia: 'TODOS',
   observacao: null,
-  usuarioId: 'usuario-1',
+  usuarioId: 1,
   bloqueadoEm: '2026-01-02T10:00:00.000Z',
   desbloqueadoEm: null,
   usuarioDesbloqueioId: null,

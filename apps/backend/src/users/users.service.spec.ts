@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../database/testing/postgres-test-data-source';
 import * as bcrypt from 'bcrypt';
 import { ADMIN_PERFIL_NOME } from '@repo/utils';
 import { UsersService } from './users.service';
@@ -55,13 +56,11 @@ describe('UsersService', () => {
   };
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      synchronize: true,
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao],
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions([User, Perfil, Funcionalidade, FuncionalidadeAcao], {
+        logging: false,
+      }),
+    );
     await dataSource.initialize();
 
     runner = new TransactionRunner(dataSource);

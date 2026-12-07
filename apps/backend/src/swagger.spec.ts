@@ -8,7 +8,6 @@ describe('Swagger / OpenAPI Configuration', () => {
 
   beforeAll(async () => {
     process.env.JWT_SECRET = 'test-swagger-secret-key-12345';
-    process.env.DATABASE_NAME = ':memory:';
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -52,7 +51,6 @@ describe('Swagger / OpenAPI Configuration', () => {
     // Check paths for existing controllers
     const paths = Object.keys(document.paths);
     expect(paths).toContain('/auth/login');
-    expect(paths).toContain('/auth/register');
     expect(paths).toContain('/auth/me/roles');
     expect(paths).toContain('/auth/forgot-password');
     expect(paths).toContain('/auth/reset-password');
@@ -60,33 +58,12 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/');
 
     // Check generic CRUD paths
-    expect(paths).toContain('/categorias');
-    expect(paths).toContain('/categorias/{id}');
     expect(paths).toContain('/perfis');
     expect(paths).toContain('/perfis/{id}');
     expect(paths).toContain('/users');
     expect(paths).toContain('/users/{id}');
     expect(paths).toContain('/users/{id}/activate');
     expect(paths).toContain('/users/{id}/reset-password');
-
-    // Check generic CRUD operations and OpenAPI tags
-    const categoriasGet = document.paths['/categorias']?.get;
-    expect(categoriasGet).toBeDefined();
-    expect(categoriasGet?.tags).toContain('categorias');
-    expect(categoriasGet?.summary).toBe('Listar categorias');
-
-    const categoriasPost = document.paths['/categorias']?.post;
-    expect(categoriasPost).toBeDefined();
-    expect(categoriasPost?.tags).toContain('categorias');
-    expect(categoriasPost?.summary).toBe('Criar categorias');
-
-    const categoriasDelete = document.paths['/categorias/{id}']?.delete;
-    expect(categoriasDelete).toBeDefined();
-    expect(
-      categoriasDelete?.parameters?.some(
-        (p) => 'name' in p && p.name === 'version',
-      ),
-    ).toBe(true);
 
     const perfisGet = document.paths['/perfis']?.get;
     expect(perfisGet).toBeDefined();
@@ -95,6 +72,6 @@ describe('Swagger / OpenAPI Configuration', () => {
     const usersActivate = document.paths['/users/{id}/activate']?.patch;
     expect(usersActivate).toBeDefined();
     expect(usersActivate?.tags).toContain('users');
-    expect(usersActivate?.summary).toBe('Ativar usuário');
+    expect(usersActivate?.summary).toBe('Reativar usuário pelo ID numérico');
   });
 });

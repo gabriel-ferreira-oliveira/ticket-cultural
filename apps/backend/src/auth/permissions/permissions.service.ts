@@ -55,6 +55,10 @@ export class PermissionsService {
 
     if (codigoPerfil !== null) {
       for (const role of RolesCatalog.all()) {
+        if (codigoPerfil === 2) {
+          effective.add(role);
+          continue;
+        }
         const permissao = permissaoCorrespondente(role);
         if (permissao && perfilPode(codigoPerfil, permissao)) {
           effective.add(role);

@@ -17,8 +17,8 @@ const descreverPostgres =
   process.env.POSTGRES_TEST === '1' ? describe : describe.skip;
 
 const EVENTO_ID = '00000000-0000-4000-8000-000000000001';
-const USUARIO_1 = '00000000-0000-4000-8000-000000000002';
-const USUARIO_2 = '00000000-0000-4000-8000-000000000003';
+const USUARIO_1 = 1;
+const USUARIO_2 = 2;
 
 class EventoFuturo implements EventoConsultaPort {
   buscarEvento(): Promise<{ id: string; inicio: Date }> {

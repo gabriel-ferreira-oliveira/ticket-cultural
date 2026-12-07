@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { postgresTestOptions } from '../database/testing/postgres-test-data-source';
 import { DashboardModule } from './dashboard.module';
 import { DashboardController } from './infrastructure/http/dashboard.controller';
 import { GetDashboardOverviewUseCase } from './application/use-cases/get-dashboard-overview.use-case';
@@ -12,12 +13,9 @@ describe('DashboardModule', () => {
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({
       imports: [
-        TypeOrmModule.forRoot({
-          type: 'sqlite',
-          database: ':memory:',
-          entities: [DashboardSettings, DashboardAccessLog],
-          synchronize: true,
-        }),
+        TypeOrmModule.forRoot(
+          postgresTestOptions([DashboardSettings, DashboardAccessLog]),
+        ),
         DashboardModule,
       ],
     }).compile();

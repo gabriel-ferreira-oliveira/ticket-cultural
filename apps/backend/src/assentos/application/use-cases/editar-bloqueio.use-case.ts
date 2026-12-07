@@ -26,7 +26,7 @@ export class EditarBloqueio {
   async executar(
     id: string,
     dto: AlterarBloqueioDto,
-    usuarioId: string,
+    usuarioId: number,
   ): Promise<BloqueioRegistro> {
     const existente = await this.bloqueios.buscarPorId(id);
     if (!existente || existente.desbloqueadoEm) {
