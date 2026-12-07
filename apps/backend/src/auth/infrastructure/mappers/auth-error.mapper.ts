@@ -1,5 +1,6 @@
 import { BusinessException } from '../../../common/exceptions/business.exception';
 import { CredenciaisInvalidasError } from '../../domain/errors/credenciais-invalidas.error';
+import { NovaSenhaIgualSenhaAnteriorError } from '../../domain/errors/nova-senha-igual-senha-anterior.error';
 import { TokenRecuperacaoInvalidoError } from '../../domain/errors/token-recuperacao-invalido.error';
 import { TrocaSenhaInicialNaoPendenteError } from '../../domain/errors/troca-senha-inicial-nao-pendente.error';
 import { UsuarioInativoError } from '../../domain/errors/usuario-inativo.error';
@@ -24,6 +25,10 @@ export function mapearErroDeAutenticacao(erro: unknown): Error {
 
   if(erro instanceof UsuarioNaoEncontradoError){
     return new BusinessException(erro.message, 'AUTH_USER_NOT_FOUND');
+  }
+
+  if(erro instanceof NovaSenhaIgualSenhaAnteriorError){
+    return new BusinessException(erro.message, 'AUTH_NEW_PASSWORD_SAME_AS_OLD');
   }
 
   return erro instanceof Error ? erro : new Error(String(erro));
