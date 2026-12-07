@@ -4,7 +4,10 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "assets": ["assentos/infrastructure/data/*.json"],
+    "assets": [
+      "assentos/infrastructure/data/*.json",
+      "tv/infrastructure/demo/*.json"
+    ],
     "watchAssets": true
   }
 }

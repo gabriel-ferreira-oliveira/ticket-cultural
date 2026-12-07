@@ -71,7 +71,18 @@ Para cada recurso `:resource`:
 | PATCH | `/:resource/:id` | `:resource:update` | 200 | Atualização parcial com `version` |
 | DELETE | `/:resource/:id?version=N` | `:resource:delete` | 204 | Soft delete com concorrência otimista |
 
-### 2.5 Rotas específicas de usuários
+### 2.5 TV pública
+
+| Método | Rota | Autenticação | Sucesso | Observação |
+|---|---|---|---:|---|
+| GET | `/publico/tv` | Pública | 200 | Snapshot do evento ativo, assentos e destaques |
+| GET | `/publico/tv/stream` | Pública | 200 | SSE com `snapshot`, `mapa`, `destaque` e `ping` |
+| PUT | `/eventos/:eventoId/destaque` | `assentos:read` | 204 | Publica o conjunto de assentos do guichê |
+| DELETE | `/eventos/:eventoId/destaque` | `assentos:read` | 204 | Limpa o destaque do guichê |
+
+O estado do destaque é em memória, com TTL de 10 s e renovação a cada 5 s. Não há banco nem auditoria.
+
+### 2.6 Rotas específicas de usuários
 
 | Método | Rota | Role exigida | Sucesso | Observação |
 |---|---|---|---:|---|
@@ -92,6 +103,9 @@ Para cada recurso `:resource`:
 | `/perfis` | `authGuard`, `roleGuard('perfis:read')` | CRUD de perfis |
 | `/categorias` | `authGuard`, `roleGuard('categorias:read')` | CRUD de categorias |
 | `/filmes` | `authGuard`, `roleGuard('filmes:read')` | CRUD de filmes |
+| `/assentos` | `authGuard`, `roleGuard('assentos:read')` | Mapa e gestão de assentos |
+| `/tv` | Pública | TV do saguão em tela cheia, sem shell |
+| `/tv/guiche` | `authGuard`, `roleGuard('assentos:read')` | Guichê de demonstração do destaque |
 | `/dashboard` | `authGuard` | Dashboard |
 | `/` | Redirecionamento | Vai para `/admin` se tiver `users:read`; senão `/dashboard` |
 | `**` | Redirecionamento | Mesmo critério da raiz |

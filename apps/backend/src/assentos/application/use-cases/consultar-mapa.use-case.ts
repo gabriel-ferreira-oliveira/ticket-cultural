@@ -23,6 +23,14 @@ export class ConsultarMapa {
       throw new EventoInvalidoError('Evento não encontrado');
     }
 
+    return this.montarMapa(eventoId);
+  }
+
+  /**
+   * Monta o mapa sem validar a existência do evento no módulo de Eventos.
+   * A TV usa esta entrada com o evento ativo resolvido pela própria porta.
+   */
+  async montarMapa(eventoId: string): Promise<MapaDoEventoDto> {
     const todos = await this.assentos.listar({}, 1, 1000);
     const fixos = todos.items.filter((assento) => assento.fila !== 'IMP');
     const assentoIds = fixos.map((assento) => assento.id);

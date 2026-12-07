@@ -14,6 +14,9 @@ import {
   roleGuard,
 } from './core/auth/auth.guard';
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
+import { TvPageComponent } from './pages/tv/tv-page.component';
+import { TvGuicheDemoComponent } from './pages/tv/tv-guiche-demo.component';
+import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
 
 function defaultLanding(authService: AuthService): string {
@@ -51,6 +54,12 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
+  { path: 'tv', component: TvPageComponent, pathMatch: 'full' },
+  {
+    path: 'tv/guiche',
+    component: TvGuicheDemoComponent,
+    canActivate: [authGuard, roleGuard('assentos:read')],
+  },
   {
     path: 'perfil',
     component: UsersListComponent,

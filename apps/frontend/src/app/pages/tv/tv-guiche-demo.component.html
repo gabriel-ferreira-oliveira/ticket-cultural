@@ -1,0 +1,111 @@
+<section class="mx-auto flex w-full max-w-5xl flex-col gap-6 py-2">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div class="space-y-2">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        Ferramenta de demonstração
+      </p>
+      <h1 class="text-2xl font-bold text-foreground sm:text-3xl">
+        Guichê da TV
+      </h1>
+      <p class="max-w-2xl text-sm text-muted-foreground">
+        Esta tela simula o destaque do guichê pela mesma API que a futura tela
+        de Emissão usará. Ela não é a tela de Emissão e não reserva assentos.
+      </p>
+    </div>
+
+    <a
+      ui-button
+      variant="outline"
+      href="/tv"
+      target="_blank"
+      rel="noopener"
+      class="shrink-0"
+    >
+      Abrir TV
+    </a>
+  </header>
+
+  @if (carregando()) {
+    <div class="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+      Carregando o evento da TV…
+    </div>
+  } @else if (evento(); as ev) {
+    <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+      <div class="flex flex-col gap-2 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-foreground">{{ ev.titulo }}</h2>
+          <p class="text-sm text-muted-foreground">
+            {{ ev.sala }} · {{ ev.demo ? 'evento demo' : 'evento ativo' }}
+          </p>
+        </div>
+        @if (ev.demo) {
+          <span class="w-fit rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-600">
+            Demonstração
+          </span>
+        }
+      </div>
+
+      <div class="mt-5 flex flex-wrap gap-3">
+        @for (caso of casos; track caso.id) {
+          <button
+            ui-button
+            type="button"
+            variant="outline"
+            [disabled]="publicando()"
+            (click)="publicar(caso.assentos)"
+          >
+            {{ caso.rotulo }}
+          </button>
+        }
+        <button
+          ui-button
+          type="button"
+          variant="destructive"
+          [disabled]="publicando() || destaqueAtivo().length === 0"
+          (click)="limpar()"
+        >
+          Limpar destaque
+        </button>
+      </div>
+
+      <div class="mt-6 rounded-lg bg-muted/50 p-4">
+        <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          Destaque atual
+        </p>
+        <p class="mt-1 text-lg font-semibold text-foreground">
+          {{ descricaoAtual() }}
+        </p>
+        @if (renovando()) {
+          <p class="mt-1 text-xs text-muted-foreground">
+            Renovando automaticamente a cada 5 s. O destaque expira em 10 s se
+            esta aba for fechada.
+          </p>
+        }
+      </div>
+
+      @if (erro()) {
+        <div class="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          {{ erro() }}
+        </div>
+      }
+    </div>
+  } @else if (erro()) {
+    <div class="rounded-xl border border-destructive/30 bg-destructive/10 p-6">
+      <p class="text-sm font-semibold text-destructive">{{ erro() }}</p>
+      <button
+        ui-button
+        type="button"
+        variant="outline"
+        class="mt-4"
+        (click)="carregar()"
+      >
+        Tentar novamente
+      </button>
+    </div>
+  } @else {
+    <div class="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+      Nenhum evento ativo. Ligue o evento demo com <code>TV_DEMO=true</code> ou
+      cadastre um evento ativo quando o módulo de Eventos existir.
+    </div>
+  }
+</section>
