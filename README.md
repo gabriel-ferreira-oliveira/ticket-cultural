@@ -36,7 +36,8 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - gerenciamento de assentos do Teatro Municipal, incluindo cadastro unitário, cadastro em sequência, alteração, bloqueio, edição de bloqueio e desbloqueio;
 - auditoria das operações de assento e bloqueio;
 - painel de indicadores com ocupação, perfil demográfico, acessibilidade, retenção, filtros, comparação, detalhe de evento e relatório analítico;
-- interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações.
+- interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações;
+- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada e sem tela de emissão nesta entrega.
 
 O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
 
@@ -142,6 +143,19 @@ A planta operacional foi substituída pela linguagem visual do preview v4. A mud
 - A tecla `R` e o botão Girar alternam a orientação da planta entre 0, 90, 180 e 270 graus.
 - O alinhamento provisório encosta o bloco superior no corredor pelo fim, centraliza o bloco central e encosta o inferior no corredor pelo início. A borda externa fica irregular até a confirmação da planta oficial.
 - O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
+
+## Emissão de ingressos (em preparação)
+
+A emissão ainda não tem tela neste repositório. O fluxo documentado no KB é: Eventos -> selecionar evento -> adicionar reserva -> escolher assentos -> preencher espectador -> concluir reserva -> emitir. A tela `/assentos` continua sendo a gestão de assentos do RF005 e não deve ser confundida com a emissão.
+
+Nesta entrega foi implementado somente o serviço puro de sugestão:
+
+- `apps/frontend/src/app/core/ingressos/sugestao-ingressos.ts`: sugere um grupo de N assentos e calcula a janela do arraste.
+- Limite de 5 assentos por reserva de um único titular, incluindo dependentes.
+- A sugestão automática só usa assentos livres, simples e não preferenciais; duplo, cadeirante e preferencial são manuais e só com N = 1.
+- A escolha é determinística, sem IA, pela fileira mais próxima do palco, distância ao eixo, bloco e primeiro número.
+- A TV, a tela de reserva e a reserva atômica no servidor ficam para as fases de Eventos, Emissão e TV.
+- A referência numérica da orientação da plateia está em `referencia-ingressos-casos-plateia.json` no pacote de documentação local.
 
 ## Arquitetura
 
@@ -410,7 +424,7 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 43 suítes e 187 testes |
+| Frontend | 44 suítes e 197 testes |
 | Backend | 87 suítes e 513 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
@@ -470,6 +484,7 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 - Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
 - A tela de TV, a ocupação pública e o destaque de guichê estão fora do escopo desta entrega.
+- A tela de reserva/emissão, a TV e a reserva atômica de assentos não estão implementadas. O serviço de sugestão de ingressos (RF004.06/.07) está isolado e testado, mas ainda não é chamado por uma tela.
 - O layout foi validado contra o preview da feature. A conferência final com a planta física oficial do teatro ainda pode ser necessária.
 - O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
 - A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
