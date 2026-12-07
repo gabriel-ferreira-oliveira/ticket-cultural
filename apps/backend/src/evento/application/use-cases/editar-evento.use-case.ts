@@ -1,0 +1,56 @@
+import { AntecedenciaEmissaoConflito } from "../../domain/errors/evento_antecedencia-emissao-conflito";
+import { DataConflitanteErro } from "../../domain/errors/evento_data-conflitante";
+import { EventoNaoEncontradoError } from "../../domain/errors/evento_nao-encontrado";
+import { UpdateEventoDto } from "../../dto/update-evento.dto";
+import { EventoPort } from "../ports/evento.port";
+import { HttpStatus } from "@nestjs/common";
+import { Evento } from "../../entities/evento.entity";
+import { BusinessException } from "../../../common/exceptions/business.exception";
+import { UpdateEventoInput } from "../../utils/evento.input.util";
+
+
+export class EditarEventoUseCase {
+    constructor(
+        private eventoRepo: EventoPort
+    ) {}
+
+    async executar(id: string, editarEvento: UpdateEventoDto): Promise<Evento> {
+        const evento = await this.eventoRepo.buscar(id);
+        if(!evento) {
+            throw new EventoNaoEncontradoError();
+        }
+        const dataInicio = editarEvento.data_horario_inicio ?? evento.data_horario_inicio;
+        const antecedencia = editarEvento.antecedencia_emissao_hora ?? evento.antecedencia_emissao_hora;
+        const eventoConflito = await this.eventoRepo.listar(
+            {data_horario_inicio: dataInicio}
+        );
+        if(eventoConflito.some((conflito) => conflito.id !== id)) {
+            throw new DataConflitanteErro(dataInicio);
+        }
+        const dataAtual = new Date();
+        const horasAteInicio =
+            (dataInicio.getTime() - dataAtual.getTime()) / 3600000;
+        if(horasAteInicio < antecedencia) {
+            throw new AntecedenciaEmissaoConflito(antecedencia);
+        }
+        const input: UpdateEventoInput = {
+            titulo: editarEvento.titulo ?? evento.titulo,
+            descricao: editarEvento.descricao ?? evento.descricao,
+            antecedencia_emissao_hora: antecedencia,
+            tempo_tolerancia: editarEvento.tempo_tolerancia ?? evento.tempo_tolerancia,
+            data_horario_inicio: dataInicio,
+            data_horario_fim: editarEvento.data_horario_fim ?? evento.data_horario_fim,
+            status: editarEvento.status ?? evento.status,
+            version: editarEvento.version,
+        };
+        const atualizado = await this.eventoRepo.editar(id, input);
+        if(!atualizado) {
+            throw new BusinessException(
+                'O registro foi alterado por outro usuário. Recarregue e tente novamente.',
+                'OPTIMISTIC_LOCK_CONFLICT',
+                HttpStatus.CONFLICT,
+            );
+        }
+        return atualizado;
+    }
+}
