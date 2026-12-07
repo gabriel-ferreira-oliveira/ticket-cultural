@@ -13,13 +13,19 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
   ) {}
   
   async buscaParaTrocaInicial(userId: string): Promise<UsuarioTrocaSenhaInicial | null> {
-    const usuario = await this.user.findOneBy({id: userId});
+    const usuario = await this.user
+    .createQueryBuilder('user')
+    .addSelect('user.senha')
+    .where('user.id = :userId', { userId })
+    .getOne();
+    
     if (!usuario || usuario.deletedAt) {
       return null;
     }
     return {
       id: usuario.id,
       exigeTrocaSenha: usuario.exigeTrocaSenha,
+      senhaHash: usuario.senha,
     };
   }
 
@@ -33,6 +39,6 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
     .andWhere('deletedAt IS NULL')
     .execute();
 
-    return resultado.affected === 0;
+    return resultado.affected === 1;
   }
 }
