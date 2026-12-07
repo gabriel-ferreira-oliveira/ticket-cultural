@@ -18,13 +18,9 @@ describe('RolesGuard', () => {
     reflector = new Reflector();
     obterRolesEfetivas = jest.fn();
     registrarAcessoNegado = jest.fn().mockResolvedValue(undefined);
-    guard = new RolesGuard(
-      reflector,
-      { obterRolesEfetivas },
-      {
-        executar: registrarAcessoNegado,
-      } as unknown as RegistrarAcessoNegadoUseCase,
-    );
+    guard = new RolesGuard(reflector, { obterRolesEfetivas }, {
+      executar: registrarAcessoNegado,
+    } as unknown as RegistrarAcessoNegadoUseCase);
   });
 
   const createMockContext = (

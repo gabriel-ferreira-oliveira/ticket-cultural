@@ -170,7 +170,7 @@ describe('SincronizarCatalogoRoles', () => {
       },
     ];
     adminPerfil = {
-        id: 2,
+      id: 2,
       nome: ADMIN_PERFIL_NOME,
       acaoIds: ['acao-legacy'],
     };

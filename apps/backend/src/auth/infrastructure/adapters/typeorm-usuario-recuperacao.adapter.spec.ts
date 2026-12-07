@@ -40,7 +40,9 @@ describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
     update.mockResolvedValue({ affected: 1 });
     increment.mockResolvedValue({ affected: 1 });
 
-    await expect(adapter.atualizarSenha(42, 'hash-novo')).resolves.toBeUndefined();
+    await expect(
+      adapter.atualizarSenha(42, 'hash-novo'),
+    ).resolves.toBeUndefined();
     expect(update.mock.calls).toEqual([
       [42, { senhaHash: 'hash-novo', senhaTrocada: true }],
     ]);

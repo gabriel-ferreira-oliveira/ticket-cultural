@@ -35,7 +35,9 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
       funcionario: { pessoa: { nome: 'Ana' } },
     });
 
-    await expect(adapter.buscarPorEmailComSenha(' ANA@EXEMPLO.COM ')).resolves.toEqual({
+    await expect(
+      adapter.buscarPorEmailComSenha(' ANA@EXEMPLO.COM '),
+    ).resolves.toEqual({
       id: 42,
       email: 'ana@exemplo.com',
       nome: 'Ana',
@@ -57,6 +59,8 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
   it('retorna null quando as credenciais não correspondem a um usuário', async () => {
     getOne.mockResolvedValue(null);
 
-    await expect(adapter.buscarPorEmailComSenha('nao@existe.com')).resolves.toBeNull();
+    await expect(
+      adapter.buscarPorEmailComSenha('nao@existe.com'),
+    ).resolves.toBeNull();
   });
 });

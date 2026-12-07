@@ -71,19 +71,27 @@ export function createCrudController<
 ) => ICrudController<E, C, U> {
   const resource = config.resource;
 
-  const idPipe = config.idType === 'integer'
-    ? new ParseIntPipe({
-        exceptionFactory: () => new ValidationException(
-          [{ field: 'id', message: 'O id deve ser um número inteiro válido' }],
-          'Dados inválidos',
-        ),
-      })
-    : new ParseUUIDPipe({
-        exceptionFactory: () => new ValidationException(
-          [{ field: 'id', message: 'O id deve ser um UUID válido' }],
-          'Dados inválidos',
-        ),
-      });
+  const idPipe =
+    config.idType === 'integer'
+      ? new ParseIntPipe({
+          exceptionFactory: () =>
+            new ValidationException(
+              [
+                {
+                  field: 'id',
+                  message: 'O id deve ser um número inteiro válido',
+                },
+              ],
+              'Dados inválidos',
+            ),
+        })
+      : new ParseUUIDPipe({
+          exceptionFactory: () =>
+            new ValidationException(
+              [{ field: 'id', message: 'O id deve ser um UUID válido' }],
+              'Dados inválidos',
+            ),
+        });
 
   @ApiBearerAuth('JWT-auth')
   @ApiTags(resource)
@@ -264,7 +272,9 @@ export function createCrudController<
     @ApiResponse({
       status: HttpStatus.BAD_REQUEST,
       description:
-        config.idType === 'integer' ? 'ID numérico inválido.' : 'UUID inválido.',
+        config.idType === 'integer'
+          ? 'ID numérico inválido.'
+          : 'UUID inválido.',
     })
     @ApiResponse({
       status: HttpStatus.UNAUTHORIZED,

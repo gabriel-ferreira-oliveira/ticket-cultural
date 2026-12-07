@@ -18,8 +18,7 @@ export class TransactionRunner {
   public wrapWithTransaction<TArgs extends unknown[], TResult>(
     operation: (...args: TArgs) => Promise<TResult>,
   ): (...args: TArgs) => Promise<TResult> {
-    return (...args: TArgs) =>
-      this.runInTransaction(() => operation(...args));
+    return (...args: TArgs) => this.runInTransaction(() => operation(...args));
   }
 
   public async runInTransaction<T>(

@@ -85,7 +85,10 @@ export class BaseManagedUserDto {
   @IsArray()
   @ArrayUnique()
   @IsInt({ each: true, message: 'Cada perfilId deve ser um número inteiro' })
-  @IsIn([1, 2], { each: true, message: 'O perfil deve ser 1 (Funcionário) ou 2 (Administrador)' })
+  @IsIn([1, 2], {
+    each: true,
+    message: 'O perfil deve ser 1 (Funcionário) ou 2 (Administrador)',
+  })
   perfilIds?: number[];
 }
 
