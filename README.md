@@ -37,7 +37,9 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - auditoria das operações de assento e bloqueio;
 - painel de indicadores com ocupação, perfil demográfico, acessibilidade, retenção, filtros, comparação, detalhe de evento e relatório analítico;
 - interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações;
-- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada e sem tela de emissão nesta entrega.
+- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada e sem tela de emissão nesta entrega;
+- TV pública do saguão em `/tv`, com mapa 2D, vistas 3D, playlist, SSE e destaque transitório do guichê;
+- guichê de demonstração em `/tv/guiche`, autenticado, que publica os casos D6, G18, H32 e o grupo G18/G19/G20 pela API real.
 
 O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
 
@@ -77,6 +79,21 @@ Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A re
 - Edição de bloqueio e desbloqueio com confirmação.
 - Sem remoção de assento. Um assento fora de operação deve ser bloqueado por manutenção.
 - Interface alinhada à identidade SECULT (teal, papel quente e latão), com mapa, lista, filtros e diálogos no mesmo sistema visual do painel.
+
+### TV pública do saguão
+
+- Rota pública `/tv`, em tela cheia e sem login, fora do shell administrativo.
+- Mapa 2D com palco à esquerda e a planta v4 na convenção da plateia (ESQUERDO embaixo, DIREITO em cima).
+- Vistas Isométrica, Do palco, Lateral e Da plateia; com exatamente 1 assento na seleção atual, Vista da poltrona e Vista de trás.
+- Playlist de 8 s por vista, transição ortográfica de 1,4 s, fade de 300 ms e respeito a `prefers-reduced-motion`.
+- Assentos em seleção em amarelo, com anel e número; a legenda e o rodapé não dependem apenas de cor.
+- Atualização por SSE (`snapshot`, `mapa`, `destaque` e `ping`), sem consulta periódica.
+- Destaque do guichê em memória: até 5 assentos por usuário, até 4 guichês, TTL de 10 s renovado a cada 5 s; nada é gravado em banco ou auditoria e nenhum dado pessoal é publicado.
+- Evento demo e ocupação de referência atrás de `TV_DEMO`, com selo “Demonstração”. Com `TV_DEMO=false`, a TV mostra “Nenhum evento ativo” até o módulo de Eventos existir.
+- Guichê de demonstração `/tv/guiche`, protegido por `assentos:read`, com os casos D6, G18, H32 e o grupo G18/G19/G20. Ele publica pela mesma API da futura tela de Emissão, mas não é a tela de Emissão.
+- Referência de geometria e checkpoints em `docs/assentos-docs/pacote-agente-manter-assento/` (local): `referencia-tv-checkpoints-plateia.json` e `referencia-tv-plateia.png`.
+- Para rodar: backend com `TV_DEMO=true` e frontend em `http://localhost:4200` (ou `4300`, ambas aceitas no CORS); abrir `/tv`. Para publicar, entrar em `/tv/guiche` com um usuário que tenha `assentos:read`.
+- Fora desta entrega: evento ativo real, tela de Emissão, reserva atômica e publicação automática de emissão/cancelamento/troca.
 
 ### Painel de indicadores
 
@@ -358,6 +375,10 @@ A documentação interativa fica em `/api/docs`. As rotas principais são:
 | PATCH | `/bloqueios/:id` | Edição do bloqueio |
 | POST | `/bloqueios/desbloqueio` | Desbloqueio de assentos |
 | GET | `/eventos/:eventoId/mapa` | Mapa operacional por evento |
+| GET | `/publico/tv` | Snapshot público da TV |
+| GET | `/publico/tv/stream` | Stream SSE da TV |
+| PUT | `/eventos/:eventoId/destaque` | Publica o destaque do guichê |
+| DELETE | `/eventos/:eventoId/destaque` | Limpa o destaque do guichê |
 
 As rotas `/categorias` e `/filmes` pertencem aos módulos de exemplo. Elas continuam disponíveis para estudo e demonstração da arquitetura genérica, mas não representam o escopo funcional principal do Ticket Cultural.
 
@@ -424,8 +445,8 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 44 suítes e 197 testes |
-| Backend | 87 suítes e 513 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Frontend | 49 suítes e 225 testes |
+| Backend | 93 suítes e 541 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
@@ -470,6 +491,7 @@ O frontend é servido pelo Nginx na porta definida em `FRONTEND_PORT`. O proxy e
 - `specs/arquitetura.md`: arquitetura geral do sistema.
 - `specs/design-system.md`: padrões visuais e componentes.
 - `specs/assentos.md` e `specs/plan/assentos-plan.md`: especificação, plano e pendências da feature de assentos, mantidos localmente.
+- `specs/tv-publica.md` e `specs/plan/tv-publica-plan.md`: especificação e plano da TV pública.
 - `docs/assentos-docs/`: preview e guia de design da feature de assentos, mantidos localmente.
 - `ticket-cultural-kb/docs/`: requisitos, casos de uso, pendências e planos canônicos do projeto, mantidos fora deste repositório.
 
@@ -484,8 +506,8 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 - O painel usa a identidade visual SECULT desde 06/12/2026: teal `#117871`, papel quente e latão; as cores da UEG não são usadas. A pesquisa e a alternativa de co-brand UEG estão em `docs/painel-indicadores-docs/docs/paleta-e-identidade.md`. A exportação do relatório em PDF está fora da v1.
 - Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
-- A tela de TV, a ocupação pública e o destaque de guichê estão fora do escopo desta entrega.
-- A tela de reserva/emissão, a TV e a reserva atômica de assentos não estão implementadas. O serviço de sugestão de ingressos (RF004.06/.07) está isolado e testado, mas ainda não é chamado por uma tela.
+- A TV pública e o destaque do guichê estão implementados com evento demo, ocupação de referência e guichê de demonstração. O evento ativo real e a ocupação por emissão dependem de Eventos/Emissão (P-066).
+- A tela de reserva/emissão e a reserva atômica de assentos continuam futuras. O serviço de sugestão de ingressos (RF004.06/.07) está isolado e testado, mas ainda não é chamado por uma tela.
 - O layout foi validado contra o preview da feature. A conferência final com a planta física oficial do teatro ainda pode ser necessária.
 - O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
 - A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
