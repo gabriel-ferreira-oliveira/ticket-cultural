@@ -3,14 +3,6 @@ import { IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class FirstAccessResetPasswordDto {
     @ApiProperty({
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    description: 'ID do usuário que está realizando a troca de senha no primeiro acesso',
-    })
-    @IsString({ message: 'O ID do usuário deve ser uma string válida' })
-    @IsNotEmpty({ message: 'O ID do usuário é obrigatório' })
-    userId!: string;
-  
-    @ApiProperty({
     example: 'novaSenha123',
     description: 'Nova senha do usuário',
     })
