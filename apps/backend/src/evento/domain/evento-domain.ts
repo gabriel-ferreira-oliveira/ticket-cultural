@@ -3,7 +3,7 @@ export interface Evento {
     descricao: string;
     antecedencia_emissao_hora: number;
     tempo_tolerancia: number;
-    status: string;
+    status?: string;
     data_horario_inicio: Date;
     data_horario_fim: Date;
     organizadorId: string;

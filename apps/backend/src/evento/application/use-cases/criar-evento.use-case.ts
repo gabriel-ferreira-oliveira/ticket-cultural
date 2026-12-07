@@ -9,7 +9,7 @@ import { Evento } from "../../entities/evento.entity";
 export class CriarEventoUseCase {
     constructor(private eventoRepo: EventoPort) {}
 
-    async executar(criarEvento: CreateEventoDto): Promise<Evento> {
+    async executar(criarEvento: CreateEventoDto) {
         const eventoConflito = await this.eventoRepo.listar(
             {data_horario_inicio: criarEvento.data_horario_inicio}
         );
@@ -26,11 +26,10 @@ export class CriarEventoUseCase {
         if(horasAteInicio < criarEvento.antecedencia_emissao_hora) {
             throw new AntecedenciaEmissaoConflito(criarEvento.antecedencia_emissao_hora);
         }
+        criarEvento.status = "Não Iniciado";
         const criado = await this.eventoRepo.criar(criarEvento);
-        if(!criado) {
-            throw new Error("Não foi possível criar o evento");
-        }
-        return criado;
+
+        return criado ? criado : null;
     }
 
     async isEmpty(criarEvento: CreateEventoDto) {

@@ -1,5 +1,6 @@
 import { Entity, Column } from 'typeorm';
 import { BaseEntity } from '../../common/crud/base.entity';
+import { IsOptional } from 'class-validator';
 
 @Entity('eventos')
 export class Evento extends BaseEntity {
@@ -16,6 +17,7 @@ export class Evento extends BaseEntity {
   tempo_tolerancia!: number;
 
   @Column()
+  @IsOptional()
   status!: string;
 
   @Column()

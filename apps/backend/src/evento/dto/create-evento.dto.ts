@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateEventoDto {
@@ -30,6 +30,7 @@ export class CreateEventoDto {
 
   @ApiProperty({description: 'Status do evento (calculado dinamicamente com base na data/horario de início e data/horario fim'})
   @IsString()
+  @IsOptional()
   status!: string;
   
   @ApiProperty({description: 'Data e horário de início gravado na forma de timestamp'})
