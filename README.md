@@ -471,6 +471,7 @@ O frontend é servido pelo Nginx na porta definida em `FRONTEND_PORT`. O proxy e
 - `specs/design-system.md`: padrões visuais e componentes.
 - `specs/assentos.md` e `specs/plan/assentos-plan.md`: especificação, plano e pendências da feature de assentos, mantidos localmente.
 - `docs/assentos-docs/`: preview e guia de design da feature de assentos, mantidos localmente.
+- `ticket-cultural-kb/docs/`: requisitos, casos de uso, pendências e planos canônicos do projeto, mantidos fora deste repositório.
 
 Os documentos marcados como locais não fazem parte do versionamento por decisão do projeto.
 
