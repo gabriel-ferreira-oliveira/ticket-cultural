@@ -63,6 +63,8 @@ export class App {
       startWith(this.router.url.split('?')[0] === '/tv'),
     ),
     { initialValue: this.router.url.split('?')[0] === '/tv' },
+  );
+
   readonly rotaDashboard = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),

@@ -74,13 +74,13 @@ export class TvDestaqueController {
   }
 
   private atorId(user: AuthenticatedUser | null): string {
-    if (!user?.id) {
+    if (!user || user.id === undefined || user.id === null) {
       throw new BusinessException(
         'Não autenticado',
         'UNAUTHORIZED',
         HttpStatus.UNAUTHORIZED,
       );
     }
-    return user.id;
+    return String(user.id);
   }
 }

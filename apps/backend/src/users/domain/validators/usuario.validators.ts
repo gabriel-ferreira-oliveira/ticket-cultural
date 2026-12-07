@@ -11,7 +11,7 @@ export function normalizarEmail(email: string): string {
 }
 
 export function normalizarCpf(cpf: string): string {
-  const cpfLimpo = cpf.replace(/[.\-]/g, '');
+  const cpfLimpo = cpf.replace(/[.-]/g, '');
 
   if (!/^\d{11}$/.test(cpfLimpo) || /^(\d)\1{10}$/.test(cpfLimpo)) {
     throw new UsuarioDomainError('CPF_INVALIDO', 'CPF inválido');

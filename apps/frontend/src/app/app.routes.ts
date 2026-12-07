@@ -16,7 +16,6 @@ import {
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
 import { TvPageComponent } from './pages/tv/tv-page.component';
 import { TvGuicheDemoComponent } from './pages/tv/tv-guiche-demo.component';
-import { authGuard, roleGuard } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
 
 function defaultLanding(authService: AuthService): string {

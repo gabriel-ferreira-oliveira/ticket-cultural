@@ -4,8 +4,9 @@ import { TypeOrmUsuarioAdministrativoAdapter } from './typeorm-usuario-administr
 
 describe('TypeOrmUsuarioAdministrativoAdapter', () => {
   const findOne = jest.fn();
+  const getRepository = jest.fn().mockReturnValue({ findOne });
   const dataSource = {
-    getRepository: jest.fn().mockReturnValue({ findOne }),
+    getRepository,
   } as unknown as DataSource;
   const adapter = new TypeOrmUsuarioAdministrativoAdapter(dataSource);
 
@@ -34,6 +35,6 @@ describe('TypeOrmUsuarioAdministrativoAdapter', () => {
   it('consulta o repositório da entidade Usuario nova', async () => {
     findOne.mockResolvedValue({ id: 42, email: 'usuario@ueg.br' });
     await adapter.buscarPorId(42);
-    expect(dataSource.getRepository).toHaveBeenCalledWith(UsuarioOrmEntity);
+    expect(getRepository).toHaveBeenCalledWith(UsuarioOrmEntity);
   });
 });

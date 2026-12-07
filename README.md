@@ -444,8 +444,8 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 49 suítes e 225 testes |
-| Backend | 93 suítes e 541 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Frontend | 49 suítes e 238 testes |
+| Backend | 93 suítes e 496 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |

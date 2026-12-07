@@ -10,7 +10,7 @@ import { DestaqueRateLimitError } from '../../../domain/errors/destaque-rate-lim
 import { EventoTvNaoAtivoError } from '../../../domain/errors/evento-tv-nao-ativo.error';
 
 const eventoId = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
-const usuario = { id: 'u1', email: 'u1@ueg.br', nome: 'Guichê 1' };
+const usuario = { id: 1, email: 'u1@ueg.br', nome: 'Guichê 1' };
 const dto = { assentoIds: ['D6'] };
 
 function criarController() {
@@ -29,7 +29,7 @@ describe('TvDestaqueController', () => {
     destacar.executar.mockResolvedValue({ mudou: true });
     await controller.atualizar(eventoId, dto, usuario);
     expect(destacar.executar).toHaveBeenCalledWith(
-      usuario.id,
+      String(usuario.id),
       eventoId,
       dto.assentoIds,
     );
@@ -39,7 +39,7 @@ describe('TvDestaqueController', () => {
     const { controller, remover } = criarController();
     remover.executar.mockResolvedValue(undefined);
     await controller.limpar(eventoId, usuario);
-    expect(remover.executar).toHaveBeenCalledWith(usuario.id, eventoId);
+    expect(remover.executar).toHaveBeenCalledWith(String(usuario.id), eventoId);
   });
 
   it('responde 401 sem usuário', async () => {
