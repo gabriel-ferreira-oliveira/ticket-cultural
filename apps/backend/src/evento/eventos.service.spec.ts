@@ -9,12 +9,12 @@ import { EventosService } from './eventos.service';
 
 describe('EventosService', () => {
   const user: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: '1',
     email: 'admin@ueg.br',
     nome: 'Admin',
   };
   const evento = {
-    id: '22222222-2222-2222-2222-222222222222',
+    id: '2',
   } as Evento;
 
   it('delegates create to CriarEventoUseCase', async () => {
