@@ -14,7 +14,7 @@ export class EditarEventoUseCase {
         private eventoRepo: EventoPort
     ) {}
 
-    async executar(id: string, editarEvento: UpdateEventoDto): Promise<Evento> {
+    async executar(id: string, editarEvento: UpdateEventoDto) {
         const evento = await this.eventoRepo.buscar(id);
         if(!evento) {
             throw new EventoNaoEncontradoError();
