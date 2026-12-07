@@ -1,4 +1,4 @@
 export interface UsuarioRecuperacao {
-  id: string;
+  id: number;
   email: string;
 }

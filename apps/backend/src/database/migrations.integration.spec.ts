@@ -164,22 +164,20 @@ describe('Database Migrations Integration', () => {
 
   it('should reject two active categorias with the same nome (partial unique index)', async () => {
     await dataSource.runMigrations();
-    const categoriaRepo = dataSource.getRepository(Categoria);
+    const queryRunner = dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.query(
+      'INSERT INTO "categorias" ("id", "version", "nome", "ativo", "valor") VALUES (?, ?, ?, ?, ?)',
+      ['categoria-1', 1, 'Eletrônicos', 1, 1000],
+    );
 
-    const c1 = categoriaRepo.create({
-      nome: 'Eletrônicos',
-      ativo: true,
-      valor: 1000,
-    });
-    await categoriaRepo.save(c1);
-
-    const c2 = categoriaRepo.create({
-      nome: 'Eletrônicos',
-      ativo: true,
-      valor: 2000,
-    });
-
-    await expect(categoriaRepo.save(c2)).rejects.toThrow();
+    await expect(
+      queryRunner.query(
+        'INSERT INTO "categorias" ("id", "version", "nome", "ativo", "valor") VALUES (?, ?, ?, ?, ?)',
+        ['categoria-2', 1, 'Eletrônicos', 1, 2000],
+      ),
+    ).rejects.toThrow();
+    await queryRunner.release();
   });
 
   it('should reject two active funcionalidades with the same nome, but allow reusing after soft-delete', async () => {
@@ -224,43 +222,51 @@ describe('Database Migrations Integration', () => {
 
   it('should reject duplicate active (titulo, ano) on filmes, but allow reusing after soft-delete', async () => {
     await dataSource.runMigrations();
-    const repo = dataSource.getRepository(Filme);
+    const insertFilme =
+      'INSERT INTO "filmes" ("id", "version", "titulo", "ano", "diretor", "duracao", "sinopse", "generos", "ativo") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+    const interestelar = [
+      'filme-1',
+      1,
+      'Interestelar',
+      2014,
+      'Christopher Nolan',
+      169,
+      '<p>Sinopse Interestelar</p>',
+      '["Ficção Científica","Drama"]',
+      1,
+    ];
 
-    const f1 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Christopher Nolan',
-      duracao: 169,
-      sinopse: '<p>Sinopse Interestelar</p>',
-      generos: ['Ficção Científica', 'Drama'],
-      ativo: true,
-    });
-    await repo.save(f1);
+    await dataSource.query(insertFilme, interestelar);
+    await expect(
+      dataSource.query(insertFilme, [
+        'filme-2',
+        1,
+        'Interestelar',
+        2014,
+        'Outro Diretor',
+        120,
+        '<p>Outra Sinopse</p>',
+        '["Ficção Científica"]',
+        1,
+      ]),
+    ).rejects.toThrow();
 
-    const f2 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Outro Diretor',
-      duracao: 120,
-      sinopse: '<p>Outra Sinopse</p>',
-      generos: ['Ficção Científica'],
-      ativo: true,
-    });
-    await expect(repo.save(f2)).rejects.toThrow();
-
-    await repo.softRemove(f1);
-
-    const f3 = repo.create({
-      titulo: 'Interestelar',
-      ano: 2014,
-      diretor: 'Outro Diretor',
-      duracao: 120,
-      sinopse: '<p>Outra Sinopse</p>',
-      generos: ['Ficção Científica'],
-      ativo: true,
-    });
-    const saved = await repo.save(f3);
-    expect(saved.id).toBeDefined();
-    expect(saved.id).not.toBe(f1.id);
+    await dataSource.query(
+      'UPDATE "filmes" SET "deletedAt" = datetime(\'now\') WHERE "id" = ?',
+      ['filme-1'],
+    );
+    await expect(
+      dataSource.query(insertFilme, [
+        'filme-3',
+        1,
+        'Interestelar',
+        2014,
+        'Outro Diretor',
+        120,
+        '<p>Outra Sinopse</p>',
+        '["Ficção Científica"]',
+        1,
+      ]),
+    ).resolves.toBeDefined();
   });
 });

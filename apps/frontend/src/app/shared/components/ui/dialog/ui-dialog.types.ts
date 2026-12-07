@@ -17,10 +17,10 @@ export interface UiConfirmOptions {
   confirmText?: string;
   cancelText?: string;
   variant?: 'default' | 'destructive';
+  hideCancel?: boolean;
 }
 
 export interface UiDialogRef<TResult = unknown> {
   readonly closed: Observable<TResult | undefined>;
   close(result?: TResult): void;
 }
-

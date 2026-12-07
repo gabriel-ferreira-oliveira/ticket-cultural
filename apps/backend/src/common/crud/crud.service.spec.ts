@@ -8,7 +8,6 @@ import { EntityStatus } from './decorators/entity-status.decorator';
 import { createUpdateDto } from './create-update-dto';
 import { BaseEntity } from './base.entity';
 import { Column, Entity, JoinTable, ManyToMany } from 'typeorm';
-import { Categoria } from '../../categorias/entities/categoria.entity';
 import { User } from '../../users/entities/user.entity';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
@@ -17,6 +16,21 @@ import { TransactionRunner } from './transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { MaskService } from './masking/mask.service';
 import { BusinessException } from '../exceptions/business.exception';
+import { Masked } from './masking/masked.decorator';
+
+@Entity('categorias')
+class Categoria extends BaseEntity {
+  @Column({ type: 'varchar', length: 100 })
+  nome!: string;
+
+  @EntityStatus({ inactiveLabel: 'Removido' })
+  @Column({ type: 'boolean', default: true })
+  ativo!: boolean;
+
+  @Masked({ maskValue: 99999 })
+  @Column({ type: 'integer', nullable: true })
+  valor!: number | null;
+}
 
 interface CreateTestCategoriaDto {
   nome: string;
@@ -106,7 +120,7 @@ describe('CrudService', () => {
   let service: TestCategoriaService;
 
   const defaultUser: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: 7,
     email: 'test@ueg.br',
     nome: 'Tester',
   };

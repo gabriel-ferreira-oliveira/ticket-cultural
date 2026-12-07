@@ -16,13 +16,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import * as express from 'express';
-import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
 import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { CreateUserDto } from '../users/dto/create-user.dto';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -43,31 +41,10 @@ export class AuthController {
 
   constructor(
     private readonly gerarToken: GerarToken,
-    private readonly cadastrarUsuario: CadastrarUsuario,
     private readonly consultarRolesUsuario: ConsultarRolesUsuario,
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
   ) {}
-
-  @Post('register')
-  @ApiOperation({
-    summary: 'Auto-cadastro de usuário',
-    description:
-      'Registra um novo usuário com status inativo aguardando aprovação do administrador.',
-  })
-  @ApiBody({ type: CreateUserDto })
-  @ApiResponse({
-    status: HttpStatus.CREATED,
-    description: 'Usuário cadastrado com sucesso.',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description:
-      'E-mail já cadastrado (AUTH_EMAIL_EXISTS) ou dados inválidos (VALIDATION_ERROR).',
-  })
-  async register(@Body() createUserDto: CreateUserDto) {
-    return this.cadastrarUsuario.executar(createUserDto);
-  }
 
   @UseGuards(JwtAuthGuard)
   @Get('me/roles')
@@ -85,7 +62,7 @@ export class AuthController {
         roles: {
           type: 'array',
           items: { type: 'string' },
-          example: ['categorias:read', 'users:read'],
+          example: ['perfis:read', 'users:read'],
         },
       },
     },

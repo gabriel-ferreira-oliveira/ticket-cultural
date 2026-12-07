@@ -1,11 +1,7 @@
 import { Injectable, Type, inject } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
 import { Observable, map } from 'rxjs';
-import {
-  UiConfirmOptions,
-  UiDialogConfig,
-  UiDialogRef,
-} from './ui-dialog.types';
+import { UiConfirmOptions, UiDialogConfig, UiDialogRef } from './ui-dialog.types';
 import { UiConfirmDialogComponent } from './ui-confirm-dialog.component';
 
 @Injectable({
@@ -56,6 +52,7 @@ export class UiDialogService {
         confirmText: options.confirmText ?? 'Confirmar',
         cancelText: options.cancelText ?? 'Cancelar',
         variant: options.variant ?? 'default',
+        hideCancel: options.hideCancel ?? false,
       },
       width: '440px',
     });
@@ -63,4 +60,3 @@ export class UiDialogService {
     return ref.closed.pipe(map((confirmed) => confirmed === true));
   }
 }
-

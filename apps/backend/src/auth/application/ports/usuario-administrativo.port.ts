@@ -1,7 +1,7 @@
 import { UsuarioRecuperacao } from '../../domain/usuario-recuperacao';
 
 export interface UsuarioAdministrativoPort {
-  buscarPorId(id: string): Promise<UsuarioRecuperacao>;
+  buscarPorId(id: number): Promise<UsuarioRecuperacao>;
 }
 
 export const USUARIO_ADMINISTRATIVO_PORT = Symbol(

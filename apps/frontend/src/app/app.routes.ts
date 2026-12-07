@@ -3,13 +3,13 @@ import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { LoginComponent } from './pages/login/login.component';
-import { RegisterComponent } from './pages/register/register.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
-import { CategoriasPageComponent } from './pages/categorias/categorias-page.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guard';
 import { FilmesPageComponent } from './pages/filmes/filmes-page.component';
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
 import { authGuard, roleGuard } from './core/auth/auth.guard';
@@ -46,11 +46,16 @@ function landingRedirect(): Promise<string> {
 }
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
+  {
+    path: 'perfil',
+    component: UsersListComponent,
+    canActivate: [authGuard, roleGuard('users:read')],
+    data: { perfilProprio: true },
+  },
   {
     path: 'admin',
     component: UsersListComponent,

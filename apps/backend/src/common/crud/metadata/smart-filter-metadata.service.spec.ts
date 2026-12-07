@@ -45,7 +45,7 @@ describe('SmartFilterMetadataService & buildSearchFilterConfig', () => {
           label: 'Criado em',
         },
         perfilId: {
-          type: 'uuid',
+          type: 'number',
           operators: ['eq', 'in'],
           label: 'Perfil',
           controlType: 'select',

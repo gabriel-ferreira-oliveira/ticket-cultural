@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
+import { UsuarioOrmEntity } from '../../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { RolesCatalog } from './roles-catalog';
+import { perfilPode } from '../../perfis/domain/matriz-permissoes-rf007';
+import type { PerfilCodigo } from '../../perfis/domain/perfil-codigo';
+import { permissaoCorrespondente } from './role-rf007.mapper';
 
 export const PERMISSIONS_CACHE_TTL_MS = 300_000;
 
@@ -12,23 +15,30 @@ interface CacheEntry {
 
 @Injectable()
 export class PermissionsService {
-  private readonly cache = new Map<string, CacheEntry>();
+  private readonly cache = new Map<number, CacheEntry>();
 
   constructor(private readonly dataSource: DataSource) {}
 
-  public async getEffectiveRoles(userId: string): Promise<ReadonlySet<string>> {
+  public async getEffectiveRoles(userId: number): Promise<ReadonlySet<string>> {
     const now = Date.now();
     const cached = this.cache.get(userId);
     if (cached && cached.expiresAt > now) {
       return cached.roles;
     }
 
-    const user = await this.dataSource.getRepository(User).findOne({
-      where: { id: userId },
-      relations: ['perfis', 'perfis.acoes', 'perfis.acoes.funcionalidade'],
-    });
+    const usuario = await this.dataSource
+      .getRepository(UsuarioOrmEntity)
+      .findOne({
+        where: { id: userId },
+        relations: ['perfil'],
+      });
 
-    if (!user || !user.ativo || user.deletedAt) {
+    if (
+      !usuario ||
+      usuario.deletedAt ||
+      !usuario.perfil?.ativo ||
+      usuario.perfil.deletedAt
+    ) {
       const emptySet = new Set<string>();
       this.cache.set(userId, {
         roles: emptySet,
@@ -37,24 +47,17 @@ export class PermissionsService {
       return emptySet;
     }
 
-    const catalogRoles = new Set(RolesCatalog.all());
     const effective = new Set<string>();
+    const codigoPerfil: PerfilCodigo | null =
+      usuario.idPerfil === 1 || usuario.idPerfil === 2
+        ? usuario.idPerfil
+        : null;
 
-    if (user.perfis) {
-      for (const perfil of user.perfis) {
-        if (perfil.ativo && !perfil.deletedAt && Array.isArray(perfil.acoes)) {
-          for (const acao of perfil.acoes) {
-            if (
-              !acao.deletedAt &&
-              acao.funcionalidade &&
-              !acao.funcionalidade.deletedAt
-            ) {
-              const role = `${acao.funcionalidade.nome}:${acao.acao}`;
-              if (catalogRoles.has(role)) {
-                effective.add(role);
-              }
-            }
-          }
+    if (codigoPerfil !== null) {
+      for (const role of RolesCatalog.all()) {
+        const permissao = permissaoCorrespondente(role);
+        if (permissao && perfilPode(codigoPerfil, permissao)) {
+          effective.add(role);
         }
       }
     }
@@ -66,7 +69,10 @@ export class PermissionsService {
     return effective;
   }
 
-  public invalidate(userId: string): void {
+  public invalidate(userId: number | string): void {
+    if (typeof userId !== 'number') {
+      return;
+    }
     this.cache.delete(userId);
   }
 

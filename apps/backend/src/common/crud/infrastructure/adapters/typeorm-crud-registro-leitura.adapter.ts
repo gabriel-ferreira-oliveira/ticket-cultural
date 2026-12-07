@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { BaseEntity } from '../../base.entity';
+import { CrudEntity } from '../../base.entity';
+import { CrudId } from '../../crud.types';
 import { CrudRegistroLeituraPort } from '../../application/ports/crud-registro-leitura.port';
 import type { Type } from '../../crud.types';
 import { TransactionRunner } from '../../transaction-runner';
 
 @Injectable()
 export class TypeOrmCrudRegistroLeituraAdapter<
-  E extends BaseEntity,
+  E extends CrudEntity,
 > implements CrudRegistroLeituraPort<E> {
   constructor(
     private readonly runner: TransactionRunner,
@@ -14,7 +15,7 @@ export class TypeOrmCrudRegistroLeituraAdapter<
     private readonly relations?: string[],
   ) {}
 
-  buscarPorId(id: string): Promise<E | null> {
+  buscarPorId(id: CrudId): Promise<E | null> {
     return this.runner.runExclusive((manager) =>
       manager.findOne(this.entity, {
         where: { id } as never,

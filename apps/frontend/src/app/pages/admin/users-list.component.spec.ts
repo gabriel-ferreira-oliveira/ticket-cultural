@@ -1,131 +1,237 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { ToastService } from '../../shared/components/ui/toast.service';
-import { UsersService, UserDto } from './users.service';
+import { UsuariosApiService } from './usuarios-api.service';
 import { UsersListComponent } from './users-list.component';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 
 describe('UsersListComponent', () => {
-  let fixture: ComponentFixture<UsersListComponent>;
-  let component: UsersListComponent;
-  let usersServiceMock: {
-    getMeta: ReturnType<typeof vi.fn>;
-    findAll: ReturnType<typeof vi.fn>;
-    activate: ReturnType<typeof vi.fn>;
-    resetPassword: ReturnType<typeof vi.fn>;
+  const usuario = {
+    id: 12,
+    nomeCompleto: 'Ana',
+    email: 'ana@exemplo.com',
+    telefone: '62999991234',
+    perfil: 1 as const,
+    ativo: true,
+    cpf: '52998224725',
+    dataNascimento: '1990-01-01',
+    cep: '74000000',
+    endereco: 'Rua A',
+    bairro: 'Centro',
   };
-  let toastServiceMock: {
-    success: ReturnType<typeof vi.fn>;
-    error: ReturnType<typeof vi.fn>;
+  const api = {
+    listar: vi.fn(),
+    buscar: vi.fn(),
+    criar: vi.fn(),
+    atualizar: vi.fn(),
+    desativar: vi.fn(),
+    ativar: vi.fn(),
+    redefinirSenha: vi.fn(),
+    verificarDuplicidade: vi.fn(),
   };
-
-  const mockUsers: UserDto[] = [
-    {
-      id: '1',
-      email: 'admin@ueg.br',
-      nome: 'Admin User',
-      ativo: true,
-      perfis: [{ id: 'p1', nome: 'Administrador' }],
-      version: 1,
-    },
-    {
-      id: '2',
-      email: 'pending@ueg.br',
-      nome: 'Pending User',
-      ativo: false,
-      perfis: [],
-      version: 1,
-    },
-  ];
+  const auth = { hasRole: vi.fn(), currentUser: () => ({ id: 12 }) };
+  const dialog = { confirm: vi.fn() };
 
   beforeEach(async () => {
-    usersServiceMock = {
-      getMeta: vi.fn().mockReturnValue(
-        of({
-          resource: 'users',
-          filters: { resource: 'users', fields: [] },
-          createForm: { mode: 'create', fields: [] },
-          updateForm: { mode: 'update', fields: [] },
-        }),
-      ),
-      findAll: vi.fn().mockReturnValue(
-        of({
-          items: mockUsers,
-          total: mockUsers.length,
-          page: 1,
-          limit: 10,
-        }),
-      ),
-      activate: vi.fn().mockReturnValue(
-        of({ ...mockUsers[1], ativo: true, version: 2 }),
-      ),
-      resetPassword: vi.fn().mockReturnValue(
-        of({ message: 'E-mail de recuperação de senha enviado com sucesso!' }),
-      ),
-    };
-
-    toastServiceMock = {
-      success: vi.fn(),
-      error: vi.fn(),
-    };
-
+    vi.clearAllMocks();
+    api.listar.mockReturnValue(of({ dados: [usuario], total: 1, pagina: 1, limite: 20 }));
+    api.buscar.mockReturnValue(of(usuario));
+    api.atualizar.mockReturnValue(of(usuario));
+    api.verificarDuplicidade.mockReturnValue(of({ duplicado: true }));
+    dialog.confirm.mockReturnValue(of(true));
+    auth.hasRole.mockReturnValue(false);
     await TestBed.configureTestingModule({
       imports: [UsersListComponent],
       providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: UsersService, useValue: usersServiceMock },
-        { provide: ToastService, useValue: toastServiceMock },
-        {
-          provide: AuthService,
-          useValue: {
-            hasRole: vi.fn().mockReturnValue(true),
-          },
-        },
+        { provide: UsuariosApiService, useValue: api },
+        { provide: AuthService, useValue: auth },
+        { provide: UiDialogService, useValue: dialog },
       ],
     }).compileComponents();
+  });
 
-    fixture = TestBed.createComponent(UsersListComponent);
-    component = fixture.componentInstance;
+  it('carrega a lista com os parâmetros da API numérica', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
     fixture.detectChanges();
+    expect(api.listar).toHaveBeenCalledWith(1, '', true, 10);
+    expect(fixture.componentInstance.usuarios()[0].id).toBe(12);
   });
 
-  it('should render GenericCrudPageComponent for resource users with extra actions Aprovar (when inactive) and Redefinir Senha', () => {
-    expect(component.pageConfig.resource).toBe('users');
-    expect(component.pageConfig.entityLabel).toBe('Usuário');
-
-    const extraActions = component.pageConfig.extraRowActions ?? [];
-    const aprovarAction = extraActions.find((a) => a.id === 'activate');
-    const resetAction = extraActions.find((a) => a.id === 'reset-password');
-
-    expect(aprovarAction).toBeDefined();
-    expect(aprovarAction?.permission).toBe('users:activate');
-    expect(aprovarAction?.visible?.(mockUsers[0])).toBe(false);
-    expect(aprovarAction?.visible?.(mockUsers[1])).toBe(true);
-
-    expect(resetAction).toBeDefined();
-    expect(resetAction?.permission).toBe('users:update');
-  });
-
-  it('should call activate and refresh table when clicking Aprovar', () => {
-    usersServiceMock.findAll.mockClear();
-
-    component.activateUser(mockUsers[1]);
-
-    expect(usersServiceMock.activate).toHaveBeenCalledWith('2');
-    expect(toastServiceMock.success).toHaveBeenCalled();
-    expect(usersServiceMock.findAll).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call resetPassword and show toast when clicking Redefinir Senha', () => {
-    component.resetPassword(mockUsers[0]);
-
-    expect(usersServiceMock.resetPassword).toHaveBeenCalledWith('1');
-    expect(toastServiceMock.success).toHaveBeenCalledWith(
-      'E-mail de recuperação de senha enviado com sucesso!',
+  it('funcionário edita a própria conta sem enviar CPF ou perfil', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    componente.editar(usuario);
+    componente.form.controls.nomeCompleto.setValue('Ana Silva');
+    componente.salvar();
+    expect(api.atualizar).toHaveBeenCalledWith(
+      12,
+      expect.not.objectContaining({ cpf: expect.anything(), perfil: expect.anything() }),
     );
+    const dados = api.atualizar.mock.calls[0][1];
+    expect(dados).not.toHaveProperty('cpf');
+    expect(dados).not.toHaveProperty('perfil');
+  });
+
+  it('dispara a busca ao enviar o formulário de pesquisa', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.busca.setValue('529.982.247-25');
+    const form = fixture.nativeElement.querySelector('form.busca') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(api.listar).toHaveBeenLastCalledWith(1, '529.982.247-25', true, 10);
+  });
+
+  it('formata o CPF no formulário e ao digitar', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    componente.editar(usuario);
+    expect(componente.form.controls.cpf.value).toBe('529.982.247-25');
+    expect(componente.formatarCpf('52998224725')).toBe('529.982.247-25');
+    expect(componente.formatarCpf('529982')).toBe('529.982');
+  });
+
+  it('envia somente os dígitos do CPF ao editar', () => {
+    auth.hasRole.mockReturnValue(true);
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar({ ...usuario, id: 13 });
+    fixture.componentInstance.form.controls.nomeCompleto.setValue('Ana Silva');
+    fixture.componentInstance.salvar();
+    expect(api.atualizar.mock.calls[0][1].cpf).toBe('52998224725');
+  });
+
+  it('mostra mensagens individuais ao enviar o cadastro vazio', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.novo();
+    fixture.detectChanges();
+    const form = fixture.nativeElement.querySelector('form[novalidate]') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    const conteudo = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(conteudo).toContain('Nome é obrigatório');
+    expect(conteudo).toContain('CPF é obrigatório');
+    expect(conteudo).toContain('Senha é obrigatório');
+    expect(api.criar).not.toHaveBeenCalled();
+  });
+
+  it('avisa quando não houve alteração sem salvar', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar(usuario);
+    fixture.componentInstance.salvar();
+    expect(dialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Nenhuma alteração realizada.' }),
+    );
+    expect(api.atualizar).not.toHaveBeenCalled();
+  });
+
+  it('solicita confirmação antes de promover um funcionário', () => {
+    auth.hasRole.mockReturnValue(true);
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar({ ...usuario, id: 13 });
+    fixture.componentInstance.form.controls.perfil.setValue(2);
+    fixture.componentInstance.salvar();
+    expect(dialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('Administrador') }),
+    );
+    expect(api.atualizar).toHaveBeenCalled();
+  });
+
+  it('ao mudar a quantidade por página, retorna à primeira página e atualiza a consulta', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    const componente = fixture.componentInstance;
+    componente.pagina.set(2);
+    const select = document.createElement('select');
+    const option = document.createElement('option');
+    option.value = '20';
+    select.appendChild(option);
+    select.value = '20';
+    componente.alterarLimite({ target: select } as unknown as Event);
+    expect(componente.pagina()).toBe(1);
+    expect(api.listar).toHaveBeenLastCalledWith(1, '', true, 20);
+  });
+
+  it('avisa que o administrador será rebaixado para funcionário', () => {
+    auth.hasRole.mockReturnValue(true);
+    api.buscar.mockReturnValue(of({ ...usuario, id: 13, perfil: 2 }));
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar({ ...usuario, id: 13, perfil: 2 });
+    fixture.componentInstance.form.controls.perfil.setValue(1);
+    fixture.componentInstance.salvar();
+    expect(dialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('rebaixado de Administrador para Funcionário'),
+      }),
+    );
+  });
+
+  it('informa nome e ação ao desativar um usuário', () => {
+    api.desativar.mockReturnValue(of(undefined));
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.confirmarStatus(usuario);
+    expect(fixture.componentInstance.mensagem()).toBe('Usuário Ana desativado com sucesso.');
+  });
+
+  it('remove o aviso de sucesso após três segundos e reinicia o prazo ao exibir outro', () => {
+    vi.useFakeTimers();
+    try {
+      api.desativar.mockReturnValue(of(undefined));
+      api.ativar.mockReturnValue(of(usuario));
+      const fixture = TestBed.createComponent(UsersListComponent);
+      fixture.detectChanges();
+      const componente = fixture.componentInstance;
+      componente.confirmarStatus(usuario);
+      fixture.detectChanges();
+      const primeiraBarra = fixture.nativeElement.querySelector('.aviso-progresso-barra');
+      expect(primeiraBarra).toBeTruthy();
+      vi.advanceTimersByTime(2000);
+      componente.confirmarStatus({ ...usuario, ativo: false });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.aviso-progresso-barra')).not.toBe(primeiraBarra);
+      vi.advanceTimersByTime(1000);
+      expect(componente.mensagem()).toBe('Usuário Ana ativado com sucesso.');
+      vi.advanceTimersByTime(2000);
+      expect(componente.mensagem()).toBe('');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.aviso-progresso-barra')).toBeNull();
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('mostra erro de e-mail duplicado no campo', () => {
+    auth.hasRole.mockReturnValue(true);
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.novo();
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.email.setValue('ana@demo.local');
+    fixture.componentInstance.verificarDuplicidade('email');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.controls.email.getError('serverError')).toContain(
+      'já cadastrado',
+    );
+  });
+
+  it('impede a alteração do próprio perfil sem exibir sucesso', () => {
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar(usuario);
+    fixture.componentInstance.form.controls.perfil.setValue(2);
+    fixture.componentInstance.salvar();
+    expect(dialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Você não pode alterar o próprio perfil.' }),
+    );
+    expect(api.atualizar).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.mensagem()).toBe('');
   });
 });

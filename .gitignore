@@ -18,3 +18,6 @@ packages/typescript-config/dist/*
 # Ferramentas locais de agentes/skills
 .agents/
 skills-lock.json
+
+HANDOFF.md
+/docs/estado-atual-2026-12-05.md

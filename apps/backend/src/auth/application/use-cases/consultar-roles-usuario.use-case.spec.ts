@@ -18,16 +18,16 @@ describe('ConsultarRolesUsuario', () => {
       new Set(['users:read', 'categorias:read', 'perfis:read']),
     );
 
-    await expect(useCase.executar('usuario-1')).resolves.toEqual({
+    await expect(useCase.executar(21)).resolves.toEqual({
       roles: ['categorias:read', 'perfis:read', 'users:read'],
     });
-    expect(permissoes.obterRolesEfetivas).toHaveBeenCalledWith('usuario-1');
+    expect(permissoes.obterRolesEfetivas.mock.calls).toEqual([[21]]);
   });
 
   it('retorna lista vazia quando o usuário não possui roles', async () => {
     permissoes.obterRolesEfetivas.mockResolvedValue(new Set<string>());
 
-    await expect(useCase.executar('usuario-1')).resolves.toEqual({
+    await expect(useCase.executar(21)).resolves.toEqual({
       roles: [],
     });
   });
@@ -36,6 +36,6 @@ describe('ConsultarRolesUsuario', () => {
     const erro = new Error('falha de banco');
     permissoes.obterRolesEfetivas.mockRejectedValue(erro);
 
-    await expect(useCase.executar('usuario-1')).rejects.toBe(erro);
+    await expect(useCase.executar(21)).rejects.toBe(erro);
   });
 });

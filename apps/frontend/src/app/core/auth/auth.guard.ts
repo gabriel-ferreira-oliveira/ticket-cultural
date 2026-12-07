@@ -15,21 +15,28 @@ export const authGuard: CanActivateFn = () => {
   return router.parseUrl('/access-denied');
 };
 
-export const roleGuard = (role: string): CanActivateFn => () => {
+export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
-  const router = inject(Router);
-
-  if (!authService.isAuth()) {
-    return router.parseUrl('/access-denied');
-  }
-
-  if (authService.rolesLoaded()) {
-    return authService.hasRole(role) ? true : router.parseUrl('/access-denied');
-  }
-
-  return toObservable(authService.rolesLoaded).pipe(
-    filter(loaded => loaded),
-    take(1),
-    map(() => (authService.hasRole(role) ? true : router.parseUrl('/access-denied')))
-  );
+  return authService.isAuth() ? inject(Router).parseUrl('/users') : true;
 };
+
+export const roleGuard =
+  (role: string): CanActivateFn =>
+  () => {
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    if (!authService.isAuth()) {
+      return router.parseUrl('/access-denied');
+    }
+
+    if (authService.rolesLoaded()) {
+      return authService.hasRole(role) ? true : router.parseUrl('/access-denied');
+    }
+
+    return toObservable(authService.rolesLoaded).pipe(
+      filter((loaded) => loaded),
+      take(1),
+      map(() => (authService.hasRole(role) ? true : router.parseUrl('/access-denied'))),
+    );
+  };

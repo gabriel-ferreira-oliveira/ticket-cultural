@@ -17,6 +17,8 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
       [toggleTitle]="sidebarCollapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
       (menuToggle)="menuToggle.emit()"
     >
+      <a logo routerLink="/" class="ticket-title">
+        <span>Ticket Cultural</span>
       <a
         logo
         routerLink="/"
@@ -78,6 +80,7 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
       </nav>
     </ui-header>
   `,
+  styles: [`.ticket-title { color: white; font-size: 1.65rem; font-weight: 400; text-decoration: none; white-space: nowrap; }`],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {

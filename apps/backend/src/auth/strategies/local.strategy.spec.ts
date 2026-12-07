@@ -13,7 +13,7 @@ describe('LocalStrategy', () => {
   const strategy = new LocalStrategy(validarCredenciais);
 
   const usuario: UsuarioAutenticado = {
-    id: '1',
+    id: 1,
     email: 'user@ueg.br',
     nome: 'Usuario',
     ativo: true,

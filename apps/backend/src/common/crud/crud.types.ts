@@ -16,10 +16,12 @@ export type {
 };
 
 export interface AuthenticatedUser {
-  id: string;
+  id: number;
   email: string;
   nome: string;
 }
+
+export type CrudId = string | number;
 
 export type CrudOperation =
   | 'create'
@@ -35,7 +37,7 @@ export interface CrudContext<E, I> {
   input: I;
   existing: E | null;
   userRoles: ReadonlySet<string>;
-  id?: string;
+  id?: CrudId;
 }
 
 export type CrudValidator<E, I> = (
@@ -85,4 +87,5 @@ export interface CrudConfig<E, C extends object, U extends object> {
   relationInputFields?: string[];
   filters?: Record<string, FilterRule>;
   sortable?: string[];
+  idType?: 'uuid' | 'integer';
 }

@@ -89,10 +89,26 @@ class TypeOrmSincronizacaoRolesRepositorio implements SincronizacaoRolesReposito
   }
 
   async criarPerfilAdministrador(acaoIds: string[]): Promise<void> {
+    const funcionarioExistente = await this.perfilRepo.findOne({
+      where: { id: 1 },
+    });
+    if (!funcionarioExistente) {
+      const funcionario = this.perfilRepo.create({
+        id: 1,
+        nome: 'Funcionário',
+        ativo: true,
+        sistema: true,
+        acoes: [],
+        ultimoUsuarioId: null,
+      });
+      await this.perfilRepo.save(funcionario);
+    }
+
     const acoes = acaoIds.length
       ? await this.acaoRepo.findBy({ id: In(acaoIds) })
       : [];
     const perfil = this.perfilRepo.create({
+      id: 2,
       nome: ADMIN_PERFIL_NOME,
       ativo: true,
       sistema: true,
@@ -103,7 +119,7 @@ class TypeOrmSincronizacaoRolesRepositorio implements SincronizacaoRolesReposito
   }
 
   async atualizarAcoesPerfil(
-    perfilId: string,
+    perfilId: number,
     acaoIds: string[],
   ): Promise<void> {
     const perfil = await this.perfilRepo.findOne({

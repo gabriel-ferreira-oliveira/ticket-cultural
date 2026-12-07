@@ -7,5 +7,5 @@ export interface UsuarioAtivado {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
-  ultimoUsuarioId: string | null;
+  ultimoUsuarioId: number | null;
 }

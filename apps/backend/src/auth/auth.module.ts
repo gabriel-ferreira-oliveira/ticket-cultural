@@ -1,14 +1,12 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
 import { RecoveryService } from './infrastructure/recovery.service';
-import { CadastrarUsuario } from './application/use-cases/cadastrar-usuario.use-case';
 import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
@@ -44,10 +42,6 @@ import {
   GeradorHashSenhaPort,
 } from './application/ports/gerador-hash-senha.port';
 import {
-  CADASTRO_USUARIO_PORT,
-  CadastroUsuarioPort,
-} from './application/ports/cadastro-usuario.port';
-import {
   PERMISSOES_USUARIO_PORT,
   PermissoesUsuarioPort,
 } from './application/ports/permissoes-usuario.port';
@@ -58,7 +52,6 @@ import {
 import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
-import { TypeOrmCadastroUsuarioAdapter } from './infrastructure/adapters/typeorm-cadastro-usuario.adapter';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
 import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
@@ -66,7 +59,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
 
 @Module({
   imports: [
-    forwardRef(() => UsersModule),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({
@@ -112,10 +104,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       useClass: BcryptGeradorHashSenhaAdapter,
     },
     {
-      provide: CADASTRO_USUARIO_PORT,
-      useClass: TypeOrmCadastroUsuarioAdapter,
-    },
-    {
       provide: USUARIO_ADMINISTRATIVO_PORT,
       useClass: TypeOrmUsuarioAdministrativoAdapter,
     },
@@ -132,12 +120,6 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
       useFactory: (geradorToken: GeradorTokenPort) =>
         new GerarToken(geradorToken),
       inject: [GERADOR_TOKEN_PORT],
-    },
-    {
-      provide: CadastrarUsuario,
-      useFactory: (cadastro: CadastroUsuarioPort) =>
-        new CadastrarUsuario(cadastro),
-      inject: [CADASTRO_USUARIO_PORT],
     },
     {
       provide: ConsultarRolesUsuario,

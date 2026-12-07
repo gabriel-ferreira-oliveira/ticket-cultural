@@ -24,7 +24,7 @@ describe('ExecutarEscritaCrud', () => {
   };
 
   const user: AuthenticatedUser = {
-    id: 'usuario-1',
+    id: 7,
     email: 'usuario@ueg.br',
     nome: 'Usuario',
   };
