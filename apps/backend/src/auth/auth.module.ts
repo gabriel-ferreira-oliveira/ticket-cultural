@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { PassportModule } from '@nestjs/passport';
@@ -57,10 +57,15 @@ import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/t
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
-import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT, TrocaSenhaPrimeiroAcessoPort } from './application/ports/troca-senha-primeiro-acesso.port';
+import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT } from './application/ports/troca-senha-primeiro-acesso.port';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from '../users/entities/user.entity';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
+    forwardRef(() => UsersModule),
+    TypeOrmModule.forFeature([User]),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({
@@ -169,12 +174,8 @@ import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT, TrocaSenhaPrimeiroAcessoPort } from '
       ],
     },
     {
-      provide: TrocarSenhaPrimeiroAcesso,
-      useFactory: (
-        usuarios: TrocaSenhaPrimeiroAcessoPort,
-        senhas: GeradorHashSenhaPort,
-      ) => new TrocarSenhaPrimeiroAcesso(usuarios, senhas),
-      inject: [TROCA_SENHA_PRIMEIRO_ACESSO_PORT, GERADOR_HASH_SENHA_PORT],
+      provide: TROCA_SENHA_PRIMEIRO_ACESSO_PORT,
+      useClass: TrocarSenhaPrimeiroAcesso,
     }
   ],
   exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
