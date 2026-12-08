@@ -47,7 +47,7 @@ Os caminhos abaixo são relativos a `environment.apiUrl`. A tela atual usa `Usua
 | `DELETE /users/:id` | Desativação lógica. |
 | `PATCH /users/:id/activate` | Reativação. |
 | `POST /users/verificar-duplicidade` | `{ campo: 'email' | 'cpf' | 'telefone', valor, usuarioId: number | null }` retorna `{ duplicado: boolean }`. É autenticado e restrito; a gravação deve repetir a verificação. |
-| `POST /users/:id/reset-password` | Solicitação administrativa de recuperação; a lista atual não exibe essa ação. |
+| `POST /users/:id/reset-password` | Recebe `{ novaSenha }` e define uma senha temporária; o alvo deve trocá-la no próximo login, inclusive quando for Administrador. |
 
 CPF é tratado como **string de dígitos**, para manter zeros à esquerda; a pontuação é visual. A lista mostra CPF para administrador. O frontend apresenta erros por campo quando recebe códigos como `EMAIL_DUPLICADO`, `CPF_DUPLICADO`, `TELEFONE_DUPLICADO` ou detalhes de validação. O backend continua responsável por validar, autorizar e proteger unicidade no banco.
 
@@ -57,9 +57,9 @@ CPF é tratado como **string de dígitos**, para manter zeros à esquerda; a pon
 
 ## Troca de senha e integração do login
 
-O administrador define a senha inicial no cadastro. O caso de uso marca a troca como necessária, mas o login ainda não aplica a restrição. O documento [integração da troca de senha inicial](integracao-troca-senha-inicial.md) explica a inversão entre `exigeTrocaSenha` e `senhaTrocada` e os passos pendentes. Não retornem senha ou hash pela API.
+O administrador define a senha inicial no cadastro. Funcionários são marcados para troca obrigatória; Administradores são isentos da senha inicial, mas a senha temporária definida no reset administrativo força a troca no próximo login. O login aplica a restrição no servidor, não apenas na navegação. O documento [integração da troca de senha inicial](integracao-troca-senha-inicial.md) explica a inversão entre `exigeTrocaSenha` e `senhaTrocada` e os passos de integração. Não retornem senha ou hash pela API.
 
-Na edição de usuário, o link **Esqueci minha senha** navega para `/forgot-password`, levando o e-mail por `Router` state para pré-preenchimento. Essa tela existente é provisória: coordenar seu contrato, retorno e mensagens com o responsável pelo login. O fluxo final deve impedir uso das outras operações quando a troca inicial for obrigatória.
+Na edição de usuário, o link **Esqueci minha senha** navega para `/forgot-password`. O fluxo final usa código de 6 dígitos enviado por e-mail, com validade de 5 minutos e até 5 tentativas; a tela existente por link é provisória. O login deve impedir o uso das outras operações quando a troca inicial for obrigatória.
 
 ## Ambiente e demonstração
 
