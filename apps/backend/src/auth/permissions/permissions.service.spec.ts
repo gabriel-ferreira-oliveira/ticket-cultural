@@ -102,4 +102,23 @@ describe('PermissionsService', () => {
     await service.getEffectiveRoles(27);
     expect(findOne).toHaveBeenCalledTimes(2);
   });
+
+  it('retorna o perfil efetivo e reaproveita o cache de roles', async () => {
+    findOne.mockResolvedValue(criarUsuario(28, 2));
+
+    await expect(service.getPerfil(28)).resolves.toBe(2);
+    await expect(service.getPerfil(28)).resolves.toBe(2);
+
+    expect(findOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('retorna null quando o usuário ou o perfil não é válido', async () => {
+    findOne.mockResolvedValueOnce(
+      criarUsuario(29, 2, { usuarioExcluido: true }),
+    );
+    await expect(service.getPerfil(29)).resolves.toBeNull();
+
+    findOne.mockResolvedValueOnce(null);
+    await expect(service.getPerfil(30)).resolves.toBeNull();
+  });
 });

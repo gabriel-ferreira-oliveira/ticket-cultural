@@ -173,19 +173,19 @@ apps/frontend/src/app/
 ### Fase 0 — Preparação, perfil e base inteira
 
 - [x] **T000** Commitar a especificação e este plano no branch (`docs(ingresso): add business spec and implementation plan`), sem incluir os arquivos não rastreados pré-existentes.
-- [ ] **T001** Adicionar `BaseEntityInt` em `common/crud/base.entity.ts` (SERIAL, version, timestamps, deletedAt, ultimoUsuarioId) com `CrudEntity`; teste de metadata/instanciação.
-- [ ] **T002** Adicionar `PermissionsService.getPerfil(userId)` com o código do perfil no cache; teste: admin (2), funcionário (1), usuário inativo (null), cache hit.
+- [x] **T001** Adicionar `BaseEntityInt` em `common/crud/base.entity.ts` (SERIAL, version, timestamps, deletedAt, ultimoUsuarioId) com `CrudEntity`; teste de metadata/instanciação.
+- [x] **T002** Adicionar `PermissionsService.getPerfil(userId)` com o código do perfil no cache; teste: admin (2), funcionário (1), usuário inativo (null), cache hit.
 - [ ] **T003** Criar `PerfilUsuarioPort` + `PermissionsPerfilUsuarioAdapter` no módulo de ingressos; teste: retorna 2 para admin e 1 para funcionário.
-- [ ] **T004** Criar `INGRESSO_ROLES` e os tipos base em `packages/utils/src/contracts/ingressos.ts`; exportar no `index.ts`; teste dos limites/constantes.
-- [ ] **T005** Adicionar `mascararCpfUltimos3(cpf)` em `packages/utils` (somente dígitos, últimos 3, prefixo `********`); teste com CPF completo, já mascarado e vazio.
+- [x] **T004** Criar `INGRESSO_ROLES` e os tipos base em `packages/utils/src/contracts/ingressos.ts`; exportar no `index.ts`; teste dos limites/constantes.
+- [x] **T005** Adicionar `mascararCpfUltimos3(cpf)` em `packages/utils` (somente dígitos, últimos 3, prefixo `********`); teste com CPF completo, já mascarado e vazio.
 
 **Comandos:** `pnpm --filter backend test -- base.entity.spec` / `pnpm --filter backend typecheck`.
 
 ### Fase 1 — Contratos e DTOs compartilhados
 
-- [ ] **T010** Definir `StatusIngresso`, `MotivoReimpressao`, `NecessidadeOperacional`, `EventoResumo`, `EspectadorResumo`, `DependenteResumo`, `IngressoDto`, `IngressoAssentoDto`, `IngressoDependenteDto`, `EmitirIngressoDto`, `ReimprimirIngressoDto`, `CancelarIngressoDto`, `TrocarAssentoDto`, `ComprovanteIngressoDto` em `packages/utils/src/contracts/ingressos.ts`.
-- [ ] **T011** Adicionar os códigos em `ERROR_CODES`: `INGRESSO_NAO_ENCONTRADO`, `INGRESSO_EVENTO_INDISPONIVEL`, `INGRESSO_FORA_DA_JANELA_EMISSAO`, `INGRESSO_ESPECTADOR_INVALIDO`, `INGRESSO_DEPENDENTE_INVALIDO`, `INGRESSO_LIMITE_ASSENTOS`, `INGRESSO_ASSENTO_INDISPONIVEL`, `INGRESSO_ASSENTO_BLOQUEADO`, `INGRESSO_TIPO_INCOMPATIVEL`, `INGRESSO_TITULAR_JA_POSSUI_INGRESSO`, `INGRESSO_DEPENDENTE_JA_POSSUI_INGRESSO`, `INGRESSO_JA_CANCELADO`, `INGRESSO_FORA_DA_JANELA_REIMPRESSAO`, `INGRESSO_MOTIVO_REIMPRESSAO_OBRIGATORIO`, `INGRESSO_FORA_DA_JANELA_CANCELAMENTO`, `INGRESSO_MOTIVO_CANCELAMENTO_OBRIGATORIO`, `INGRESSO_FORA_DA_JANELA_TROCA`, `INGRESSO_TROCA_ASSENTO_INDISPONIVEL`, `INGRESSO_WRITE_NAO_PERMITIDO`, `INGRESSO_NUMERO_NAO_GERADO`.
-- [ ] **T012** Testar os contratos: `INGRESSO_LIMITE_ASSENTOS === 5`, `INGRESSO_MAX_DEPENDENTES === 4`, os enums e a máscara.
+- [x] **T010** Definir `StatusIngresso`, `MotivoReimpressao`, `NecessidadeOperacional`, `EventoResumo`, `EspectadorResumo`, `DependenteResumo`, `IngressoDto`, `IngressoAssentoDto`, `IngressoDependenteDto`, `EmitirIngressoDto`, `ReimprimirIngressoDto`, `CancelarIngressoDto`, `TrocarAssentoDto`, `ComprovanteIngressoDto` em `packages/utils/src/contracts/ingressos.ts`.
+- [x] **T011** Adicionar os códigos em `ERROR_CODES`: `TICKET_NOT_FOUND`, `TICKET_EVENT_UNAVAILABLE`, `TICKET_OUTSIDE_EMISSION_WINDOW`, `TICKET_SPECTATOR_INVALID`, `TICKET_DEPENDENT_INVALID`, `TICKET_SEAT_LIMIT`, `TICKET_SEAT_UNAVAILABLE`, `TICKET_SEAT_BLOCKED`, `TICKET_SEAT_TYPE_INCOMPATIBLE`, `TICKET_TITULAR_ALREADY_HAS_TICKET`, `TICKET_DEPENDENT_ALREADY_HAS_TICKET`, `TICKET_ALREADY_CANCELLED`, `TICKET_OUTSIDE_REPRINT_WINDOW`, `TICKET_REPRINT_REASON_REQUIRED`, `TICKET_OUTSIDE_CANCEL_WINDOW`, `TICKET_CANCEL_REASON_REQUIRED`, `TICKET_OUTSIDE_EXCHANGE_WINDOW`, `TICKET_EXCHANGE_SEAT_UNAVAILABLE`, `TICKET_WRITE_NOT_ALLOWED`, `TICKET_NUMBER_NOT_GENERATED`.
+- [x] **T012** Testar os contratos: `INGRESSO_LIMITE_ASSENTOS === 5`, `INGRESSO_MAX_DEPENDENTES === 4`, os enums e a máscara.
 
 ### Fase 2 — Schema, entidades e migrations
 
