@@ -65,6 +65,15 @@ export class App {
     { initialValue: this.router.url.split('?')[0] === '/tv' },
   );
 
+  readonly rotaLogin = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects.split('?')[0] === '/login'),
+      startWith(this.router.url.split('?')[0] === '/login'),
+    ),
+    { initialValue: this.router.url.split('?')[0] === '/login' },
+  );
+
   readonly rotaDashboard = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),

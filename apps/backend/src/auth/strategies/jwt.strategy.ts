@@ -8,6 +8,7 @@ export interface JwtPayload {
   sub: number;
   email: string;
   nome: string;
+  exigeAlteracaoSenha: boolean;
 }
 
 @Injectable()
@@ -28,6 +29,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: payload.sub,
       email: payload.email,
       nome: payload.nome,
+      exigeAlteracaoSenha: payload.exigeAlteracaoSenha === true,
     };
   }
 }

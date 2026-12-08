@@ -25,7 +25,7 @@ export class DependentesService {
   ) {}
 
   async criar(
-    espectadorId: string,
+    espectadorId: number,
     dto: CriarDependenteDto,
     ator: AuthenticatedUser | null,
   ) {
@@ -37,7 +37,7 @@ export class DependentesService {
 
   async criarNaTransacao(
     manager: EntityManager,
-    espectadorId: string,
+    espectadorId: number,
     dto: CriarDependenteDto,
     autorizado: boolean,
   ) {
@@ -72,7 +72,7 @@ export class DependentesService {
     return this.paraResposta(salvo, autorizado);
   }
 
-  async listar(espectadorId: string, ator: AuthenticatedUser | null) {
+  async listar(espectadorId: number, ator: AuthenticatedUser | null) {
     const autorizado = await this.podeVerDadosSensiveis(ator);
     const manager = this.runner.getManager();
     await this.obterTitular(manager, espectadorId);
@@ -92,8 +92,8 @@ export class DependentesService {
   }
 
   async atualizar(
-    espectadorId: string,
-    id: string,
+    espectadorId: number,
+    id: number,
     dto: AtualizarDependenteDto,
     ator: AuthenticatedUser | null,
   ) {
@@ -183,7 +183,7 @@ export class DependentesService {
     });
   }
 
-  async remover(espectadorId: string, id: string, version: number) {
+  async remover(espectadorId: number, id: number, version: number) {
     return this.runner.runInTransaction(async (manager) => {
       await this.bloquearTitular(manager, espectadorId);
       const repo = manager.getRepository(DependenteEntity);
@@ -209,7 +209,7 @@ export class DependentesService {
 
   private async bloquearTitular(
     manager: EntityManager,
-    id: string,
+    id: number,
   ): Promise<void> {
     const titular = await manager.findOne(EspectadorEntity, {
       where: { id },
@@ -225,7 +225,7 @@ export class DependentesService {
 
   private async obterTitular(
     manager: EntityManager,
-    id: string,
+    id: number,
   ): Promise<void> {
     const titular = await manager.findOne(EspectadorEntity, { where: { id } });
     if (!titular)
@@ -302,8 +302,8 @@ export class DependentesService {
 
   private async obterResposta(
     repo: import('typeorm').Repository<DependenteEntity>,
-    espectadorId: string,
-    id: string,
+    espectadorId: number,
+    id: number,
     autorizado: boolean,
   ) {
     const query = repo

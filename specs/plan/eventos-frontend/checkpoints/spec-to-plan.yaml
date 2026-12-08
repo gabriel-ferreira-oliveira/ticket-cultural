@@ -1,0 +1,141 @@
+metadata:
+  generated: "2026-12-07"
+  source_spec: "Solicitação do usuário: implementação da rota de Eventos no frontend"
+  target_plan: "specs/plan/eventos-frontend/plan.md"
+
+summary:
+  total_requirements: 7
+  covered_requirements: 7
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Rota e menu protegidos por eventos:read"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Construir a rota"
+      items:
+        - item_id: "3.3"
+          description: "Registrar rota e navegação protegidas"
+    notes: "Validar catálogo de permissões eventos:*."
+  - req_id: "REQ-002"
+    req_description: "Listagem paginada e busca livre por título/descrição"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Alinhar contrato e busca"
+      items:
+        - item_id: "1.2"
+          description: "Fazer like funcionar na listagem"
+      phase_2:
+        phase: "Phase-3"
+        items:
+          - item_id: "3.2"
+            description: "Criar página de cadastro"
+          - item_id: "3.4"
+            description: "Conectar fluxo de busca e operações"
+    notes: "Filtros simultâneos seguem combinação AND."
+  - req_id: "REQ-003"
+    req_description: "Formulário e filtros dinâmicos, inclusive para campos futuros"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Alinhar contrato e busca"
+      items:
+        - item_id: "1.1"
+          description: "Corrigir metadados de formulário"
+        - item_id: "1.3"
+          description: "Publicar somente filtros com contrato executável"
+      phase_2:
+        phase: "Phase-2"
+        items:
+          - item_id: "2.1"
+            description: "Suportar data e hora nos formulários"
+          - item_id: "2.3"
+            description: "Tornar visível o estado de opções dinâmicas"
+      phase_3:
+        phase: "Phase-3"
+        items:
+          - item_id: "3.1"
+            description: "Criar tipo e serviço CRUD"
+          - item_id: "3.2"
+            description: "Criar página com metadados remotos"
+    notes: "Organizador/categoria só serão publicados quando endpoints e relações existirem."
+  - req_id: "REQ-004"
+    req_description: "Criar, consultar, editar e excluir via endpoints CRUD"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Construir a rota"
+      items:
+        - item_id: "3.1"
+          description: "Criar serviço baseado em GenericCrudService"
+        - item_id: "3.4"
+          description: "Conectar operações e versionamento"
+    notes: "Criar/buscar/editar/excluir testados com HttpTestingController."
+  - req_id: "REQ-005"
+    req_description: "Exclusão lógica coerente na interface e na listagem"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Alinhar contrato e busca"
+      items:
+        - item_id: "1.2"
+          description: "Excluir soft-deleted da listagem"
+      phase_2:
+        phase: "Phase-2"
+        items:
+          - item_id: "2.2"
+            description: "Parametrizar semântica de exclusão"
+      phase_3:
+        phase: "Phase-3"
+        items:
+          - item_id: "3.4"
+            description: "Enviar version e atualizar tabela"
+    notes: "A confirmação identifica Evento por título e explica soft delete."
+  - req_id: "REQ-006"
+    req_description: "Acomodar filtros futuros de organizador/categoria sem acoplamento à tela"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Alinhar contrato e busca"
+      items:
+        - item_id: "1.3"
+          description: "Publicar apenas filtros com contrato executável"
+      phase_2:
+        phase: "Phase-2"
+        items:
+          - item_id: "2.3"
+            description: "Exibir estado de opções dinâmicas"
+      phase_3:
+        phase: "Phase-3"
+        items:
+          - item_id: "3.2"
+            description: "Consumir campos fornecidos pela metadata"
+    notes: "Não adicionar mocks ou chamadas hard-coded para recursos ausentes."
+  - req_id: "REQ-007"
+    req_description: "Validar rota, operações, erros e permissões com testes"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Testes e validação"
+      items:
+        - item_id: "4.1"
+          description: "Testar serviço e metadados"
+        - item_id: "4.2"
+          description: "Testar página e fluxo de usuário"
+        - item_id: "4.3"
+          description: "Testar extensões genéricas e gates"
+    notes: ""
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Os requisitos foram derivados da solicitação porque não existe feature spec formal de Eventos."
+    - "A Fase 1 é pré-requisito para fidelidade dos filtros."

@@ -4,20 +4,40 @@ import { Router, type CanActivateFn } from '@angular/router';
 import { filter, map, take } from 'rxjs';
 import { AuthService } from './auth.service';
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.isAuth()) {
-    return true;
+  if (!authService.isAuth()) {
+    return router.parseUrl('/login');
   }
 
-  return router.parseUrl('/access-denied');
+  if (
+    authService.isFirstAccessPending() &&
+    !state.url.startsWith('/change-password-first-access')
+  ) {
+    return router.parseUrl('/change-password-first-access');
+  }
+
+  return true;
+};
+
+export const firstAccessGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isAuth()) {
+    return router.parseUrl('/login');
+  }
+
+  return authService.isFirstAccessPending()
+    ? true
+    : router.parseUrl('/');
 };
 
 export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
-  return authService.isAuth() ? inject(Router).parseUrl('/users') : true;
+  return authService.isAuth() ? inject(Router).parseUrl('/') : true;
 };
 
 export const roleGuard =
@@ -27,7 +47,11 @@ export const roleGuard =
     const router = inject(Router);
 
     if (!authService.isAuth()) {
-      return router.parseUrl('/access-denied');
+      return router.parseUrl('/login');
+    }
+
+    if (authService.isFirstAccessPending()) {
+      return router.parseUrl('/change-password-first-access');
     }
 
     if (authService.rolesLoaded()) {

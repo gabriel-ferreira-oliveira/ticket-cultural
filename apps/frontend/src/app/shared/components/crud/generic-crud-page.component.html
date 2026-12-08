@@ -24,7 +24,7 @@
           </button>
         }
 
-        @if (canCreate()) {
+        @if (canCreate() && showCreateButton()) {
           <button
             type="button"
             ui-button

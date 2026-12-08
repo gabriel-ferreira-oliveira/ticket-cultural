@@ -80,12 +80,20 @@ async function criarPagina(servico: ReturnType<typeof criarServico>) {
 }
 
 describe('TvPageComponent', () => {
-  it('mostra o estado de conexão e a TV do saguão', async () => {
+  it('mostra o estado de conexão, a TV do saguão e a logo animada no cabeçalho', async () => {
     const servico = criarServico();
     const fixture = await criarPagina(servico);
     expect(fixture.nativeElement.textContent).toContain('TV do saguão');
     expect(fixture.nativeElement.textContent).toContain('Conectando à TV');
     expect(servico.conectar).toHaveBeenCalled();
+
+    const logoContainer = fixture.nativeElement.querySelector(
+      '[data-testid="tv-header-logo"] .tc-logo',
+    ) as HTMLElement | null;
+    expect(logoContainer).toBeTruthy();
+    expect(logoContainer?.getAttribute('data-theme')).toBe('dark');
+    expect(logoContainer?.style.getPropertyValue('--tc-bg')).toBe('#0f1524');
+
     fixture.destroy();
   });
 

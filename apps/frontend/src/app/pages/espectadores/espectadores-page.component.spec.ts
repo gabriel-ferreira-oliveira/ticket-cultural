@@ -8,10 +8,33 @@ import { EspectadoresApiService } from './espectadores-api.service';
 import { EspectadoresPageComponent } from './espectadores-page.component';
 
 describe('EspectadoresPageComponent', () => {
-  const api = {
-    tiposDeficiencia: vi.fn(),
-    criar: vi.fn(),
+  let component: EspectadoresPageComponent;
+  let fixture: ComponentFixture<EspectadoresPageComponent>;
+
+  const apiMock = {
     listar: vi.fn(),
+    buscar: vi.fn(),
+    detalhar: vi.fn(),
+    criar: vi.fn(),
+    atualizar: vi.fn(),
+    desabilitar: vi.fn(),
+    listarDependentes: vi.fn(),
+    criarDependente: vi.fn(),
+    atualizarDependente: vi.fn(),
+    removerDependente: vi.fn(),
+    tiposDeficiencia: vi.fn(),
+  };
+
+  const authMock = {
+    hasRole: vi.fn().mockReturnValue(true),
+  };
+
+  const cepMock = {
+    consultar: vi.fn(),
+  };
+
+  const dialogMock = {
+    confirm: vi.fn(),
   };
 
   beforeEach(async () => {

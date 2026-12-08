@@ -1,0 +1,83 @@
+metadata:
+  generated: "2026-12-07"
+  source_plan: "specs/plan/eventos-postgres/plan.md"
+  target_tasks: "Inline em specs/plan/eventos-postgres/plan.md"
+
+summary:
+  total_plan_items: 5
+  covered_plan_items: 5
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 5
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Etapa-1"
+    phase_name: "Registrar entidade e schema PostgreSQL"
+    items:
+      - item_id: "1.1"
+        description: "Registrar Evento no DataSource padrão."
+        tasks:
+          - task_id: "T001"
+            description: "Registrar Evento nas entidades e testar as opções do DataSource."
+        notes: "Não criar outro DataSource nem ativar autoLoadEntities global."
+      - item_id: "1.2"
+        description: "Criar migration PostgreSQL da tabela eventos."
+        tasks:
+          - task_id: "T002"
+            description: "Adicionar migration PostgreSQL reversível alinhada à entidade e BaseEntity."
+        notes: "Não reutilizar a migration SQLite legada."
+  - phase_id: "Etapa-2"
+    phase_name: "Validar o fluxo de criação"
+    items:
+      - item_id: "2.1"
+        description: "Testar metadata, migration e persistência em PostgreSQL isolado."
+        tasks:
+          - task_id: "T003"
+            description: "Aplicar migration e validar criação/leitura de Evento sem synchronize."
+        notes: "Usar exclusivamente banco de teste dedicado."
+      - item_id: "2.2"
+        description: "Preservar regras de negócio no fluxo de cadastro."
+        tasks:
+          - task_id: "T004"
+            description: "Cobrir sucesso e regressões das validações, incluindo teste HTTP quando viável."
+        notes: "Não alterar validações existentes."
+  - phase_id: "Etapa-3"
+    phase_name: "Preparar consulta reutilizável"
+    items:
+      - item_id: "3.1"
+        description: "Publicar contrato de consulta somente-leitura do módulo."
+        tasks:
+          - task_id: "T005"
+            description: "Exportar port por token e manter TypeORM interno ao módulo."
+        notes: "Não alterar módulos consumidores existentes."
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-001", "REQ-002"]
+    tasks: ["T001"]
+    full_trace: "REQ-001,REQ-002 → Etapa 1.1 → T001"
+  - plan_item: "1.2"
+    source_requirements: ["REQ-001", "REQ-003"]
+    tasks: ["T002"]
+    full_trace: "REQ-001,REQ-003 → Etapa 1.2 → T002"
+  - plan_item: "2.1"
+    source_requirements: ["REQ-001", "REQ-003"]
+    tasks: ["T003"]
+    full_trace: "REQ-001,REQ-003 → Etapa 2.1 → T003"
+  - plan_item: "2.2"
+    source_requirements: ["REQ-001", "REQ-004"]
+    tasks: ["T004"]
+    full_trace: "REQ-001,REQ-004 → Etapa 2.2 → T004"
+  - plan_item: "3.1"
+    source_requirements: ["REQ-005"]
+    tasks: ["T005"]
+    full_trace: "REQ-005 → Etapa 3.1 → T005"
+
+validation:
+  passed: true
+  errors: []
+  warnings: []

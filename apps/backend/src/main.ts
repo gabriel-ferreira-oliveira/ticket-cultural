@@ -11,13 +11,20 @@ async function bootstrap() {
   httpAdapter.set('etag', false);
 
   const origensPadrao = [
-    process.env.FRONTEND_URL ?? 'http://localhost:4200',
+    process.env.FRONTEND_URL?.trim() || 'http://localhost:4200',
     'http://localhost:4300',
   ];
+  const origensConfiguradas = process.env.CORS_ORIGIN?.split(',')
+    .map((origem) => origem.trim())
+    .filter(Boolean);
+  const origensPermitidas = [
+    ...new Set(
+      origensConfiguradas?.length ? origensConfiguradas : origensPadrao,
+    ),
+  ];
+
   app.enableCors({
-    origin: process.env.CORS_ORIGIN
-      ? process.env.CORS_ORIGIN.split(',')
-      : [...new Set(origensPadrao)],
+    origin: origensPermitidas,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
   });

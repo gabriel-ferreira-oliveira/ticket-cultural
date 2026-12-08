@@ -14,7 +14,7 @@
         patternTransform="rotate(45)"
       >
         <rect width="6" height="6" fill="#f4d7d3" />
-        <rect width="4" height="6" fill="#fffcf6" />
+        <rect width="4" height="6" fill="#ffffff" />
       </pattern>
       <pattern
         id="padrao-reserva"
@@ -24,12 +24,12 @@
         patternTransform="rotate(-45)"
       >
         <rect width="6" height="6" fill="#f4d7d3" />
-        <rect width="4" height="6" fill="#fffcf6" />
+        <rect width="4" height="6" fill="#ffffff" />
       </pattern>
     </defs>
 
-    <rect x="596" y="151" width="260" height="30" rx="8" fill="#efe8da" />
-    <text x="726" y="170" text-anchor="middle" font-size="13" font-weight="600" fill="#5c6b67">
+    <rect x="596" y="151" width="260" height="30" rx="8" fill="#e6ecf7" />
+    <text x="726" y="170" text-anchor="middle" font-size="13" font-weight="600" fill="#3d5173">
       Palco
     </text>
 
@@ -49,8 +49,8 @@
           width="28"
           height="28"
           rx="8"
-          fill="#f3ede2"
-          stroke="rgba(31, 42, 42, 0.08)"
+          fill="#eef2f9"
+          stroke="rgba(11, 31, 68, 0.08)"
         />
         <text
           [attr.x]="grupo.x"
@@ -58,7 +58,7 @@
           text-anchor="middle"
           font-size="14"
           font-weight="600"
-          fill="#5c6b67"
+          fill="#3d5173"
         >
           {{ grupo.fila }}
         </text>
@@ -147,13 +147,13 @@
   @if (assentoDestacado(); as destaque) {
     @if (posicaoFerramenta(); as posicao) {
       <div
-        class="mapa-ferramenta pointer-events-none absolute z-10 -mt-2 w-[164px] -translate-x-1/2 -translate-y-full rounded-lg bg-[#0a4f4a] px-2.5 py-2 text-[#fffcf6] shadow-[0_4px_12px_rgba(16,24,40,0.18)]"
+        class="mapa-ferramenta pointer-events-none absolute z-10 -mt-2 w-[164px] -translate-x-1/2 -translate-y-full rounded-lg bg-[#0b2a6b] px-2.5 py-2 text-[#ffffff] shadow-[0_4px_12px_rgba(16,24,40,0.18)]"
         [style.left.%]="posicao.left"
         [style.top.%]="posicao.top"
         role="tooltip"
       >
         <p class="text-xs font-semibold">{{ rotuloLongo(destaque) }}</p>
-        <p class="text-xs text-[#cbe3de]">
+        <p class="text-xs text-[#c7d9f7]">
           {{ rotuloSituacao(destaque.situacao) }}
           @if (destaque.layout.preferencial) {
             · preferencial

@@ -2,10 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { MapaPublicoTvDto } from '@repo/utils';
 import { ConsultarMapa } from '../../../assentos/application/use-cases/consultar-mapa.use-case';
 import {
-  CENARIO_TV_DEMO_PORT,
-  type CenarioTvDemoPort,
-} from '../ports/cenario-tv-demo.port';
-import {
   EVENTO_ATIVO_PORT,
   type EventoAtivoPort,
 } from '../ports/evento-ativo.port';
@@ -20,8 +16,6 @@ export class ConsultarMapaPublico {
     @Inject(EVENTO_ATIVO_PORT)
     private readonly eventoAtivo: EventoAtivoPort,
     private readonly consultarMapa: ConsultarMapa,
-    @Inject(CENARIO_TV_DEMO_PORT)
-    private readonly cenarioDemo: CenarioTvDemoPort,
     @Inject(REGISTRO_DE_DESTAQUES_PORT)
     private readonly registro: RegistroDeDestaquesPort,
   ) {}
@@ -49,9 +43,7 @@ export class ConsultarMapaPublico {
         fila: assento.fila,
         numero: assento.numero,
         tipo: assento.tipo,
-        disponivel:
-          assento.situacao === 'DISPONIVEL' &&
-          !this.cenarioDemo.estaIndisponivel(assento.identificacao),
+        disponivel: assento.situacao === 'DISPONIVEL',
       })),
       destaques: this.registro.snapshot(evento.id, agora),
       atualizadoEm: new Date(agora).toISOString(),

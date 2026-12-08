@@ -19,13 +19,13 @@ describe('DependentesService', () => {
       save: jest
         .fn()
         .mockImplementation(async (valor: object) => ({
-          id: 'd1',
+          id: 1,
           version: 1,
           ...valor,
         })),
     };
     const manager = {
-      findOne: jest.fn().mockResolvedValue({ id: 't1' }),
+      findOne: jest.fn().mockResolvedValue({ id: 1 }),
       getRepository: () => dependentes,
     };
     const runner = {
@@ -44,7 +44,7 @@ describe('DependentesService', () => {
 
   it('cadastra dependente de titular ativo sem retornar dados sensíveis ao funcionário', async () => {
     const { service, dependentes, manager } = preparar(3);
-    const resultado = await service.criar('t1', dados, ator);
+    const resultado = await service.criar(1, dados, ator);
     expect(resultado).not.toHaveProperty('possuiDeficiencia');
     expect(dependentes.save).toHaveBeenCalledWith(
       expect.objectContaining(dados),
@@ -57,7 +57,7 @@ describe('DependentesService', () => {
 
   it('bloqueia o quinto dependente sem persistir', async () => {
     const { service, dependentes } = preparar(4);
-    await expect(service.criar('t1', dados, ator)).rejects.toMatchObject({
+    await expect(service.criar(1, dados, ator)).rejects.toMatchObject({
       code: 'DEPENDENTES_LIMITE',
     });
     expect(dependentes.save).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('DependentesService', () => {
   it('rejeita nascimento de pessoa adulta', async () => {
     const { service, dependentes } = preparar(0);
     await expect(
-      service.criar('t1', { ...dados, dataNascimento: '1990-01-01' }, ator),
+      service.criar(1, { ...dados, dataNascimento: '1990-01-01' }, ator),
     ).rejects.toMatchObject({ code: 'DEPENDENTE_MAIOR_IDADE' });
     expect(dependentes.save).not.toHaveBeenCalled();
   });
@@ -81,7 +81,7 @@ describe('DependentesService', () => {
     const { service, dependentes } = preparar(0);
     await expect(
       service.criar(
-        't1',
+        1,
         { ...dados, possuiDeficiencia: false, tipoDeficienciaId: 1 },
         ator,
       ),
@@ -93,8 +93,8 @@ describe('DependentesService', () => {
     const { service, dependentes } = preparar(0);
     await expect(
       service.atualizar(
-        't1',
-        'd1',
+        1,
+        1,
         { version: 1, possuiDeficiencia: false },
         ator,
       ),
@@ -104,14 +104,14 @@ describe('DependentesService', () => {
 
   it('admin recebe os dados sensíveis permitidos no retorno', async () => {
     const { service } = preparar(0, new Set(['global:dados-sensiveis']));
-    const resultado = await service.criar('t1', dados, ator);
+    const resultado = await service.criar(1, dados, ator);
     expect(resultado).toHaveProperty('possuiDeficiencia', true);
   });
 
   it('valida o tipo informado no catálogo e oculta-o para funcionário', async () => {
     const { service, dependentes } = preparar(0);
     const resultado = await service.criar(
-      't1',
+      1,
       { ...dados, tipoDeficienciaId: 1 },
       ator,
     );
@@ -123,7 +123,7 @@ describe('DependentesService', () => {
     const { service, dependentes } = preparar(0);
     dependentes.existsBy.mockResolvedValue(false);
     await expect(
-      service.criar('t1', { ...dados, tipoDeficienciaId: 999 }, ator),
+      service.criar(1, { ...dados, tipoDeficienciaId: 999 }, ator),
     ).rejects.toMatchObject({ code: 'TIPO_DEFICIENCIA_INVALIDO' });
     expect(dependentes.save).not.toHaveBeenCalled();
   });

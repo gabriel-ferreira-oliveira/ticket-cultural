@@ -10,9 +10,9 @@ import {
 export class MailerEmailRecuperacaoAdapter implements EmailRecuperacaoPort {
   constructor(private readonly mailerService: MailerService) {}
 
-  async enviar(email: string, token: string): Promise<ResultadoEnvioEmail> {
+  async enviar(email: string, codigo: string): Promise<ResultadoEnvioEmail> {
     try {
-      await this.mailerService.sendPasswordResetEmail(email, token);
+      await this.mailerService.sendPasswordResetCode(email, codigo);
       return { enviado: true };
     } catch (erro) {
       if (

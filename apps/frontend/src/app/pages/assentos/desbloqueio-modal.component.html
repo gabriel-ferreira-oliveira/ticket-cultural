@@ -1,13 +1,13 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#0b1f44]">
   <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="font-serif text-[20px] font-semibold text-[#1f2a2a]">Desbloquear assento?</h2>
-      <p class="mt-1 text-xs text-[#5c6b67]">Confirme o bloqueio que será encerrado</p>
+      <h2 class="text-[20px] font-semibold text-[#0b1f44]">Desbloquear assento?</h2>
+      <p class="mt-1 text-xs text-[#3d5173]">Confirme o bloqueio que será encerrado</p>
     </div>
     <button
       type="button"
       (click)="onClose()"
-      class="cursor-pointer rounded-md p-1 text-[#64706a] transition-colors hover:bg-[#f3ede2] hover:text-[#1f2a2a]"
+      class="cursor-pointer rounded-md p-1 text-[#4d6185] transition-colors hover:bg-[#eef2f9] hover:text-[#0b1f44]"
       aria-label="Fechar"
     >
       <svg
@@ -36,26 +36,26 @@
 
     <table class="w-full border-collapse text-sm">
       <thead>
-        <tr class="text-left text-xs uppercase tracking-wide text-[#64706a]">
-          <th class="border-b border-[#e2d9c8] px-2.5 py-2 font-semibold">Assento</th>
-          <th class="border-b border-[#e2d9c8] px-2.5 py-2 font-semibold">Motivo</th>
-          <th class="border-b border-[#e2d9c8] px-2.5 py-2 font-semibold">Abrangência</th>
+        <tr class="text-left text-xs uppercase tracking-wide text-[#4d6185]">
+          <th class="border-b border-[#e2e9f4] px-2.5 py-2 font-semibold">Assento</th>
+          <th class="border-b border-[#e2e9f4] px-2.5 py-2 font-semibold">Motivo</th>
+          <th class="border-b border-[#e2e9f4] px-2.5 py-2 font-semibold">Abrangência</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="border-b border-[#e2d9c8] px-2.5 py-2 font-semibold text-[#1f2a2a]">
+          <td class="border-b border-[#e2e9f4] px-2.5 py-2 font-semibold text-[#0b1f44]">
             {{ data.identificacao }}
           </td>
-          <td class="border-b border-[#e2d9c8] px-2.5 py-2 text-[#5c6b67]">{{ motivoLabel() }}</td>
-          <td class="border-b border-[#e2d9c8] px-2.5 py-2 text-[#5c6b67]">
+          <td class="border-b border-[#e2e9f4] px-2.5 py-2 text-[#3d5173]">{{ motivoLabel() }}</td>
+          <td class="border-b border-[#e2e9f4] px-2.5 py-2 text-[#3d5173]">
             {{ abrangenciaLabel() }}
           </td>
         </tr>
       </tbody>
     </table>
 
-    <p class="text-xs text-[#5c6b67]">
+    <p class="text-xs text-[#3d5173]">
       O assento volta a ficar disponível na emissão, na abrangência do bloqueio. O histórico é
       mantido.
     </p>
@@ -68,7 +68,7 @@
       variant="outline"
       (click)="onClose()"
       [disabled]="submitting()"
-      class="border-[#cfc4b2] text-[#1f2a2a]"
+      class="border-[#c5d4ea] text-[#0b1f44]"
     >
       Manter bloqueado
     </button>
@@ -77,7 +77,7 @@
       type="button"
       (click)="confirmar()"
       [disabled]="submitting()"
-      class="bg-[#117871] hover:bg-[#0e655f]"
+      class="bg-[#1c55c9] hover:bg-[#0f3a91]"
     >
       {{ submitting() ? 'Desbloqueando...' : 'Desbloquear' }}
     </button>

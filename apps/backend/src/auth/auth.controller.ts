@@ -7,6 +7,8 @@ import {
   Body,
   HttpStatus,
   Logger,
+  HttpCode,
+  Inject,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -21,6 +23,7 @@ import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PermitirSenhaPendente } from './permissions/permitir-senha-pendente.decorator';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -33,6 +36,14 @@ import {
   SolicitarRecuperacaoSenha,
 } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { VerificarCodigoRecuperacao } from './application/use-cases/verificar-codigo-recuperacao.use-case';
+import { FirstAccessResetPasswordDto } from './dto/first-access-reset-password.dto';
+import { VerifyRecoveryCodeDto } from './dto/verify-recovery-code.dto';
+import {
+  LOG_ACESSO_PORT,
+  type LogAcessoPort,
+} from '../auditoria/application/ports/log-acesso.port';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -44,6 +55,10 @@ export class AuthController {
     private readonly consultarRolesUsuario: ConsultarRolesUsuario,
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
+    private readonly verificarCodigoRecuperacao: VerificarCodigoRecuperacao,
+    private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
+    @Inject(LOG_ACESSO_PORT)
+    private readonly logAcesso: LogAcessoPort,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -100,7 +115,7 @@ export class AuthController {
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
     description:
-      'Credenciais inválidas (AUTH_INVALID_CREDENTIALS) ou usuário inativo (AUTH_USER_INACTIVE).',
+      'Credenciais inválidas (AUTH_INVALID_CREDENTIALS) ou conta temporariamente bloqueada (AUTH_ACCOUNT_LOCKED).',
   })
   async login(@Request() req: express.Request) {
     if (!req.user) {
@@ -109,14 +124,18 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.gerarToken.executar(req.user as UsuarioAutenticado);
+    const usuario = req.user as UsuarioAutenticado;
+    return {
+      ...(await this.gerarToken.executar(usuario)),
+      exigeAlteracaoSenha: usuario.exigeAlteracaoSenha,
+    };
   }
 
   @Post('forgot-password')
   @ApiOperation({
     summary: 'Solicitação de recuperação de senha',
     description:
-      'Dispara e-mail com token temporário para redefinição de senha.',
+      'Gera e envia por e-mail um código de 6 dígitos, com validade de 5 minutos.',
   })
   @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({
@@ -126,7 +145,7 @@ export class AuthController {
       properties: {
         message: {
           type: 'string',
-          example: 'Se o e-mail existir, um link de recuperação será enviado.',
+          example: 'Código enviado para o e-mail caso seja cadastrado.',
         },
       },
     },
@@ -149,11 +168,44 @@ export class AuthController {
     }
   }
 
+  @Post('verify-recovery-code')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Validar código de recuperação de senha',
+    description:
+      'Valida o código de 6 dígitos enviado por e-mail antes de permitir a redefinição.',
+  })
+  @ApiBody({ type: VerifyRecoveryCodeDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Código válido.',
+    schema: {
+      properties: {
+        valido: { type: 'boolean', example: true },
+        expiraEm: { type: 'string', format: 'date-time' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Código inválido, expirado ou sem tentativas.',
+  })
+  async verifyRecoveryCode(@Body() dto: VerifyRecoveryCodeDto) {
+    try {
+      return await this.verificarCodigoRecuperacao.executar(
+        dto.email,
+        dto.codigo,
+      );
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
+  }
+
   @Post('reset-password')
   @ApiOperation({
-    summary: 'Redefinição de senha com token',
+    summary: 'Redefinição de senha com código',
     description:
-      'Atualiza a senha do usuário utilizando o token recebido por e-mail.',
+      'Atualiza a senha do usuário utilizando o código de recuperação enviado por e-mail.',
   })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({
@@ -170,12 +222,94 @@ export class AuthController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Token inválido ou expirado (AUTH_INVALID_TOKEN).',
+    description: 'Código inválido, expirado ou sem tentativas.',
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    const { token, newPassword } = resetPasswordDto;
+    const { email, codigo, novaSenha, confirmarNovaSenha } =
+      resetPasswordDto;
     try {
-      return await this.redefinirSenha.executar(token, newPassword);
+      return await this.redefinirSenha.executar(
+        email,
+        codigo,
+        novaSenha,
+        confirmarNovaSenha,
+      );
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @PermitirSenhaPendente()
+  @ApiBearerAuth('JWT-auth')
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Encerrar a sessão do usuário' })
+  @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'Sessão encerrada.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'JWT ausente ou inválido.' })
+  async logout(
+    @CurrentUser() user: AuthenticatedUser,
+    @Request() req: express.Request,
+  ): Promise<void> {
+    try {
+      await this.logAcesso.registrarEvento({
+        usuarioId: user.id,
+        email: user.email,
+        evento: 'LOGOUT',
+        origem: req.ip ?? null,
+        userAgent: req.headers['user-agent'] ?? null,
+      });
+    } catch {
+      // O logout não deve falhar por causa do registro de auditoria.
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @PermitirSenhaPendente()
+  @ApiBearerAuth('JWT-auth')
+  @Post('change-password-first-access')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Troca de senha no primeiro acesso',
+    description:
+      'Atualiza a senha do usuário no primeiro acesso, utilizando o token recebido por e-mail.',
+  })
+  @ApiBody({ type: FirstAccessResetPasswordDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Senha atualizada com sucesso.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'JWT ausente, inválido ou expirado.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Troca não pendente ou nova senha igual à senha atual.',
+  })
+  async changePasswordFirstAccess(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: FirstAccessResetPasswordDto,
+  ) {
+    try {
+      const resultado = await this.trocarSenhaPrimeiroAcesso.executar(
+        user.id,
+        dto.novaSenha,
+        dto.confirmarNovaSenha,
+      );
+      const { access_token } = await this.gerarToken.executar({
+        id: user.id,
+        email: user.email,
+        nome: user.nome,
+        ativo: true,
+        exigeAlteracaoSenha: false,
+      });
+
+      return {
+        ...resultado,
+        access_token,
+        exigeAlteracaoSenha: false,
+      };
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }

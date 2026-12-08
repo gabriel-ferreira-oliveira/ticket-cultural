@@ -1,26 +1,26 @@
-import { HttpStatus } from '@nestjs/common';
+﻿import { HttpStatus } from '@nestjs/common';
 import { BusinessException } from '../../../common/exceptions/business.exception';
 import { MailerService } from '../../../mailer/mailer.service';
 import { MailerEmailRecuperacaoAdapter } from './mailer-email-recuperacao.adapter';
 
 describe('MailerEmailRecuperacaoAdapter', () => {
-  const sendPasswordResetEmail = jest.fn();
+  const sendPasswordResetCode = jest.fn();
   const mailerService = {
-    sendPasswordResetEmail,
+    sendPasswordResetCode,
   } as unknown as MailerService;
   const adapter = new MailerEmailRecuperacaoAdapter(mailerService);
 
   beforeEach(() => {
-    sendPasswordResetEmail.mockReset();
+    sendPasswordResetCode.mockReset();
   });
 
   it('retorna enviado=true quando o mailer conclui', async () => {
-    sendPasswordResetEmail.mockResolvedValue(undefined);
+    sendPasswordResetCode.mockResolvedValue(undefined);
 
     await expect(adapter.enviar('usuario@ueg.br', 'token')).resolves.toEqual({
       enviado: true,
     });
-    expect(sendPasswordResetEmail).toHaveBeenCalledWith(
+    expect(sendPasswordResetCode).toHaveBeenCalledWith(
       'usuario@ueg.br',
       'token',
     );
@@ -28,11 +28,11 @@ describe('MailerEmailRecuperacaoAdapter', () => {
 
   it('retorna enviado=false com o erro quando o mailer falha com EMAIL_SEND_FAILED', async () => {
     const erro = new BusinessException(
-      'Não foi possível enviar o e-mail de recuperação',
+      'NÃ£o foi possÃ­vel enviar o e-mail de recuperaÃ§Ã£o',
       'EMAIL_SEND_FAILED',
       HttpStatus.SERVICE_UNAVAILABLE,
     );
-    sendPasswordResetEmail.mockRejectedValue(erro);
+    sendPasswordResetCode.mockRejectedValue(erro);
 
     await expect(adapter.enviar('usuario@ueg.br', 'token')).resolves.toEqual({
       enviado: false,
@@ -42,8 +42,9 @@ describe('MailerEmailRecuperacaoAdapter', () => {
 
   it('propaga outros erros do mailer', async () => {
     const erro = new Error('falha inesperada');
-    sendPasswordResetEmail.mockRejectedValue(erro);
+    sendPasswordResetCode.mockRejectedValue(erro);
 
     await expect(adapter.enviar('usuario@ueg.br', 'token')).rejects.toBe(erro);
   });
 });
+

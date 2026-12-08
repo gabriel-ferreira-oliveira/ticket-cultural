@@ -26,6 +26,7 @@ export type SetorAssento = (typeof SETORES_ASSENTO)[number];
 export const ASSENTO_ROLES = {
   create: "assentos:create",
   read: "assentos:read",
+  mapRead: "assentos:consultar-mapa",
   update: "assentos:update",
   blockCreate: "bloqueios:create",
   blockRead: "bloqueios:read",

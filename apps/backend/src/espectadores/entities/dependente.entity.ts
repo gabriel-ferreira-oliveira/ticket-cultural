@@ -21,11 +21,11 @@ import { TipoDeficienciaEntity } from './tipo-deficiencia.entity';
   '"possui_deficiencia" IS TRUE OR "id_tipo_deficiencia" IS NULL',
 )
 export class DependenteEntity {
-  @PrimaryGeneratedColumn('uuid', { name: 'id_dependente' })
-  id!: string;
+  @PrimaryGeneratedColumn({ name: 'id_dependente' })
+  id!: number;
 
-  @Column({ name: 'id_espectador', type: 'uuid' })
-  espectadorId!: string;
+  @Column({ name: 'id_espectador', type: 'integer' })
+  espectadorId!: number;
 
   @ManyToOne(() => EspectadorEntity, { nullable: false })
   @JoinColumn({ name: 'id_espectador', referencedColumnName: 'id' })

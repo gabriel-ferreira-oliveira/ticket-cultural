@@ -16,5 +16,6 @@ import { DependentesService } from './dependentes.service';
     TiposDeficienciaController,
   ],
   providers: [EspectadoresService, DependentesService],
+  exports: [EspectadoresService, DependentesService],
 })
 export class EspectadoresModule {}

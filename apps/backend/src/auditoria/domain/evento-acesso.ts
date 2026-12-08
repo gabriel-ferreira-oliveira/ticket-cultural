@@ -1,0 +1,8 @@
+export type EventoAcesso =
+  | 'LOGIN_SUCESSO'
+  | 'LOGIN_FALHA'
+  | 'LOGIN_BLOQUEADO'
+  | 'LOGIN_INATIVO'
+  | 'LOGOUT'
+  | 'SESSAO_EXPIRADA'
+  | 'ACESSO_NEGADO';

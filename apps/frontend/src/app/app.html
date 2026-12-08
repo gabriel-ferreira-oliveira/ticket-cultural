@@ -1,4 +1,4 @@
-@if (rotaTv()) {
+@if (rotaTv() || rotaLogin()) {
   <router-outlet></router-outlet>
 } @else if (authService.isAuth()) {
   @if (rotaDashboard()) {

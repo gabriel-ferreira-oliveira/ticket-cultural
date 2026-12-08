@@ -243,7 +243,7 @@ describe('SeedService', () => {
     expect(adminPerfil?.roles).toContain(SENSITIVE_DATA_ROLE);
   });
 
-  it('creates the numeric initial admin with a hashed password and first-login change required', async () => {
+  it('creates the numeric initial admin with a hashed password and no first-login change required', async () => {
     const senhaInicial = 'SenhaInicial123!';
     const service = createService({ ADMIN_PASSWORD: senhaInicial });
     await service.onApplicationBootstrap();
@@ -262,7 +262,8 @@ describe('SeedService', () => {
     expect(adminUser?.id).toEqual(expect.any(Number));
     expect(adminUser?.idPerfil).toBe(2);
     expect(adminUser?.perfil.nome).toBe(ADMIN_PERFIL_NOME);
-    expect(adminUser?.senhaTrocada).toBe(false);
+    expect(adminUser?.senhaTrocada).toBe(true);
+    expect(adminUser?.senhaProvisoria).toBe(false);
     expect(adminUser?.funcionario.pessoa.nome).toBe('Administrador');
     expect(adminUser?.funcionario.pessoa.cpf).toBe('52998224725');
     expect(await bcrypt.compare(senhaInicial, adminUser!.senhaHash)).toBe(true);

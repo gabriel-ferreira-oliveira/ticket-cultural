@@ -1,8 +1,8 @@
-import { join } from 'path';
-import { DataSource, DataSourceOptions, In, IsNull } from 'typeorm';
+import { DataSource, In, IsNull } from 'typeorm';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import { TypeOrmTransacaoAdapter } from '../../../common/transaction/typeorm-transacao.adapter';
 import { AuditoriaPort } from '../../../common/audit/application/ports/auditoria.port';
+import { postgresTestOptions } from '../../../database/testing/postgres-test-data-source';
 import { BloqueioJaExisteError } from '../../domain/errors/bloqueio-ja-existe.error';
 import { BloquearAssentos } from '../../application/use-cases/bloquear-assentos.use-case';
 import { EventoConsultaPort } from '../../application/ports/evento-consulta.port';
@@ -64,22 +64,9 @@ descreverPostgres('Bloqueio concorrente no PostgreSQL', () => {
   let assentoId: string;
 
   beforeEach(async () => {
-    const options: DataSourceOptions = {
-      type: 'postgres',
-      host: process.env.DB_HOST ?? '127.0.0.1',
-      port: Number(process.env.DB_PORT ?? 5433),
-      username: process.env.DB_USER ?? 'postgres',
-      password: process.env.DB_PASSWORD ?? '',
-      database: process.env.DB_NAME_TEST ?? 'ticket_cultural_test',
-      entities: [Assento, BloqueioAssento],
-      migrations: [
-        join(__dirname, '../../../database/migrations-postgres', '*{.ts,.js}'),
-      ],
-      migrationsRun: true,
-      synchronize: false,
-      logging: ['error', 'warn', 'migration'],
-    };
-    dataSource = new DataSource(options);
+    dataSource = new DataSource(
+      postgresTestOptions([Assento, BloqueioAssento]),
+    );
     await dataSource.initialize();
     await dataSource.query(
       `DELETE FROM bloqueios_assento WHERE "assentoId" IN (SELECT id FROM assentos WHERE fila = 'Z')`,

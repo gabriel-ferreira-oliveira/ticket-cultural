@@ -4,6 +4,12 @@ export interface UsuarioComSenha {
   nome: string;
   ativo: boolean;
   senha: string;
+  exigeAlteracaoSenha: boolean;
+  tentativasFalhas?: number;
+  bloqueadoAte?: Date | null;
 }
 
-export type UsuarioAutenticado = Omit<UsuarioComSenha, 'senha'>;
+export type UsuarioAutenticado = Omit<
+  UsuarioComSenha,
+  'senha' | 'tentativasFalhas' | 'bloqueadoAte'
+>;

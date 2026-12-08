@@ -53,7 +53,10 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/auth/login');
     expect(paths).toContain('/auth/me/roles');
     expect(paths).toContain('/auth/forgot-password');
+    expect(paths).toContain('/auth/verify-recovery-code');
     expect(paths).toContain('/auth/reset-password');
+    expect(paths).toContain('/auth/logout');
+    expect(paths).toContain('/auth/change-password-first-access');
     expect(paths).toContain('/roles');
     expect(paths).toContain('/');
 
@@ -64,6 +67,7 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/users/{id}');
     expect(paths).toContain('/users/{id}/activate');
     expect(paths).toContain('/users/{id}/reset-password');
+    expect(paths).toContain('/auditoria/logs-acesso');
 
     const perfisGet = document.paths['/perfis']?.get;
     expect(perfisGet).toBeDefined();
