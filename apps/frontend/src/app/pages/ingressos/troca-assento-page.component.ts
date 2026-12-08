@@ -168,7 +168,7 @@ export class TrocaAssentoPageComponent implements OnInit {
       const selecionados = this.selecionados();
       if (!evento) return;
       if (selecionados.size === 0) {
-        this.destaque.limpar(evento.id);
+        this.destaque.limpar();
         return;
       }
       const ids = this.assentosView()
@@ -214,15 +214,13 @@ export class TrocaAssentoPageComponent implements OnInit {
   }
 
   private async carregarMapa(eventoId: string): Promise<void> {
-    const [layout, pagina, mapa] = await Promise.all([
+    const [layout, catalogo, mapa] = await Promise.all([
       firstValueFrom(this.assentosService.consultarLayout()),
-      firstValueFrom(
-        this.assentosService.listar({ page: 1, limit: 1000 }),
-      ),
+      firstValueFrom(this.assentosService.listarTodos()),
       firstValueFrom(this.assentosService.consultarMapa(eventoId)),
     ]);
     this.layout.set(layout);
-    this.catalogo.set(pagina.items);
+    this.catalogo.set(catalogo);
     this.mapa.set(mapa.assentos);
   }
 
@@ -304,7 +302,9 @@ export class TrocaAssentoPageComponent implements OnInit {
   private sugerir(n: number, assentos: readonly AssentoSugestao[]): void {
     const grupo = sugerirGrupo(assentos, n);
     if (!grupo) {
-      this.selecionados.set(new Set());
+      if (this.selecionados().size > 0) {
+        this.selecionados.set(new Set());
+      }
       this.selecaoValida.set(false);
       this.sugestaoMensagem.set(
         `Não há ${n} lugares livres juntos nesta sessão`,
@@ -312,7 +312,14 @@ export class TrocaAssentoPageComponent implements OnInit {
       return;
     }
 
-    this.selecionados.set(new Set(grupo.map((assento) => assento.id)));
+    const selecao = new Set(grupo.map((assento) => assento.id));
+    const atual = this.selecionados();
+    const mesmaSelecao =
+      atual.size === selecao.size &&
+      [...selecao].every((id) => atual.has(id));
+    if (!mesmaSelecao) {
+      this.selecionados.set(selecao);
+    }
     this.selecaoValida.set(true);
     const primeiro = grupo[0];
     const ultimo = grupo[grupo.length - 1];
@@ -347,7 +354,7 @@ export class TrocaAssentoPageComponent implements OnInit {
     this.ingressosService.trocar(ingresso.id, dto).subscribe({
       next: (novo) => {
         this.confirmando.set(false);
-        this.destaque.limpar(evento.id);
+        this.destaque.limpar();
         this.toast.success('Troca de assento realizada com sucesso!');
         void this.router.navigate(
           ['/ingressos', novo.id, 'comprovante'],

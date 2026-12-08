@@ -5,6 +5,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import type { AssentoDto } from '@repo/utils';
 import { AssentosService } from './assentos.service';
 
 describe('AssentosService', () => {
@@ -108,5 +109,52 @@ describe('AssentosService', () => {
       bloqueioIds: ['bloqueio-1'],
     });
     desbloquear.flush([]);
+  });
+
+  it('carrega todas as páginas do catálogo respeitando o limite da API', () => {
+    const assento = (id: string, numero: number): AssentoDto => ({
+      id,
+      fila: 'A',
+      numero,
+      identificacao: `A${numero}`,
+      tipo: 'SIMPLES',
+      preferencial: false,
+      version: 1,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      ultimoUsuarioId: null,
+    });
+
+    let resultado: AssentoDto[] | undefined;
+    service.listarTodos().subscribe((items) => (resultado = items));
+
+    const primeira = httpMock.expectOne(
+      (request) =>
+        request.url.endsWith('/assentos') &&
+        request.params.get('page') === '1' &&
+        request.params.get('limit') === '100',
+    );
+    primeira.flush({
+      items: [assento('a1', 1)],
+      total: 101,
+      page: 1,
+      limit: 100,
+    });
+
+    const segunda = httpMock.expectOne(
+      (request) =>
+        request.url.endsWith('/assentos') &&
+        request.params.get('page') === '2' &&
+        request.params.get('limit') === '100',
+    );
+    segunda.flush({
+      items: [assento('a2', 2)],
+      total: 101,
+      page: 2,
+      limit: 100,
+    });
+
+    expect(resultado?.map((item) => item.id)).toEqual(['a1', 'a2']);
+    httpMock.verify();
   });
 });

@@ -127,7 +127,7 @@ interface Mocks {
   ingressos: { emitir: ReturnType<typeof vi.fn> };
   assentos: {
     consultarLayout: ReturnType<typeof vi.fn>;
-    listar: ReturnType<typeof vi.fn>;
+    listarTodos: ReturnType<typeof vi.fn>;
     consultarMapa: ReturnType<typeof vi.fn>;
   };
   destaque: {
@@ -159,11 +159,7 @@ describe('EmissaoPageComponent', () => {
       },
       assentos: {
         consultarLayout: vi.fn().mockReturnValue(of(layout)),
-        listar: vi
-          .fn()
-          .mockReturnValue(
-            of({ items: assentos, total: assentos.length, page: 1, limit: 1000 }),
-          ),
+        listarTodos: vi.fn().mockReturnValue(of(assentos)),
         consultarMapa: vi.fn().mockReturnValue(of(mapa)),
       },
       destaque: {
@@ -238,7 +234,7 @@ describe('EmissaoPageComponent', () => {
         { assentoId: 'assento-a2', dependenteId: 1 },
       ],
     });
-    expect(mocks.destaque.limpar).toHaveBeenCalledWith(EVENTO_ID);
+    expect(mocks.destaque.limpar).toHaveBeenCalledWith();
     expect(mocks.router.navigate).toHaveBeenCalledWith(
       ['/ingressos', '1', 'comprovante'],
       { queryParams: { imprimir: 1 } },
