@@ -221,6 +221,21 @@ describe('GenericCrudPageComponent', () => {
     expect(host2.querySelector('[data-testid="crud-page-create-btn"]')).toBeNull();
   });
 
+  it('should hide the Novo button when showCreateButton is false even with <resource>:create role', () => {
+    const configWithoutCreate: CrudPageConfig<MockCategoria> = {
+      ...pageConfig,
+      showCreateButton: false,
+    };
+
+    fixture.componentRef.setInput('config', configWithoutCreate);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      host.querySelector('[data-testid="crud-page-create-btn"]'),
+    ).toBeNull();
+  });
+
   it('should open GenericCrudFormModal in create mode and refresh table after successful creation', () => {
     fixture.componentRef.setInput('config', pageConfig);
     fixture.detectChanges();

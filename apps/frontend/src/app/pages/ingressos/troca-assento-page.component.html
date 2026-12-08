@@ -1,0 +1,111 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-4 p-1 sm:p-2">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="font-serif text-2xl font-semibold text-[#fffcf6]">
+        Trocar assento
+      </h1>
+      <p class="text-xs text-[#fffcf6]/80">
+        A troca abrange o ingresso inteiro: titular e dependentes na mesma transação.
+      </p>
+    </div>
+    <button type="button" ui-button variant="outline" (click)="voltar()">
+      Voltar para ingressos
+    </button>
+  </header>
+
+  @if (erro(); as mensagem) {
+    <div
+      role="alert"
+      class="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+    >
+      {{ mensagem }}
+    </div>
+  }
+
+  @if (carregando()) {
+    <p class="text-sm text-[#fffcf6]/80">Carregando ingresso...</p>
+  } @else if (ingresso(); as ingresso) {
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div class="flex flex-col gap-4">
+        <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+          <h2 class="font-serif text-lg font-semibold">Ingresso atual</h2>
+          <p class="mt-2 text-sm font-semibold">
+            {{ ingresso.numero }} · {{ ingresso.titularNome }}
+          </p>
+          <p class="mt-1 text-xs text-[#5c6b67]">
+            {{ ingresso.eventoTitulo }} ·
+            {{ ingresso.eventoInicio | date: 'dd/MM/yyyy HH:mm' }} ·
+            {{ ingresso.status === 'VALIDO' ? 'Válido' : 'Cancelado' }}
+          </p>
+          <p class="mt-3 text-xs text-[#5c6b67]">Assentos atuais</p>
+          <p class="text-sm font-semibold">
+            {{ ingresso.assentosIdentificacao.join(', ') }}
+          </p>
+          @if (ingresso.dependentes.length > 0) {
+            <p class="mt-3 text-xs text-[#5c6b67]">Dependentes</p>
+            @for (dependente of ingresso.dependentes; track dependente.id) {
+              <p class="text-sm">{{ dependente.dependenteNome }}</p>
+            }
+          }
+        </section>
+
+        <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+          <h2 class="font-serif text-lg font-semibold">Novos assentos</h2>
+          <p class="mt-1 text-xs text-[#5c6b67]" aria-live="polite">
+            {{ sugestaoMensagem() ?? 'Selecione os novos assentos no mapa.' }}
+          </p>
+          <div class="mt-3 overflow-hidden rounded-lg border border-[#e4ded2] bg-[#fffcf6]">
+            <app-assento-planta
+              [assentos]="assentosView()"
+              [selecionados]="selecionados()"
+              (seatClick)="aoClicarAssento($event)"
+            />
+          </div>
+          <div class="mt-3 flex flex-wrap gap-3 text-xs text-[#5c6b67]">
+            <span>Disponível</span>
+            <span>Ocupado</span>
+            <span>Bloqueado</span>
+            <span class="font-semibold text-[#8a5a12]">Selecionado</span>
+          </div>
+        </section>
+      </div>
+
+      <aside class="flex flex-col gap-4">
+        <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+          <h2 class="font-serif text-lg font-semibold">Resumo da troca</h2>
+          <p class="mt-2 text-xs text-[#5c6b67]">
+            {{ n() }} assento(s) no ingresso atual
+          </p>
+          <p class="mt-1 text-xs text-[#5c6b67]">
+            Titular: {{ ingresso.titularNome }}
+          </p>
+
+          <p class="mt-4 text-xs text-[#5c6b67]">
+            Novos assentos ({{ selecionados().size }}/{{ n() }})
+          </p>
+          @if (resumoAssentos().length === 0) {
+            <p class="text-sm text-[#8a5a12]">Nenhum assento selecionado.</p>
+          } @else {
+            @for (item of resumoAssentos(); track item.identificacao) {
+              <div class="flex items-center justify-between gap-2 text-sm">
+                <span class="font-semibold">{{ item.identificacao }}</span>
+                <span class="text-xs text-[#5c6b67]">{{ item.nome }}</span>
+              </div>
+            }
+          }
+
+          <button
+            type="button"
+            ui-button
+            variant="default"
+            class="mt-5 w-full"
+            [disabled]="!podeConfirmar()"
+            (click)="confirmar()"
+          >
+            {{ confirmando() ? 'Trocando...' : 'Confirmar troca' }}
+          </button>
+        </section>
+      </aside>
+    </div>
+  }
+</div>
