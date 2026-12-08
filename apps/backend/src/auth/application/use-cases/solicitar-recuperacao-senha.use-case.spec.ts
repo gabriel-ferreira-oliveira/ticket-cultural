@@ -47,7 +47,7 @@ describe('SolicitarRecuperacaoSenha', () => {
 
   it('gera o token e envia o e-mail quando o usuário existe', async () => {
     usuarios.buscarPorEmail.mockResolvedValue({
-      id: '1',
+      id: 1,
       email: 'usuario@ueg.br',
     });
 
@@ -61,7 +61,7 @@ describe('SolicitarRecuperacaoSenha', () => {
 
   it('remove o token e propaga o erro quando o envio falha', async () => {
     usuarios.buscarPorEmail.mockResolvedValue({
-      id: '1',
+      id: 1,
       email: 'usuario@ueg.br',
     });
     const erro = new Error('Não foi possível enviar o e-mail de recuperação');
@@ -73,7 +73,7 @@ describe('SolicitarRecuperacaoSenha', () => {
 
   it('propaga erros inesperados do envio sem remover o token', async () => {
     usuarios.buscarPorEmail.mockResolvedValue({
-      id: '1',
+      id: 1,
       email: 'usuario@ueg.br',
     });
     const erro = new Error('falha inesperada');

@@ -1,5 +1,5 @@
 export interface UsuarioTrocaSenhaInicial{
-    id: string;
+    id: number;
     exigeTrocaSenha: boolean;
     senhaHash: string;
 }

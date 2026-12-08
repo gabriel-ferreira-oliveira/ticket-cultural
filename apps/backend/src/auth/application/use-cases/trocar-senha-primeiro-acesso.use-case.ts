@@ -13,7 +13,7 @@ export class TrocarSenhaPrimeiroAcesso {
     private readonly geradorHash: GeradorHashSenhaPort,
   ) {}
 
-    async executar(usuarioId: string, novaSenha: string): Promise<{ message: string }> {
+    async executar(usuarioId: number, novaSenha: string): Promise<{ message: string }> {
         const usuario = await this.usuarios.buscaParaTrocaInicial(usuarioId);
 
         if(!usuario) 
