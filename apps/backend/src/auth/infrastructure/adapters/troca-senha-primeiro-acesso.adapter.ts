@@ -1,4 +1,4 @@
-import {Injectable} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { TrocaSenhaPrimeiroAcessoPort } from '../../application/ports/troca-senha-primeiro-acesso.port';
 import { UsuarioTrocaSenhaInicial } from '../../domain/usuario-troca-senha';
 import type { Repository } from 'typeorm';
@@ -12,14 +12,16 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
     @InjectRepository(UsuarioOrmEntity)
     private readonly user: Repository<UsuarioOrmEntity>,
   ) {}
-  
-  async buscaParaTrocaInicial(userId: number): Promise<UsuarioTrocaSenhaInicial | null> {
+
+  async buscaParaTrocaInicial(
+    userId: number,
+  ): Promise<UsuarioTrocaSenhaInicial | null> {
     const usuario = await this.user
-    .createQueryBuilder('user')
-    .addSelect('user.senhaHash')
-    .where('user.id = :userId', { userId })
-    .getOne();
-    
+      .createQueryBuilder('user')
+      .addSelect('user.senhaHash')
+      .where('user.id = :userId', { userId })
+      .getOne();
+
     if (!usuario || usuario.deletedAt) {
       return null;
     }
@@ -30,7 +32,10 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
     };
   }
 
-  async trocarSenhaPrimeiroAcesso(userId: number, senhaHash: string): Promise<boolean> {
+  async trocarSenhaPrimeiroAcesso(
+    userId: number,
+    senhaHash: string,
+  ): Promise<boolean> {
     const resultado = await this.user.update(
       { id: userId, senhaTrocada: false, deletedAt: IsNull() },
       { senhaHash, senhaTrocada: true },

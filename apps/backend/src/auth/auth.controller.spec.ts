@@ -313,24 +313,24 @@ describe('AuthController (integration)', () => {
   });
 
   it('troca a senha usando o usuário do JWT, não um ID do corpo', async () => {
-  const userId = 22222222;
-  const token = jwtService.sign({
-    sub: userId,
-    email: 'user@ueg.br',
-    nome: 'Usuario',
+    const userId = 22222222;
+    const token = jwtService.sign({
+      sub: userId,
+      email: 'user@ueg.br',
+      nome: 'Usuario',
+    });
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+
+    await request(server)
+      .post('/auth/change-password-first-access')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ novaSenha: 'NovaSenha123' })
+      .expect(200);
+
+    expect(trocarSenhaPrimeiroAcessoMock.executar).toHaveBeenCalledWith(
+      userId,
+      'NovaSenha123',
+    );
   });
-
-  const server = app.getHttpServer() as Parameters<typeof request>[0];
-
-  await request(server)
-    .post('/auth/change-password-first-access')
-    .set('Authorization', `Bearer ${token}`)
-    .send({ novaSenha: 'NovaSenha123' })
-    .expect(200);
-
-  expect(trocarSenhaPrimeiroAcessoMock.executar).toHaveBeenCalledWith(
-    userId,
-    'NovaSenha123',
-  );
-});
 });

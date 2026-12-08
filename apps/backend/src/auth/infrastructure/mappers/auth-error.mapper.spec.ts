@@ -43,14 +43,14 @@ describe('mapearErroDeAutenticacao', () => {
   });
 
   it('mapeia senha repetida para AUTH_NEW_PASSWORD_SAME_AS_OLD', () => {
-  const erro = mapearErroDeAutenticacao(
-    new NovaSenhaIgualSenhaAnteriorError(),
-  );
+    const erro = mapearErroDeAutenticacao(
+      new NovaSenhaIgualSenhaAnteriorError(),
+    );
 
-  expect(erro).toBeInstanceOf(BusinessException);
-  expect(erro).toMatchObject({
-    message: 'A nova senha não pode ser igual à senha atual.',
-    code: 'AUTH_NEW_PASSWORD_SAME_AS_OLD',
+    expect(erro).toBeInstanceOf(BusinessException);
+    expect(erro).toMatchObject({
+      message: 'A nova senha não pode ser igual à senha atual.',
+      code: 'AUTH_NEW_PASSWORD_SAME_AS_OLD',
+    });
   });
-});
 });

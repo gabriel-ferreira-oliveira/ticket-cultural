@@ -19,15 +19,18 @@ export function mapearErroDeAutenticacao(erro: unknown): Error {
     return new BusinessException(erro.message, 'AUTH_INVALID_TOKEN');
   }
 
-  if(erro instanceof TrocaSenhaInicialNaoPendenteError){
-    return new BusinessException(erro.message, 'AUTH_FIRST_ACSSESS_NOT_PENDENT');
+  if (erro instanceof TrocaSenhaInicialNaoPendenteError) {
+    return new BusinessException(
+      erro.message,
+      'AUTH_FIRST_ACSSESS_NOT_PENDENT',
+    );
   }
 
-  if(erro instanceof UsuarioNaoEncontradoError){
+  if (erro instanceof UsuarioNaoEncontradoError) {
     return new BusinessException(erro.message, 'AUTH_USER_NOT_FOUND');
   }
 
-  if(erro instanceof NovaSenhaIgualSenhaAnteriorError){
+  if (erro instanceof NovaSenhaIgualSenhaAnteriorError) {
     return new BusinessException(erro.message, 'AUTH_NEW_PASSWORD_SAME_AS_OLD');
   }
 

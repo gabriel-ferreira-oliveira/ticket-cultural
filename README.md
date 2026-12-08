@@ -281,7 +281,7 @@ JWT_SECRET=troque-por-uma-chave-forte
 JWT_EXPIRES_IN=1h
 
 ADMIN_EMAIL=admin@ueg.br
-ADMIN_PASSWORD=admin123
+ADMIN_PASSWORD=Admin@12345
 
 EMAIL_DISABLED=true
 ```
@@ -342,8 +342,10 @@ O seed de desenvolvimento cria o administrador com os valores definidos em `ADMI
 | Campo | Valor padrão |
 |---|---|
 | E-mail | `admin@ueg.br` |
-| Senha | `admin123` |
+| Senha | `Admin@12345` |
 | Perfil | Administrador |
+
+A senha inicial precisa ter pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo. No primeiro login, o sistema redireciona para a tela de troca de senha antes de liberar o restante do sistema.
 
 Altere a senha e o `JWT_SECRET` antes de qualquer publicação.
 
@@ -444,8 +446,8 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 49 suítes e 238 testes |
-| Backend | 93 suítes e 496 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Frontend | 50 suítes e 242 testes |
+| Backend | 94 suítes e 506 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |

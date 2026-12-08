@@ -117,7 +117,7 @@ export class AuthController {
     return {
       ...(await this.gerarToken.executar(usuario)),
       exigeAlteracaoSenha: usuario.exigeAlteracaoSenha,
-    }
+    };
   }
 
   @Post('forgot-password')
@@ -213,9 +213,13 @@ export class AuthController {
   })
   async changePasswordFirstAccess(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: FirstAccessResetPasswordDto) {
+    @Body() dto: FirstAccessResetPasswordDto,
+  ) {
     try {
-      return await this.trocarSenhaPrimeiroAcesso.executar(user.id, dto.novaSenha);
+      return await this.trocarSenhaPrimeiroAcesso.executar(
+        user.id,
+        dto.novaSenha,
+      );
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }

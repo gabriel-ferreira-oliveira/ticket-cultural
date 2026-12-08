@@ -19,6 +19,7 @@ interface ErrorResponse {
 
 interface LoginResponse {
   access_token: string;
+  exigeAlteracaoSenha?: boolean;
 }
 
 /**
@@ -276,6 +277,6 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       .post('/auth/login')
       .send({ email: 'admin@ueg.br', senha: 'SenhaInicialAtualizada123!' })
       .expect(201);
-    expect(novoLogin.body.exigeAlteracaoSenha).toBe(false);
+    expect((novoLogin.body as LoginResponse).exigeAlteracaoSenha).toBe(false);
   });
 });

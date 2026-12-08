@@ -14,8 +14,7 @@ async function bootstrap() {
     process.env.FRONTEND_URL?.trim() || 'http://localhost:4200',
     'http://localhost:4300',
   ];
-  const origensConfiguradas = process.env.CORS_ORIGIN
-    ?.split(',')
+  const origensConfiguradas = process.env.CORS_ORIGIN?.split(',')
     .map((origem) => origem.trim())
     .filter(Boolean);
   const origensPermitidas = [

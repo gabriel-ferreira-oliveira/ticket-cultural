@@ -57,12 +57,14 @@ import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/t
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
-import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT, TrocaSenhaPrimeiroAcessoPort } from './application/ports/troca-senha-primeiro-acesso.port';
+import {
+  TROCA_SENHA_PRIMEIRO_ACESSO_PORT,
+  TrocaSenhaPrimeiroAcessoPort,
+} from './application/ports/troca-senha-primeiro-acesso.port';
 import { TrocaSenhaPrimeiroAcessoAdapter } from './infrastructure/adapters/troca-senha-primeiro-acesso.adapter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module';
 import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
-
 
 @Module({
   imports: [
@@ -186,7 +188,7 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
         geradorHash: GeradorHashSenhaPort,
       ) => new TrocarSenhaPrimeiroAcesso(usuarios, geradorHash),
       inject: [TROCA_SENHA_PRIMEIRO_ACESSO_PORT, GERADOR_HASH_SENHA_PORT],
-    }
+    },
   ],
   exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
 })
