@@ -26,7 +26,7 @@ O menu recebe roles do `AuthService`; ocultar um botão ou proteger uma rota no 
 | Caminho | Uso |
 | --- | --- |
 | `/login` | Login existente; `guestGuard` redireciona uma sessão ativa. O caso de uso de login está sob responsabilidade de outro integrante. |
-| `/forgot-password`, `/reset-password` | Recuperação existente, sujeita à integração com o fluxo definitivo de login. |
+| `/forgot-password`, `/verify-recovery-code`, `/reset-password` | Recuperação por código de 6 dígitos, com validade de 5 minutos e até 5 tentativas. |
 | `/users` e `/admin` | Lista e manutenção de usuários; exigem `users:read`. |
 | `/perfil` | Abre a edição do próprio usuário com o mesmo componente; exige `users:read`. |
 | `/perfis` | Tela genérica legada de perfis; ainda precisa ser alinhada aos perfis fixos do sistema. |
@@ -59,7 +59,7 @@ CPF é tratado como **string de dígitos**, para manter zeros à esquerda; a pon
 
 O administrador define a senha inicial no cadastro. Funcionários são marcados para troca obrigatória; Administradores são isentos da senha inicial, mas a senha temporária definida no reset administrativo força a troca no próximo login. O login aplica a restrição no servidor, não apenas na navegação. O documento [integração da troca de senha inicial](integracao-troca-senha-inicial.md) explica a inversão entre `exigeTrocaSenha` e `senhaTrocada` e os passos de integração. Não retornem senha ou hash pela API.
 
-Na edição de usuário, o link **Esqueci minha senha** navega para `/forgot-password`. O fluxo final usa código de 6 dígitos enviado por e-mail, com validade de 5 minutos e até 5 tentativas; a tela existente por link é provisória. O login deve impedir o uso das outras operações quando a troca inicial for obrigatória.
+Na edição de usuário, o link **Esqueci minha senha** navega para `/forgot-password`. O fluxo usa código de 6 dígitos enviado por e-mail, com validade de 5 minutos e até 5 tentativas, seguido da tela de nova senha com confirmação. O login impede o uso das outras operações quando a troca inicial estiver pendente.
 
 ## Ambiente e demonstração
 
@@ -72,7 +72,7 @@ Para conectar ao backend real, defina `useMockApi: false`, confira `apiUrl` e sa
 ## Sequência sugerida para integração
 
 1. Compartilhar as branches e comparar alterações em `app.routes.ts`, `app.html`, menu, autenticação, `styles.css`, contratos de `packages/utils` e interceptors. Resolver conflitos preservando o shell e o sistema visual comuns.
-2. Integrar login e recuperação, alinhar ID numérico e formatos HTTP e implementar a troca obrigatória da senha inicial no servidor.
+2. Validar login, recuperação por código e troca obrigatória da senha inicial no ambiente integrado; conferir ID numérico e formatos HTTP.
 3. Ligar os itens do menu às rotas e roles reais de Eventos, Assentos e Indicadores; verificar as permissões também na API. A branch `origin/feature/manter-assento` já foi identificada localmente e deve ser comparada com sua versão mais recente.
 4. Confirmar schema, constraints e migrations com o grupo. Após criar as tabelas, verificar cadastro, pesquisa, paginação, edição, desativação, duplicidade, perfis e auditoria com o banco real.
 5. Revisar os estados das telas no Figma, acessibilidade, navegação por teclado, responsividade e tratamento de falhas; rodar os testes dos módulos integrados. O build recente do frontend passou com aviso de tamanho do bundle.
