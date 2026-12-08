@@ -27,7 +27,7 @@
 
 .tv-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 2rem;
   padding: clamp(1rem, 2vw, 1.8rem) clamp(1.4rem, 3vw, 3rem);
@@ -58,12 +58,30 @@
   font-size: clamp(0.9rem, 1.25vw, 1.2rem);
 }
 
+.tv-header__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+  flex-shrink: 0;
+}
+
 .tv-header__status {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-top: 0.25rem;
   white-space: nowrap;
+}
+
+.tv-header__divider {
+  width: 1px;
+  height: clamp(2.25rem, 3.8vw, 3.25rem);
+  background: var(--tv-border);
+}
+
+.tv-header__logo {
+  width: clamp(150px, 14vw, 230px);
+  flex-shrink: 0;
+  padding-top: 0.25rem;
 }
 
 .tv-badge {
@@ -239,10 +257,24 @@
     align-items: flex-start;
   }
 
+  .tv-header__right,
   .tv-header__status,
   .tv-view {
     align-items: flex-start;
     text-align: left;
+  }
+
+  .tv-header__right {
+    flex-wrap: wrap;
+    gap: 0.85rem 1.25rem;
+  }
+
+  .tv-header__divider {
+    display: none;
+  }
+
+  .tv-header__logo {
+    width: 150px;
   }
 
   .tv-stage__canvas {

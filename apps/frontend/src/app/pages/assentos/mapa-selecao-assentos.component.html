@@ -3,7 +3,7 @@
     <div class="flex items-center justify-end gap-2" aria-label="Controles do mapa">
       <button
         type="button"
-        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2] disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9] disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="Diminuir zoom"
         (click)="diminuirZoom()"
         [disabled]="zoom() <= 0.6"
@@ -12,12 +12,12 @@
           <path d="M5 12h14" stroke-linecap="round" />
         </svg>
       </button>
-      <span class="flex h-8 w-[52px] items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[11.5px] font-semibold text-[#5c6b67]">
+      <span class="flex h-8 w-[52px] items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[11.5px] font-semibold text-[#3d5173]">
         {{ zoomPercent() }}%
       </span>
       <button
         type="button"
-        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2] disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9] disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="Aumentar zoom"
         (click)="aumentarZoom()"
         [disabled]="zoom() >= 1.4"
@@ -28,7 +28,7 @@
       </button>
       <button
         type="button"
-        class="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2]"
+        class="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
         aria-label="Ajustar mapa"
         (click)="ajustarZoom()"
       >
@@ -38,7 +38,7 @@
       </button>
       <button
         type="button"
-        class="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[12px] font-medium text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2]"
+        class="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[12px] font-medium text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
         aria-label="Rotacionar mapa (R)"
         title="Rotacionar mapa (R)"
         (click)="girar()"
@@ -47,28 +47,28 @@
           <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span class="hidden sm:inline">Girar</span>
-        <kbd class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1 py-0.5 text-[10px] font-semibold text-[#5c6b67]">R</kbd>
+        <kbd class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1 py-0.5 text-[10px] font-semibold text-[#3d5173]">R</kbd>
       </button>
     </div>
   }
 
   @if (mostrarLegenda()) {
-    <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#5c6b67]">
-      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5">
+    <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#3d5173]">
+      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5">
         <span class="h-4 w-4 rounded-[4px] border border-[#8b93a7] bg-surface"></span>
-        Disponível <b class="text-xs font-medium text-[#64706a]">{{ totalLivres() }}</b>
+        Disponível <b class="text-xs font-medium text-[#4d6185]">{{ totalLivres() }}</b>
       </span>
-      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5">
+      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5">
         <span class="h-4 w-4 rounded-[4px] border border-[#2f4ac0] bg-[#2f4ac0]"></span>
-        Selecionado <b class="text-xs font-medium text-[#64706a]">{{ totalSelecionados() }}</b>
+        Selecionado <b class="text-xs font-medium text-[#4d6185]">{{ totalSelecionados() }}</b>
       </span>
-      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5">
+      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5">
         <span class="h-4 w-4 rounded-[4px] bg-[#e4e6ee]"></span>
-        Ocupado <b class="text-xs font-medium text-[#64706a]">{{ totalOcupados() }}</b>
+        Ocupado <b class="text-xs font-medium text-[#4d6185]">{{ totalOcupados() }}</b>
       </span>
-      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5">
+      <span class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5">
         <span class="h-4 w-4 rounded-[4px] border border-[#d9532b] bg-[#fff1eb]"></span>
-        Bloqueado <b class="text-xs font-medium text-[#64706a]">{{ totalBloqueados() }}</b>
+        Bloqueado <b class="text-xs font-medium text-[#4d6185]">{{ totalBloqueados() }}</b>
       </span>
     </div>
   }
@@ -101,17 +101,17 @@
   </div>
 
   @if (mostrarDicas()) {
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64706a]">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4d6185]">
       <span class="inline-flex items-center gap-1.5">
-        <kbd class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]">Shift</kbd>
+        <kbd class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]">Shift</kbd>
         + clique seleciona intervalo
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <kbd class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]">Esc</kbd>
+        <kbd class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]">Esc</kbd>
         limpa a seleção
       </span>
       <span class="inline-flex items-center gap-1.5">
-        <kbd class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]">R</kbd>
+        <kbd class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]">R</kbd>
         gira o mapa
       </span>
     </div>

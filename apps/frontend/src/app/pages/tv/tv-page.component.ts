@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import type { AssentoTvDto } from '@repo/utils';
 import { TvCanvasComponent } from './tv-canvas.component';
+import { TicketCulturalLogoComponent } from '../../shared/components/brand/ticket-cultural-logo/ticket-cultural-logo.component';
 import { TvService } from '../../core/tv/tv.service';
 import {
   REFERENCIA_PLATEIA,
@@ -49,7 +50,7 @@ const INTERVALO_DEMO_MS = 20_000;
 
 @Component({
   selector: 'app-tv-page',
-  imports: [TvCanvasComponent],
+  imports: [TvCanvasComponent, TicketCulturalLogoComponent],
   templateUrl: './tv-page.component.html',
   styleUrl: './tv-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

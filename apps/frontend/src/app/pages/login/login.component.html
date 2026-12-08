@@ -1,0 +1,122 @@
+<div class="login-split min-h-dvh grid grid-cols-1 lg:grid-cols-2">
+  <section
+    class="login-brand relative flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-14 lg:py-12"
+    aria-label="Identidade visual Ticket Cultural"
+    data-testid="login-brand-panel"
+  >
+    <div class="hidden lg:flex items-center justify-between text-xs font-medium tracking-[0.16em] uppercase text-[#8ea8d4]">
+      <span>Ticket Cultural</span>
+      <span>Gestão de Teatro</span>
+    </div>
+
+    <div class="my-auto flex items-center justify-center py-4 lg:py-8">
+      <div class="login-brand__stage w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[460px]">
+        <app-ticket-cultural-logo theme="dark" backgroundColor="#0a1020" />
+      </div>
+    </div>
+
+    <p class="hidden lg:block text-xs text-[#7c97c6]">
+      Sistema de gestão de eventos, assentos e público.
+    </p>
+  </section>
+
+  <main
+    class="login-panel flex flex-col items-center justify-center px-5 py-10 sm:px-10 lg:px-16"
+    data-testid="login-form-panel"
+  >
+    <div class="login-card w-full max-w-[420px] rounded-xl border bg-white p-7 sm:p-9">
+      <header class="mb-7 space-y-2">
+        <h1 class="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#0b2a6b] leading-tight">
+          Acesse sua conta
+        </h1>
+        <p class="text-sm text-[#475c82] leading-relaxed">
+          Informe seu e-mail e senha para entrar no Ticket Cultural.
+        </p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+        <ui-input
+          id="login-email"
+          label="E-mail"
+          type="email"
+          formControlName="email"
+          placeholder="seu@email.com"
+          class="h-11 rounded-lg bg-white text-[#0b2a6b] placeholder:text-[#6b81a8]"
+        />
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="login-password" class="text-sm font-medium leading-none text-[#0b2a6b]">
+              Senha
+            </label>
+            <a
+              routerLink="/forgot-password"
+              class="text-xs font-medium text-[#1c55c9] hover:text-[#0f3a91] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c55c9] focus-visible:ring-offset-2 rounded-sm transition-colors"
+            >
+              Esqueceu a senha?
+            </a>
+          </div>
+          <ui-input
+            id="login-password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            [showPasswordToggle]="true"
+            class="h-11 rounded-lg bg-white pr-16 text-[#0b2a6b] placeholder:text-[#6b81a8]"
+          />
+        </div>
+
+        @if (camposObrigatorios()) {
+          <div
+            role="alert"
+            class="rounded-lg border border-[#e8c2bc] bg-[#fff1ef] px-4 py-3 text-sm text-[#8f2f28]"
+          >
+            {{ camposObrigatorios() }}
+          </div>
+        }
+
+        @if (errorMsg()) {
+          <div
+            role="alert"
+            class="rounded-lg border border-[#e8c2bc] bg-[#fff1ef] px-4 py-3 text-sm text-[#8f2f28]"
+          >
+            {{ errorMsg() }}
+          </div>
+        }
+
+        <button
+          ui-button
+          variant="default"
+          type="submit"
+          [disabled]="isLoading()"
+          class="w-full h-11 rounded-lg text-sm font-semibold mt-1"
+        >
+          @if (isLoading()) {
+            <svg
+              class="animate-spin h-4 w-4 mr-2"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+          }
+          {{ isLoading() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+    </div>
+  </main>
+</div>

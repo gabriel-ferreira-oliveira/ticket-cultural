@@ -1,6 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { parseAuthError } from '../../core/utils/error-handler.util';
@@ -8,91 +7,52 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  template: `
-    <div class="min-h-screen flex items-center justify-center bg-gray-950 text-white p-4">
-      <div
-        class="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl"
-      >
-        <h2 class="text-3xl font-bold mb-2 text-center text-white">Recuperar Senha</h2>
-        <p class="text-gray-400 text-center mb-8">
-          Enviaremos um código de 6 dígitos para o seu e-mail
-        </p>
-
-        <form
-          [formGroup]="forgotForm"
-          (ngSubmit)="onSubmit()"
-          class="space-y-5"
-        >
-          <div>
-            <label class="block text-sm font-medium text-foreground mb-1">E-mail</label>
-            <input 
-              type="email" 
-              formControlName="email"
-              class="w-full px-4 py-3 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent transition-colors outline-none text-foreground placeholder:text-muted-foreground"
-              placeholder="seu@email.com"
-            />
-          </div>
-
-          <div *ngIf="errorMsg()" class="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm">
-            {{ errorMsg() }}
-          </div>
-
-          <button
-            type="submit"
-            [disabled]="forgotForm.invalid || isLoading()"
-            class="w-full py-3 px-4 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg font-medium shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center">
-            <span *ngIf="isLoading()" class="mr-2">
-              <svg class="animate-spin h-5 w-5 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            </span>
-            {{ isLoading() ? 'Enviando...' : 'Enviar código' }}
-          </button>
-        </form>
-
-        <p class="mt-8 text-center text-sm text-muted-foreground">
-          Lembrou a senha? 
-          <a routerLink="/login" class="text-primary hover:text-primary-hover font-medium transition-colors">Voltar</a>
-        </p>
-      </div>
-    </div>
-  `,
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './forgot-password.component.html',
+  styleUrl: './forgot-password.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordComponent {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  forgotForm = this.fb.group({
+  readonly forgotForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
   });
 
+  readonly isLoading = signal(false);
+  readonly errorMsg = signal('');
+
   constructor() {
     const email: unknown = history.state?.emailRecuperacao;
-    if (typeof email === 'string') this.forgotForm.controls.email.setValue(email);
+    if (typeof email === 'string') {
+      this.forgotForm.controls.email.setValue(email);
+    }
   }
 
-  isLoading = signal(false);
-  errorMsg = signal('');
-
-  onSubmit() {
-    if (this.forgotForm.valid) {
-      this.isLoading.set(true);
-      this.errorMsg.set('');
-
-      const { email } = this.forgotForm.value;
-
-      this.authService.forgotPassword(email as string).subscribe({
-        next: () => {
-          this.isLoading.set(false);
-          void this.router.navigate(['/verify-recovery-code'], {
-            state: { emailRecuperacao: email },
-          });
-        },
-        error: (err) => {
-          this.errorMsg.set(parseAuthError(err));
-          this.isLoading.set(false);
-        },
-      });
+  onSubmit(): void {
+    if (this.forgotForm.invalid) {
+      this.forgotForm.markAllAsTouched();
+      return;
     }
+
+    this.isLoading.set(true);
+    this.errorMsg.set('');
+
+    const { email } = this.forgotForm.value;
+
+    this.authService.forgotPassword(email as string).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        void this.router.navigate(['/verify-recovery-code'], {
+          state: { emailRecuperacao: email },
+        });
+      },
+      error: (err) => {
+        this.errorMsg.set(parseAuthError(err));
+        this.isLoading.set(false);
+      },
+    });
   }
 }

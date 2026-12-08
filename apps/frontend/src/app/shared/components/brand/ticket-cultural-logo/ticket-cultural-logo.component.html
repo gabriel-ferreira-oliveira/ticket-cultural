@@ -1,0 +1,64 @@
+<div
+  class="tc-logo"
+  [class.tc-logo--static]="!animated()"
+  [attr.data-theme]="theme()"
+  [style.--tc-bg]="backgroundColor()"
+>
+  <svg
+    class="tc-logo__svg"
+    viewBox="-8 -30 600 218"
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+  >
+    <g class="tc-logo__tw" transform="translate(0 28.32) scale(.68)">
+      <g>
+        <path class="tc-logo__piece-c" [attr.d]="paths.tStem" />
+        <path class="tc-logo__piece-a" [attr.d]="paths.tLeftBar" />
+        <path class="tc-logo__piece-b" [attr.d]="paths.tRightBar" />
+      </g>
+    </g>
+
+    <g
+      class="tc-logo__cw"
+      transform="translate(112.12 92.88) scale(.42) translate(-207 -184)"
+    >
+      <g class="tc-logo__ss">
+        <path transform="translate(5 8)" fill="var(--tc-sh)" [attr.d]="paths.cBand" />
+      </g>
+      <g class="tc-logo__lf">
+        <g class="tc-logo__yy">
+          <path fill="var(--tc-c1)" [attr.d]="paths.cBand" />
+          <path
+            [attr.d]="paths.cPerf"
+            fill="none"
+            stroke="var(--tc-bg)"
+            stroke-width="2.4"
+            stroke-dasharray="5 4"
+          />
+        </g>
+        <g class="tc-logo__oo">
+          <path fill="var(--tc-b2)" [attr.d]="paths.cPad" />
+          <path fill="var(--tc-c2)" [attr.d]="paths.cSeat" />
+        </g>
+      </g>
+    </g>
+
+    <g class="tc-logo__mw" transform="translate(0 28.32) scale(.68)">
+      <g class="tc-logo__mb">
+        <rect x="-12" y="-66" width="276" height="44" rx="10" fill="var(--tc-b3)" />
+        <rect x="-12" y="-66" width="276" height="12" rx="10" fill="var(--tc-b2)" />
+        <rect x="80" y="-25" width="92" height="4" rx="2" fill="var(--tc-b2)" />
+        <rect x="86" y="-30" width="80" height="7" rx="3.5" fill="#061a45" />
+        <g>
+          <circle class="tc-logo__ld" cx="16" cy="-42" r="3.6" fill="var(--tc-c1)" />
+          <circle class="tc-logo__ld" cx="29" cy="-42" r="3.6" fill="var(--tc-c1)" />
+          <circle class="tc-logo__ld" cx="42" cy="-42" r="3.6" fill="var(--tc-c1)" />
+        </g>
+        <rect x="188" y="-48" width="58" height="9" rx="3" fill="var(--tc-c1)" opacity=".85" />
+      </g>
+    </g>
+
+    <text class="tc-logo__word" x="198.92" y="79.5">@for (letter of line1Letters; track letter.index) {<tspan class="tc-logo__letter" [style.--tc-o]="letter.delay">{{ letter.char }}</tspan>}</text>
+    <text class="tc-logo__word" x="198.92" y="127.5">@for (letter of line2Letters; track letter.index) {<tspan class="tc-logo__letter" [style.--tc-o]="letter.delay">{{ letter.char }}</tspan>}</text>
+  </svg>
+</div>

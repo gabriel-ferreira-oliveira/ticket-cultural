@@ -4,7 +4,7 @@
       <p class="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
         Bilheteria
       </p>
-      <h1 class="mt-1 font-serif text-3xl font-semibold text-foreground">
+      <h1 class="mt-1 text-3xl font-semibold tracking-tight text-foreground">
         Evento do Dia
       </h1>
       <p class="mt-2 max-w-2xl text-sm text-muted-foreground">
@@ -64,7 +64,7 @@
         <ui-card-content class="space-y-5">
           <div>
             <h2
-              class="font-serif text-2xl font-semibold text-foreground"
+              class="text-2xl font-semibold tracking-tight text-foreground"
               data-testid="evento-ativo-titulo"
             >
               {{ ativo.evento.titulo }}
@@ -165,7 +165,7 @@
         <ui-card-title>Próximo evento previsto para hoje</ui-card-title>
       </ui-card-header>
       <ui-card-content>
-        <h2 class="font-serif text-xl font-semibold text-foreground">
+        <h2 class="text-xl font-semibold text-foreground">
           {{ proximo.evento.titulo }}
         </h2>
         <p class="mt-2 text-sm text-muted-foreground">
@@ -182,7 +182,7 @@
   } @else {
     <ui-card>
       <ui-card-content class="py-10 text-center">
-        <h2 class="font-serif text-xl font-semibold text-foreground">
+        <h2 class="text-xl font-semibold text-foreground">
           Nenhum evento disponível
         </h2>
         <p class="mt-2 text-sm text-muted-foreground" data-testid="evento-ativo-vazio">
