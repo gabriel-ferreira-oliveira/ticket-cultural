@@ -7,11 +7,11 @@ Aceito em 08/12/2026. Complementa o RF004/CU04 e o ADR-011.
 ## Contexto
 
 A bilheteria precisa emitir, reimprimir, cancelar e trocar assentos de um
-ingresso com segurança concorrente. Na época da decisão, o módulo real de
-Eventos ainda não estava disponível; hoje ele está integrado e o de Espectador
-continua de outro time. O DER da base de conhecimento define `evento_id` como
+ingresso com segurança concorrente. Na época da decisão original, os módulos
+reais de Eventos e Espectadores ainda não estavam integrados; ambos já foram
+integrados na `master`. O DER da base de conhecimento define `evento_id` como
 string e as tabelas de ingresso com chaves estrangeiras; o restante do sistema
-usa PK UUID.
+usa PK UUID (exceto Espectador/Dependente e Ingresso, que usam PK inteira).
 
 ## Decisão
 
@@ -40,10 +40,12 @@ usa PK UUID.
 - **Permissões:** `ingressos:read` é alias de `ingressos:emitir` no
   `role-rf007.mapper`; as demais operações usam as roles próprias de
   reimpressão, cancelamento e troca.
-- **Demonstração:** o módulo real de Eventos é a fonte única de evento. O
-  Espectador ainda é um port com adaptador demo em memória, controlado por
-  `INGRESSO_DEMO`, até o módulo real entrar. O cenário extra de ocupação da TV
-  fica atrás de `TV_DEMO` e não substitui a ocupação real dos ingressos.
+- **Integração real (atualização em 08/12/2026):** os stubs demo de Evento,
+  Espectador (`INGRESSO_DEMO`) e cenário extra da TV (`TV_DEMO`) foram
+  removidos do backend. `EventoPort` usa o módulo real de Eventos,
+  `EspectadorPort` usa `EspectadorIngressoAdapter` (com endpoints reais
+  `/ingressos/espectadores`, e-mail obrigatório, IDs inteiros e mapeamento de
+  necessidade `FISICA`), e `ConsultarMapaPublico` usa apenas o mapa real.
 
 ## Alternativas consideradas
 
@@ -58,10 +60,8 @@ usa PK UUID.
 
 ## Consequências
 
-- O módulo real de Eventos fornece o `EventoPort` e mantém o contrato
-  `evento_id` string; o módulo de Espectador ainda deve fornecer o
-  `EspectadorPort` real.
+- Os módulos reais de Eventos e Espectadores fornecem `EventoPort` e
+  `EspectadorPort` sem alterar os casos de uso de emissão/troca/cancelamento.
 - A base de conhecimento (DER/especificação) registra a divergência de PK
-  inteira e os snapshots até a integração definitiva.
-- O `P-066` foi encerrado para evento/TV; a bilheteria ainda aguarda o
-  Espectador real e o CEP automático de outro time.
+  inteira e os snapshots.
+- O `P-066` está encerrado para evento, espectador, CEP automático e TV.

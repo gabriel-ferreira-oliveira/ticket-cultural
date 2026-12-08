@@ -211,15 +211,15 @@ apps/frontend/src/app/
 
 - [x] **T030** Criar `EventoPort` + `DemoEventoAdapter` usando a fábrica compartilhada do evento demo (hoje 20:00-22:00, antecedência 24h, tolerância 15min, id `EVENTO_DEMO_ID`). **(substituído por `EventoIngressoAdapter` com o módulo real de Eventos)**
 - [x] **T031** Criar `DemoEventoController` (`GET /ingressos/demo/eventos`, `GET /ingressos/demo/eventos/:id`) com `INGRESSO_DEMO` (default não-produção) e `@Operation('ingressos:emitir')`. **(substituído por `GET /ingressos/eventos/disponiveis` e `GET /ingressos/eventos/:id`)**
-- [x] **T032** Criar `DemoEspectadorStore` em memória com seed (titular Maria Souza + dependentes João e Ana, uma necessidade `CADEIRANTE`/`OBESIDADE`) e `DemoEspectadorAdapter`.
-- [x] **T033** Criar `DemoEspectadorController` (`GET /ingressos/demo/espectadores`, `GET /:id`, `POST`, `POST /:id/dependentes`) com DTOs validados e `INGRESSO_DEMO`.
+- [x] **T032** Criar `DemoEspectadorStore` em memória com seed e `DemoEspectadorAdapter`. **(substituído em 08/12/2026 por `EspectadorIngressoAdapter` ligado a `EspectadoresService`/`DependentesService` reais)**
+- [x] **T033** Criar `DemoEspectadorController` com `INGRESSO_DEMO`. **(substituído em 08/12/2026 por `EspectadoresIngressoController` nos endpoints reais `/ingressos/espectadores`)**
 - [x] **T034** Criar `PerfilUsuarioPort` adapter e `RelogioPort`/`SystemRelogioAdapter`.
 - [x] **T035** Criar `NumeracaoIngressoPort` + `PostgresNumeracaoIngressoAdapter` com `nextval('ingressos_numero_seq')` e formatação.
 - [x] **T036** Adicionar `carregarParaEmissao` ao `AssentoRepositorioPort` e ao adapter TypeORM com `setLock('pessimistic_read')` (FOR SHARE), ordem `assento.id ASC`, apenas em transação Postgres.
 - [x] **T037** Criar `AssentoEmissaoPort` + `AssentoEmissaoAdapter` no módulo de assentos: carrega assentos com FOR SHARE e retorna `bloqueado`/`ocupado` consultando `bloqueios` e `INGRESSO_CONSULTA_PORT`; exportar o token no `AssentosModule`.
 - [x] **T038** Criar `IngressosConsultaModule` + `TypeOrmIngressoConsultaAdapter` (`buscarAssentosComIngresso`, `buscarAssentosComIngressoFuturo`, `buscarAssentosComIngressoValidoNoEscopo`), usando `TransacaoContext` quando ativo.
 - [x] **T039** Substituir `FakeIngressoConsultaAdapter` pelo adapter real no `AssentosModule`; substituir `FakeEventoConsultaAdapter` por `DemoEventoConsultaAdapter`. **(substituído também o evento demo por `EventoConsultaAdapter` real)**
-- [x] **T040** Ajustar o cenário demo da TV: quando `INGRESSO_DEMO` estiver ativo, desativar o cenário extra de ocupação ou semeá-lo como ingressos demo, para o mapa operacional e a TV concordarem. **(resolvido em T083; o evento ativo agora é real e o cenário extra fica apenas atrás de `TV_DEMO`)**
+- [x] **T040** Ajustar o cenário demo da TV para não divergir do mapa operacional. **(cenário demo `TV_DEMO`/`CenarioTvDemoAdapter` removido do backend em 08/12/2026; TV usa somente mapa e evento reais)**
 
 **Casos de teste (TDD):**
 
@@ -373,7 +373,7 @@ apps/frontend/src/app/
 - [x] **T080** Garantir que `GET /eventos/:id/mapa` funciona com o evento real (`EventoConsultaAdapter`) e mostra os assentos ocupados pelos ingressos reais. **(o evento demo foi substituído pelo módulo de Eventos)**
 - [x] **T081** Chamar `PublicadorDeMapa.publicar()` no after commit da emissão/cancelamento/troca (ou no final da use case, após a transação).
 - [x] **T082** Testar `ConsultarMapa`/TV com os ingressos reais: emitir ocupa, cancelar libera, trocar move. **(coberto por `ciclo-ingresso.integration.spec.ts` via `carregarParaEmissao`)**
-- [x] **T083** Ajustar `cenario-tv-demo`/`INGRESSO_DEMO` para não divergir do mapa operacional. **(evento ativo real; cenário extra só atrás de `TV_DEMO`)**
+- [x] **T083** Remover o cenário demo da TV no backend (`CenarioTvDemoAdapter`, `TV_DEMO`), mantendo apenas evento e mapa reais.
 - [x] **T084** Testar a atualização SSE/TV (unitário do publicador; integração do mapa). **(publicação assertada nos testes de uso; stream/SSE coberto pelos testes existentes de TV)**
 
 ### Fase 8 — Frontend: listagem, serviços e modais
@@ -404,7 +404,7 @@ apps/frontend/src/app/
 
 ### Fase 9 — Frontend: emissão e mapa
 
-- [x] **T100** Criar `EventosDemoService` e `EspectadoresDemoService` (endpoints `/ingressos/demo/...`); testes HTTP. **(substituído por `EventosDisponiveisService` real; `EspectadoresDemoService` continua até o módulo de Espectador)**
+- [x] **T100** Criar serviços de eventos e espectadores na emissão. **(substituídos por `EventosDisponiveisService` e `EspectadoresIngressoService` reais, com preenchimento automático de CEP via `CepApiService`)**
 - [x] **T101** Criar `EspectadorFormModalComponent` (cadastro rápido) e `DependenteFormModalComponent`; validação, máscara de CPF, data, necessidade; testes. **(formulários rápidos implementados inline na página de emissão)**
 - [x] **T102** Criar `EmissaoPageComponent` com o fluxo evento → espectador/dependentes → N → assentos → confirmação → comprovante; signals/OnPush.
 - [x] **T103** Criar `EmissaoReservaComponent` (mapa + resumo) reutilizando `AssentoPlantaComponent` e `AssentoMapaView`; extrair `assento-mapa-view.mapper.ts` da página de assentos e testar. **(extraído como `MapaSelecaoAssentosComponent`, compartilhado por gestão, emissão e troca)**
@@ -465,10 +465,10 @@ apps/frontend/src/app/
 
 - [/] **T130** `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes. **(typecheck/build/frontend tests verdes; backend lint e suíte completa têm falhas pré-existentes em `auth`/`migrations`, fora do ingresso)**
 - [x] **T131** `pnpm --filter backend test:postgres` (ou o teste de integração dedicado) verde com PostgreSQL real: concorrência emissão×emissão, emissão×bloqueio, cancelamento libera, troca rollback. **(emissão×emissão, cancelamento libera e troca; emissão×bloqueio coberta pelo protocolo `FOR SHARE` + rollback com bloqueio)**
-- [x] **T132** Rodar a suíte frontend inteira; verificar que a refatoração do `AssentoPlanta`/mapper não quebrou a página de assentos/TV. **(64 arquivos/307 testes verdes)**
+- [x] **T132** Rodar a suíte frontend inteira; verificar que a refatoração não quebrou a página de assentos/TV. **(67 arquivos / 322 testes verdes em 08/12/2026; backend com `POSTGRES_TEST=1`: 140/141 suítes e 706/708 testes verdes, restando apenas as 2 falhas pré-existentes em `auth-characterization.integration.spec.ts`)**
 - [x] **T133** Criar `docs/adr/014-ingresso-modelo-e-transacoes.md` documentando: PK SERIAL, snapshots, stubs de Evento/Espectador, `TransacaoPort` nas escritas, `FOR SHARE`, número sequencial, impressão 80 mm e aliases de roles. Atualizar `docs/adr/README.md` se aplicável. **(ADR-014 criado; README local não foi alterado por conter trabalho não commitado de outra frente)**
 - [x] **T134** Atualizar a especificação/DER na base de conhecimento (fora do repo) ou registrar a divergência: `ingressos`, `ingressos_dependentes`, `ingressos_assentos`, snapshots e o contrato `evento_id` string. **(divergência registrada em `specs/ingresso.md` e ADR-014)**
-- [/] **T135** Atualizar `PENDENCIAS`/`P-066` se o time responsável solicitar; não fechar P-066 (o evento real continua fora do escopo). **(Eventos integrados; P-066 encerrado para a TV/ingresso. Permanece apenas Espectador real + CEP automático, de outro time; nenhuma alteração fora do repo)**
+- [x] **T135** Integração completa concluída: Eventos reais, Espectadores reais (IDs inteiros, e-mail obrigatório, `FISICA`), CEP automático via ViaCEP e TV sem adaptador demo no backend.
 - [x] **T136** Revisão de código (`code-review-and-quality`): sem `any`, sem lógica inline em hooks, sem `confirm()`, sem dados sensíveis no print/TV.
 - [x] **T137** Commits finais atômicos e atualização dos checkboxes deste plano.
 
