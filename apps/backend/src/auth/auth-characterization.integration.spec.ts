@@ -3,6 +3,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../app.module';
 import { RecoveryService } from './infrastructure/recovery.service';
+import { DataSource } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
 
 interface ErrorResponse {
   statusCode: number;
@@ -239,5 +242,40 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect((reutilizacao.body as ErrorResponse).error).toBe(
       'AUTH_INVALID_TOKEN',
     );
+  });
+
+  it('POST /auth/change-password-first-access atualiza a senha do administrador', async () => {
+    const repository = app.get(DataSource).getRepository(UsuarioOrmEntity);
+    const senhaInicial = 'AdminPassword123!';
+    const senhaHash = await bcrypt.hash(senhaInicial, 10);
+    const atualizacao = await repository.update(
+      { email: 'admin@ueg.br' },
+      { senhaHash, senhaTrocada: false },
+    );
+    expect(atualizacao.affected).toBe(1);
+
+    const login = await request(server)
+      .post('/auth/login')
+      .send({ email: 'admin@ueg.br', senha: senhaInicial })
+      .expect(201);
+    const token = (login.body as LoginResponse).access_token;
+
+    await request(server)
+      .post('/auth/change-password-first-access')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ novaSenha: 'SenhaInicialAtualizada123!' })
+      .expect(200)
+      .expect({ message: 'Senha trocada com sucesso.' });
+
+    const usuarioAtualizado = await repository.findOne({
+      where: { email: 'admin@ueg.br' },
+    });
+    expect(usuarioAtualizado?.senhaTrocada).toBe(true);
+
+    const novoLogin = await request(server)
+      .post('/auth/login')
+      .send({ email: 'admin@ueg.br', senha: 'SenhaInicialAtualizada123!' })
+      .expect(201);
+    expect(novoLogin.body.exigeAlteracaoSenha).toBe(false);
   });
 });

@@ -60,14 +60,14 @@ import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-
 import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT, TrocaSenhaPrimeiroAcessoPort } from './application/ports/troca-senha-primeiro-acesso.port';
 import { TrocaSenhaPrimeiroAcessoAdapter } from './infrastructure/adapters/troca-senha-primeiro-acesso.adapter';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from '../users/entities/user.entity';
 import { UsersModule } from '../users/users.module';
+import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
 
 
 @Module({
   imports: [
     forwardRef(() => UsersModule),
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([UsuarioOrmEntity]),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({

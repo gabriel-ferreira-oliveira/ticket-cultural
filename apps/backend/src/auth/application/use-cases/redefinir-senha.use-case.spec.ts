@@ -17,6 +17,7 @@ describe('RedefinirSenha', () => {
   };
   let geradorHash: {
     gerar: jest.Mock;
+    comparar: jest.Mock;
   };
 
   beforeEach(() => {
@@ -31,6 +32,7 @@ describe('RedefinirSenha', () => {
     };
     geradorHash = {
       gerar: jest.fn(),
+      comparar: jest.fn(),
     };
     useCase = new RedefinirSenha(tokens, usuarios, geradorHash);
   });
@@ -63,7 +65,7 @@ describe('RedefinirSenha', () => {
   it('gera o hash, atualiza a senha e consome o token', async () => {
     tokens.validateToken.mockReturnValue('usuario@ueg.br');
     usuarios.buscarPorEmail.mockResolvedValue({
-      id: '1',
+      id: 1,
       email: 'usuario@ueg.br',
     });
     geradorHash.gerar.mockResolvedValue('hash-novo');
@@ -74,14 +76,14 @@ describe('RedefinirSenha', () => {
       message: MENSAGEM_SENHA_REDEFINIDA,
     });
     expect(geradorHash.gerar).toHaveBeenCalledWith('novaSenha123');
-    expect(usuarios.atualizarSenha).toHaveBeenCalledWith('1', 'hash-novo');
+    expect(usuarios.atualizarSenha).toHaveBeenCalledWith(1, 'hash-novo');
     expect(tokens.deleteToken).toHaveBeenCalledWith('token-123');
   });
 
   it('propaga falha de atualização sem consumir o token', async () => {
     tokens.validateToken.mockReturnValue('usuario@ueg.br');
     usuarios.buscarPorEmail.mockResolvedValue({
-      id: '1',
+      id: 1,
       email: 'usuario@ueg.br',
     });
     geradorHash.gerar.mockResolvedValue('hash-novo');

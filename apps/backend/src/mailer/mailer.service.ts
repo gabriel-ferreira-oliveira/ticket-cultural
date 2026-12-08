@@ -33,9 +33,10 @@ export class MailerService {
   }
 
   async sendPasswordResetEmail(to: string, token: string): Promise<void> {
-    const frontendUrl =
-      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:4200';
-    const resetLink = `${frontendUrl}/auth/reset-password?token=${token}`;
+    const frontendUrl = (
+      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:4200'
+    ).trim().replace(/\/+$/, '');
+    const resetLink = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
     const from = '"Monorepo UEG" <noreply@ueg.br>';
     const subject = 'Recuperação de Senha';
     const text = `Para redefinir sua senha, clique no link: ${resetLink}`;
