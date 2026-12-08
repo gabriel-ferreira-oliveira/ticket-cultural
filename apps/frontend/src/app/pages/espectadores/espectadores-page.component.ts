@@ -79,7 +79,7 @@ export class EspectadoresPageComponent implements OnInit {
   readonly espectadores = signal<EspectadorResumo[]>([]);
   readonly tipos = signal<TipoDeficiencia[]>([]);
   readonly aberto = signal(false);
-  readonly editando = signal<string | null>(null);
+  readonly editando = signal<number | null>(null);
   readonly carregando = signal(false);
   readonly erro = signal('');
   readonly mensagem = signal('');
@@ -119,7 +119,7 @@ export class EspectadoresPageComponent implements OnInit {
   private criarGrupoDependente(dep?: Dependente) {
     const sensivelVisivel = !dep || this.podeDadosSensiveis;
     return this.fb.nonNullable.group({
-      id: [dep?.id ?? ''],
+      id: this.fb.control<number | null>(dep?.id ?? null),
       version: [dep?.version ?? 0],
       nomeCompleto: [
         dep?.nomeCompleto ?? '',
@@ -299,7 +299,8 @@ export class EspectadoresPageComponent implements OnInit {
   removerDependente(index: number): void {
     const titular = this.editando();
     const dados = this.dependentes.at(index).getRawValue();
-    if (!titular || !dados.id) {
+    const dependenteId = dados.id;
+    if (!titular || dependenteId === null) {
       this.dependentes.removeAt(index);
       return;
     }
@@ -313,7 +314,7 @@ export class EspectadoresPageComponent implements OnInit {
       .subscribe((confirmado) => {
         if (!confirmado) return;
         this.carregando.set(true);
-        this.api.removerDependente(titular, dados.id, dados.version).subscribe({
+        this.api.removerDependente(titular, dependenteId, dados.version).subscribe({
           next: () => {
             this.dependentes.removeAt(index);
             this.carregando.set(false);

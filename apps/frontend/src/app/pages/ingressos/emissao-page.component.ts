@@ -32,18 +32,20 @@ import {
 } from '../../core/ingressos/sugestao-ingressos';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { CepApiService } from '../../core/cep/cep-api.service';
 import { AssentosService } from '../assentos/assentos.service';
 import type { AssentoMapaView } from '../assentos/assento-mapa.component';
 import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.component';
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
 import { DestaqueTvService } from './destaque-tv.service';
-import { EspectadoresDemoService } from './espectadores-demo.service';
+import { EspectadoresIngressoService } from './espectadores-ingresso.service';
 import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
 const NECESSIDADE_LABEL: Record<string, string> = {
   CADEIRANTE: 'Cadeirante',
   OBESIDADE: 'Obesidade (assento duplo)',
+  FISICA: 'Física (cadeirante ou duplo)',
 };
 
 @Component({
@@ -56,9 +58,10 @@ const NECESSIDADE_LABEL: Record<string, string> = {
 })
 export class EmissaoPageComponent implements OnInit {
   private readonly eventosService = inject(EventosDisponiveisService);
-  private readonly espectadoresService = inject(EspectadoresDemoService);
+  private readonly espectadoresService = inject(EspectadoresIngressoService);
   private readonly ingressosService = inject(IngressosService);
   private readonly assentosService = inject(AssentosService);
+  private readonly cepService = inject(CepApiService);
   private readonly destaque = inject(DestaqueTvService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -103,6 +106,8 @@ export class EmissaoPageComponent implements OnInit {
   readonly novoEndereco = signal('');
   readonly novoBairro = signal('');
   readonly novoNecessidade = signal<NecessidadeOperacional | ''>('');
+  readonly espConsultandoCep = signal(false);
+  private consultaCepAtual = 0;
 
   readonly depFormAberto = signal(false);
   readonly depErro = signal<string | null>(null);
@@ -490,6 +495,38 @@ export class EmissaoPageComponent implements OnInit {
     alvo.set((event.target as HTMLInputElement).value);
   }
 
+  onCepInput(event: Event): void {
+    const valor = (event.target as HTMLInputElement).value
+      .replace(/\D/g, '')
+      .slice(0, 8);
+    this.novoCep.set(valor);
+    if (valor.length === 8) {
+      this.consultarCep();
+    }
+  }
+
+  consultarCep(): void {
+    const cep = this.novoCep().replace(/\D/g, '');
+    if (cep.length !== 8) {
+      return;
+    }
+
+    const consulta = ++this.consultaCepAtual;
+    this.espConsultandoCep.set(true);
+    this.cepService.consultar(cep).subscribe({
+      next: (endereco) => {
+        if (consulta !== this.consultaCepAtual) return;
+        this.espConsultandoCep.set(false);
+        if (endereco.endereco) this.novoEndereco.set(endereco.endereco);
+        if (endereco.bairro) this.novoBairro.set(endereco.bairro);
+      },
+      error: () => {
+        if (consulta !== this.consultaCepAtual) return;
+        this.espConsultandoCep.set(false);
+      },
+    });
+  }
+
   onSelectNecessidade(
     event: Event,
     alvo: WritableSignal<NecessidadeOperacional | ''>,
@@ -506,7 +543,8 @@ export class EmissaoPageComponent implements OnInit {
     const cpf = this.novoCpf().replace(/\D/g, '');
     const nascimento = this.novoNascimento();
     const telefone = this.novoTelefone().trim();
-    const cep = this.novoCep().trim();
+    const email = this.novoEmail().trim().toLowerCase();
+    const cep = this.novoCep().replace(/\D/g, '');
     const endereco = this.novoEndereco().trim();
     const bairro = this.novoBairro().trim();
 
@@ -515,12 +553,13 @@ export class EmissaoPageComponent implements OnInit {
       cpf.length !== 11 ||
       !nascimento ||
       !telefone ||
-      !cep ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+      cep.length !== 8 ||
       !endereco ||
       !bairro
     ) {
       this.espErro.set(
-        'Preencha nome, CPF (11 dígitos), nascimento, telefone, CEP, endereço e bairro.',
+        'Preencha nome, CPF (11 dígitos), nascimento, telefone, e-mail válido, CEP (8 dígitos), endereço e bairro.',
       );
       return;
     }
@@ -530,7 +569,7 @@ export class EmissaoPageComponent implements OnInit {
       cpf,
       dataNascimento: nascimento,
       telefone,
-      email: this.novoEmail().trim() || null,
+      email,
       cep,
       endereco,
       bairro,

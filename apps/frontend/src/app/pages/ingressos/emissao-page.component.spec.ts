@@ -13,10 +13,11 @@ import type {
   MapaDoEventoDto,
 } from '@repo/utils';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { CepApiService } from '../../core/cep/cep-api.service';
 import { AssentosService } from '../assentos/assentos.service';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EmissaoPageComponent } from './emissao-page.component';
-import { EspectadoresDemoService } from './espectadores-demo.service';
+import { EspectadoresIngressoService } from './espectadores-ingresso.service';
 import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
@@ -125,6 +126,7 @@ interface Mocks {
     adicionarDependente: ReturnType<typeof vi.fn>;
   };
   ingressos: { emitir: ReturnType<typeof vi.fn> };
+  cep: { consultar: ReturnType<typeof vi.fn> };
   assentos: {
     consultarLayout: ReturnType<typeof vi.fn>;
     listarTodos: ReturnType<typeof vi.fn>;
@@ -157,6 +159,9 @@ describe('EmissaoPageComponent', () => {
       ingressos: {
         emitir: vi.fn().mockReturnValue(of(ingresso)),
       },
+      cep: {
+        consultar: vi.fn().mockReturnValue(of({ endereco: 'Rua A', bairro: 'Centro' })),
+      },
       assentos: {
         consultarLayout: vi.fn().mockReturnValue(of(layout)),
         listarTodos: vi.fn().mockReturnValue(of(assentos)),
@@ -176,7 +181,8 @@ describe('EmissaoPageComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: EventosDisponiveisService, useValue: mocks.eventos },
-        { provide: EspectadoresDemoService, useValue: mocks.espectadores },
+        { provide: EspectadoresIngressoService, useValue: mocks.espectadores },
+        { provide: CepApiService, useValue: mocks.cep },
         { provide: IngressosService, useValue: mocks.ingressos },
         { provide: AssentosService, useValue: mocks.assentos },
         { provide: DestaqueTvService, useValue: mocks.destaque },
@@ -249,5 +255,61 @@ describe('EmissaoPageComponent', () => {
 
     expect(component.espectador()).toBeNull();
     expect(component.dependentesSelecionados().size).toBe(0);
+  });
+
+  it('consulta o ViaCEP ao digitar 8 dígitos de CEP e preenche endereço e bairro', () => {
+    mocks.cep.consultar.mockReturnValue(
+      of({ endereco: 'Rua das Flores', bairro: 'Setor Central' }),
+    );
+
+    component.onCepInput({ target: { value: '75020-010' } } as unknown as Event);
+
+    expect(component.novoCep()).toBe('75020010');
+    expect(mocks.cep.consultar).toHaveBeenCalledWith('75020010');
+    expect(component.novoEndereco()).toBe('Rua das Flores');
+    expect(component.novoBairro()).toBe('Setor Central');
+    expect(component.espConsultandoCep()).toBe(false);
+  });
+
+  it('não consulta o CEP quando tem menos de 8 dígitos', () => {
+    component.onCepInput({ target: { value: '75020' } } as unknown as Event);
+
+    expect(component.novoCep()).toBe('75020');
+    expect(mocks.cep.consultar).not.toHaveBeenCalled();
+  });
+
+  it('exige e-mail válido e CEP de 8 dígitos ao cadastrar espectador rápido', () => {
+    component.novoNome.set('Carlos Lima');
+    component.novoCpf.set('52998224725');
+    component.novoNascimento.set('1991-04-15');
+    component.novoTelefone.set('62999990000');
+    component.novoEmail.set('');
+    component.novoCep.set('75020010');
+    component.novoEndereco.set('Rua das Flores');
+    component.novoBairro.set('Centro');
+
+    component.salvarEspectador();
+
+    expect(mocks.espectadores.criar).not.toHaveBeenCalled();
+    expect(component.espErro()).toContain('e-mail válido');
+
+    mocks.espectadores.criar.mockReturnValue(of(espectador));
+    component.novoEmail.set('Carlos@Exemplo.com');
+    component.salvarEspectador();
+
+    expect(mocks.espectadores.criar).toHaveBeenCalledWith({
+      nome: 'Carlos Lima',
+      cpf: '52998224725',
+      dataNascimento: '1991-04-15',
+      telefone: '62999990000',
+      email: 'carlos@exemplo.com',
+      cep: '75020010',
+      endereco: 'Rua das Flores',
+      bairro: 'Centro',
+      sexo: null,
+      necessidade: null,
+    });
+    expect(component.espectador()?.id).toBe(1);
+    expect(component.espFormAberto()).toBe(false);
   });
 });

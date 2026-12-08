@@ -326,9 +326,10 @@
         </div>
 
         <label class="flex flex-col gap-1 text-sm font-semibold">
-          E-mail
+          E-mail *
           <input
             type="email"
+            required
             class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
             [value]="novoEmail()"
             (input)="onInput($event, novoEmail)"
@@ -339,10 +340,16 @@
           <label class="flex flex-col gap-1 text-sm font-semibold">
             CEP *
             <input
+              inputmode="numeric"
+              maxlength="8"
               class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
               [value]="novoCep()"
-              (input)="onInput($event, novoCep)"
+              (input)="onCepInput($event)"
+              (blur)="consultarCep()"
             />
+            @if (espConsultandoCep()) {
+              <span class="text-xs font-normal text-[#3d5173]">Consultando CEP...</span>
+            }
           </label>
           <label class="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
             Endereço *

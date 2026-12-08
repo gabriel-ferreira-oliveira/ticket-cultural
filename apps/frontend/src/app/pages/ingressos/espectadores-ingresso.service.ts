@@ -12,9 +12,9 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root',
 })
-export class EspectadoresDemoService {
+export class EspectadoresIngressoService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/ingressos/demo/espectadores`;
+  private readonly url = `${environment.apiUrl}/ingressos/espectadores`;
 
   buscar(termo: string): Observable<EspectadorResumoDto[]> {
     const params = new HttpParams().set('termo', termo);
