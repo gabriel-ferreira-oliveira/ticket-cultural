@@ -42,18 +42,6 @@ export const eventoCrudConfig: CrudConfig<
       defaultOperator: 'eq',
       operators: ['eq'],
     },
-    organizadorId: {
-      type: 'string',
-      label: 'Organizador',
-      controlType: 'select',
-      defaultOperator: 'eq',
-      quickFilter: true,
-      optionsEndpoint: '/organizador',
-      optionsValueKey: 'id',
-      optionsLabelKey: 'nome_organizador',
-      relationField: 'perfis.id',
-      operators: ['eq', 'in'],
-    },
     createdAt: {
       type: 'date',
       label: 'Criado em',
@@ -61,13 +49,6 @@ export const eventoCrudConfig: CrudConfig<
       defaultOperator: 'gte',
       quickFilter: false,
       operators: ['gte', 'lte', 'between'],
-    },
-    deletedAt: {
-      type: 'boolean',
-      label: 'Deletado',
-      controlType:'boolean',
-      quickFilter:false,
-      operators: ['eq'],
     },
     antecedencia_emissao_hora: {
       type: 'number',

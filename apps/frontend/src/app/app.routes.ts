@@ -31,6 +31,9 @@ function defaultLanding(authService: AuthService): string {
   if (authService.hasRole('dashboard:read')) {
     return '/dashboard';
   }
+  if (authService.hasRole('eventos:read')) {
+    return '/eventos';
+  }
   return '/access-denied';
 }
 
@@ -94,6 +97,14 @@ export const routes: Routes = [
     path: 'assentos',
     component: AssentosPageComponent,
     canActivate: [authGuard, roleGuard('assentos:read')],
+  },
+  {
+    path: 'eventos',
+    loadComponent: () =>
+      import('./pages/eventos/eventos-page.component').then(
+        (module) => module.EventosPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('eventos:read')],
   },
   {
     path: 'dashboard',

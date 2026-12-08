@@ -9,7 +9,7 @@ import { EventosService } from './eventos.service';
 
 describe('EventosService', () => {
   const user: AuthenticatedUser = {
-    id: '1',
+    id: 1,
     email: 'admin@ueg.br',
     nome: 'Admin',
   };

@@ -63,6 +63,8 @@ export class SmartFilterBarComponent {
   readonly dynamicOptions = signal<Record<string, FilterOptionItem[]>>({});
   readonly masterOptions = signal<Record<string, FilterOptionItem[]>>({});
   readonly childOptions = signal<Record<string, FilterOptionItem[]>>({});
+  readonly dynamicOptionsLoading = signal<Record<string, boolean>>({});
+  readonly dynamicOptionsErrors = signal<Record<string, string>>({});
   readonly advancedOpen = signal<boolean>(false);
   readonly advancedRows = signal<AdvancedFilterRow[]>([]);
 
@@ -145,10 +147,22 @@ export class SmartFilterBarComponent {
     }
     const url = this.resolveUrl(field.optionsEndpoint);
     const params = new HttpParams().set('limit', '1000');
+    this.dynamicOptionsLoading.update((previous) => ({
+      ...previous,
+      [field.field]: true,
+    }));
+    this.dynamicOptionsErrors.update((previous) => {
+      const { [field.field]: _removed, ...remaining } = previous;
+      return remaining;
+    });
     this.http
       .get<unknown>(url, { params, context: withSkipGlobalLoading() })
       .subscribe({
         next: (res) => {
+          this.dynamicOptionsLoading.update((previous) => ({
+            ...previous,
+            [field.field]: false,
+          }));
           const items = this.extractOptionItems(
             res,
             field.optionsValueKey || 'id',
@@ -160,9 +174,28 @@ export class SmartFilterBarComponent {
           }));
         },
         error: () => {
-          // Keep empty on error
+          this.dynamicOptionsLoading.update((previous) => ({
+            ...previous,
+            [field.field]: false,
+          }));
+          this.dynamicOptionsErrors.update((previous) => ({
+            ...previous,
+            [field.field]: 'Não foi possível carregar as opções.',
+          }));
         },
       });
+  }
+
+  retryDynamicOptions(field: SmartFilterFieldMeta): void {
+    this.loadDynamicOptionsForField(field);
+  }
+
+  isDynamicOptionsLoading(fieldName: string): boolean {
+    return this.dynamicOptionsLoading()[fieldName] ?? false;
+  }
+
+  getDynamicOptionsError(fieldName: string): string | null {
+    return this.dynamicOptionsErrors()[fieldName] ?? null;
   }
 
   private loadMasterOptionsForField(field: SmartFilterFieldMeta): void {

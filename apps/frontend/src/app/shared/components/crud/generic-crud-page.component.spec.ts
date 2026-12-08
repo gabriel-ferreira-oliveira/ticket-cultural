@@ -19,6 +19,7 @@ class MockCustomModalComponent {}
 interface MockCategoria {
   id: string;
   nome: string;
+  titulo?: string;
   ativo: boolean;
   version: number;
 }
@@ -310,6 +311,33 @@ describe('GenericCrudPageComponent', () => {
     expect(crudServiceMock.remove).toHaveBeenCalledWith('cat-1', 2);
     expect(toastServiceMock.success).toHaveBeenCalled();
     expect(crudServiceMock.findAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('should identify the configured row field and describe soft delete accurately', () => {
+    const softDeleteConfig: CrudPageConfig<MockCategoria> = {
+      ...pageConfig,
+      displayField: 'titulo',
+      deleteMode: 'soft',
+    };
+    fixture.componentRef.setInput('config', softDeleteConfig);
+    fixture.detectChanges();
+
+    component.confirmDelete({
+      id: 'evento-1',
+      titulo: 'Concerto',
+      nome: 'Nome legado',
+      ativo: true,
+      version: 3,
+    });
+
+    expect(dialogServiceMock.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('"Concerto"'),
+      }),
+    );
+    const message = dialogServiceMock.confirm.mock.calls[0][0].message as string;
+    expect(message).toContain('deixará de aparecer nas listagens');
+    expect(message).not.toContain('não poderá ser desfeita');
   });
 
   it('should render headerActions only when user has the required permission and execute handler on click', () => {

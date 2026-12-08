@@ -46,6 +46,8 @@ export interface CrudPageConfig<
   subtitle?: string;
   entityLabel: string;
   resource: string;
+  displayField?: string;
+  deleteMode?: 'soft' | 'hard';
   service: GenericCrudService<E>;
   columns: TableColumnDef<E>[];
   extraRowActions?: TableRowAction<E>[];
@@ -301,15 +303,20 @@ export class GenericCrudPageComponent<
   confirmDelete(row: E): void {
     const cfg = this.config();
     const record = row as Record<string, unknown>;
+    const displayValue = record[cfg.displayField ?? 'nome'];
     const displayName =
-      typeof record['nome'] === 'string'
-        ? `"${record['nome']}"`
+      typeof displayValue === 'string'
+        ? `"${displayValue}"`
         : 'este registro';
+    const message =
+      cfg.deleteMode === 'soft'
+        ? `Tem certeza que deseja excluir ${displayName}? O registro será marcado como excluído e deixará de aparecer nas listagens.`
+        : `Tem certeza que deseja excluir ${displayName}? Esta ação não poderá ser desfeita.`;
 
     this.dialogService
       .confirm({
         title: `Excluir ${cfg.entityLabel}`,
-        message: `Tem certeza que deseja excluir ${displayName}? Esta ação não poderá ser desfeita.`,
+        message,
         confirmText: 'Excluir',
         cancelText: 'Cancelar',
         variant: 'destructive',

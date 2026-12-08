@@ -1,9 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { FormFieldMeta } from '../../common/crud/decorators/form-field-meta.decorator';
 
 export class CreateEventoDto {
-
+  @FormFieldMeta({
+    label: 'Título',
+    inputType: 'text',
+    placeholder: 'Título do evento',
+    order: 1,
+  })
   @ApiProperty({
     example: 'Orquestra Jovem de Anápolis - Espetáculo 1',
     description: 'Título do evento',
@@ -12,6 +18,12 @@ export class CreateEventoDto {
   @IsNotEmpty({ message: 'O título do evento é obrigatório' })
   titulo!: string;
 
+  @FormFieldMeta({
+    label: 'Descrição',
+    inputType: 'text',
+    placeholder: 'Descrição do evento',
+    order: 2,
+  })
   @ApiProperty({
     example: 'Espetáculo da Orquestra Jovem de Anápolis - Beethoven',
     description: 'Descrição do evento',
@@ -20,25 +32,69 @@ export class CreateEventoDto {
   @IsNotEmpty({ message: 'Descrição do evento é obrigatória' })
   descricao!: string;
 
-  @ApiProperty()
+  @FormFieldMeta({
+    label: 'Antecedência para emissão (horas)',
+    inputType: 'number',
+    order: 3,
+  })
+  @ApiProperty({ type: Number, minimum: 0 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
   @IsNotEmpty({ message: 'O tempo de antecedência é obrigatório' })
   antecedencia_emissao_hora!: number;
-  
-  @ApiProperty()
-  @IsNotEmpty({ message: 'O tempo de tolerâcia é obrigatório'})
+
+  @FormFieldMeta({
+    label: 'Tolerância após o início (minutos)',
+    inputType: 'number',
+    order: 4,
+  })
+  @ApiProperty({ type: Number, minimum: 0 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @IsNotEmpty({ message: 'O tempo de tolerâcia é obrigatório' })
   tempo_tolerancia!: number;
 
-  @ApiProperty({description: 'Status do evento (calculado dinamicamente com base na data/horario de início e data/horario fim'})
+  @FormFieldMeta({
+    label: 'Status',
+    hidden: true,
+    readOnly: true,
+    order: 99,
+  })
+  @ApiProperty({
+    description:
+      'Status do evento, calculado dinamicamente com base nos horários de início e fim',
+  })
   @IsString()
   @IsOptional()
   status!: string;
-  
-  @ApiProperty({description: 'Data e horário de início gravado na forma de timestamp'})
+
+  @FormFieldMeta({
+    label: 'Data e horário de início',
+    inputType: 'datetime-local',
+    order: 5,
+  })
+  @ApiProperty({
+    description: 'Data e horário de início do evento',
+    type: String,
+    format: 'date-time',
+  })
   @IsNotEmpty()
   @Type(() => Date)
   data_horario_inicio!: Date;
 
-  @ApiProperty({description: 'Data e horário de fim gravado na forma de timestamp'})
+  @FormFieldMeta({
+    label: 'Data e horário de término',
+    inputType: 'datetime-local',
+    order: 6,
+  })
+  @ApiProperty({
+    description: 'Data e horário de término do evento',
+    type: String,
+    format: 'date-time',
+  })
+  @IsNotEmpty()
   @Type(() => Date)
   data_horario_fim!: Date;
 }
