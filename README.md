@@ -37,11 +37,11 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - auditoria das operações de assento e bloqueio;
 - painel de indicadores com ocupação, perfil demográfico, acessibilidade, retenção, filtros, comparação, detalhe de evento e relatório analítico;
 - interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações;
-- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada e sem tela de emissão nesta entrega;
+- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada, e o backend do módulo de Emissão em implementação na branch `feature/ingresso` (emissão atômica, schema e testes), ainda sem tela;
 - TV pública do saguão em `/tv`, com mapa 2D, vistas 3D, playlist, SSE e destaque transitório do guichê;
 - guichê de demonstração em `/tv/guiche`, autenticado, que publica os casos D6, G18, H32 e o grupo G18/G19/G20 pela API real.
 
-O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
+O sistema ainda não possui integração com os módulos reais de Eventos e Espectador; a Emissão está em implementação no backend da branch `feature/ingresso` com stubs demo. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
 
 ## Funcionalidades
 
@@ -161,17 +161,28 @@ A planta operacional foi substituída pela linguagem visual do preview v4. A mud
 - O alinhamento provisório encosta o bloco superior no corredor pelo fim, centraliza o bloco central e encosta o inferior no corredor pelo início. A borda externa fica irregular até a confirmação da planta oficial.
 - O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
 
-## Emissão de ingressos (em preparação)
+## Emissão de ingressos (em implementação)
 
 A emissão ainda não tem tela neste repositório. O fluxo documentado no KB é: Eventos -> selecionar evento -> adicionar reserva -> escolher assentos -> preencher espectador -> concluir reserva -> emitir. A tela `/assentos` continua sendo a gestão de assentos do RF005 e não deve ser confundida com a emissão.
 
-Nesta entrega foi implementado somente o serviço puro de sugestão:
+O backend do módulo está em implementação na branch `feature/ingresso`, com a especificação [`specs/ingresso.md`](specs/ingresso.md) e o plano [`specs/plan/ingresso-plan.md`](specs/plan/ingresso-plan.md):
+
+- contratos compartilhados em `packages/utils/src/contracts/ingressos.ts`;
+- `BaseEntityInt` para as PKs `SERIAL`;
+- tabelas `ingressos`, `ingressos_dependentes` e `ingressos_assentos`, com migration e índices únicos parciais;
+- ports e stubs demo de Evento e Espectador (`INGRESSO_DEMO`);
+- `EmitirIngresso` com reserva atômica, `FOR SHARE`, limite de 5 assentos, elegibilidade duplo/cadeirante, número sequencial e auditoria;
+- testes unitários, de schema e de concorrência com PostgreSQL real.
+
+Ainda pendentes na branch: reimpressão, cancelamento e troca de assento; controller/rotas públicas de `/ingressos`; tela de listagem/emissão; impressão em 80 mm; integração com o evento ativo real (`P-066`) e conciliação do cenário demo da TV.
+
+O serviço puro de sugestão (já presente na `master`) continua:
 
 - `apps/frontend/src/app/core/ingressos/sugestao-ingressos.ts`: sugere um grupo de N assentos e calcula a janela do arraste.
 - Limite de 5 assentos por reserva de um único titular, incluindo dependentes.
 - A sugestão automática só usa assentos livres, simples e não preferenciais; duplo, cadeirante e preferencial são manuais e só com N = 1.
 - A escolha é determinística, sem IA, pela fileira mais próxima do palco, distância ao eixo, bloco e primeiro número.
-- A TV, a tela de reserva e a reserva atômica no servidor ficam para as fases de Eventos, Emissão e TV.
+- A tela de reserva, as demais operações da API e a integração real com Eventos/TV ficam para as próximas fases.
 - A referência numérica da orientação da plateia está em `referencia-ingressos-casos-plateia.json` no pacote de documentação local.
 
 ## Arquitetura
@@ -206,6 +217,7 @@ apps/
       categorias/          módulo de exemplo do CRUD genérico
       filmes/              módulo de exemplo do CRUD genérico
       assentos/            domínio, casos de uso, HTTP e persistência de assentos
+      ingressos/           emissão, reimpressão, cancelamento e troca de assento
       dashboard/           painel de indicadores, filtros, comparação e relatório
       common/              CRUD compartilhado, auditoria, filtros e transações
       database/            migrations, seeds e configuração do banco
@@ -384,6 +396,8 @@ A documentação interativa fica em `/api/docs`. As rotas principais são:
 
 As rotas `/categorias` e `/filmes` pertencem aos módulos de exemplo. Elas continuam disponíveis para estudo e demonstração da arquitetura genérica, mas não representam o escopo funcional principal do Ticket Cultural.
 
+As rotas `GET /ingressos/demo/eventos` e `GET/POST /ingressos/demo/espectadores` são temporárias da branch `feature/ingresso` e serão substituídas pelos módulos reais de Eventos e Espectador. As rotas públicas de emissão (`GET/POST /ingressos`, `POST /ingressos/:id/reimprimir`, `/cancelar` e `/trocar-assento`) entram com o controller do módulo.
+
 Não existe `DELETE /assentos/:id`.
 
 Roles da feature de assentos:
@@ -397,6 +411,8 @@ Roles da feature de assentos:
 | `bloqueios:read` | Consultar bloqueios |
 | `bloqueios:update` | Editar bloqueio |
 | `bloqueios:unlock` | Desbloquear assentos |
+
+Roles da emissão (em implementação): `ingressos:emitir` já é registrada pelos endpoints demo; `ingressos:reimprimir`, `ingressos:cancelar`, `ingressos:trocar-assento` e `ingressos:read` (alias de leitura) entram com o controller completo de `/ingressos`.
 
 ## Banco de dados
 
@@ -452,6 +468,8 @@ Estado da última execução local, em 05/12/2026:
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
 
+Na branch `feature/ingresso` (08/12/2026), a suíte do backend tem 102 suítes e 562 testes aprovados; permanecem 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. Os testes de schema, emissão e concorrência do ingresso passam com PostgreSQL real.
+
 O projeto proíbe `any` no TypeScript e exige testes para novas funcionalidades e correções.
 
 ## Docker
@@ -492,6 +510,7 @@ O frontend é servido pelo Nginx na porta definida em `FRONTEND_PORT`. O proxy e
 - `specs/arquitetura.md`: arquitetura geral do sistema.
 - `specs/design-system.md`: padrões visuais e componentes.
 - `specs/assentos.md` e `specs/plan/assentos-plan.md`: especificação, plano e pendências da feature de assentos, mantidos localmente.
+- `specs/ingresso.md` e `specs/plan/ingresso-plan.md`: especificação e plano da emissão de ingressos, na branch `feature/ingresso`.
 - `specs/tv-publica.md` e `specs/plan/tv-publica-plan.md`: especificação e plano da TV pública.
 - `docs/assentos-docs/`: preview e guia de design da feature de assentos, mantidos localmente.
 - `ticket-cultural-kb/docs/`: requisitos, casos de uso, pendências e planos canônicos do projeto, mantidos fora deste repositório.
@@ -501,14 +520,14 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 ## Limites atuais e próximos passos
 
 - Integração com Eventos pendente. O módulo ainda não expõe listagem de eventos, então a tela de assentos opera em modo de catálogo, sem evento selecionado, situação por evento ou ocupação.
-- Integração com Emissão pendente. O contrato de consulta de ingressos ainda usa adaptador fake e o `FOR SHARE` na emissão depende do time responsável.
+- Emissão em implementação no backend da branch `feature/ingresso`: o contrato de consulta de ingressos já usa adapter real e o `FOR SHARE` está implementado; a tela e a integração com Eventos/Espectador reais seguem pendentes.
 - O painel de indicadores usa dados de demonstração determinísticos até Eventos, Emissão e Público existirem. A troca do adapter não altera domínio, contratos ou interface (ADR-012).
 - A validação manual do painel foi feita com Administrador. O teste com Funcionário e o e2e autenticado completo ainda estão pendentes.
 - O painel usa a identidade visual SECULT desde 06/12/2026: teal `#117871`, papel quente e latão; as cores da UEG não são usadas. A pesquisa e a alternativa de co-brand UEG estão em `docs/painel-indicadores-docs/docs/paleta-e-identidade.md`. A exportação do relatório em PDF está fora da v1.
 - Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
 - A TV pública e o destaque do guichê estão implementados com evento demo, ocupação de referência e guichê de demonstração. O evento ativo real e a ocupação por emissão dependem de Eventos/Emissão (P-066).
-- A tela de reserva/emissão e a reserva atômica de assentos continuam futuras. O serviço de sugestão de ingressos (RF004.06/.07) está isolado e testado, mas ainda não é chamado por uma tela.
+- A tela de reserva/emissão continua pendente. A reserva atômica de ingressos e o `FOR SHARE` estão implementados no backend da branch `feature/ingresso`; o serviço de sugestão (RF004.06/.07) continua isolado e testado, ainda sem tela.
 - O layout foi validado contra o preview da feature. A conferência final com a planta física oficial do teatro ainda pode ser necessária.
 - O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
 - A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
