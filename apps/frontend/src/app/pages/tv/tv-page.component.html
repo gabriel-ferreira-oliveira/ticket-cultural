@@ -8,17 +8,29 @@
       }
     </div>
 
-    <div class="tv-header__status">
-      @if (modoDemo()) {
-        <span class="tv-badge tv-badge--demo">Demonstração</span>
-      }
-      <span
-        class="tv-connection"
-        [class.tv-connection--off]="!servico.conectado()"
-      >
-        <span class="tv-connection__dot" aria-hidden="true"></span>
-        {{ servico.conectado() ? 'Ao vivo' : 'Reconectando…' }}
-      </span>
+    <div class="tv-header__right">
+      <div class="tv-header__status">
+        @if (modoDemo()) {
+          <span class="tv-badge tv-badge--demo">Demonstração</span>
+        }
+        <span
+          class="tv-connection"
+          [class.tv-connection--off]="!servico.conectado()"
+        >
+          <span class="tv-connection__dot" aria-hidden="true"></span>
+          {{ servico.conectado() ? 'Ao vivo' : 'Reconectando…' }}
+        </span>
+      </div>
+
+      <span class="tv-header__divider" aria-hidden="true"></span>
+
+      <div class="tv-header__logo" data-testid="tv-header-logo">
+        <app-ticket-cultural-logo
+          theme="dark"
+          backgroundColor="#0f1524"
+          ariaLabel="Ticket Cultural – logo animado"
+        />
+      </div>
     </div>
   </header>
 
