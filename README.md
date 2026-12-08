@@ -41,7 +41,7 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - TV pública do saguão em `/tv`, com mapa 2D, vistas 3D, playlist, SSE e destaque transitório do guichê;
 - guichê de demonstração em `/tv/guiche`, autenticado, que publica os casos D6, G18, H32 e o grupo G18/G19/G20 pela API real.
 
-O sistema ainda não possui integração com os módulos reais de Eventos e Espectador; a Emissão está finalizada com stubs demo e aguarda apenas o evento real. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
+O sistema ainda não possui integração com os módulos reais de Eventos e Espectador; a Emissão está finalizada com stubs demo e aguarda esses módulos. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
 
 ## Funcionalidades
 
@@ -191,7 +191,7 @@ O serviço puro de sugestão continua em `apps/frontend/src/app/core/ingressos/s
 - a escolha é determinística, sem IA, pela fileira mais próxima do palco, distância ao eixo, bloco e primeiro número;
 - a referência numérica da orientação da plateia está em `referencia-ingressos-casos-plateia.json` no pacote de documentação local.
 
-A integração com o evento real (`P-066`) é o único item pendente da feature.
+A integração com os módulos reais de Eventos e Espectador (`P-066`) é o único item pendente da feature.
 
 ## Arquitetura
 
