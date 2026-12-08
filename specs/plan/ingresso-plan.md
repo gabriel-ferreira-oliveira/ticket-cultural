@@ -407,7 +407,7 @@ apps/frontend/src/app/
 - [x] **T100** Criar `EventosDemoService` e `EspectadoresDemoService` (endpoints `/ingressos/demo/...`); testes HTTP. **(serviços criados e exercitados via `emissao-page.component.spec` com mocks; sem spec HTTP dedicado)**
 - [x] **T101** Criar `EspectadorFormModalComponent` (cadastro rápido) e `DependenteFormModalComponent`; validação, máscara de CPF, data, necessidade; testes. **(formulários rápidos implementados inline na página de emissão)**
 - [x] **T102** Criar `EmissaoPageComponent` com o fluxo evento → espectador/dependentes → N → assentos → confirmação → comprovante; signals/OnPush.
-- [/] **T103** Criar `EmissaoReservaComponent` (mapa + resumo) reutilizando `AssentoPlantaComponent` e `AssentoMapaView`; extrair `assento-mapa-view.mapper.ts` da página de assentos e testar. **(não extraído: a página reutiliza `AssentoPlantaComponent` diretamente)**
+- [x] **T103** Criar `EmissaoReservaComponent` (mapa + resumo) reutilizando `AssentoPlantaComponent` e `AssentoMapaView`; extrair `assento-mapa-view.mapper.ts` da página de assentos e testar. **(extraído como `MapaSelecaoAssentosComponent`, compartilhado por gestão, emissão e troca)**
 - [/] **T104** Criar `emissao.mapper.ts` (MapaAssentoDto/Layout + `gerarPlanta` → `AssentoSugestao`); testar fileira/numero/bloco/y/tipo/preferencial/situacao. **(mapeamento inline na página; `gerarPlanta` já tem testes próprios)**
 - [x] **T105** Integrar `sugerirGrupo`/`janelaAoArrastar` (core/ingressos) ao contador N, à sugestão, ao `aria-live` e às mensagens de ausência. **(sugestão e avisos integrados; arraste não se aplica ao fluxo por clique)**
 - [/] **T106** Estender `AssentoPlantaComponent` com `grupoPreview`, `seatHover`, `seatFocus`, hit-testing de ~24 px e suporte a teclado de grupo; manter o comportamento atual (testes existentes verdes). **(não implementado; a seleção por clique nos assentos atende ao RF004)**
@@ -442,7 +442,7 @@ apps/frontend/src/app/
 ### Fase 10 — Troca de assento, comprovante e impressão
 
 - [x] **T120** Criar `TrocaAssentoPageComponent` (carrega ingresso + mapa, dependentes antigos, N fixo, seleção de novos assentos, comparativo, confirmação, 409/rollback).
-- [/] **T121** Reutilizar `EmissaoReservaComponent` com `modoTroca` e `ingressoOrigem`; testes de que a troca mantém o grupo e não permite dependentes diferentes. **(sem componente extra: a página de troca reutiliza `AssentoPlantaComponent` e mantém N/dependentes do ingresso)**
+- [x] **T121** Reutilizar `EmissaoReservaComponent` com `modoTroca` e `ingressoOrigem`; testes de que a troca mantém o grupo e não permite dependentes diferentes. **(a troca usa o `MapaSelecaoAssentosComponent` compartilhado e mantém N/dependentes do ingresso)**
 - [x] **T122** Criar `ComprovanteComponent` (80 mm) e `ComprovantePageComponent`; carregar `GET /ingressos/:id/comprovante`; `?imprimir=1` chama `window.print()` após render; botão Imprimir; voltar. **(comprovante implementado na página, sem componente separado)**
 - [x] **T123** Adicionar `@media print`/`@page { size: 80mm auto; }` e ocultar sidebar/header/app shell; testar as classes/atributos do comprovante.
 - [x] **T124** Navegar para o comprovante após emissão/troca; após reimpressão, abrir o comprovante com a via atualizada; limpar o destaque da TV.
@@ -465,7 +465,7 @@ apps/frontend/src/app/
 
 - [/] **T130** `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes. **(typecheck/build/frontend tests verdes; backend lint e suíte completa têm falhas pré-existentes em `auth`/`migrations`, fora do ingresso)**
 - [x] **T131** `pnpm --filter backend test:postgres` (ou o teste de integração dedicado) verde com PostgreSQL real: concorrência emissão×emissão, emissão×bloqueio, cancelamento libera, troca rollback. **(emissão×emissão, cancelamento libera e troca; emissão×bloqueio coberta pelo protocolo `FOR SHARE` + rollback com bloqueio)**
-- [x] **T132** Rodar a suíte frontend inteira; verificar que a refatoração do `AssentoPlanta`/mapper não quebrou a página de assentos/TV. **(56 arquivos/275 testes verdes)**
+- [x] **T132** Rodar a suíte frontend inteira; verificar que a refatoração do `AssentoPlanta`/mapper não quebrou a página de assentos/TV. **(58 arquivos/283 testes verdes)**
 - [x] **T133** Criar `docs/adr/014-ingresso-modelo-e-transacoes.md` documentando: PK SERIAL, snapshots, stubs de Evento/Espectador, `TransacaoPort` nas escritas, `FOR SHARE`, número sequencial, impressão 80 mm e aliases de roles. Atualizar `docs/adr/README.md` se aplicável. **(ADR-014 criado; README local não foi alterado por conter trabalho não commitado de outra frente)**
 - [x] **T134** Atualizar a especificação/DER na base de conhecimento (fora do repo) ou registrar a divergência: `ingressos`, `ingressos_dependentes`, `ingressos_assentos`, snapshots e o contrato `evento_id` string. **(divergência registrada em `specs/ingresso.md` e ADR-014)**
 - [/] **T135** Atualizar `PENDENCIAS`/`P-066` se o time responsável solicitar; não fechar P-066 (o evento real continua fora do escopo). **(P-066 permanece aberto; nenhuma alteração fora do repo)**

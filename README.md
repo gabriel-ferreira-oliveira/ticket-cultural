@@ -181,7 +181,8 @@ Frontend:
 - `/ingressos`: listagem com filtros, reimpressão, cancelamento e troca;
 - `/ingressos/emitir`: emissão com busca de espectador, cadastro rápido, dependentes, sugestão de assentos e mapa;
 - `/ingressos/:id/trocar-assento`: troca do grupo inteiro com comparação dos assentos;
-- `/ingressos/:id/comprovante`: comprovante em 80 mm com impressão automática via `?imprimir=1`.
+- `/ingressos/:id/comprovante`: comprovante em 80 mm com impressão automática via `?imprimir=1`;
+- `MapaSelecaoAssentosComponent` compartilhado entre gestão, emissão e troca, com Shift+clique, seleção por fileira, `Esc`, `R`, zoom e limite de seleção.
 
 O serviço puro de sugestão continua em `apps/frontend/src/app/core/ingressos/sugestao-ingressos.ts`:
 
@@ -476,7 +477,7 @@ Estado da última execução local, em 05/12/2026:
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
 
-Na branch `feature/ingresso` (08/12/2026), a suíte completa do backend com `POSTGRES_TEST=1` tem 112 suítes e 593 testes: 591 aprovados e 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. O frontend tem 56 suítes e 275 testes aprovados, incluindo as telas de bilheteria. Os testes de schema, emissão, cancelamento, troca, reimpressão e concorrência do ingresso passam com PostgreSQL real. O lint estrito do backend ainda acusa erros pré-existentes em `auth`/`migrations`; os arquivos de ingressos passam.
+Na branch `feature/ingresso` (08/12/2026), a suíte completa do backend com `POSTGRES_TEST=1` tem 112 suítes e 593 testes: 591 aprovados e 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. O frontend tem 58 suítes e 283 testes aprovados, incluindo as telas de bilheteria. Os testes de schema, emissão, cancelamento, troca, reimpressão e concorrência do ingresso passam com PostgreSQL real. O lint estrito do backend ainda acusa erros pré-existentes em `auth`/`migrations`; os arquivos de ingressos passam.
 
 O projeto proíbe `any` no TypeScript e exige testes para novas funcionalidades e correções.
 

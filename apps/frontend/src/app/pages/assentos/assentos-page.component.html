@@ -364,31 +364,21 @@
             Carregando assentos...
           </div>
         } @else {
-          <div class="mt-4 flex-1 overflow-auto">
-            <div
-              class="mx-auto bg-white p-3 transition-[width] duration-150 sm:p-4"
-              [style.width.%]="zoom() * 100"
-            >
-              @if (plantaV4()) {
-                <app-assento-planta
-                  [assentos]="assentosMapa()"
-                  [selecionados]="selecionados()"
-                  [filtroIdentificacao]="filtroIdentificacao()"
-                  [filtroTipo]="filtroTipo()"
-                  [filtroSituacao]="filtroSituacao()"
-                  [rotacaoMapa]="rotacaoMapa()"
-                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
-                  (rowSelect)="aoSelecionarFileira($event)"
-                ></app-assento-planta>
-              } @else {
-                <app-assento-mapa
-                  [assentos]="assentosMapa()"
-                  [selecionados]="selecionados()"
-                  (seatClick)="aoClicarAssentoMapa($event.assento, $event.shift)"
-                  (rowSelect)="aoSelecionarFileira($event)"
-                ></app-assento-mapa>
-              }
-            </div>
+          <div class="mt-4 flex min-h-0 flex-1 overflow-auto">
+            <app-mapa-selecao-assentos
+              class="w-full"
+              [assentos]="assentosMapa()"
+              [(selecionados)]="selecionados"
+              [(zoom)]="zoom"
+              [(rotacao)]="rotacaoMapa"
+              [filtroIdentificacao]="filtroIdentificacao()"
+              [filtroTipo]="filtroTipo()"
+              [filtroSituacao]="filtroSituacao()"
+              [usarPlantaV4]="plantaV4()"
+              [permitirSelecao]="podeBloquear()"
+              [atalhosAtivos]="false"
+              (assentoAcao)="aoClicarAssentoMapa($event.assento, $event.shift)"
+            />
           </div>
         }
 

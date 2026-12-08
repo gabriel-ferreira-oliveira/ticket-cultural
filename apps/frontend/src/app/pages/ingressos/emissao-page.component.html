@@ -170,18 +170,18 @@
         @if (carregandoMapa()) {
           <p class="mt-4 text-sm text-[#5c6b67]">Carregando mapa...</p>
         } @else {
-          <div class="mt-3 overflow-hidden rounded-lg border border-[#e4ded2] bg-[#fffcf6]">
-            <app-assento-planta
+          <div class="mt-3 rounded-lg border border-[#e4ded2] bg-[#fffcf6] p-3">
+            <app-mapa-selecao-assentos
               [assentos]="assentosView()"
               [selecionados]="selecionados()"
-              (seatClick)="aoClicarAssento($event)"
+              (selecaoChange)="onSelecaoChange($event)"
+              [limiteSelecao]="n()"
+              [mostrarControles]="true"
+              [mostrarLegenda]="true"
+              [mostrarDicas]="true"
+              (limiteAtingido)="onLimiteAtingido()"
+              (assentoAcao)="onAssentoIndisponivel()"
             />
-          </div>
-          <div class="mt-3 flex flex-wrap gap-3 text-xs text-[#5c6b67]">
-            <span>Disponível</span>
-            <span>Ocupado</span>
-            <span>Bloqueado</span>
-            <span class="font-semibold text-[#8a5a12]">Selecionado</span>
           </div>
         }
       </section>

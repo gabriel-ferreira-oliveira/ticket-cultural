@@ -33,11 +33,8 @@ import {
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { ToastService } from '../../shared/components/ui/toast.service';
 import { AssentosService } from '../assentos/assentos.service';
-import type {
-  AssentoMapaView,
-  CliqueAssentoMapa,
-} from '../assentos/assento-mapa.component';
-import { AssentoPlantaComponent } from '../assentos/assento-planta.component';
+import type { AssentoMapaView } from '../assentos/assento-mapa.component';
+import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.component';
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EspectadoresDemoService } from './espectadores-demo.service';
@@ -52,7 +49,7 @@ const NECESSIDADE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-emissao-page',
   standalone: true,
-  imports: [AssentoPlantaComponent, ButtonComponent, DatePipe],
+  imports: [MapaSelecaoAssentosComponent, ButtonComponent, DatePipe],
   templateUrl: './emissao-page.component.html',
   styleUrl: './emissao-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -359,31 +356,25 @@ export class EmissaoPageComponent implements OnInit {
     this.erro.set(null);
   }
 
-  aoClicarAssento(evento: CliqueAssentoMapa): void {
-    const view = evento.assento;
-    if (!view.assentoId || view.situacao !== 'DISPONIVEL') {
-      return;
-    }
-
-    const atual = new Set(this.selecionados());
-    if (atual.has(view.assentoId)) {
-      atual.delete(view.assentoId);
-      this.selecionados.set(atual);
-      this.selecaoValida.set(atual.size === 0 || this.n() === 1);
+  onSelecaoChange(selecao: ReadonlySet<string>): void {
+    this.selecionados.set(selecao);
+    if (selecao.size === 0 || this.n() === 1) {
+      this.selecaoValida.set(true);
       this.erro.set(null);
       return;
     }
 
-    if (atual.size >= this.n()) {
-      this.erro.set(
-        `A reserva tem ${this.n()} assentos. Remova um para trocar.`,
-      );
-      return;
-    }
-
-    atual.add(view.assentoId);
-    this.selecionados.set(atual);
     this.validarSelecaoManual();
+  }
+
+  onLimiteAtingido(): void {
+    this.erro.set(
+      `A reserva permite no máximo ${this.n()} assento(s). Remova um para trocar.`,
+    );
+  }
+
+  onAssentoIndisponivel(): void {
+    this.erro.set('Este assento não está disponível para seleção.');
   }
 
   private validarSelecaoManual(): void {
