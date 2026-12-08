@@ -1,4 +1,9 @@
-export type NecessidadeOperacional = 'CADEIRANTE' | 'OBESIDADE';
+import type { AuthenticatedUser } from '../../../common/crud/crud.types';
+
+export type NecessidadeOperacional =
+  | 'CADEIRANTE'
+  | 'OBESIDADE'
+  | 'FISICA';
 
 export interface DependenteResumo {
   id: number;
@@ -23,7 +28,7 @@ export interface CriarEspectadorRapidoInput {
   cpf: string;
   dataNascimento: Date;
   telefone: string;
-  email?: string | null;
+  email: string;
   cep: string;
   endereco: string;
   bairro: string;
@@ -41,10 +46,14 @@ export interface CriarDependenteInput {
 export interface EspectadorPort {
   buscarPorCpfOuNome(termo: string): Promise<EspectadorResumo[]>;
   buscarPorId(id: number): Promise<EspectadorResumo | null>;
-  criarRapido(dados: CriarEspectadorRapidoInput): Promise<EspectadorResumo>;
+  criarRapido(
+    dados: CriarEspectadorRapidoInput,
+    solicitante?: AuthenticatedUser | null,
+  ): Promise<EspectadorResumo>;
   adicionarDependente(
     espectadorId: number,
     dados: CriarDependenteInput,
+    solicitante?: AuthenticatedUser | null,
   ): Promise<DependenteResumo>;
 }
 

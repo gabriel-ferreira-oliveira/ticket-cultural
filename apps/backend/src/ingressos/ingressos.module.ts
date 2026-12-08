@@ -3,8 +3,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AssentosModule } from '../assentos/assentos.module';
 import { AuditoriaModule } from '../common/audit/auditoria.module';
 import { TransactionModule } from '../common/transaction/transaction.module';
-import { DemoEspectadorStore } from './infrastructure/adapters/demo-espectador.store';
-import { DemoEspectadorAdapter } from './infrastructure/adapters/demo-espectador.adapter';
+import { DependenteEntity } from '../espectadores/entities/dependente.entity';
+import { EspectadorEntity } from '../espectadores/entities/espectador.entity';
+import { TipoDeficienciaEntity } from '../espectadores/entities/tipo-deficiencia.entity';
+import { EspectadoresModule } from '../espectadores/espectadores.module';
+import { EspectadorIngressoAdapter } from './infrastructure/adapters/espectador-ingresso.adapter';
+import { EspectadoresIngressoController } from './infrastructure/http/espectadores-ingresso.controller';
 import { EventoIngressoAdapter } from './infrastructure/adapters/evento-ingresso.adapter';
 import { PermissionsPerfilUsuarioAdapter } from './infrastructure/adapters/permissions-perfil-usuario.adapter';
 import { PostgresNumeracaoIngressoAdapter } from './infrastructure/adapters/postgres-numeracao-ingresso.adapter';
@@ -12,7 +16,6 @@ import { SystemRelogioAdapter } from './infrastructure/adapters/system-relogio.a
 import { TypeOrmIngressoAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-ingresso-assento-repositorio.adapter';
 import { TypeOrmIngressoDependenteRepositorioAdapter } from './infrastructure/adapters/typeorm-ingresso-dependente-repositorio.adapter';
 import { TypeOrmIngressoRepositorioAdapter } from './infrastructure/adapters/typeorm-ingresso-repositorio.adapter';
-import { DemoEspectadorController } from './infrastructure/http/demo/demo-espectador.controller';
 import { IngressosController } from './ingressos.controller';
 import { IngressosService } from './ingressos.service';
 import { EmitirIngresso } from './application/use-cases/emitir-ingresso.use-case';
@@ -35,15 +38,22 @@ import { EventoModule } from '../evento/evento.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Ingresso, IngressoAssento, IngressoDependente]),
+    TypeOrmModule.forFeature([
+      Ingresso,
+      IngressoAssento,
+      IngressoDependente,
+      EspectadorEntity,
+      DependenteEntity,
+      TipoDeficienciaEntity,
+    ]),
     AssentosModule,
     EventoModule,
+    EspectadoresModule,
     AuditoriaModule,
     TransactionModule,
   ],
-  controllers: [IngressosController, DemoEspectadorController],
+  controllers: [IngressosController, EspectadoresIngressoController],
   providers: [
-    DemoEspectadorStore,
     IngressosService,
     ObterComprovante,
     EmitirIngresso,
@@ -56,7 +66,7 @@ import { EventoModule } from '../evento/evento.module';
     },
     {
       provide: ESPECTADOR_PORT,
-      useClass: DemoEspectadorAdapter,
+      useClass: EspectadorIngressoAdapter,
     },
     {
       provide: PERFIL_USUARIO_PORT,
