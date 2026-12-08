@@ -16,5 +16,5 @@ export const espectadorCrudConfig: CrudConfig<
   updateDto: AtualizarEspectadorDto,
   relations: ['pessoa'],
   deleteMode: 'soft',
-  idType: 'uuid',
+  idType: 'integer',
 };

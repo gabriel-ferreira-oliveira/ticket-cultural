@@ -5,10 +5,10 @@ export class AddLoginAttempts1796700000002 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `ALTER TABLE "Usuario" ADD "tentativas_falhas" integer NOT NULL DEFAULT 0`,
+      `ALTER TABLE "Usuario" ADD COLUMN IF NOT EXISTS "tentativas_falhas" integer NOT NULL DEFAULT 0`,
     );
     await queryRunner.query(
-      `ALTER TABLE "Usuario" ADD "bloqueado_ate" TIMESTAMP WITH TIME ZONE`,
+      `ALTER TABLE "Usuario" ADD COLUMN IF NOT EXISTS "bloqueado_ate" TIMESTAMP WITH TIME ZONE`,
     );
   }
 

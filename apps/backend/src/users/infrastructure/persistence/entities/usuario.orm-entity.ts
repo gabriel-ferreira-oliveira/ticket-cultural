@@ -53,4 +53,5 @@ export class UsuarioOrmEntity {
 
   @Column({ name: 'versao_token', type: 'integer', default: 0 })
   versaoToken!: number;
+
 }

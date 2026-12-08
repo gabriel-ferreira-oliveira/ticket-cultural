@@ -5,7 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseUUIDPipe,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -62,7 +62,7 @@ export class EspectadoresController {
   @Get(':id')
   @Operation('espectadores:buscar')
   detalhar(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: AuthenticatedUser | null,
   ) {
     return this.service.findOne(id, user);
@@ -71,7 +71,7 @@ export class EspectadoresController {
   @Patch(':id')
   @Operation('espectadores:editar')
   editar(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: AtualizarEspectadorDto,
     @CurrentUser() user: AuthenticatedUser | null,
   ) {
@@ -82,7 +82,7 @@ export class EspectadoresController {
   @HttpCode(204)
   @Operation('espectadores:desabilitar')
   desabilitar(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Query('version') version: string,
     @CurrentUser() user: AuthenticatedUser | null,
   ) {

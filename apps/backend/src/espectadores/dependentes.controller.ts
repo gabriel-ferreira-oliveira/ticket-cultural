@@ -6,7 +6,7 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseUUIDPipe,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -30,7 +30,7 @@ export class DependentesController {
   @Post()
   @Operation('espectadores:editar')
   criar(
-    @Param('espectadorId', ParseUUIDPipe) titular: string,
+    @Param('espectadorId', ParseIntPipe) titular: number,
     @Body() dto: CriarDependenteDto,
     @CurrentUser() ator: AuthenticatedUser | null,
   ) {
@@ -40,7 +40,7 @@ export class DependentesController {
   @Get()
   @Operation('espectadores:buscar')
   listar(
-    @Param('espectadorId', ParseUUIDPipe) titular: string,
+    @Param('espectadorId', ParseIntPipe) titular: number,
     @CurrentUser() ator: AuthenticatedUser | null,
   ) {
     return this.service.listar(titular, ator);
@@ -49,8 +49,8 @@ export class DependentesController {
   @Patch(':id')
   @Operation('espectadores:editar')
   atualizar(
-    @Param('espectadorId', ParseUUIDPipe) titular: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('espectadorId', ParseIntPipe) titular: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: AtualizarDependenteDto,
     @CurrentUser() ator: AuthenticatedUser | null,
   ) {
@@ -61,8 +61,8 @@ export class DependentesController {
   @HttpCode(204)
   @Operation('espectadores:editar')
   remover(
-    @Param('espectadorId', ParseUUIDPipe) titular: string,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('espectadorId', ParseIntPipe) titular: number,
+    @Param('id', ParseIntPipe) id: number,
     @Query('version') valor: string | undefined,
   ) {
     const version = valor === undefined ? NaN : Number(valor);

@@ -14,4 +14,8 @@ export class CepApiService {
   consultar(cep: string) {
     return this.http.get<EnderecoCep>(`${environment.apiUrl}/cep/${encodeURIComponent(cep)}`);
   }
+
+  consultarParaUsuario(cep: string) {
+    return this.http.get<EnderecoCep>(`${environment.apiUrl}/cep/usuarios/${encodeURIComponent(cep)}`);
+  }
 }

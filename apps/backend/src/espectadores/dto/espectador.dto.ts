@@ -2,6 +2,7 @@ import { OmitType, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
+  IsBoolean,
   IsEmail,
   IsInt,
   IsNotEmpty,
@@ -30,6 +31,8 @@ export class CriarEspectadorDto {
   @IsOptional() @IsString() @IsNotEmpty() @MaxLength(200) endereco?: string;
   @IsOptional() @IsString() @IsNotEmpty() @MaxLength(200) bairro?: string;
   @IsOptional() @IsString() @MaxLength(200) sexo?: string;
+  @IsOptional() @IsBoolean() possuiDeficiencia?: boolean | null;
+  @IsOptional() @IsInt() @Min(1) tipoDeficienciaId?: number | null;
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(4)

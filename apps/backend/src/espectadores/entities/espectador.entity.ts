@@ -4,8 +4,8 @@ import { Pessoa } from '../../users/infrastructure/persistence/entities/pessoa.o
 
 @Entity('espectador')
 export class EspectadorEntity implements CrudEntity {
-  @PrimaryGeneratedColumn('uuid', { name: 'id_espectador' })
-  id!: string;
+  @PrimaryGeneratedColumn({ name: 'id_espectador' })
+  id!: number;
 
   @Column({ name: 'id_pessoa', type: 'integer', unique: true })
   idPessoa!: number;
@@ -16,6 +16,9 @@ export class EspectadorEntity implements CrudEntity {
 
   @Column({ name: 'id_tipo_deficiencia', type: 'integer', nullable: true, select: false })
   idTipoDeficiencia!: number | null;
+
+  @Column({ name: 'possui_deficiencia', type: 'boolean', nullable: true, select: false })
+  possuiDeficiencia!: boolean | null;
 
   @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;

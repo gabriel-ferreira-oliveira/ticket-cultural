@@ -25,7 +25,7 @@ export class DependentesService {
   ) {}
 
   async criar(
-    espectadorId: string,
+    espectadorId: number,
     dto: CriarDependenteDto,
     ator: AuthenticatedUser | null,
   ) {
@@ -37,15 +37,14 @@ export class DependentesService {
 
   async criarNaTransacao(
     manager: EntityManager,
-    espectadorId: string,
+    espectadorId: number,
     dto: CriarDependenteDto,
     autorizado: boolean,
   ) {
     if (
       typeof dto.nomeCompleto !== 'string' ||
       typeof dto.grauParentesco !== 'string' ||
-      typeof dto.dataNascimento !== 'string' ||
-      typeof dto.possuiDeficiencia !== 'boolean'
+      typeof dto.dataNascimento !== 'string'
     ) {
       throw new BusinessException(
         'Todos os dados obrigatórios do dependente devem ser informados',
@@ -73,7 +72,7 @@ export class DependentesService {
     return this.paraResposta(salvo, autorizado);
   }
 
-  async listar(espectadorId: string, ator: AuthenticatedUser | null) {
+  async listar(espectadorId: number, ator: AuthenticatedUser | null) {
     const autorizado = await this.podeVerDadosSensiveis(ator);
     const manager = this.runner.getManager();
     await this.obterTitular(manager, espectadorId);
@@ -93,14 +92,14 @@ export class DependentesService {
   }
 
   async atualizar(
-    espectadorId: string,
-    id: string,
+    espectadorId: number,
+    id: number,
     dto: AtualizarDependenteDto,
     ator: AuthenticatedUser | null,
   ) {
     if (
       Object.entries(dto).some(
-        ([chave, valor]) => valor === null && chave !== 'tipoDeficienciaId',
+        ([chave, valor]) => valor === null && chave !== 'tipoDeficienciaId' && chave !== 'possuiDeficiencia',
       )
     )
       throw new BusinessException(
@@ -151,7 +150,7 @@ export class DependentesService {
           );
         await this.validarTipo(manager, dto.tipoDeficienciaId);
       }
-      if (dto.possuiDeficiencia === false && dto.tipoDeficienciaId != null)
+      if ((dto.possuiDeficiencia === false || dto.possuiDeficiencia === null) && dto.tipoDeficienciaId != null)
         throw new BusinessException(
           'Tipo de deficiência incompatível com a informação prestada',
           'TIPO_DEFICIENCIA_INVALIDO',
@@ -167,7 +166,7 @@ export class DependentesService {
         mudancas.possuiDeficiencia = dto.possuiDeficiencia;
       if (dto.tipoDeficienciaId !== undefined)
         mudancas.tipoDeficienciaId = dto.tipoDeficienciaId;
-      if (dto.possuiDeficiencia === false) mudancas.tipoDeficienciaId = null;
+      if (dto.possuiDeficiencia === false || dto.possuiDeficiencia === null) mudancas.tipoDeficienciaId = null;
       if (Object.keys(mudancas).length === 0)
         return this.obterResposta(repo, espectadorId, id, autorizado);
       const result = await repo.update(
@@ -184,7 +183,7 @@ export class DependentesService {
     });
   }
 
-  async remover(espectadorId: string, id: string, version: number) {
+  async remover(espectadorId: number, id: number, version: number) {
     return this.runner.runInTransaction(async (manager) => {
       await this.bloquearTitular(manager, espectadorId);
       const repo = manager.getRepository(DependenteEntity);
@@ -210,7 +209,7 @@ export class DependentesService {
 
   private async bloquearTitular(
     manager: EntityManager,
-    id: string,
+    id: number,
   ): Promise<void> {
     const titular = await manager.findOne(EspectadorEntity, {
       where: { id },
@@ -226,7 +225,7 @@ export class DependentesService {
 
   private async obterTitular(
     manager: EntityManager,
-    id: string,
+    id: number,
   ): Promise<void> {
     const titular = await manager.findOne(EspectadorEntity, { where: { id } });
     if (!titular)
@@ -303,8 +302,8 @@ export class DependentesService {
 
   private async obterResposta(
     repo: import('typeorm').Repository<DependenteEntity>,
-    espectadorId: string,
-    id: string,
+    espectadorId: number,
+    id: number,
     autorizado: boolean,
   ) {
     const query = repo

@@ -23,7 +23,11 @@ describe("Ingressos contracts", () => {
   });
 
   it("exports the operational needs", () => {
-    expect(NECESSIDADES_OPERACIONAIS).toEqual(["CADEIRANTE", "OBESIDADE"]);
+    expect(NECESSIDADES_OPERACIONAIS).toEqual([
+      "CADEIRANTE",
+      "OBESIDADE",
+      "FISICA",
+    ]);
   });
 
   it("limits one ticket to five seats and four dependents", () => {

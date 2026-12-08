@@ -2,10 +2,8 @@ import { Module } from '@nestjs/common';
 import { AssentosModule } from '../assentos/assentos.module';
 import { EventoModule } from '../evento/evento.module';
 import { PublicadorDeMapaModule } from '../common/events/publicador-de-mapa.module';
-import { CenarioTvDemoAdapter } from './infrastructure/adapters/cenario-tv-demo.adapter';
 import { EventoAtivoAdapter } from './infrastructure/adapters/evento-ativo.adapter';
 import { RegistroDeDestaquesEmMemoria } from './infrastructure/adapters/registro-de-destaques-em-memoria.adapter';
-import { CENARIO_TV_DEMO_PORT } from './application/ports/cenario-tv-demo.port';
 import { EVENTO_ATIVO_PORT } from './application/ports/evento-ativo.port';
 import { REGISTRO_DE_DESTAQUES_PORT } from './application/ports/registro-de-destaques.port';
 import { LimitadorDeDestaque } from './application/limitador-de-destaque';
@@ -24,11 +22,6 @@ import { TvPublicoController } from './infrastructure/http/controllers/tv-public
     {
       provide: EVENTO_ATIVO_PORT,
       useExisting: EventoAtivoAdapter,
-    },
-    CenarioTvDemoAdapter,
-    {
-      provide: CENARIO_TV_DEMO_PORT,
-      useExisting: CenarioTvDemoAdapter,
     },
     RegistroDeDestaquesEmMemoria,
     {

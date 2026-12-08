@@ -18,14 +18,14 @@ import { TipoDeficienciaEntity } from './tipo-deficiencia.entity';
 @Index('idx_dependente_espectador', ['espectadorId'])
 @Check(
   'ck_dependente_deficiencia',
-  '"possui_deficiencia" OR "id_tipo_deficiencia" IS NULL',
+  '"possui_deficiencia" IS TRUE OR "id_tipo_deficiencia" IS NULL',
 )
 export class DependenteEntity {
-  @PrimaryGeneratedColumn('uuid', { name: 'id_dependente' })
-  id!: string;
+  @PrimaryGeneratedColumn({ name: 'id_dependente' })
+  id!: number;
 
-  @Column({ name: 'id_espectador', type: 'uuid' })
-  espectadorId!: string;
+  @Column({ name: 'id_espectador', type: 'integer' })
+  espectadorId!: number;
 
   @ManyToOne(() => EspectadorEntity, { nullable: false })
   @JoinColumn({ name: 'id_espectador', referencedColumnName: 'id' })
@@ -40,8 +40,8 @@ export class DependenteEntity {
   @Column({ name: 'grau_parentesco', type: 'varchar', length: 100 })
   grauParentesco!: string;
 
-  @Column({ name: 'possui_deficiencia', type: 'boolean', select: false })
-  possuiDeficiencia!: boolean;
+  @Column({ name: 'possui_deficiencia', type: 'boolean', nullable: true, select: false })
+  possuiDeficiencia!: boolean | null;
 
   @Column({
     name: 'id_tipo_deficiencia',

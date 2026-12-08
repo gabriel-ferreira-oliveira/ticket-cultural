@@ -31,7 +31,7 @@ import type { AssentoMapaView } from '../assentos/assento-mapa.component';
 import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.component';
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
 import { DestaqueTvService } from './destaque-tv.service';
-import { EspectadoresDemoService } from './espectadores-demo.service';
+import { EspectadoresIngressoService } from './espectadores-ingresso.service';
 import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
@@ -48,7 +48,7 @@ export class TrocaAssentoPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly ingressosService = inject(IngressosService);
   private readonly eventosService = inject(EventosDisponiveisService);
-  private readonly espectadoresService = inject(EspectadoresDemoService);
+  private readonly espectadoresService = inject(EspectadoresIngressoService);
   private readonly assentosService = inject(AssentosService);
   private readonly destaque = inject(DestaqueTvService);
   private readonly toast = inject(ToastService);

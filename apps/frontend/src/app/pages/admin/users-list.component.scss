@@ -51,6 +51,20 @@ input[type='password'] {
   -webkit-text-security: disc;
   color: #000;
 }
+form[novalidate] input.ng-invalid.ng-touched,
+form[novalidate] select.ng-invalid.ng-touched {
+  border-color: #b42318;
+  outline-color: #b42318;
+}
+.icone-senha {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: center / contain no-repeat url('../../shared/components/images/Eye-Optic--Streamline-Core-Remix.png');
+}
+.icone-senha-visivel {
+  background-image: url('../../shared/components/images/Invisible-2--Streamline-Core-Remix.png');
+}
 .senha-campo {
   display: flex;
   gap: 0.5rem;

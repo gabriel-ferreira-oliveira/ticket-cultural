@@ -6,21 +6,21 @@ export interface DependenteDados {
   nomeCompleto: string;
   dataNascimento: string;
   grauParentesco: string;
-  possuiDeficiencia: boolean;
+  possuiDeficiencia?: boolean | null;
   tipoDeficienciaId?: number | null;
 }
 export interface Dependente extends Omit<DependenteDados, 'possuiDeficiencia'> {
-  id: string;
-  espectadorId: string;
+  id: number;
+  espectadorId: number;
   version: number;
-  possuiDeficiencia?: boolean;
+  possuiDeficiencia?: boolean | null;
 }
 export interface TipoDeficiencia {
   id: number;
   descricao: string;
 }
 export interface EspectadorResumo {
-  id: string;
+  id: number;
   nome: string;
   email: string;
   cpf: string;
@@ -29,9 +29,11 @@ export interface EspectadorResumo {
   version: number;
 }
 export interface EspectadorDetalhe {
-  id: string;
+  id: number;
   email: string;
   version: number;
+  possuiDeficiencia?: boolean | null;
+  idTipoDeficiencia?: number | null;
   pessoa: {
     nome: string;
     cpf: string;
@@ -53,6 +55,8 @@ export interface EspectadorDados {
   endereco: string;
   bairro: string;
   sexo?: string;
+  possuiDeficiencia?: boolean | null;
+  tipoDeficienciaId?: number | null;
   dependentes?: DependenteDados[];
 }
 export interface PaginaEspectadores {
@@ -76,29 +80,29 @@ export class EspectadoresApiService {
       params: new HttpParams().set('q', q).set('page', page).set('limit', limit),
     });
   }
-  detalhar(id: string) {
+  detalhar(id: number) {
     return this.http.get<EspectadorDetalhe>(`${this.url}/${encodeURIComponent(id)}`);
   }
   criar(dados: EspectadorDados) {
     return this.http.post<EspectadorDetalhe>(this.url, dados);
   }
-  atualizar(id: string, dados: Partial<EspectadorDados> & { version: number }) {
+  atualizar(id: number, dados: Partial<EspectadorDados> & { version: number }) {
     return this.http.patch<EspectadorDetalhe>(`${this.url}/${encodeURIComponent(id)}`, dados);
   }
-  desabilitar(id: string, version: number) {
+  desabilitar(id: number, version: number) {
     return this.http.delete<void>(`${this.url}/${encodeURIComponent(id)}`, {
       params: new HttpParams().set('version', version),
     });
   }
-  listarDependentes(id: string) {
+  listarDependentes(id: number) {
     return this.http.get<Dependente[]>(`${this.url}/${encodeURIComponent(id)}/dependentes`);
   }
-  criarDependente(id: string, dados: DependenteDados) {
+  criarDependente(id: number, dados: DependenteDados) {
     return this.http.post<Dependente>(`${this.url}/${encodeURIComponent(id)}/dependentes`, dados);
   }
   atualizarDependente(
-    id: string,
-    depId: string,
+    id: number,
+    depId: number,
     dados: Partial<DependenteDados> & { version: number },
   ) {
     return this.http.patch<Dependente>(
@@ -106,7 +110,7 @@ export class EspectadoresApiService {
       dados,
     );
   }
-  removerDependente(id: string, depId: string, version: number) {
+  removerDependente(id: number, depId: number, version: number) {
     return this.http.delete<void>(
       `${this.url}/${encodeURIComponent(id)}/dependentes/${encodeURIComponent(depId)}`,
       { params: new HttpParams().set('version', version) },

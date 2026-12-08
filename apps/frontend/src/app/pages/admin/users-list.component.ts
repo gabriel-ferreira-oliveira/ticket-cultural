@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,10 +10,10 @@ import {
   cpfValido,
   telefoneValido,
   cepValido,
-  nascimentoValido,
   textoObrigatorio,
 } from './usuario-form.validators';
 import { AuthService } from '../../core/auth/auth.service';
+import { CepApiService } from '../../core/cep/cep-api.service';
 import { senhasIguaisValidator } from '../../core/validators/senha.validator';
 import {
   UsuariosApiService,
@@ -38,6 +38,9 @@ import {
 })
 export class UsersListComponent implements OnInit {
   private readonly api = inject(UsuariosApiService);
+  private readonly cepApi = inject(CepApiService);
+  private consultaCep = 0;
+  private temporizadorCep: ReturnType<typeof setTimeout> | null = null;
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(UiDialogService);
   private readonly destroyRef = inject(DestroyRef);
@@ -62,25 +65,34 @@ export class UsersListComponent implements OnInit {
   readonly busca = this.fb.nonNullable.control('');
   private perfilAnterior: PerfilUsuario | null = null;
   private dadosOriginais: DadosUsuario | null = null;
-  readonly form = this.fb.nonNullable.group(
-    {
-      nomeCompleto: ['', [Validators.required, textoObrigatorio, Validators.maxLength(120)]],
-      email: ['', [Validators.required, Validators.email]],
-      cpf: ['', [Validators.required, cpfValido]],
-      dataNascimento: ['', [Validators.required, nascimentoValido]],
-      telefone: ['', [Validators.required, telefoneValido]],
-      cep: ['', [Validators.required, cepValido]],
-      endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(160)]],
-      bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(100)]],
-      perfil: [null as PerfilUsuario | null, Validators.required],
-      senha: [''],
-      confirmarSenha: [''],
-    },
-    { validators: senhasIguaisValidator('senha', 'confirmarSenha') },
-  );
+  readonly form = this.fb.nonNullable.group({
+    nomeCompleto: ['', [Validators.required, textoObrigatorio, Validators.maxLength(120)]],
+    email: ['', [Validators.required, Validators.email]],
+    cpf: ['', [Validators.required, cpfValido]],
+    dataNascimento: ['', [Validators.required, (c: AbstractControl) => {
+      const valor = String(c.value ?? '');
+      if (!valor) return null;
+      const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+      if (!partes) return { dataInvalida: true };
+      const iso = `${partes[3]}-${partes[2]}-${partes[1]}`;
+      const data = new Date(`${iso}T00:00:00`);
+      if (Number.isNaN(data.getTime()) || data.getFullYear() !== Number(partes[3]) || data.getMonth() + 1 !== Number(partes[2]) || data.getDate() !== Number(partes[1])) return { dataInvalida: true };
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      return data < hoje ? null : { dataInvalida: true };
+    }]],
+    telefone: ['', [Validators.required, telefoneValido]],
+    cep: ['', [Validators.required, cepValido]],
+    endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(160)]],
+    bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(100)]],
+    perfil: [null as PerfilUsuario | null, Validators.required],
+    senha: [''],
+    confirmarSenha: [''],
+  }, { validators: senhasIguaisValidator('senha', 'confirmarSenha') });
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.temporizadorMensagem !== null) clearTimeout(this.temporizadorMensagem);
+      if (this.temporizadorCep !== null) clearTimeout(this.temporizadorCep);
     });
   }
   ngOnInit(): void {
@@ -133,6 +145,7 @@ export class UsersListComponent implements OnInit {
     this.carregar();
   }
   novo(): void {
+    this.cancelarConsultaCep();
     this.mostrarSenha.set(false);
     this.mostrarConfirmarSenha.set(false);
     this.editando.set(null);
@@ -152,6 +165,7 @@ export class UsersListComponent implements OnInit {
     this.erro.set('');
   }
   editar(usuario: UsuarioResumo): void {
+    this.cancelarConsultaCep();
     this.erro.set('');
     this.carregando.set(true);
     this.api.buscar(usuario.id).subscribe({
@@ -177,6 +191,7 @@ export class UsersListComponent implements OnInit {
         this.mensagem.set('');
         this.form.reset({
           ...detalhe,
+          dataNascimento: this.dataParaExibicao(detalhe.dataNascimento),
           cpf: this.formatarCpf(detalhe.cpf),
           senha: '',
           confirmarSenha: '',
@@ -205,6 +220,7 @@ export class UsersListComponent implements OnInit {
     } = this.form.getRawValue();
     const dados: DadosUsuario = {
       ...campos,
+      dataNascimento: this.dataParaApi(campos.dataNascimento),
       cpf: campos.cpf.replace(/\D/g, ''),
       telefone: campos.telefone.replace(/\D/g, ''),
       cep: campos.cep.replace(/\D/g, ''),
@@ -344,6 +360,47 @@ export class UsersListComponent implements OnInit {
       .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
       .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
   }
+  private dataParaExibicao(valor: string): string {
+    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+    return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : valor;
+  }
+  private dataParaApi(valor: string): string {
+    const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+    return partes ? `${partes[3]}-${partes[2]}-${partes[1]}` : valor;
+  }
+  aoDigitarData(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const digitos = campo.value.replace(/\D/g, '').slice(0, 8);
+    const valor = digitos.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/, '$1/$2/$3');
+    this.form.controls.dataNascimento.setValue(valor);
+    campo.value = valor;
+  }
+  private cancelarConsultaCep(): void {
+    this.consultaCep++;
+    if (this.temporizadorCep !== null) clearTimeout(this.temporizadorCep);
+    this.temporizadorCep = null;
+  }
+  aoDigitarCep(): void {
+    this.cancelarConsultaCep();
+    const cep = this.form.controls.cep.value.replace(/\D/g, '');
+    if (cep.length !== 8 || this.form.controls.cep.invalid) return;
+    const consulta = this.consultaCep;
+    const endereco = this.form.controls.endereco.value;
+    const bairro = this.form.controls.bairro.value;
+    this.temporizadorCep = setTimeout(() => {
+      this.cepApi.consultarParaUsuario(cep).subscribe({
+        next: (dados) => {
+          if (consulta !== this.consultaCep || !this.formularioAberto()) return;
+          if (dados.endereco && this.form.controls.endereco.value === endereco) this.form.controls.endereco.setValue(dados.endereco);
+          if (dados.bairro && this.form.controls.bairro.value === bairro) this.form.controls.bairro.setValue(dados.bairro);
+        },
+        error: () => {
+          if (consulta !== this.consultaCep || !this.formularioAberto()) return;
+          this.erro.set('Não foi possível consultar o CEP. Confira o número ou preencha o endereço manualmente.');
+        },
+      });
+    }, 350);
+  }
   aoDigitarCpf(evento: Event): void {
     const campo = evento.target as HTMLInputElement;
     const inicio = campo.selectionStart ?? campo.value.length;
@@ -378,6 +435,7 @@ export class UsersListComponent implements OnInit {
     });
   }
   cancelarEdicao(): void {
+    this.cancelarConsultaCep();
     this.formularioAberto.set(false);
     if (this.route?.snapshot.data['perfilProprio']) void this.router?.navigate(['/users']);
   }

@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { UsuariosApiService } from './usuarios-api.service';
 import { UsersListComponent } from './users-list.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import { CepApiService } from '../../core/cep/cep-api.service';
 
 describe('UsersListComponent', () => {
   const usuario = {
@@ -32,6 +33,7 @@ describe('UsersListComponent', () => {
   };
   const auth = { hasRole: vi.fn(), currentUser: () => ({ id: 12 }) };
   const dialog = { confirm: vi.fn() };
+  const cepApi = { consultarParaUsuario: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -40,6 +42,7 @@ describe('UsersListComponent', () => {
     api.atualizar.mockReturnValue(of(usuario));
     api.verificarDuplicidade.mockReturnValue(of({ duplicado: true }));
     dialog.confirm.mockReturnValue(of(true));
+    cepApi.consultarParaUsuario.mockReturnValue(of({ endereco: 'Rua B', bairro: 'Centro' }));
     auth.hasRole.mockReturnValue(false);
     await TestBed.configureTestingModule({
       imports: [UsersListComponent],
@@ -47,6 +50,7 @@ describe('UsersListComponent', () => {
         { provide: UsuariosApiService, useValue: api },
         { provide: AuthService, useValue: auth },
         { provide: UiDialogService, useValue: dialog },
+        { provide: CepApiService, useValue: cepApi },
       ],
     }).compileComponents();
   });
@@ -91,6 +95,35 @@ describe('UsersListComponent', () => {
     expect(componente.form.controls.cpf.value).toBe('529.982.247-25');
     expect(componente.formatarCpf('52998224725')).toBe('529.982.247-25');
     expect(componente.formatarCpf('529982')).toBe('529.982');
+  });
+
+  it('exibe data brasileira e envia data no formato da API', () => {
+    auth.hasRole.mockReturnValue(true);
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.editar({ ...usuario, id: 13 });
+    expect(fixture.componentInstance.form.controls.dataNascimento.value).toBe('01/01/1990');
+    fixture.componentInstance.form.controls.nomeCompleto.setValue('Ana Silva');
+    fixture.componentInstance.salvar();
+    expect(api.atualizar.mock.calls[0][1].dataNascimento).toBe('1990-01-01');
+  });
+
+  it('consulta o CEP digitado e preenche endereço e bairro', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(UsersListComponent);
+      fixture.detectChanges();
+      const componente = fixture.componentInstance;
+      componente.novo();
+      componente.form.controls.cep.setValue('01001000');
+      componente.aoDigitarCep();
+      vi.advanceTimersByTime(350);
+      expect(cepApi.consultarParaUsuario).toHaveBeenCalledWith('01001000');
+      expect(componente.form.controls.endereco.value).toBe('Rua B');
+      expect(componente.form.controls.bairro.value).toBe('Centro');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('envia somente os dígitos do CPF ao editar', () => {

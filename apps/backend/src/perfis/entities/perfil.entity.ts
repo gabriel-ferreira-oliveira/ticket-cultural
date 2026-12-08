@@ -63,7 +63,7 @@ export class Perfil implements CrudEntity {
   @Column({ type: 'boolean', default: false })
   sistema!: boolean;
 
-  @ManyToMany(() => FuncionalidadeAcao, { eager: false })
+  @ManyToMany(() => FuncionalidadeAcao, (acao) => acao.perfis, { eager: false, onDelete: 'RESTRICT' })
   @JoinTable({
     name: 'perfis_funcionalidades_acoes',
     joinColumn: { name: 'perfil_id', referencedColumnName: 'id' },

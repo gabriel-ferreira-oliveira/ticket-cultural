@@ -24,7 +24,6 @@ import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.
 import {
   cepValido,
   cpfValido,
-  nascimentoValido,
   telefoneValido,
   textoObrigatorio,
 } from '../admin/usuario-form.validators';
@@ -37,11 +36,33 @@ import {
   TipoDeficiencia,
 } from './espectadores-api.service';
 
+function dataBrasileira(valor: string): Date | null {
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+  if (!partes) return null;
+  const data = new Date(Number(partes[3]), Number(partes[2]) - 1, Number(partes[1]));
+  return data.getFullYear() === Number(partes[3]) && data.getMonth() === Number(partes[2]) - 1 && data.getDate() === Number(partes[1]) ? data : null;
+}
+function dataParaExibicao(valor: string): string {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : valor;
+}
+function dataParaApi(valor: string): string {
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+  return partes ? `${partes[3]}-${partes[2]}-${partes[1]}` : valor;
+}
+function nascimentoBrasileiro(controle: AbstractControl): ValidationErrors | null {
+  const valor = String(controle.value ?? '');
+  if (!valor) return null;
+  const data = dataBrasileira(valor);
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return data && data < hoje ? null : { dataInvalida: true };
+}
 function menorDeIdade(controle: AbstractControl): ValidationErrors | null {
   const valor = String(controle.value ?? '');
   if (!valor) return null;
-  const data = new Date(`${valor}T00:00:00`);
-  if (Number.isNaN(data.getTime())) return { menorInvalido: true };
+  const data = dataBrasileira(valor);
+  if (!data) return { dataInvalida: true };
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   let idade = hoje.getFullYear() - data.getFullYear();
@@ -79,7 +100,7 @@ export class EspectadoresPageComponent implements OnInit {
   readonly espectadores = signal<EspectadorResumo[]>([]);
   readonly tipos = signal<TipoDeficiencia[]>([]);
   readonly aberto = signal(false);
-  readonly editando = signal<string | null>(null);
+  readonly editando = signal<number | null>(null);
   readonly carregando = signal(false);
   readonly erro = signal('');
   readonly mensagem = signal('');
@@ -92,10 +113,12 @@ export class EspectadoresPageComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, textoObrigatorio, Validators.maxLength(150)]],
     cpf: ['', [Validators.required, cpfValido]],
-    dataNascimento: ['', [Validators.required, nascimentoValido]],
+    dataNascimento: ['', [Validators.required, nascimentoBrasileiro]],
     telefone: ['', [Validators.required, telefoneValido]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
     sexo: [''],
+    possuiDeficiencia: [''],
+    tipoDeficienciaId: [''],
     cep: ['', [Validators.required, cepValido]],
     endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(200)]],
     bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(200)]],
@@ -117,16 +140,15 @@ export class EspectadoresPageComponent implements OnInit {
     if (this.auth.hasRole('espectadores:listar')) this.carregar();
   }
   private criarGrupoDependente(dep?: Dependente) {
-    const sensivelVisivel = !dep || this.podeDadosSensiveis;
     return this.fb.nonNullable.group({
-      id: [dep?.id ?? ''],
+      id: this.fb.control<number | null>(dep?.id ?? null),
       version: [dep?.version ?? 0],
       nomeCompleto: [
         dep?.nomeCompleto ?? '',
         [Validators.required, textoObrigatorio, Validators.maxLength(150)],
       ],
       dataNascimento: [
-        dep?.dataNascimento?.slice(0, 10) ?? '',
+        dataParaExibicao(dep?.dataNascimento ?? ''),
         [Validators.required, menorDeIdade],
       ],
       grauParentesco: [
@@ -134,8 +156,7 @@ export class EspectadoresPageComponent implements OnInit {
         [Validators.required, textoObrigatorio, Validators.maxLength(100)],
       ],
       possuiDeficiencia: [
-        dep?.possuiDeficiencia === undefined ? '' : dep.possuiDeficiencia ? 'sim' : 'nao',
-        sensivelVisivel ? [Validators.required] : [],
+        dep?.possuiDeficiencia == null ? '' : dep.possuiDeficiencia ? 'sim' : 'nao',
       ],
       tipoDeficienciaId: [dep?.tipoDeficienciaId ? String(dep.tipoDeficienciaId) : ''],
     });
@@ -217,12 +238,14 @@ export class EspectadoresPageComponent implements OnInit {
           nome: p.nome,
           cpf: this.formatarCpf(p.cpf),
           email: detalhe.email,
-          dataNascimento: p.dataNascimento.slice(0, 10),
+          dataNascimento: dataParaExibicao(p.dataNascimento),
           telefone: p.telefone,
           cep: p.cep,
           endereco: p.endereco,
           bairro: p.bairro,
           sexo: p.sexo ?? '',
+          possuiDeficiencia: detalhe.possuiDeficiencia == null ? '' : detalhe.possuiDeficiencia ? 'sim' : 'nao',
+          tipoDeficienciaId: detalhe.idTipoDeficiencia ? String(detalhe.idTipoDeficiencia) : '',
         });
         this.dependentes.clear();
         dependentes.forEach((dep) => this.dependentes.push(this.criarGrupoDependente(dep)));
@@ -238,7 +261,10 @@ export class EspectadoresPageComponent implements OnInit {
   }
   private carregarTipos(): void {
     this.api.tiposDeficiencia().subscribe({
-      next: (tipos) => this.tipos.set(tipos),
+      next: (tipos) => this.tipos.set([...tipos].sort((a, b) =>
+        Number(a.descricao.trim().toLocaleLowerCase('pt-BR') === 'outra') -
+        Number(b.descricao.trim().toLocaleLowerCase('pt-BR') === 'outra'),
+      )),
       error: () => {
         this.tipos.set([]);
         this.erro.set('Não foi possível carregar os tipos de deficiência. Tente novamente.');
@@ -252,9 +278,9 @@ export class EspectadoresPageComponent implements OnInit {
     const d = this.dependentes.at(index).getRawValue();
     return {
       nomeCompleto: d.nomeCompleto.trim(),
-      dataNascimento: d.dataNascimento,
+      dataNascimento: dataParaApi(d.dataNascimento),
       grauParentesco: d.grauParentesco.trim(),
-      possuiDeficiencia: d.possuiDeficiencia === 'sim',
+      possuiDeficiencia: d.possuiDeficiencia === '' ? null : d.possuiDeficiencia === 'sim',
       ...(d.possuiDeficiencia === 'sim' && d.tipoDeficienciaId
         ? { tipoDeficienciaId: Number(d.tipoDeficienciaId) }
         : {}),
@@ -299,7 +325,8 @@ export class EspectadoresPageComponent implements OnInit {
   removerDependente(index: number): void {
     const titular = this.editando();
     const dados = this.dependentes.at(index).getRawValue();
-    if (!titular || !dados.id) {
+    const dependenteId = dados.id;
+    if (!titular || dependenteId === null) {
       this.dependentes.removeAt(index);
       return;
     }
@@ -313,7 +340,7 @@ export class EspectadoresPageComponent implements OnInit {
       .subscribe((confirmado) => {
         if (!confirmado) return;
         this.carregando.set(true);
-        this.api.removerDependente(titular, dados.id, dados.version).subscribe({
+        this.api.removerDependente(titular, dependenteId, dados.version).subscribe({
           next: () => {
             this.dependentes.removeAt(index);
             this.carregando.set(false);
@@ -370,6 +397,7 @@ export class EspectadoresPageComponent implements OnInit {
       campos.cep,
       campos.endereco,
       campos.bairro,
+      campos.possuiDeficiencia,
     ].some((campo) => campo.invalid);
     if (titularInvalido || (this.editando() === null && this.dependentes.invalid)) {
       this.form.markAllAsTouched();
@@ -394,12 +422,16 @@ export class EspectadoresPageComponent implements OnInit {
       nome: f.nome.trim(),
       cpf: f.cpf.replace(/\D/g, ''),
       email: f.email.trim().toLowerCase(),
-      dataNascimento: f.dataNascimento,
+      dataNascimento: dataParaApi(f.dataNascimento),
       telefone: f.telefone.replace(/[\s()-]/g, ''),
       cep: f.cep.replace('-', ''),
       endereco: f.endereco.trim(),
       bairro: f.bairro.trim(),
       ...(f.sexo.trim() ? { sexo: f.sexo.trim() } : {}),
+      ...(this.editando() === null || this.podeDadosSensiveis ? {
+        possuiDeficiencia: f.possuiDeficiencia === '' ? null : f.possuiDeficiencia === 'sim',
+        tipoDeficienciaId: f.possuiDeficiencia === 'sim' && f.tipoDeficienciaId ? Number(f.tipoDeficienciaId) : null,
+      } : {}),
     };
     const id = this.editando();
     if (id === null)
@@ -461,6 +493,13 @@ export class EspectadoresPageComponent implements OnInit {
     const campo = evento.target as HTMLInputElement;
     const valor = this.formatarCpf(campo.value);
     this.form.controls.cpf.setValue(valor);
+    campo.value = valor;
+  }
+  aoDigitarData(evento: Event, controle: AbstractControl): void {
+    const campo = evento.target as HTMLInputElement;
+    const digitos = campo.value.replace(/\D/g, '').slice(0, 8);
+    const valor = digitos.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/, '$1/$2/$3');
+    controle.setValue(valor);
     campo.value = valor;
   }
   private exibirErro(erro: unknown): void {

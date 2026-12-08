@@ -1,7 +1,8 @@
-import { Entity, Column, Index, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, Index, ManyToOne, ManyToMany, JoinColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { BaseEntity } from '../../common/crud/base.entity';
 import { Funcionalidade } from './funcionalidade.entity';
+import { Perfil } from './perfil.entity';
 
 @Entity('funcionalidades_acoes')
 @Index('IDX_funcionalidades_acoes_unique_ativo', ['funcionalidadeId', 'acao'], {
@@ -16,9 +17,12 @@ export class FuncionalidadeAcao extends BaseEntity {
   @Column({ type: 'uuid' })
   funcionalidadeId!: string;
 
-  @ManyToOne(() => Funcionalidade, (f) => f.acoes, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Funcionalidade, (f) => f.acoes, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'funcionalidadeId' })
   funcionalidade!: Funcionalidade;
+
+  @ManyToMany(() => Perfil, (perfil) => perfil.acoes, { onDelete: 'RESTRICT' })
+  perfis!: Perfil[];
 
   @ApiProperty({
     example: 'create',

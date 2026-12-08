@@ -443,10 +443,10 @@ export class TrocarAssento {
     necessidade: NecessidadeOperacional | null,
   ): boolean {
     if (tipo === 'DUPLO') {
-      return necessidade === 'OBESIDADE';
+      return necessidade === 'OBESIDADE' || necessidade === 'FISICA';
     }
     if (tipo === 'CADEIRANTE') {
-      return necessidade === 'CADEIRANTE';
+      return necessidade === 'CADEIRANTE' || necessidade === 'FISICA';
     }
     return true;
   }
