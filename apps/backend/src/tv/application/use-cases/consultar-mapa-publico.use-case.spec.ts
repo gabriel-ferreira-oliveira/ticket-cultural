@@ -3,18 +3,17 @@ import { Subject } from 'rxjs';
 import { ConsultarMapaPublico } from './consultar-mapa-publico.use-case';
 import type { ConsultarMapa } from '../../../assentos/application/use-cases/consultar-mapa.use-case';
 import type { EventoAtivoPort } from '../ports/evento-ativo.port';
-import type { CenarioTvDemoPort } from '../ports/cenario-tv-demo.port';
 import type { RegistroDeDestaquesPort } from '../ports/registro-de-destaques.port';
 import type { ResultadoDestaque } from '../../domain/politica-de-destaque';
 
 const evento = {
   id: 'evento-1',
   titulo: 'Concerto de Inverno',
-  descricao: 'Demo',
+  descricao: 'Apresentação da orquestra municipal',
   inicio: '2026-12-07T20:00:00.000Z',
   fim: '2026-12-07T22:00:00.000Z',
   sala: 'Teatro Municipal',
-  demo: true,
+  demo: false,
 };
 
 const mapa: MapaDoEventoDto = {
@@ -45,7 +44,6 @@ const mapa: MapaDoEventoDto = {
 
 function criarCaso(opcoes: {
   evento?: typeof evento | null;
-  cenarioIndisponivel?: string[];
   destaques?: {
     assentos: string[];
     selecaoAtual: string[];
@@ -58,10 +56,6 @@ function criarCaso(opcoes: {
   const consultarMapa = {
     montarMapa: jest.fn().mockResolvedValue(mapa),
   } as unknown as ConsultarMapa;
-  const indisponiveis = new Set(opcoes.cenarioIndisponivel ?? []);
-  const cenario: CenarioTvDemoPort = {
-    estaIndisponivel: (id) => indisponiveis.has(id),
-  };
   const registro: RegistroDeDestaquesPort = {
     atualizacoes$: new Subject<ResultadoDestaque>().asObservable(),
     atualizar: jest.fn(),
@@ -78,7 +72,6 @@ function criarCaso(opcoes: {
   const caso = new ConsultarMapaPublico(
     eventoAtivo,
     consultarMapa,
-    cenario,
     registro,
   );
   return { caso, consultarMapa, registro, eventoAtivo };
@@ -88,7 +81,6 @@ describe('ConsultarMapaPublico', () => {
   it('devolve o evento, a disponibilidade e os destaques', async () => {
     const { caso } = criarCaso({
       evento,
-      cenarioIndisponivel: ['D6'],
       destaques: {
         assentos: ['D6'],
         selecaoAtual: ['D6'],
@@ -102,7 +94,7 @@ describe('ConsultarMapaPublico', () => {
     expect(
       resultado.assentos.find((assento) => assento.identificacao === 'D6')
         ?.disponivel,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       resultado.assentos.find((assento) => assento.identificacao === 'B16')
         ?.disponivel,
