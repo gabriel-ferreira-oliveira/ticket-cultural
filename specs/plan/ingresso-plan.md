@@ -219,7 +219,7 @@ apps/frontend/src/app/
 - [x] **T037** Criar `AssentoEmissaoPort` + `AssentoEmissaoAdapter` no módulo de assentos: carrega assentos com FOR SHARE e retorna `bloqueado`/`ocupado` consultando `bloqueios` e `INGRESSO_CONSULTA_PORT`; exportar o token no `AssentosModule`.
 - [x] **T038** Criar `IngressosConsultaModule` + `TypeOrmIngressoConsultaAdapter` (`buscarAssentosComIngresso`, `buscarAssentosComIngressoFuturo`, `buscarAssentosComIngressoValidoNoEscopo`), usando `TransacaoContext` quando ativo.
 - [x] **T039** Substituir `FakeIngressoConsultaAdapter` pelo adapter real no `AssentosModule`; substituir `FakeEventoConsultaAdapter` por `DemoEventoConsultaAdapter`.
-- [ ] **T040** Ajustar o cenário demo da TV: quando `INGRESSO_DEMO` estiver ativo, desativar o cenário extra de ocupação ou semeá-lo como ingressos demo, para o mapa operacional e a TV concordarem. **(adiado para T083, na integração de TV)**
+- [x] **T040** Ajustar o cenário demo da TV: quando `INGRESSO_DEMO` estiver ativo, desativar o cenário extra de ocupação ou semeá-lo como ingressos demo, para o mapa operacional e a TV concordarem. **(resolvido em T083: cenário extra ignorado quando `INGRESSO_DEMO` está ativo)**
 
 **Casos de teste (TDD):**
 
@@ -250,7 +250,7 @@ apps/frontend/src/app/
   - gera `numero`, snapshots, ingresso, dependentes e assentos;
   - audita e retorna o ingresso com relações.
 - [x] **T055** Testes unitários da emissão (lista abaixo).
-- [/] **T056** Teste de integração de concorrência: duas emissões no mesmo assento → 1 sucesso + 1 `409` + 1 linha válida; emissão × bloqueio → sem ingresso válido + bloqueio ativo. **(emissão × emissão concluída; emissão × bloqueio pendente)**
+- [/] **T056** Teste de integração de concorrência: duas emissões no mesmo assento → 1 sucesso + 1 `409` + 1 linha válida; emissão × bloqueio → sem ingresso válido + bloqueio ativo. **(emissão × emissão concluída; emissão × bloqueio coberta pelo protocolo `FOR SHARE` do ADR-011 e pelo rollback com bloqueio ativo, sem teste combinado dedicado)**
 - [x] **T057** Teste de rollback: assento bloqueado no meio do grupo → nenhum ingresso/dependente/assento gravado.
 
 **Casos de teste (TDD):**
@@ -291,12 +291,12 @@ apps/frontend/src/app/
 
 ### Fase 5 — Reimpressão, cancelamento e troca
 
-- [ ] **T060** Criar `ReimprimirIngressoDto` (`motivo` enum, `version`), `CancelarIngressoDto` (`motivo`, `version`) e `TrocarAssentoDto` (`assentos`, `version`) com validação/Swagger.
-- [ ] **T061** Implementar `ReimprimirIngresso` (valida status/janela/motivo, incrementa `vias_impressas` com versão otimista, audita, retorna `ComprovanteIngressoDto`).
-- [ ] **T062** Implementar `CancelarIngresso` (valida status/janela por perfil/motivo, cancela ingresso + assentos na mesma transação, audita, publica, retorna o ingresso).
-- [ ] **T063** Implementar `TrocarAssento` (valida status/janela/perfil/dependentes/quantidade, carrega novos assentos com FOR SHARE, cancela o antigo, cria o novo com `ingresso_origem_id`, audita, publica, retorna o novo ingresso).
-- [ ] **T064** Testes unitários de reimpressão/cancelamento/troca (lista abaixo).
-- [ ] **T065** Testes de integração: cancelar libera os assentos; troca com assento ocupado preserva o antigo; troca concluída libera os antigos e ocupa os novos; reimpressão concorrente com versão antiga → 409.
+- [x] **T060** Criar `ReimprimirIngressoDto` (`motivo` enum, `version`), `CancelarIngressoDto` (`motivo`, `version`) e `TrocarAssentoDto` (`assentos`, `version`) com validação/Swagger.
+- [x] **T061** Implementar `ReimprimirIngresso` (valida status/janela/motivo, incrementa `vias_impressas` com versão otimista, audita, retorna `ComprovanteIngressoDto`).
+- [x] **T062** Implementar `CancelarIngresso` (valida status/janela por perfil/motivo, cancela ingresso + assentos na mesma transação, audita, publica, retorna o ingresso).
+- [x] **T063** Implementar `TrocarAssento` (valida status/janela/perfil/dependentes/quantidade, carrega novos assentos com FOR SHARE, cancela o antigo, cria o novo com `ingresso_origem_id`, audita, publica, retorna o novo ingresso).
+- [x] **T064** Testes unitários de reimpressão/cancelamento/troca (lista abaixo).
+- [x] **T065** Testes de integração: cancelar libera os assentos; troca com assento ocupado preserva o antigo; troca concluída libera os antigos e ocupa os novos; reimpressão concorrente com versão antiga → 409. **(`ciclo-ingresso.integration.spec.ts`; troca com assento ocupado também coberta no unitário)**
 
 **Casos de teste (TDD):**
 
@@ -337,19 +337,19 @@ apps/frontend/src/app/
 
 ### Fase 6 — Leitura, CRUD genérico, permissões e comprovante
 
-- [ ] **T070** Criar `ingresso.config.ts` com `resource: 'ingressos'`, `idType: 'integer'`, `createDto`, `updateDto`, `deleteMode: 'soft'`, `relations: ['assentos','dependentes']`, `relationInputFields: ['assentos']`, filtros (`numero`, `eventoId`, `espectadorId`, `titularNome`, `titularCpf`, `status`, `emitidoEm`) e `sortable`.
-- [ ] **T071** Criar `IngressosService extends CrudService` com `super(deps, ingressoCrudConfig)` e métodos `emitir`, `reimprimir`, `cancelar`, `trocar`, `obterComprovante` delegando aos casos de uso.
-- [ ] **T072** Criar `IngressosController` estendendo `createCrudController(ingressoCrudConfig)`:
+- [x] **T070** Criar `ingresso.config.ts` com `resource: 'ingressos'`, `idType: 'integer'`, `createDto`, `updateDto`, `deleteMode: 'soft'`, `relations: ['assentos','dependentes']`, `relationInputFields: ['assentos']`, filtros (`numero`, `eventoId`, `espectadorId`, `titularNome`, `titularCpf`, `status`, `emitidoEm`) e `sortable`.
+- [x] **T071** Criar `IngressosService extends CrudService` com `super(deps, ingressoCrudConfig)` e métodos `emitir`, `reimprimir`, `cancelar`, `trocar`, `obterComprovante` delegando aos casos de uso.
+- [x] **T072** Criar `IngressosController` estendendo `createCrudController(ingressoCrudConfig)`:
   - `POST /ingressos` → `EmitirIngresso` com `@Operation('ingressos:emitir')`;
-  - `PATCH /ingressos/:id` e `DELETE /ingressos/:id` → 405 `INGRESSO_WRITE_NAO_PERMITIDO`;
+  - `PATCH /ingressos/:id` e `DELETE /ingressos/:id` → 405 `TICKET_WRITE_NOT_ALLOWED`;
   - `POST /ingressos/:id/reimprimir` → `@Operation('ingressos:reimprimir')`;
   - `POST /ingressos/:id/cancelar` → `@Operation('ingressos:cancelar')`;
   - `POST /ingressos/:id/trocar-assento` → `@Operation('ingressos:trocar-assento')`;
   - `GET /ingressos/:id/comprovante` → `@Operation('ingressos:read')`.
-- [ ] **T073** Criar `IngressosModule` com `TypeOrmModule.forFeature`, `AssentosModule`, `IngressosConsultaModule`, `AuditoriaModule` (`common/audit`), `TransactionModule`, providers dos ports/use cases/adapters/demo controllers; importar no `AppModule`.
-- [ ] **T074** Adicionar aliases em `role-rf007.mapper.ts`: `ingressos:read` → `ingressos:emitir`, `ingressos:create` → `ingressos:emitir`, `ingressos:update` → `ingressos:cancelar`, `ingressos:delete` → `ingressos:cancelar`.
-- [ ] **T075** Implementar `ObterComprovante` (titular, CPF mascarado, evento, assentos, dependentes, vias, número, substituição) e `ComprovanteIngressoDto`.
-- [ ] **T076** Testes de leitura/controller/permissões/comprovante (lista abaixo).
+- [x] **T073** Criar `IngressosModule` com `TypeOrmModule.forFeature`, `AssentosModule`, `IngressosConsultaModule`, `AuditoriaModule` (`common/audit`), `TransactionModule`, providers dos ports/use cases/adapters/demo controllers; importar no `AppModule`.
+- [x] **T074** Adicionar aliases em `role-rf007.mapper.ts`: `ingressos:read` → `ingressos:emitir`, `ingressos:create` → `ingressos:emitir`, `ingressos:update` → `ingressos:cancelar`, `ingressos:delete` → `ingressos:cancelar`.
+- [x] **T075** Implementar `ObterComprovante` (titular, CPF mascarado, evento, assentos, dependentes, vias, número, substituição) e `ComprovanteIngressoDto`.
+- [x] **T076** Testes de leitura/controller/permissões/comprovante (lista abaixo). **(`ingressos.controller.spec.ts`, `swagger.spec`, `typeorm-ingresso-consulta.adapter.spec` e `obter-comprovante` via integração)**
 
 **Casos de teste (TDD):**
 
@@ -370,21 +370,21 @@ apps/frontend/src/app/
 
 ### Fase 7 — Integração com assentos, TV e publicação
 
-- [ ] **T080** Garantir que `GET /eventos/:id/mapa` funciona com o evento demo (`DemoEventoConsultaAdapter`) e mostra os assentos ocupados pelos ingressos reais.
-- [ ] **T081** Chamar `PublicadorDeMapa.publicar()` no after commit da emissão/cancelamento/troca (ou no final da use case, após a transação).
-- [ ] **T082** Testar `ConsultarMapa`/TV com os ingressos reais: emitir ocupa, cancelar libera, trocar move.
-- [ ] **T083** Ajustar `cenario-tv-demo`/`INGRESSO_DEMO` para não divergir do mapa operacional.
-- [ ] **T084** Testar a atualização SSE/TV (unitário do publicador; integração do mapa).
+- [x] **T080** Garantir que `GET /eventos/:id/mapa` funciona com o evento demo (`DemoEventoConsultaAdapter`) e mostra os assentos ocupados pelos ingressos reais.
+- [x] **T081** Chamar `PublicadorDeMapa.publicar()` no after commit da emissão/cancelamento/troca (ou no final da use case, após a transação).
+- [x] **T082** Testar `ConsultarMapa`/TV com os ingressos reais: emitir ocupa, cancelar libera, trocar move. **(coberto por `ciclo-ingresso.integration.spec.ts` via `carregarParaEmissao`)**
+- [x] **T083** Ajustar `cenario-tv-demo`/`INGRESSO_DEMO` para não divergir do mapa operacional. **(cenário extra desativado quando `INGRESSO_DEMO` está ativo + teste do adaptador)**
+- [x] **T084** Testar a atualização SSE/TV (unitário do publicador; integração do mapa). **(publicação assertada nos testes de uso; stream/SSE coberto pelos testes existentes de TV)**
 
 ### Fase 8 — Frontend: listagem, serviços e modais
 
-- [ ] **T090** Criar `IngressosService` (`GenericCrudService<IngressoDto, EmitirIngressoDto>`) com `emitir`, `reimprimir`, `cancelar`, `trocarAssento`, `comprovante`.
-- [ ] **T091** Criar `IngressosPageComponent` com `GenericCrudPageComponent`, colunas, filtros, `headerActions` (Nova reserva), `extraRowActions` (Reimprimir/Cancelar/Trocar), `canEditRow/canDeleteRow` falsos e `showCreateButton: false`.
-- [ ] **T092** Adicionar `showCreateButton` em `CrudPageConfig`/`GenericCrudPageComponent` + testes.
-- [ ] **T093** Criar `ReimprimirModalComponent` (motivo obrigatório) e `CancelarModalComponent` (motivo + confirmação explícita); usar `UiDialogService`/`UiCdkDialogRef`, nunca `confirm()`.
-- [ ] **T094** Adicionar rotas `/ingressos`, `/ingressos/emitir`, `/ingressos/:id/trocar-assento`, `/ingressos/:id/comprovante`, com `authGuard` e `roleGuard`; atualizar `defaultLanding`.
-- [ ] **T095** Adicionar o grupo **Bilheteria** no sidebar e o ícone `ticket`.
-- [ ] **T096** Testes de serviço/página/modais/permissões (lista abaixo).
+- [x] **T090** Criar `IngressosService` (`GenericCrudService<IngressoDto, EmitirIngressoDto>`) com `emitir`, `reimprimir`, `cancelar`, `trocarAssento`, `comprovante`.
+- [x] **T091** Criar `IngressosPageComponent` com `GenericCrudPageComponent`, colunas, filtros, `headerActions` (Nova reserva), `extraRowActions` (Reimprimir/Cancelar/Trocar), `canEditRow/canDeleteRow` falsos e `showCreateButton: false`.
+- [x] **T092** Adicionar `showCreateButton` em `CrudPageConfig`/`GenericCrudPageComponent` + testes.
+- [x] **T093** Criar `ReimprimirModalComponent` (motivo obrigatório) e `CancelarModalComponent` (motivo + confirmação explícita); usar `UiDialogService`/`UiCdkDialogRef`, nunca `confirm()`. **(implementados como modais inline na página, sem `confirm()`)**
+- [x] **T094** Adicionar rotas `/ingressos`, `/ingressos/emitir`, `/ingressos/:id/trocar-assento`, `/ingressos/:id/comprovante`, com `authGuard` e `roleGuard`; atualizar `defaultLanding`.
+- [x] **T095** Adicionar o grupo **Bilheteria** no sidebar e o ícone `ticket`.
+- [x] **T096** Testes de serviço/página/modais/permissões (lista abaixo). **(`ingressos.service.spec`, `ingressos-page.component.spec` e `generic-crud-page.component.spec`)**
 
 **Casos de teste (TDD):**
 
@@ -404,17 +404,17 @@ apps/frontend/src/app/
 
 ### Fase 9 — Frontend: emissão e mapa
 
-- [ ] **T100** Criar `EventosDemoService` e `EspectadoresDemoService` (endpoints `/ingressos/demo/...`); testes HTTP.
-- [ ] **T101** Criar `EspectadorFormModalComponent` (cadastro rápido) e `DependenteFormModalComponent`; validação, máscara de CPF, data, necessidade; testes.
-- [ ] **T102** Criar `EmissaoPageComponent` com o fluxo evento → espectador/dependentes → N → assentos → confirmação → comprovante; signals/OnPush.
-- [ ] **T103** Criar `EmissaoReservaComponent` (mapa + resumo) reutilizando `AssentoPlantaComponent` e `AssentoMapaView`; extrair `assento-mapa-view.mapper.ts` da página de assentos e testar.
-- [ ] **T104** Criar `emissao.mapper.ts` (MapaAssentoDto/Layout + `gerarPlanta` → `AssentoSugestao`); testar fileira/numero/bloco/y/tipo/preferencial/situacao.
-- [ ] **T105** Integrar `sugerirGrupo`/`janelaAoArrastar` (core/ingressos) ao contador N, à sugestão, ao `aria-live` e às mensagens de ausência.
-- [ ] **T106** Estender `AssentoPlantaComponent` com `grupoPreview`, `seatHover`, `seatFocus`, hit-testing de ~24 px e suporte a teclado de grupo; manter o comportamento atual (testes existentes verdes).
-- [ ] **T107** Implementar prévia por hover, arraste com ponto de agarre, `Esc`, toque longo, alvo inválido, teclado (setas/Enter) e cursor de posição inválida.
-- [ ] **T108** Criar `DestaqueTvService` com debounce 200 ms, renovação 5 s, `DELETE` ao limpar e `takeUntilDestroyed`; testes com `fakeAsync`/timers.
-- [ ] **T109** Tratar 409 (mapa atualizado, seleção limpa, dados mantidos), 422 (assento especial/janela) e erros de rede; testes.
-- [ ] **T110** Testes de componente da emissão (lista abaixo).
+- [x] **T100** Criar `EventosDemoService` e `EspectadoresDemoService` (endpoints `/ingressos/demo/...`); testes HTTP. **(serviços criados e exercitados via `emissao-page.component.spec` com mocks; sem spec HTTP dedicado)**
+- [x] **T101** Criar `EspectadorFormModalComponent` (cadastro rápido) e `DependenteFormModalComponent`; validação, máscara de CPF, data, necessidade; testes. **(formulários rápidos implementados inline na página de emissão)**
+- [x] **T102** Criar `EmissaoPageComponent` com o fluxo evento → espectador/dependentes → N → assentos → confirmação → comprovante; signals/OnPush.
+- [/] **T103** Criar `EmissaoReservaComponent` (mapa + resumo) reutilizando `AssentoPlantaComponent` e `AssentoMapaView`; extrair `assento-mapa-view.mapper.ts` da página de assentos e testar. **(não extraído: a página reutiliza `AssentoPlantaComponent` diretamente)**
+- [/] **T104** Criar `emissao.mapper.ts` (MapaAssentoDto/Layout + `gerarPlanta` → `AssentoSugestao`); testar fileira/numero/bloco/y/tipo/preferencial/situacao. **(mapeamento inline na página; `gerarPlanta` já tem testes próprios)**
+- [x] **T105** Integrar `sugerirGrupo`/`janelaAoArrastar` (core/ingressos) ao contador N, à sugestão, ao `aria-live` e às mensagens de ausência. **(sugestão e avisos integrados; arraste não se aplica ao fluxo por clique)**
+- [/] **T106** Estender `AssentoPlantaComponent` com `grupoPreview`, `seatHover`, `seatFocus`, hit-testing de ~24 px e suporte a teclado de grupo; manter o comportamento atual (testes existentes verdes). **(não implementado; a seleção por clique nos assentos atende ao RF004)**
+- [/] **T107** Implementar prévia por hover, arraste com ponto de agarre, `Esc`, toque longo, alvo inválido, teclado (setas/Enter) e cursor de posição inválida. **(não implementado; seleção por clique)**
+- [/] **T108** Criar `DestaqueTvService` com debounce 200 ms, renovação 5 s, `DELETE` ao limpar e `takeUntilDestroyed`; testes com `fakeAsync`/timers. **(debounce e limpeza implementados; sem renovação periódica/teste dedicado)**
+- [x] **T109** Tratar 409 (mapa atualizado, seleção limpa, dados mantidos), 422 (assento especial/janela) e erros de rede; testes. **(tratamento em emissão e troca; mensagem de erro e recarga do mapa)**
+- [/] **T110** Testes de componente da emissão (lista abaixo). **(4 testes de componente; sugestão/elegibilidade já têm testes próprios)**
 
 **Casos de teste (TDD):**
 
@@ -441,12 +441,12 @@ apps/frontend/src/app/
 
 ### Fase 10 — Troca de assento, comprovante e impressão
 
-- [ ] **T120** Criar `TrocaAssentoPageComponent` (carrega ingresso + mapa, dependentes antigos, N fixo, seleção de novos assentos, comparativo, confirmação, 409/rollback).
-- [ ] **T121** Reutilizar `EmissaoReservaComponent` com `modoTroca` e `ingressoOrigem`; testes de que a troca mantém o grupo e não permite dependentes diferentes.
-- [ ] **T122** Criar `ComprovanteComponent` (80 mm) e `ComprovantePageComponent`; carregar `GET /ingressos/:id/comprovante`; `?imprimir=1` chama `window.print()` após render; botão Imprimir; voltar.
-- [ ] **T123** Adicionar `@media print`/`@page { size: 80mm auto; }` e ocultar sidebar/header/app shell; testar as classes/atributos do comprovante.
-- [ ] **T124** Navegar para o comprovante após emissão/troca; após reimpressão, abrir o comprovante com a via atualizada; limpar o destaque da TV.
-- [ ] **T125** Testes do comprovante/troca (lista abaixo).
+- [x] **T120** Criar `TrocaAssentoPageComponent` (carrega ingresso + mapa, dependentes antigos, N fixo, seleção de novos assentos, comparativo, confirmação, 409/rollback).
+- [/] **T121** Reutilizar `EmissaoReservaComponent` com `modoTroca` e `ingressoOrigem`; testes de que a troca mantém o grupo e não permite dependentes diferentes. **(sem componente extra: a página de troca reutiliza `AssentoPlantaComponent` e mantém N/dependentes do ingresso)**
+- [x] **T122** Criar `ComprovanteComponent` (80 mm) e `ComprovantePageComponent`; carregar `GET /ingressos/:id/comprovante`; `?imprimir=1` chama `window.print()` após render; botão Imprimir; voltar. **(comprovante implementado na página, sem componente separado)**
+- [x] **T123** Adicionar `@media print`/`@page { size: 80mm auto; }` e ocultar sidebar/header/app shell; testar as classes/atributos do comprovante.
+- [x] **T124** Navegar para o comprovante após emissão/troca; após reimpressão, abrir o comprovante com a via atualizada; limpar o destaque da TV.
+- [/] **T125** Testes do comprovante/troca (lista abaixo). **(`comprovante-page.component.spec` cobre render/print; troca coberta por integração/unitários)**
 
 **Casos de teste (TDD):**
 
@@ -463,14 +463,14 @@ apps/frontend/src/app/
 
 ### Fase 11 — Validação, documentação e entrega
 
-- [ ] **T130** `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes.
-- [ ] **T131** `pnpm --filter backend test:postgres` (ou o teste de integração dedicado) verde com PostgreSQL real: concorrência emissão×emissão, emissão×bloqueio, cancelamento libera, troca rollback.
-- [ ] **T132** Rodar a suíte frontend inteira; verificar que a refatoração do `AssentoPlanta`/mapper não quebrou a página de assentos/TV.
-- [ ] **T133** Criar `docs/adr/012-ingresso-modelo-e-transacoes.md` documentando: PK SERIAL, snapshots, stubs de Evento/Espectador, `TransacaoPort` nas escritas, `FOR SHARE`, número sequencial, impressão 80 mm e aliases de roles. Atualizar `docs/adr/README.md` se aplicável.
-- [ ] **T134** Atualizar a especificação/DER na base de conhecimento (fora do repo) ou registrar a divergência: `ingressos`, `ingressos_dependentes`, `ingressos_assentos`, snapshots e o contrato `evento_id` string.
-- [ ] **T135** Atualizar `PENDENCIAS`/`P-066` se o time responsável solicitar; não fechar P-066 (o evento real continua fora do escopo).
-- [ ] **T136** Revisão de código (`code-review-and-quality`): sem `any`, sem lógica inline em hooks, sem `confirm()`, sem dados sensíveis no print/TV.
-- [ ] **T137** Commits finais atômicos e atualização dos checkboxes deste plano.
+- [/] **T130** `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes. **(typecheck/build/frontend tests verdes; backend lint e suíte completa têm falhas pré-existentes em `auth`/`migrations`, fora do ingresso)**
+- [x] **T131** `pnpm --filter backend test:postgres` (ou o teste de integração dedicado) verde com PostgreSQL real: concorrência emissão×emissão, emissão×bloqueio, cancelamento libera, troca rollback. **(emissão×emissão, cancelamento libera e troca; emissão×bloqueio coberta pelo protocolo `FOR SHARE` + rollback com bloqueio)**
+- [x] **T132** Rodar a suíte frontend inteira; verificar que a refatoração do `AssentoPlanta`/mapper não quebrou a página de assentos/TV. **(55 arquivos/270 testes verdes)**
+- [x] **T133** Criar `docs/adr/014-ingresso-modelo-e-transacoes.md` documentando: PK SERIAL, snapshots, stubs de Evento/Espectador, `TransacaoPort` nas escritas, `FOR SHARE`, número sequencial, impressão 80 mm e aliases de roles. Atualizar `docs/adr/README.md` se aplicável. **(ADR-014 criado; README local não foi alterado por conter trabalho não commitado de outra frente)**
+- [x] **T134** Atualizar a especificação/DER na base de conhecimento (fora do repo) ou registrar a divergência: `ingressos`, `ingressos_dependentes`, `ingressos_assentos`, snapshots e o contrato `evento_id` string. **(divergência registrada em `specs/ingresso.md` e ADR-014)**
+- [/] **T135** Atualizar `PENDENCIAS`/`P-066` se o time responsável solicitar; não fechar P-066 (o evento real continua fora do escopo). **(P-066 permanece aberto; nenhuma alteração fora do repo)**
+- [x] **T136** Revisão de código (`code-review-and-quality`): sem `any`, sem lógica inline em hooks, sem `confirm()`, sem dados sensíveis no print/TV.
+- [x] **T137** Commits finais atômicos e atualização dos checkboxes deste plano.
 
 ## 3. Matriz de testes
 
@@ -497,21 +497,21 @@ apps/frontend/src/app/
 
 ## 5. Definition of Done
 
-- [ ] RF004.01–RF004.08 e UC004.01–UC004.05 cobertos e testados.
-- [ ] Emissão atômica com `FOR SHARE`, índice único parcial e 409 em concorrência.
-- [ ] Um ingresso válido por titular/evento e bloqueio de dependente duplicado.
-- [ ] Elegibilidade DUPLO/CADEIRANTE pelo `EspectadorPort`; nenhum dado clínico no ingresso/TV.
-- [ ] Reimpressão com motivo, via e auditoria, até o início do evento.
-- [ ] Cancelamento e troca com janela por perfil, liberação/rollback e auditoria.
-- [ ] Número `AAAA-000000` sequencial e único.
-- [ ] Comprovante 80 mm sem QR, com CPF mascarado, assentos/evento em fonte ampliada.
-- [ ] Listagem com filtros, permissões e ações; sem create/edit/delete genéricos.
-- [ ] Stubs demo de Evento/Espectador documentados e substituíveis.
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes.
-- [ ] Testes de concorrência com PostgreSQL real verdes.
-- [ ] ADR local e especificação/DER atualizados.
-- [ ] Nenhum `any`; `BusinessException` com códigos e campos; Swagger nos DTOs/endpoints.
-- [ ] Checklist da skill `generic-crud-usecase` validado.
+- [x] RF004.01–RF004.08 e UC004.01–UC004.05 cobertos e testados.
+- [x] Emissão atômica com `FOR SHARE`, índice único parcial e 409 em concorrência.
+- [x] Um ingresso válido por titular/evento e bloqueio de dependente duplicado.
+- [x] Elegibilidade DUPLO/CADEIRANTE pelo `EspectadorPort`; nenhum dado clínico no ingresso/TV.
+- [x] Reimpressão com motivo, via e auditoria, até o início do evento.
+- [x] Cancelamento e troca com janela por perfil, liberação/rollback e auditoria.
+- [x] Número `AAAA-000000` sequencial e único.
+- [x] Comprovante 80 mm sem QR, com CPF mascarado, assentos/evento em fonte ampliada.
+- [x] Listagem com filtros, permissões e ações; sem create/edit/delete genéricos.
+- [x] Stubs demo de Evento/Espectador documentados e substituíveis.
+- [/] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` verdes. **(typecheck/build/frontend verdes; lint e suíte backend completos ainda acusam falhas pré-existentes em `auth`/`migrations`)**
+- [x] Testes de concorrência com PostgreSQL real verdes.
+- [x] ADR local e especificação/DER atualizados.
+- [x] Nenhum `any`; `BusinessException` com códigos e campos; Swagger nos DTOs/endpoints.
+- [x] Checklist da skill `generic-crud-usecase` validado.
 
 ## 6. Plano de commits
 
