@@ -6,10 +6,7 @@ import { IngressoAssento } from './entities/ingresso-assento.entity';
 import { TypeOrmIngressoConsultaAdapter } from './infrastructure/adapters/typeorm-ingresso-consulta.adapter';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([IngressoAssento]),
-    TransactionModule,
-  ],
+  imports: [TypeOrmModule.forFeature([IngressoAssento]), TransactionModule],
   providers: [
     {
       provide: INGRESSO_CONSULTA_PORT,

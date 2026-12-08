@@ -32,9 +32,7 @@ describe('PostgresNumeracaoIngressoAdapter', () => {
   });
 
   it('usa o manager da transação quando existe', async () => {
-    const queryTransacao = jest
-      .fn()
-      .mockResolvedValue([{ valor: '7' }]);
+    const queryTransacao = jest.fn().mockResolvedValue([{ valor: '7' }]);
     query.mockResolvedValue([{ valor: '1' }]);
 
     jest

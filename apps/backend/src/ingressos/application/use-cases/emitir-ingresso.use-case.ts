@@ -132,18 +132,12 @@ export class EmitirIngresso {
         evento.id,
         assentoIds,
       );
-      this.validarAssentos(
-        dto,
-        assentos,
-        espectador,
-        grupo.dependentesPorId,
-      );
+      this.validarAssentos(dto, assentos, espectador, grupo.dependentesPorId);
 
-      const titularExistente =
-        await this.ingressos.buscarValidoPorTitular(
-          evento.id,
-          espectador.id,
-        );
+      const titularExistente = await this.ingressos.buscarValidoPorTitular(
+        evento.id,
+        espectador.id,
+      );
       if (titularExistente) {
         throw new BusinessException(
           'O titular já possui um ingresso válido neste evento',
@@ -167,9 +161,7 @@ export class EmitirIngresso {
         );
       }
 
-      const numero = await this.numeracao.proximoNumero(
-        agora.getFullYear(),
-      );
+      const numero = await this.numeracao.proximoNumero(agora.getFullYear());
       const ingresso = await this.ingressos.criar({
         eventoId: evento.id,
         eventoTitulo: evento.titulo,
@@ -214,7 +206,7 @@ export class EmitirIngresso {
           assentoTipo: assento.tipo,
           ingressoDependenteId:
             item.dependenteId != null
-              ? vinculos.get(item.dependenteId) ?? null
+              ? (vinculos.get(item.dependenteId) ?? null)
               : null,
           status: 'VALIDO',
           usuarioId: user.id,
@@ -322,10 +314,7 @@ export class EmitirIngresso {
     }
 
     const dependentesPorId = new Map(
-      espectador.dependentes.map((dependente) => [
-        dependente.id,
-        dependente,
-      ]),
+      espectador.dependentes.map((dependente) => [dependente.id, dependente]),
     );
     const dependentes: DependenteResumo[] = [];
     for (const dependenteId of dependenteIds) {

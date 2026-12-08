@@ -1,11 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import type { StatusIngresso, TipoAssento } from '@repo/utils';
 import { BaseEntityInt } from '../../common/crud/base.entity';
 import { Assento } from '../../assentos/entities/assento.entity';
@@ -13,10 +7,11 @@ import { Ingresso } from './ingresso.entity';
 import { IngressoDependente } from './ingresso-dependente.entity';
 
 @Entity('ingressos_assentos')
-@Index('UQ_ingressos_assentos_evento_assento_valido', [
-  'eventoId',
-  'assentoId',
-], { unique: true, where: '"status" = \'VALIDO\'' })
+@Index(
+  'UQ_ingressos_assentos_evento_assento_valido',
+  ['eventoId', 'assentoId'],
+  { unique: true, where: '"status" = \'VALIDO\'' },
+)
 @Index('IDX_ingressos_assentos_ingresso', ['ingressoId'])
 @Index('IDX_ingressos_assentos_dependente', ['ingressoDependenteId'])
 export class IngressoAssento extends BaseEntityInt {

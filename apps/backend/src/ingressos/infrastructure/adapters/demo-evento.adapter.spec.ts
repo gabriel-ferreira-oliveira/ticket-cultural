@@ -56,8 +56,6 @@ describe('DemoEventoAdapter', () => {
     process.env.INGRESSO_DEMO = 'false';
 
     await expect(adapter.buscar(EVENTO_DEMO_ID)).resolves.toBeNull();
-    await expect(
-      adapter.listarDisponiveis(new Date()),
-    ).resolves.toEqual([]);
+    await expect(adapter.listarDisponiveis(new Date())).resolves.toEqual([]);
   });
 });

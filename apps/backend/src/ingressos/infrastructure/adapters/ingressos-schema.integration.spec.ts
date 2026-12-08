@@ -101,9 +101,9 @@ descreverPostgres('Schema de ingressos no PostgreSQL', () => {
 
     const primeiro = await repository.save(criarIngresso('2026-000003'));
 
-    await expect(
-      repository.save(criarIngresso('2026-000004')),
-    ).rejects.toThrow(QueryFailedError);
+    await expect(repository.save(criarIngresso('2026-000004'))).rejects.toThrow(
+      QueryFailedError,
+    );
 
     await repository.update(primeiro.id, { status: 'CANCELADO' });
     await expect(
@@ -117,9 +117,7 @@ descreverPostgres('Schema de ingressos no PostgreSQL', () => {
     await repository.save(criarIngresso('2026-000006'));
 
     await expect(
-      repository.save(
-        criarIngresso('2026-000006', 'evento-2', 2),
-      ),
+      repository.save(criarIngresso('2026-000006', 'evento-2', 2)),
     ).rejects.toThrow(QueryFailedError);
   });
 });

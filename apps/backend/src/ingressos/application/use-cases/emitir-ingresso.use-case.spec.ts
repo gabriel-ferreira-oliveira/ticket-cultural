@@ -3,11 +3,7 @@ import { PublicadorDeMapa } from '../../../common/events/publicador-de-mapa.serv
 import { BusinessException } from '../../../common/exceptions/business.exception';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
 import type { TransacaoPort } from '../../../common/transaction/transacao.port';
-import type { AuditoriaPort } from '../../../common/audit/application/ports/auditoria.port';
-import type {
-  AssentoEmissaoPort,
-  AssentoEmissaoRegistro,
-} from '../../../assentos/application/ports/assento-emissao.port';
+import type { AssentoEmissaoRegistro } from '../../../assentos/application/ports/assento-emissao.port';
 import { EmitirIngresso } from './emitir-ingresso.use-case';
 import type { EmitirIngressoDto } from '../../dto/emitir-ingresso.dto';
 import { Ingresso } from '../../entities/ingresso.entity';
@@ -19,9 +15,6 @@ import type {
 } from '../ports/espectador.port';
 import type { IngressoRepositorioPort } from '../ports/ingresso-repositorio.port';
 import type { IngressoAssentoRepositorioPort } from '../ports/ingresso-assento-repositorio.port';
-import type { IngressoDependenteRepositorioPort } from '../ports/ingresso-dependente-repositorio.port';
-import type { NumeracaoIngressoPort } from '../ports/numeracao-ingresso.port';
-import type { RelogioPort } from '../ports/relogio.port';
 
 const AGORA = new Date('2026-12-08T18:00:00.000Z');
 const USUARIO: AuthenticatedUser = {
@@ -67,12 +60,7 @@ function criarEspectador(): EspectadorResumo {
     necessidade: null,
     dependentes: [
       criarDependente(1, 'João Souza', '2015-03-12T00:00:00.000Z'),
-      criarDependente(
-        2,
-        'Ana Souza',
-        '2017-08-20T00:00:00.000Z',
-        'CADEIRANTE',
-      ),
+      criarDependente(2, 'Ana Souza', '2017-08-20T00:00:00.000Z', 'CADEIRANTE'),
     ],
   };
 }
@@ -118,9 +106,7 @@ function criarAssentos(): AssentoEmissaoRegistro[] {
   ];
 }
 
-function criarDto(
-  assentos: EmitirIngressoDto['assentos'],
-): EmitirIngressoDto {
+function criarDto(assentos: EmitirIngressoDto['assentos']): EmitirIngressoDto {
   return {
     eventoId: 'evento-1',
     espectadorId: 1,
@@ -162,16 +148,18 @@ function criarCenario(
   });
 
   const eventos = {
-    buscar: jest.fn().mockResolvedValue(
-      opcoes.evento === undefined ? criarEvento() : opcoes.evento,
-    ),
+    buscar: jest
+      .fn()
+      .mockResolvedValue(
+        opcoes.evento === undefined ? criarEvento() : opcoes.evento,
+      ),
   };
   const espectadores = {
-    buscarPorId: jest.fn().mockResolvedValue(
-      opcoes.espectador === undefined
-        ? criarEspectador()
-        : opcoes.espectador,
-    ),
+    buscarPorId: jest
+      .fn()
+      .mockResolvedValue(
+        opcoes.espectador === undefined ? criarEspectador() : opcoes.espectador,
+      ),
   };
   const assentosDisponiveis = opcoes.assentos ?? criarAssentos();
   const assentos = {
@@ -179,9 +167,7 @@ function criarCenario(
       .fn()
       .mockImplementation((_eventoId: string, ids: string[]) =>
         Promise.resolve(
-          assentosDisponiveis.filter((assento) =>
-            ids.includes(assento.id),
-          ),
+          assentosDisponiveis.filter((assento) => ids.includes(assento.id)),
         ),
       ),
   };
@@ -218,13 +204,13 @@ function criarCenario(
   const useCase = new EmitirIngresso(
     eventos as unknown as EventoPort,
     espectadores as unknown as EspectadorPort,
-    assentos as unknown as AssentoEmissaoPort,
+    assentos,
     ingressos as unknown as IngressoRepositorioPort,
     ingressosAssentos as unknown as IngressoAssentoRepositorioPort,
-    ingressosDependentes as unknown as IngressoDependenteRepositorioPort,
-    numeracao as unknown as NumeracaoIngressoPort,
-    { agora: () => AGORA } as unknown as RelogioPort,
-    auditoria as unknown as AuditoriaPort,
+    ingressosDependentes,
+    numeracao,
+    { agora: () => AGORA },
+    auditoria,
     transacao as unknown as TransacaoPort,
     transacaoContext as unknown as TransacaoContext,
     publicador as unknown as PublicadorDeMapa,
@@ -273,7 +259,10 @@ describe('EmitirIngresso', () => {
       }),
     );
     expect(cenario.ingressosDependentes.criar).toHaveBeenCalledWith(
-      expect.objectContaining({ dependenteId: 1, dependenteNome: 'João Souza' }),
+      expect.objectContaining({
+        dependenteId: 1,
+        dependenteNome: 'João Souza',
+      }),
     );
     expect(cenario.ingressosAssentos.criar).toHaveBeenCalledTimes(2);
     expect(cenario.ingressosAssentos.criar).toHaveBeenCalledWith(
@@ -377,10 +366,7 @@ describe('EmitirIngresso', () => {
   it('rejeita dependente que não pertence ao titular', async () => {
     await expect(
       criarCenario().useCase.executar(
-        criarDto([
-          { assentoId: 'a1' },
-          { assentoId: 'a2', dependenteId: 99 },
-        ]),
+        criarDto([{ assentoId: 'a1' }, { assentoId: 'a2', dependenteId: 99 }]),
         USUARIO,
       ),
     ).rejects.toMatchObject({ code: 'TICKET_DEPENDENT_INVALID' });
@@ -404,18 +390,12 @@ describe('EmitirIngresso', () => {
     ).rejects.toMatchObject({ code: 'TICKET_SEAT_UNAVAILABLE' });
 
     await expect(
-      criarCenario().useCase.executar(
-        criarDto([{ assentoId: 'c1' }]),
-        USUARIO,
-      ),
+      criarCenario().useCase.executar(criarDto([{ assentoId: 'c1' }]), USUARIO),
     ).rejects.toMatchObject({ code: 'TICKET_SEAT_TYPE_INCOMPATIBLE' });
 
     await expect(
       criarCenario().useCase.executar(
-        criarDto([
-          { assentoId: 'a1' },
-          { assentoId: 'd1', dependenteId: 1 },
-        ]),
+        criarDto([{ assentoId: 'a1' }, { assentoId: 'd1', dependenteId: 1 }]),
         USUARIO,
       ),
     ).rejects.toMatchObject({ code: 'TICKET_SEAT_TYPE_INCOMPATIBLE' });
@@ -433,15 +413,12 @@ describe('EmitirIngresso', () => {
     });
 
     const dependente = criarCenario();
-    dependente.ingressos.buscarDependentesEmIngressosValidos.mockResolvedValue(
-      [1],
-    );
+    dependente.ingressos.buscarDependentesEmIngressosValidos.mockResolvedValue([
+      1,
+    ]);
     await expect(
       dependente.useCase.executar(
-        criarDto([
-          { assentoId: 'a1' },
-          { assentoId: 'a2', dependenteId: 1 },
-        ]),
+        criarDto([{ assentoId: 'a1' }, { assentoId: 'a2', dependenteId: 1 }]),
         USUARIO,
       ),
     ).rejects.toMatchObject({

@@ -12,25 +12,25 @@ const TOLERANCIA_MINUTOS = 15;
 
 @Injectable()
 export class DemoEventoAdapter implements EventoPort {
-  async buscar(eventoId: string): Promise<EventoResumo | null> {
+  buscar(eventoId: string): Promise<EventoResumo | null> {
     if (!ingressoDemoHabilitado()) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const demo = criarEventoDemo();
     if (eventoId !== demo.id) {
-      return null;
+      return Promise.resolve(null);
     }
 
-    return this.paraResumo(demo);
+    return Promise.resolve(this.paraResumo(demo));
   }
 
-  async listarDisponiveis(agora: Date): Promise<EventoResumo[]> {
+  listarDisponiveis(agora: Date): Promise<EventoResumo[]> {
     if (!ingressoDemoHabilitado()) {
-      return [];
+      return Promise.resolve([]);
     }
 
-    return [this.paraResumo(criarEventoDemo(agora), agora)];
+    return Promise.resolve([this.paraResumo(criarEventoDemo(agora), agora)]);
   }
 
   private paraResumo(
@@ -48,11 +48,7 @@ export class DemoEventoAdapter implements EventoPort {
     };
   }
 
-  private calcularStatus(
-    inicio: Date,
-    fim: Date,
-    agora: Date,
-  ): StatusEvento {
+  private calcularStatus(inicio: Date, fim: Date, agora: Date): StatusEvento {
     if (agora.getTime() < inicio.getTime()) {
       return 'NAO_INICIADO';
     }

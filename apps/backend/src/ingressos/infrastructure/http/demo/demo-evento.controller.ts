@@ -48,10 +48,7 @@ export class DemoEventoController {
     return this.paraDto(evento, agora);
   }
 
-  private paraDto(
-    evento: EventoResumo,
-    agora: Date,
-  ): EventoResumoDto {
+  private paraDto(evento: EventoResumo, agora: Date): EventoResumoDto {
     return {
       id: evento.id,
       titulo: evento.titulo,

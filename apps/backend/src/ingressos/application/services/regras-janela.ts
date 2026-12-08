@@ -5,9 +5,7 @@ const HORA_MS = 60 * 60 * 1000;
 const MINUTO_MS = 60 * 1000;
 
 function eventoIndisponivel(evento: EventoResumo): boolean {
-  return (
-    evento.status === 'CANCELADO' || evento.status === 'DESABILITADO'
-  );
+  return evento.status === 'CANCELADO' || evento.status === 'DESABILITADO';
 }
 
 export function estaNaJanelaEmissao(
@@ -41,10 +39,7 @@ export function podeCancelarOuTrocar(
   return estaNaJanelaEmissao(evento, agora);
 }
 
-export function podeReimprimir(
-  evento: EventoResumo,
-  agora: Date,
-): boolean {
+export function podeReimprimir(evento: EventoResumo, agora: Date): boolean {
   if (eventoIndisponivel(evento)) {
     return false;
   }

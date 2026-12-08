@@ -45,22 +45,15 @@ describe('TypeOrmIngressoConsultaAdapter', () => {
       }),
     );
 
-    const ingressoA1 = await dataSource.getRepository(Ingresso).save(
-      criarIngresso('2026-000001', 'evento-1', 1),
-    );
-    const ingressoA2 = await dataSource.getRepository(Ingresso).save(
-      criarIngresso('2026-000002', 'evento-2', 2),
-    );
+    const ingressoA1 = await dataSource
+      .getRepository(Ingresso)
+      .save(criarIngresso('2026-000001', 'evento-1', 1));
+    const ingressoA2 = await dataSource
+      .getRepository(Ingresso)
+      .save(criarIngresso('2026-000002', 'evento-2', 2));
     const ingressoCancelado = await dataSource
       .getRepository(Ingresso)
-      .save(
-        criarIngresso(
-          '2026-000003',
-          'evento-3',
-          3,
-          'CANCELADO',
-        ),
-      );
+      .save(criarIngresso('2026-000003', 'evento-3', 3, 'CANCELADO'));
 
     await salvarAssento(ingressoA1, assentoA1, 'VALIDO');
     await salvarAssento(ingressoA2, assentoA2, 'VALIDO');

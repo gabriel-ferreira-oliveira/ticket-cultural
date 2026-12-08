@@ -12,9 +12,7 @@ import {
 } from '../../application/ports/ingresso-repositorio.port';
 
 @Injectable()
-export class TypeOrmIngressoRepositorioAdapter
-  implements IngressoRepositorioPort
-{
+export class TypeOrmIngressoRepositorioAdapter implements IngressoRepositorioPort {
   constructor(
     @InjectRepository(Ingresso)
     private readonly repositorio: Repository<Ingresso>,
@@ -115,10 +113,11 @@ export class TypeOrmIngressoRepositorioAdapter
         ultimoUsuarioId: dados.usuarioId,
         version: () => '"version" + 1',
       })
-      .where(
-        'id = :id AND version = :versao AND status = :status',
-        { id, versao, status: 'VALIDO' },
-      )
+      .where('id = :id AND version = :versao AND status = :status', {
+        id,
+        versao,
+        status: 'VALIDO',
+      })
       .execute();
 
     if (!resultado.affected) {
@@ -143,10 +142,11 @@ export class TypeOrmIngressoRepositorioAdapter
         ultimoUsuarioId: usuarioId,
         version: () => '"version" + 1',
       })
-      .where(
-        'id = :id AND version = :versao AND status = :status',
-        { id, versao, status: 'VALIDO' },
-      )
+      .where('id = :id AND version = :versao AND status = :status', {
+        id,
+        versao,
+        status: 'VALIDO',
+      })
       .execute();
 
     if (!resultado.affected) {
@@ -157,9 +157,7 @@ export class TypeOrmIngressoRepositorioAdapter
   }
 
   private repositorioAtual(): Repository<Ingresso> {
-    return (
-      this.transacao.atual()?.getRepository(Ingresso) ?? this.repositorio
-    );
+    return this.transacao.atual()?.getRepository(Ingresso) ?? this.repositorio;
   }
 
   private ehViolacaoUnica(erro: unknown): boolean {
@@ -177,10 +175,10 @@ export class TypeOrmIngressoRepositorioAdapter
   }
 
   private driverError(
-    erro: QueryFailedError,
+    erro: unknown,
   ): { code?: string; constraint?: string } | undefined {
     return (
-      erro as QueryFailedError & {
+      erro as {
         driverError?: { code?: string; constraint?: string };
       }
     ).driverError;

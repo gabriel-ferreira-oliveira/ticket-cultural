@@ -9,10 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type {
-  DependenteResumoDto,
-  EspectadorResumoDto,
-} from '@repo/utils';
+import type { DependenteResumoDto, EspectadorResumoDto } from '@repo/utils';
 import { Operation } from '../../../../auth/permissions/operation.decorator';
 import type {
   DependenteResumo,
@@ -104,9 +101,7 @@ export class DemoEspectadorController {
     };
   }
 
-  private paraDependenteDto(
-    dependente: DependenteResumo,
-  ): DependenteResumoDto {
+  private paraDependenteDto(dependente: DependenteResumo): DependenteResumoDto {
     return {
       id: dependente.id,
       nome: dependente.nome,

@@ -10,9 +10,7 @@ import {
 } from '../../application/ports/ingresso-dependente-repositorio.port';
 
 @Injectable()
-export class TypeOrmIngressoDependenteRepositorioAdapter
-  implements IngressoDependenteRepositorioPort
-{
+export class TypeOrmIngressoDependenteRepositorioAdapter implements IngressoDependenteRepositorioPort {
   constructor(
     @InjectRepository(IngressoDependente)
     private readonly repositorio: Repository<IngressoDependente>,

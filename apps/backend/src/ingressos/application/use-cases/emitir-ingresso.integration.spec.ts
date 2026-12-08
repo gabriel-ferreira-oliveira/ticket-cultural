@@ -9,7 +9,6 @@ import { TransacaoContext } from '../../../common/transaction/transacao-context'
 import { TypeOrmTransacaoAdapter } from '../../../common/transaction/typeorm-transacao.adapter';
 import type { AuthenticatedUser } from '../../../common/crud/crud.types';
 import { PublicadorDeMapa } from '../../../common/events/publicador-de-mapa.service';
-import type { AuditoriaPort } from '../../../common/audit/application/ports/auditoria.port';
 import { Ingresso } from '../../entities/ingresso.entity';
 import { IngressoAssento } from '../../entities/ingresso-assento.entity';
 import { IngressoDependente } from '../../entities/ingresso-dependente.entity';
@@ -22,8 +21,6 @@ import type {
   EspectadorPort,
   EspectadorResumo,
 } from '../ports/espectador.port';
-import type { NumeracaoIngressoPort } from '../ports/numeracao-ingresso.port';
-import type { RelogioPort } from '../ports/relogio.port';
 import { EmitirIngresso } from './emitir-ingresso.use-case';
 import type { EmitirIngressoDto } from '../../dto/emitir-ingresso.dto';
 
@@ -83,11 +80,10 @@ descreverPostgres('Emissão concorrente no PostgreSQL', () => {
       dataSource.getRepository(Assento),
       contexto,
     );
-    const bloqueiosRepositorio =
-      new TypeOrmBloqueioAssentoRepositorioAdapter(
-        dataSource.getRepository(BloqueioAssento),
-        contexto,
-      );
+    const bloqueiosRepositorio = new TypeOrmBloqueioAssentoRepositorioAdapter(
+      dataSource.getRepository(BloqueioAssento),
+      contexto,
+    );
     const ingressosConsulta = new TypeOrmIngressoConsultaAdapter(
       dataSource.getRepository(IngressoAssento),
       contexto,
@@ -101,11 +97,10 @@ descreverPostgres('Emissão concorrente no PostgreSQL', () => {
       dataSource.getRepository(Ingresso),
       contexto,
     );
-    const ingressosAssentos =
-      new TypeOrmIngressoAssentoRepositorioAdapter(
-        dataSource.getRepository(IngressoAssento),
-        contexto,
-      );
+    const ingressosAssentos = new TypeOrmIngressoAssentoRepositorioAdapter(
+      dataSource.getRepository(IngressoAssento),
+      contexto,
+    );
     const ingressosDependentes =
       new TypeOrmIngressoDependenteRepositorioAdapter(
         dataSource.getRepository(IngressoDependente),
@@ -141,9 +136,9 @@ descreverPostgres('Emissão concorrente no PostgreSQL', () => {
       ingressosRepositorio,
       ingressosAssentos,
       ingressosDependentes,
-      numeracao as unknown as NumeracaoIngressoPort,
-      { agora: () => AGORA } as unknown as RelogioPort,
-      auditoria as unknown as AuditoriaPort,
+      numeracao,
+      { agora: () => AGORA },
+      auditoria,
       transacao,
       contexto,
       publicador as unknown as PublicadorDeMapa,
@@ -170,9 +165,9 @@ descreverPostgres('Emissão concorrente no PostgreSQL', () => {
 
     let contador = 0;
     numeracao.proximoNumero.mockReset();
-    numeracao.proximoNumero.mockImplementation(async () => {
+    numeracao.proximoNumero.mockImplementation(() => {
       contador += 1;
-      return `2026-${String(contador).padStart(6, '0')}`;
+      return Promise.resolve(`2026-${String(contador).padStart(6, '0')}`);
     });
     publicador.publicar.mockReset();
     auditoria.registrar.mockReset();
@@ -208,7 +203,7 @@ descreverPostgres('Emissão concorrente no PostgreSQL', () => {
 
     expect(sucessos).toHaveLength(1);
     expect(falhas).toHaveLength(1);
-    expect((falhas[0] as PromiseRejectedResult).reason).toMatchObject({
+    expect(falhas[0].reason).toMatchObject({
       code: 'TICKET_SEAT_UNAVAILABLE',
     });
 

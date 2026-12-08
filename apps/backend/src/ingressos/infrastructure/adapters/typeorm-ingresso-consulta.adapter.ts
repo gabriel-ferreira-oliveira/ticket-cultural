@@ -2,25 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TransacaoContext } from '../../../common/transaction/transacao-context';
-import {
-  IngressoConsultaPort,
-} from '../../../assentos/application/ports/ingresso-consulta.port';
+import { IngressoConsultaPort } from '../../../assentos/application/ports/ingresso-consulta.port';
 import { IngressoAssento } from '../../entities/ingresso-assento.entity';
 import { Ingresso } from '../../entities/ingresso.entity';
 
 @Injectable()
-export class TypeOrmIngressoConsultaAdapter
-  implements IngressoConsultaPort
-{
+export class TypeOrmIngressoConsultaAdapter implements IngressoConsultaPort {
   constructor(
     @InjectRepository(IngressoAssento)
     private readonly repositorio: Repository<IngressoAssento>,
     private readonly transacao: TransacaoContext,
   ) {}
 
-  async buscarAssentosComIngresso(
-    assentoIds: string[],
-  ): Promise<Set<string>> {
+  async buscarAssentosComIngresso(assentoIds: string[]): Promise<Set<string>> {
     return this.buscarValidos(assentoIds);
   }
 
@@ -34,11 +28,7 @@ export class TypeOrmIngressoConsultaAdapter
     const agora = new Date();
     const linhas = await this.repositorioAtual()
       .createQueryBuilder('assento')
-      .innerJoin(
-        Ingresso,
-        'ingresso',
-        'ingresso.id = assento.ingresso_id',
-      )
+      .innerJoin(Ingresso, 'ingresso', 'ingresso.id = assento.ingresso_id')
       .select('assento.assento_id', 'assentoId')
       .where('assento.assento_id IN (:...assentoIds)', { assentoIds })
       .andWhere('assento.status = :status', { status: 'VALIDO' })
@@ -75,17 +65,14 @@ export class TypeOrmIngressoConsultaAdapter
       qb.andWhere('assento.evento_id = :eventoId', { eventoId });
     }
 
-    const linhas = await qb
-      .distinct(true)
-      .getRawMany<{ assentoId: string }>();
+    const linhas = await qb.distinct(true).getRawMany<{ assentoId: string }>();
 
     return new Set(linhas.map((linha) => linha.assentoId));
   }
 
   private repositorioAtual(): Repository<IngressoAssento> {
     return (
-      this.transacao.atual()?.getRepository(IngressoAssento) ??
-      this.repositorio
+      this.transacao.atual()?.getRepository(IngressoAssento) ?? this.repositorio
     );
   }
 }

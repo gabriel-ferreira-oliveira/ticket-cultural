@@ -14,33 +14,31 @@ import { DemoEspectadorStore } from './demo-espectador.store';
 export class DemoEspectadorAdapter implements EspectadorPort {
   constructor(private readonly store: DemoEspectadorStore) {}
 
-  async buscarPorCpfOuNome(termo: string): Promise<EspectadorResumo[]> {
+  buscarPorCpfOuNome(termo: string): Promise<EspectadorResumo[]> {
     if (!ingressoDemoHabilitado()) {
-      return [];
+      return Promise.resolve([]);
     }
-    return this.store.buscarPorCpfOuNome(termo);
+    return Promise.resolve(this.store.buscarPorCpfOuNome(termo));
   }
 
-  async buscarPorId(id: number): Promise<EspectadorResumo | null> {
+  buscarPorId(id: number): Promise<EspectadorResumo | null> {
     if (!ingressoDemoHabilitado()) {
-      return null;
+      return Promise.resolve(null);
     }
-    return this.store.buscarPorId(id);
+    return Promise.resolve(this.store.buscarPorId(id));
   }
 
-  async criarRapido(
-    dados: CriarEspectadorRapidoInput,
-  ): Promise<EspectadorResumo> {
+  criarRapido(dados: CriarEspectadorRapidoInput): Promise<EspectadorResumo> {
     this.garantirDemoHabilitada();
-    return this.store.criarRapido(dados);
+    return Promise.resolve(this.store.criarRapido(dados));
   }
 
-  async adicionarDependente(
+  adicionarDependente(
     espectadorId: number,
     dados: CriarDependenteInput,
   ): Promise<DependenteResumo> {
     this.garantirDemoHabilitada();
-    return this.store.adicionarDependente(espectadorId, dados);
+    return Promise.resolve(this.store.adicionarDependente(espectadorId, dados));
   }
 
   private garantirDemoHabilitada(): void {

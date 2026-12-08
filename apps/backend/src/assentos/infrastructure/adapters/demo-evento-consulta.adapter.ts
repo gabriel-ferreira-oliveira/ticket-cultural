@@ -12,23 +12,27 @@ import {
  */
 @Injectable()
 export class DemoEventoConsultaAdapter implements EventoConsultaPort {
-  async buscarEvento(id: string): Promise<EventoResumo | null> {
+  buscarEvento(id: string): Promise<EventoResumo | null> {
     if (!tvDemoHabilitado()) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const demo = criarEventoDemo();
-    return id === demo.id ? { id: demo.id, inicio: demo.inicio } : null;
+    return Promise.resolve(
+      id === demo.id ? { id: demo.id, inicio: demo.inicio } : null,
+    );
   }
 
-  async listarEventosFuturos(): Promise<EventoResumo[]> {
+  listarEventosFuturos(): Promise<EventoResumo[]> {
     if (!tvDemoHabilitado()) {
-      return [];
+      return Promise.resolve([]);
     }
 
     const demo = criarEventoDemo();
-    return demo.fim.getTime() > Date.now()
-      ? [{ id: demo.id, inicio: demo.inicio }]
-      : [];
+    return Promise.resolve(
+      demo.fim.getTime() > Date.now()
+        ? [{ id: demo.id, inicio: demo.inicio }]
+        : [],
+    );
   }
 }

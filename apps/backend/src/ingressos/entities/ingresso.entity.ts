@@ -7,10 +7,7 @@ import {
   ManyToOne,
   OneToMany,
 } from 'typeorm';
-import {
-  mascararCpfUltimos3,
-  type StatusIngresso,
-} from '@repo/utils';
+import { mascararCpfUltimos3, type StatusIngresso } from '@repo/utils';
 import { BaseEntityInt } from '../../common/crud/base.entity';
 import { Masked } from '../../common/crud/masking/masked.decorator';
 import { IngressoAssento } from './ingresso-assento.entity';
@@ -18,10 +15,10 @@ import { IngressoDependente } from './ingresso-dependente.entity';
 
 @Entity('ingressos')
 @Index('UQ_ingressos_numero', ['numero'], { unique: true })
-@Index('UQ_ingressos_evento_espectador_valido', [
-  'eventoId',
-  'espectadorId',
-], { unique: true, where: '"status" = \'VALIDO\'' })
+@Index('UQ_ingressos_evento_espectador_valido', ['eventoId', 'espectadorId'], {
+  unique: true,
+  where: '"status" = \'VALIDO\'',
+})
 @Index('IDX_ingressos_evento_status', ['eventoId', 'status'])
 @Index('IDX_ingressos_titular_cpf', ['titularCpf'])
 @Index('IDX_ingressos_titular_nome', ['titularNome'])
@@ -55,7 +52,8 @@ export class Ingresso extends BaseEntityInt {
 
   @ApiProperty({
     example: '52998224725',
-    description: 'CPF completo; mascarado na resposta para quem não tem role sensível',
+    description:
+      'CPF completo; mascarado na resposta para quem não tem role sensível',
   })
   @Masked({ maskFn: (value) => mascararCpfUltimos3(String(value)) })
   @Column({ name: 'titular_cpf', type: 'varchar', length: 11 })

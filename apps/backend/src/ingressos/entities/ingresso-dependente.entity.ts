@@ -1,19 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntityInt } from '../../common/crud/base.entity';
 import { Ingresso } from './ingresso.entity';
 
 @Entity('ingressos_dependentes')
-@Index('UQ_ingressos_dependentes_ingresso_dependente', [
-  'ingressoId',
-  'dependenteId',
-], { unique: true })
+@Index(
+  'UQ_ingressos_dependentes_ingresso_dependente',
+  ['ingressoId', 'dependenteId'],
+  { unique: true },
+)
 export class IngressoDependente extends BaseEntityInt {
   @ApiProperty({ example: 1 })
   @Column({ name: 'ingresso_id', type: 'integer' })

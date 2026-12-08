@@ -14,7 +14,13 @@ import { TypeOrmIngressoDependenteRepositorioAdapter } from './infrastructure/ad
 import { TypeOrmIngressoRepositorioAdapter } from './infrastructure/adapters/typeorm-ingresso-repositorio.adapter';
 import { DemoEspectadorController } from './infrastructure/http/demo/demo-espectador.controller';
 import { DemoEventoController } from './infrastructure/http/demo/demo-evento.controller';
+import { IngressosController } from './ingressos.controller';
+import { IngressosService } from './ingressos.service';
 import { EmitirIngresso } from './application/use-cases/emitir-ingresso.use-case';
+import { ObterComprovante } from './application/use-cases/obter-comprovante.use-case';
+import { ReimprimirIngresso } from './application/use-cases/reimprimir-ingresso.use-case';
+import { CancelarIngresso } from './application/use-cases/cancelar-ingresso.use-case';
+import { TrocarAssento } from './application/use-cases/trocar-assento.use-case';
 import { Ingresso } from './entities/ingresso.entity';
 import { IngressoAssento } from './entities/ingresso-assento.entity';
 import { IngressoDependente } from './entities/ingresso-dependente.entity';
@@ -34,10 +40,19 @@ import { INGRESSO_DEPENDENTE_REPOSITORIO_PORT } from './application/ports/ingres
     AuditoriaModule,
     TransactionModule,
   ],
-  controllers: [DemoEventoController, DemoEspectadorController],
+  controllers: [
+    IngressosController,
+    DemoEventoController,
+    DemoEspectadorController,
+  ],
   providers: [
     DemoEspectadorStore,
+    IngressosService,
+    ObterComprovante,
     EmitirIngresso,
+    ReimprimirIngresso,
+    CancelarIngresso,
+    TrocarAssento,
     {
       provide: EVENTO_PORT,
       useClass: DemoEventoAdapter,

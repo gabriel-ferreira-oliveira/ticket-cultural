@@ -131,8 +131,6 @@ export class CreateIngressos1796800000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "ingressos_assentos"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "ingressos_dependentes"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "ingressos"`);
-    await queryRunner.query(
-      `DROP SEQUENCE IF EXISTS "ingressos_numero_seq"`,
-    );
+    await queryRunner.query(`DROP SEQUENCE IF EXISTS "ingressos_numero_seq"`);
   }
 }

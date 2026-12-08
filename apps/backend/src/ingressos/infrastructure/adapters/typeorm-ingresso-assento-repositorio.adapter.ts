@@ -10,9 +10,7 @@ import {
 } from '../../application/ports/ingresso-assento-repositorio.port';
 
 @Injectable()
-export class TypeOrmIngressoAssentoRepositorioAdapter
-  implements IngressoAssentoRepositorioPort
-{
+export class TypeOrmIngressoAssentoRepositorioAdapter implements IngressoAssentoRepositorioPort {
   constructor(
     @InjectRepository(IngressoAssento)
     private readonly repositorio: Repository<IngressoAssento>,
@@ -55,10 +53,10 @@ export class TypeOrmIngressoAssentoRepositorioAdapter
         updatedAt: new Date(),
         ultimoUsuarioId: usuarioId,
       })
-      .where(
-        'ingresso_id = :ingressoId AND status = :status',
-        { ingressoId, status: 'VALIDO' },
-      )
+      .where('ingresso_id = :ingressoId AND status = :status', {
+        ingressoId,
+        status: 'VALIDO',
+      })
       .execute();
 
     return resultado.affected ?? 0;
@@ -66,8 +64,7 @@ export class TypeOrmIngressoAssentoRepositorioAdapter
 
   private repositorioAtual(): Repository<IngressoAssento> {
     return (
-      this.transacao.atual()?.getRepository(IngressoAssento) ??
-      this.repositorio
+      this.transacao.atual()?.getRepository(IngressoAssento) ?? this.repositorio
     );
   }
 
