@@ -137,6 +137,7 @@ describe('AuthController (integration)', () => {
       email: 'user@ueg.br',
       nome: 'Usuario',
       ativo: true,
+      exigeAlteracaoSenha: true,
     };
     validarCredenciaisMock.executar.mockResolvedValue(usuario);
 
@@ -151,7 +152,10 @@ describe('AuthController (integration)', () => {
       'password123',
     );
     expect(gerarTokenMock.executar).toHaveBeenCalledWith(usuario);
-    expect(res.body).toEqual({ access_token: 'token_xyz' });
+    expect(res.body).toEqual({
+      access_token: 'token_xyz',
+      exigeAlteracaoSenha: true,
+    });
   });
 
   it('forgot-password should reject a missing email with 400 VALIDATION_ERROR', async () => {
@@ -309,7 +313,7 @@ describe('AuthController (integration)', () => {
   });
 
   it('troca a senha usando o usuário do JWT, não um ID do corpo', async () => {
-  const userId = '22222222-2222-2222-2222-222222222222';
+  const userId = 22222222;
   const token = jwtService.sign({
     sub: userId,
     email: 'user@ueg.br',

@@ -73,8 +73,8 @@ describe('AuthService', () => {
   it('should call GET /auth/me/roles after login and expose roles signal', () => {
     const mockRes = { access_token: 'header.' + btoa(JSON.stringify({ sub: '123', email: 'test@ueg.br', nome: 'Test User', exp: (Date.now() + 1000000) / 1000 })) + '.signature' };
 
-    service.login({ email: 'test@ueg.br', senha: 'password' }).subscribe(roles => {
-      expect(roles).toEqual(['users:read', 'users:write']);
+    service.login({ email: 'test@ueg.br', senha: 'password' }).subscribe(result => {
+      expect(result).toEqual({ exigeAlteracaoSenha: false });
       expect(service.isAuth()).toBe(true);
       expect(service.currentUser()?.nome).toBe('Test User');
       expect(service.roles()).toEqual(['users:read', 'users:write']);
@@ -199,5 +199,18 @@ describe('AuthService', () => {
     const req = httpMock.expectOne(`${environment.apiUrl}/users/3/reset-password`);
     expect(req.request.method).toBe('POST');
     req.flush({ message: 'E-mail enviado' });
+  });
+
+  it('should send first-access password changes to the auth endpoint', () => {
+    service.changePasswordFirstAccess('SenhaNova123').subscribe((res) => {
+      expect(res.message).toBe('Senha trocada com sucesso.');
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/auth/change-password-first-access`,
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ novaSenha: 'SenhaNova123' });
+    req.flush({ message: 'Senha trocada com sucesso.' });
   });
 });

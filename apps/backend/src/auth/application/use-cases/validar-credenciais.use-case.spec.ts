@@ -18,6 +18,7 @@ describe('ValidarCredenciais', () => {
     nome: 'Test',
     ativo: true,
     senha: 'hashedPassword',
+    exigeAlteracaoSenha: false,
   };
 
   beforeEach(() => {
@@ -78,6 +79,7 @@ describe('ValidarCredenciais', () => {
       email: 'test@test.com',
       nome: 'Test',
       ativo: true,
+      exigeAlteracaoSenha: false,
     });
     expect(resultado).not.toHaveProperty('senha');
   });

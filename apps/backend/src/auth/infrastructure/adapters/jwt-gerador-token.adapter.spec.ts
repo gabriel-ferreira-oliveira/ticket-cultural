@@ -12,6 +12,7 @@ describe('JwtGeradorTokenAdapter', () => {
       email: 'test@test.com',
       nome: 'Test',
       ativo: true,
+      exigeAlteracaoSenha: false,
     };
 
     await expect(adapter.gerar(usuario)).resolves.toBe('token_xyz');
@@ -19,6 +20,7 @@ describe('JwtGeradorTokenAdapter', () => {
       email: 'test@test.com',
       sub: 1,
       nome: 'Test',
+      exigeAlteracaoSenha: false,
     });
     const payloadCalls = signAsync.mock.calls as Array<
       [Record<string, unknown>]

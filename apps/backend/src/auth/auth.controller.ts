@@ -113,7 +113,11 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.gerarToken.executar(req.user as UsuarioAutenticado);
+    const usuario = req.user as UsuarioAutenticado;
+    return {
+      ...(await this.gerarToken.executar(usuario)),
+      exigeAlteracaoSenha: usuario.exigeAlteracaoSenha,
+    }
   }
 
   @Post('forgot-password')
