@@ -9,21 +9,12 @@ import { ResetPasswordComponent } from './pages/reset-password/reset-password.co
 import { ChangePasswordFirstAccessComponent } from './pages/change-pssword-first-access/change-password-first-access.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
-import { EspectadoresPageComponent } from './pages/espectadores/espectadores-page.component';
-import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import {
   authGuard,
   firstAccessGuard,
   guestGuard,
   roleGuard,
 } from './core/auth/auth.guard';
-import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
-import { IngressosPageComponent } from './pages/ingressos/ingressos-page.component';
-import { EmissaoPageComponent } from './pages/ingressos/emissao-page.component';
-import { TrocaAssentoPageComponent } from './pages/ingressos/troca-assento-page.component';
-import { ComprovantePageComponent } from './pages/ingressos/comprovante-page.component';
-import { TvPageComponent } from './pages/tv/tv-page.component';
-import { TvGuicheDemoComponent } from './pages/tv/tv-guiche-demo.component';
 import { AuthService } from './core/auth/auth.service';
 
 function defaultLanding(authService: AuthService): string {
@@ -77,10 +68,20 @@ export const routes: Routes = [
   },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
-  { path: 'tv', component: TvPageComponent, pathMatch: 'full' },
+  {
+    path: 'tv',
+    loadComponent: () =>
+      import('./pages/tv/tv-page.component').then(
+        (module) => module.TvPageComponent,
+      ),
+    pathMatch: 'full',
+  },
   {
     path: 'tv/guiche',
-    component: TvGuicheDemoComponent,
+    loadComponent: () =>
+      import('./pages/tv/tv-guiche-demo.component').then(
+        (module) => module.TvGuicheDemoComponent,
+      ),
     canActivate: [authGuard, roleGuard('assentos:read')],
   },
   {
@@ -101,17 +102,26 @@ export const routes: Routes = [
   },
   {
     path: 'espectadores',
-    component: EspectadoresPageComponent,
+    loadComponent: () =>
+      import('./pages/espectadores/espectadores-page.component').then(
+        (module) => module.EspectadoresPageComponent,
+      ),
     canActivate: [authGuard, roleGuard('espectadores:buscar')],
   },
   {
     path: 'perfis',
-    component: PerfisPageComponent,
+    loadComponent: () =>
+      import('./pages/perfis/perfis-page.component').then(
+        (module) => module.PerfisPageComponent,
+      ),
     canActivate: [authGuard, roleGuard('perfis:read')],
   },
   {
     path: 'assentos',
-    component: AssentosPageComponent,
+    loadComponent: () =>
+      import('./pages/assentos/assentos-page.component').then(
+        (module) => module.AssentosPageComponent,
+      ),
     canActivate: [authGuard, roleGuard('assentos:read')],
   },
   {
@@ -132,22 +142,34 @@ export const routes: Routes = [
   },
   {
     path: 'ingressos/emitir',
-    component: EmissaoPageComponent,
+    loadComponent: () =>
+      import('./pages/ingressos/emissao-page.component').then(
+        (module) => module.EmissaoPageComponent,
+      ),
     canActivate: [authGuard, roleGuard('ingressos:emitir')],
   },
   {
     path: 'ingressos/:id/trocar-assento',
-    component: TrocaAssentoPageComponent,
+    loadComponent: () =>
+      import('./pages/ingressos/troca-assento-page.component').then(
+        (module) => module.TrocaAssentoPageComponent,
+      ),
     canActivate: [authGuard, roleGuard('ingressos:trocar-assento')],
   },
   {
     path: 'ingressos/:id/comprovante',
-    component: ComprovantePageComponent,
+    loadComponent: () =>
+      import('./pages/ingressos/comprovante-page.component').then(
+        (module) => module.ComprovantePageComponent,
+      ),
     canActivate: [authGuard, roleGuard('ingressos:read')],
   },
   {
     path: 'ingressos',
-    component: IngressosPageComponent,
+    loadComponent: () =>
+      import('./pages/ingressos/ingressos-page.component').then(
+        (module) => module.IngressosPageComponent,
+      ),
     pathMatch: 'full',
     canActivate: [authGuard, roleGuard('ingressos:read')],
   },
