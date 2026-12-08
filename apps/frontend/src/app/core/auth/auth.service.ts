@@ -29,12 +29,14 @@ export class AuthService {
   private currentUserSignal = signal<User | null>(null);
   private rolesSignal = signal<string[]>([]);
   private rolesLoadedSignal = signal<boolean>(false);
+  private perfilSignal = signal < 1 | 2 | null>(null);
 
   // Exposed reactive state
   readonly currentUser = this.currentUserSignal.asReadonly();
   readonly roles = this.rolesSignal.asReadonly();
   readonly rolesLoaded = this.rolesLoadedSignal.asReadonly();
   readonly isAuth = computed(() => !!this.currentUserSignal());
+  readonly perfil = this.perfilSignal.asReadonly();
   readonly isFirstAccessPending = computed(
     () => this.currentUserSignal()?.exigeAlteracaoSenha === true,
   );
@@ -53,13 +55,21 @@ export class AuthService {
   }
 
   loadRoles(): Observable<string[]> {
-    return this.http.get<{ roles: string[] }>(`${this.apiUrl}/me/roles`).pipe(
-      tap(res => {
-        this.rolesSignal.set(res.roles);
-        this.rolesLoadedSignal.set(true);
-      }),
-      map(res => res.roles)
-    );
+      this.rolesLoadedSignal.set(false);
+  this.perfilSignal.set(null);
+
+    return this.http
+      .get<{ roles: string[]; perfil: 1 | 2 | null }>(
+        `${this.apiUrl}/me/roles`,
+      )
+      .pipe(
+        tap((res) => {
+          this.rolesSignal.set(res.roles);
+          this.perfilSignal.set(res.perfil);
+          this.rolesLoadedSignal.set(true);
+        }),
+        map((res) => res.roles),
+      );
   }
 
   private extractUserFromToken(token: string): boolean {
@@ -162,6 +172,7 @@ export class AuthService {
     localStorage.removeItem('access_token');
     this.currentUserSignal.set(null);
     this.rolesSignal.set([]);
+    this.perfilSignal.set(null);
     this.rolesLoadedSignal.set(false);
     void this.router.navigate(['/login']);
   }

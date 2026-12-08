@@ -2,6 +2,7 @@ import type { PermissaoRF007 } from '../../perfis/domain/matriz-permissoes-rf007
 import { PERMISSOES_RF007 } from '../../perfis/domain/matriz-permissoes-rf007';
 
 const PERMISSAO_POR_ROLE: Readonly<Record<string, PermissaoRF007>> = {
+  'assentos:read': 'assentos:consultar-mapa',
   'users:create': 'usuarios:cadastrar',
   'users:read': 'usuarios:visualizar',
   'users:update': 'usuarios:editar-qualquer',

@@ -29,9 +29,13 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
               <span class="text-sm font-medium text-foreground leading-tight">{{
                 authService.currentUser()?.nome
               }}</span>
-              <ui-badge variant="outline">
-                {{ authService.hasRole('users:read') ? 'ADMIN' : 'USUÁRIO' }}
-              </ui-badge>
+              @if (authService.rolesLoaded()) {
+                @if (authService.perfil() === 2) {
+                  <ui-badge variant="outline">ADMIN</ui-badge>
+                } @else if (authService.perfil() === 1) {
+                  <ui-badge variant="outline">FUNCIONÁRIO</ui-badge>
+                }
+              }
             </div>
 
             <button ui-button variant="outline" size="sm" (click)="logout()" class="gap-1.5">

@@ -228,8 +228,13 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const ator = usuarios.find((u) => u.id === id && u.ativo);
   if (!ator) return erro(401, 'Sessão inválida ou expirada');
   const admin = ator.perfil === 2;
-  if (path === '/auth/me/roles' && req.method === 'GET')
-    return resposta({ roles: admin ? rolesAdmin : rolesFuncionario });
+  
+  if (path === '/auth/me/roles' && req.method === 'GET') {
+  return resposta({
+    roles: admin ? rolesAdmin : rolesFuncionario,
+    perfil: ator.perfil,
+  });
+}
 
   if (path === '/users/verificar-duplicidade' && req.method === 'POST') {
     const campo = body['campo'];
