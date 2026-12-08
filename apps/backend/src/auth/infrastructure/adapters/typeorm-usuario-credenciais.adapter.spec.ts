@@ -7,6 +7,7 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
   const queryBuilder = {
     addSelect: jest.fn().mockReturnThis(),
     innerJoinAndSelect: jest.fn().mockReturnThis(),
+    withDeleted: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
     andWhere: jest.fn().mockReturnThis(),
     getOne,
@@ -23,6 +24,7 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
     getRepository.mockClear();
     queryBuilder.addSelect.mockClear();
     queryBuilder.innerJoinAndSelect.mockClear();
+    queryBuilder.withDeleted.mockClear();
     queryBuilder.where.mockClear();
     queryBuilder.andWhere.mockClear();
   });
@@ -32,6 +34,12 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
       id: 42,
       email: 'ana@exemplo.com',
       senhaHash: 'hash-interno',
+      senhaTrocada: true,
+      senhaProvisoria: false,
+      idPerfil: 1,
+      tentativasFalhas: 0,
+      bloqueadoAte: null,
+      deletedAt: null,
       funcionario: { pessoa: { nome: 'Ana' } },
     });
 
@@ -43,17 +51,63 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
       nome: 'Ana',
       ativo: true,
       senha: 'hash-interno',
+      exigeAlteracaoSenha: false,
+      tentativasFalhas: 0,
+      bloqueadoAte: null,
     });
     expect(getRepository.mock.calls).toEqual([[UsuarioOrmEntity]]);
     expect(createQueryBuilder.mock.calls).toEqual([['usuario']]);
     expect(queryBuilder.addSelect.mock.calls).toEqual([['usuario.senhaHash']]);
+    expect(queryBuilder.withDeleted).toHaveBeenCalled();
     expect(queryBuilder.where.mock.calls).toEqual([
       ['LOWER(usuario.email) = LOWER(:email)', { email: 'ANA@EXEMPLO.COM' }],
     ]);
-    expect(queryBuilder.andWhere.mock.calls).toEqual([
-      ['usuario.deletedAt IS NULL'],
-      ['funcionario.deletedAt IS NULL'],
-    ]);
+  });
+
+  it('isenta Administrador com senha inicial da troca obrigatória', async () => {
+    getOne.mockResolvedValue({
+      id: 42,
+      email: 'admin@exemplo.com',
+      senhaHash: 'hash-interno',
+      senhaTrocada: false,
+      senhaProvisoria: false,
+      idPerfil: 2,
+      tentativasFalhas: 0,
+      bloqueadoAte: null,
+      deletedAt: null,
+      funcionario: { pessoa: { nome: 'Admin' } },
+    });
+
+    await expect(
+      adapter.buscarPorEmailComSenha('admin@exemplo.com'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        exigeAlteracaoSenha: false,
+      }),
+    );
+  });
+
+  it('exige troca de senha temporária mesmo para Administrador', async () => {
+    getOne.mockResolvedValue({
+      id: 42,
+      email: 'admin@exemplo.com',
+      senhaHash: 'hash-interno',
+      senhaTrocada: true,
+      senhaProvisoria: true,
+      idPerfil: 2,
+      tentativasFalhas: 0,
+      bloqueadoAte: null,
+      deletedAt: null,
+      funcionario: { pessoa: { nome: 'Admin' } },
+    });
+
+    await expect(
+      adapter.buscarPorEmailComSenha('admin@exemplo.com'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        exigeAlteracaoSenha: true,
+      }),
+    );
   });
 
   it('retorna null quando as credenciais não correspondem a um usuário', async () => {

@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { resolve } from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { MailerModule } from './mailer/mailer.module';
@@ -13,11 +14,13 @@ import { AuditoriaModule as AuditoriaLogModule } from './auditoria/auditoria.mod
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
 import { AssentosModule } from './assentos/assentos.module';
+import { IngressosModule } from './ingressos/ingressos.module';
 import { TvModule } from './tv/tv.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { TransactionModule } from './common/transaction/transaction.module';
 import { PublicadorDeMapaModule } from './common/events/publicador-de-mapa.module';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { EventoModule } from './evento/evento.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
 import { CepModule } from './common/cep/cep.module';
@@ -27,9 +30,30 @@ import { EspectadoresModule } from './espectadores/espectadores.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: [
+        resolve(process.cwd(), '.env'),
+        resolve(process.cwd(), '../../.env'),
+      ],
     }),
-    TypeOrmModule.forRoot(dataSourceOptions),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const isTest = configService.get<string>('NODE_ENV') === 'test';
+
+        return {
+          ...dataSourceOptions,
+          host: configService.get<string>('DB_HOST') ?? '127.0.0.1',
+          port: Number(configService.get<string>('DB_PORT') ?? 5432),
+          username: configService.get<string>('DB_USER') ?? 'postgres',
+          password: configService.get<string>('DB_PASSWORD') ?? '',
+          database: isTest
+            ? (configService.get<string>('DB_NAME_TEST') ??
+              'ticket_cultural_test')
+            : (configService.get<string>('DB_NAME') ?? 'ticket_cultural'),
+        };
+      },
+    }),
     AuditoriaLogModule,
     PermissionsModule,
     CrudModule,
@@ -37,8 +61,10 @@ import { EspectadoresModule } from './espectadores/espectadores.module';
     EspectadoresModule,
     PerfisModule,
     AssentosModule,
+    IngressosModule,
     TvModule,
     DashboardModule,
+    EventoModule,
     UsersModule,
     AuthModule,
     MailerModule,

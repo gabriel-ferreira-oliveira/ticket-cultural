@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.comprovante {
+  width: 80mm;
+}
+
+@media print {
+  :host {
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,72 @@
+metadata:
+  generated: "2026-12-07"
+  source_spec: "Solicitação do usuário (2026-12-07; sem arquivo de especificação)"
+  target_plan: "specs/plan/eventos-postgres/plan.md"
+
+summary:
+  total_requirements: 5
+  covered_requirements: 5
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Cadastro de evento consulta e persiste usando metadata válida no PostgreSQL."
+    priority: "P1"
+    plan_mapping:
+      phase: "Etapa 1 e Etapa 2"
+      phase_name: "Registro, schema e validação da persistência"
+      items:
+        - item_id: "1.1"
+          description: "Registrar Evento na conexão PostgreSQL padrão."
+        - item_id: "2.1"
+          description: "Validar metadata, migration e persistência em PostgreSQL isolado."
+        - item_id: "2.2"
+          description: "Validar o fluxo de criação."
+  - req_id: "REQ-002"
+    req_description: "O módulo de Eventos usa o DataSource padrão sem criar conexão duplicada."
+    priority: "P1"
+    plan_mapping:
+      phase: "Etapa 1"
+      phase_name: "Registro da entidade"
+      items:
+        - item_id: "1.1"
+          description: "Registrar Evento na conexão PostgreSQL padrão."
+  - req_id: "REQ-003"
+    req_description: "A tabela de Eventos existe em PostgreSQL por migration versionada e reversível."
+    priority: "P1"
+    plan_mapping:
+      phase: "Etapa 1 e Etapa 2"
+      phase_name: "Schema e validação"
+      items:
+        - item_id: "1.2"
+          description: "Criar migration PostgreSQL reversível."
+        - item_id: "2.1"
+          description: "Executar a migration no teste isolado."
+  - req_id: "REQ-004"
+    req_description: "As validações e o comportamento de negócio do cadastro permanecem preservados."
+    priority: "P1"
+    plan_mapping:
+      phase: "Etapa 2"
+      phase_name: "Validação do cadastro"
+      items:
+        - item_id: "2.2"
+          description: "Preservar e testar as validações do caso de uso."
+  - req_id: "REQ-005"
+    req_description: "Futuros módulos consultam Eventos por contrato, sem acoplamento a TypeORM/configuração de banco."
+    priority: "P2"
+    plan_mapping:
+      phase: "Etapa 3"
+      phase_name: "Consulta reutilizável"
+      items:
+        - item_id: "3.1"
+          description: "Publicar port de consulta do módulo de Eventos."
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Os IDs REQ foram derivados diretamente da solicitação; não existe feature spec separada no workspace."

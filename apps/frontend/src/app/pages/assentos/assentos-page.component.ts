@@ -27,9 +27,8 @@ import { AssentosService } from './assentos.service';
 import { EventosService } from './eventos.service';
 import type { EventoResumo } from './eventos.service';
 import { AssentoFormModalComponent } from './assento-form-modal.component';
-import { AssentoMapaComponent } from './assento-mapa.component';
 import type { AssentoMapaView } from './assento-mapa.component';
-import { AssentoPlantaComponent } from './assento-planta.component';
+import { MapaSelecaoAssentosComponent } from './mapa-selecao-assentos.component';
 import { AssentosResumoComponent } from './assentos-resumo.component';
 import type { AssentoFormModalData, AssentoFormModalResult } from './assento-form-modal.component';
 import { SequenciaFormModalComponent } from './sequencia-form-modal.component';
@@ -46,8 +45,7 @@ type Visualizacao = 'lista' | 'mapa';
   imports: [
     ButtonComponent,
     BadgeComponent,
-    AssentoMapaComponent,
-    AssentoPlantaComponent,
+    MapaSelecaoAssentosComponent,
     AssentosResumoComponent,
   ],
   templateUrl: './assentos-page.component.html',
@@ -88,7 +86,7 @@ export class AssentosPageComponent implements OnInit {
   readonly mapa = signal<MapaAssentoDto[] | null>(null);
   readonly carregandoMapa = signal(false);
   readonly erroMapa = signal<string | null>(null);
-  readonly selecionados = signal<Set<string>>(new Set());
+  readonly selecionados = signal<ReadonlySet<string>>(new Set());
   readonly zoom = signal(1);
   readonly rotacaoMapa = signal(0);
   private readonly ultimoSelecionado = signal<string | null>(null);

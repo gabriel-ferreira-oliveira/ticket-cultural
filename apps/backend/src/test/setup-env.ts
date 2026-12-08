@@ -1,9 +1,9 @@
 process.env.NODE_ENV = 'test';
 
 process.env.DB_HOST ??= '127.0.0.1';
-process.env.DB_PORT ??= '5433';
+process.env.DB_PORT ??= '5432';
 process.env.DB_USER ??= 'postgres';
-process.env.DB_PASSWORD ??= '';
+process.env.DB_PASSWORD ??= 'postgres';
 process.env.DB_NAME_TEST ??= 'ticket_cultural_test';
 
 process.env.JWT_SECRET ??= 'test-secret-key-for-integration-tests';

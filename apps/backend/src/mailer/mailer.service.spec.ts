@@ -31,7 +31,7 @@ describe('MailerService', () => {
 
     let caught: unknown;
     try {
-      await service.sendPasswordResetEmail('usuario@ueg.br', 'token');
+      await service.sendPasswordResetCode('usuario@ueg.br', 'token');
     } catch (error) {
       caught = error;
     }
@@ -55,7 +55,7 @@ describe('MailerService', () => {
 
     let caught: unknown;
     try {
-      await service.sendPasswordResetEmail('usuario@ueg.br', 'token');
+      await service.sendPasswordResetCode('usuario@ueg.br', 'token');
     } catch (error) {
       caught = error;
     }
@@ -64,5 +64,23 @@ describe('MailerService', () => {
     const businessError = caught as BusinessException;
     expect(businessError.code).toBe('EMAIL_SEND_FAILED');
     expect(businessError.getStatus()).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+  });
+
+  it('envia o código de 6 dígitos no e-mail simulado', async () => {
+    const service = new MailerService(
+      createConfigService({
+        EMAIL_DISABLED: 'true',
+        EMAIL_SIMULATION_FILE: 'simulated_emails.log',
+      }),
+    );
+    const appendFile = jest
+      .spyOn(fs.promises, 'appendFile')
+      .mockResolvedValue(undefined);
+
+    await service.sendPasswordResetCode('usuario@ueg.br', '123456');
+
+    expect(appendFile.mock.calls[0][1]).toContain(
+      'Seu código de recuperação é 123456',
+    );
   });
 });

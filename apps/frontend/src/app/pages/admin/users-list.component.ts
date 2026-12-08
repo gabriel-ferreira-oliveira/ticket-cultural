@@ -14,6 +14,7 @@ import {
   textoObrigatorio,
 } from './usuario-form.validators';
 import { AuthService } from '../../core/auth/auth.service';
+import { senhasIguaisValidator } from '../../core/validators/senha.validator';
 import {
   UsuariosApiService,
   USUARIOS_POR_PAGINA,
@@ -21,6 +22,11 @@ import {
   type DadosUsuario,
   type PerfilUsuario,
 } from './usuarios-api.service';
+import {
+  ResetPasswordDialogComponent,
+  type ResetPasswordDialogData,
+  type ResetPasswordDialogResult,
+} from './reset-password-dialog.component';
 
 @Component({
   selector: 'app-users-list',
@@ -52,21 +58,26 @@ export class UsersListComponent implements OnInit {
   readonly editando = signal<number | null>(null);
   readonly formularioAberto = signal(false);
   readonly mostrarSenha = signal(false);
+  readonly mostrarConfirmarSenha = signal(false);
   readonly busca = this.fb.nonNullable.control('');
   private perfilAnterior: PerfilUsuario | null = null;
   private dadosOriginais: DadosUsuario | null = null;
-  readonly form = this.fb.nonNullable.group({
-    nomeCompleto: ['', [Validators.required, textoObrigatorio, Validators.maxLength(120)]],
-    email: ['', [Validators.required, Validators.email]],
-    cpf: ['', [Validators.required, cpfValido]],
-    dataNascimento: ['', [Validators.required, nascimentoValido]],
-    telefone: ['', [Validators.required, telefoneValido]],
-    cep: ['', [Validators.required, cepValido]],
-    endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(160)]],
-    bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(100)]],
-    perfil: [null as PerfilUsuario | null, Validators.required],
-    senha: [''],
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      nomeCompleto: ['', [Validators.required, textoObrigatorio, Validators.maxLength(120)]],
+      email: ['', [Validators.required, Validators.email]],
+      cpf: ['', [Validators.required, cpfValido]],
+      dataNascimento: ['', [Validators.required, nascimentoValido]],
+      telefone: ['', [Validators.required, telefoneValido]],
+      cep: ['', [Validators.required, cepValido]],
+      endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(160)]],
+      bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(100)]],
+      perfil: [null as PerfilUsuario | null, Validators.required],
+      senha: [''],
+      confirmarSenha: [''],
+    },
+    { validators: senhasIguaisValidator('senha', 'confirmarSenha') },
+  );
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.temporizadorMensagem !== null) clearTimeout(this.temporizadorMensagem);
@@ -123,6 +134,7 @@ export class UsersListComponent implements OnInit {
   }
   novo(): void {
     this.mostrarSenha.set(false);
+    this.mostrarConfirmarSenha.set(false);
     this.editando.set(null);
     this.perfilAnterior = null;
     this.dadosOriginais = null;
@@ -133,7 +145,9 @@ export class UsersListComponent implements OnInit {
       Validators.minLength(8),
       Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).+$/),
     ]);
+    this.form.controls.confirmarSenha.setValidators([Validators.required]);
     this.form.controls.senha.updateValueAndValidity();
+    this.form.controls.confirmarSenha.updateValueAndValidity();
     this.formularioAberto.set(true);
     this.erro.set('');
   }
@@ -161,9 +175,16 @@ export class UsersListComponent implements OnInit {
           perfil: detalhe.perfil,
         };
         this.mensagem.set('');
-        this.form.reset({ ...detalhe, cpf: this.formatarCpf(detalhe.cpf), senha: '' });
+        this.form.reset({
+          ...detalhe,
+          cpf: this.formatarCpf(detalhe.cpf),
+          senha: '',
+          confirmarSenha: '',
+        });
         this.form.controls.senha.clearValidators();
+        this.form.controls.confirmarSenha.clearValidators();
         this.form.controls.senha.updateValueAndValidity();
+        this.form.controls.confirmarSenha.updateValueAndValidity();
         this.formularioAberto.set(true);
       },
       error: (e: unknown) => {
@@ -177,7 +198,11 @@ export class UsersListComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const { senha, ...campos } = this.form.getRawValue();
+    const {
+      senha,
+      confirmarSenha: _confirmarSenha,
+      ...campos
+    } = this.form.getRawValue();
     const dados: DadosUsuario = {
       ...campos,
       cpf: campos.cpf.replace(/\D/g, ''),
@@ -386,6 +411,31 @@ export class UsersListComponent implements OnInit {
       },
     });
   }
+  redefinirSenha(usuario: UsuarioResumo): void {
+    this.dialog
+      .open<ResetPasswordDialogResult | null, ResetPasswordDialogData>(
+        ResetPasswordDialogComponent,
+        {
+          data: { usuario },
+          width: '460px',
+        },
+      )
+      .closed.subscribe((resultado) => {
+        if (!resultado) return;
+
+        this.api
+          .redefinirSenha(
+            usuario.id,
+            resultado.novaSenha,
+            resultado.confirmarNovaSenha,
+          )
+          .subscribe({
+            next: (res) => this.exibirMensagem(res.message),
+            error: (e: unknown) => this.exibirErro(e),
+          });
+      });
+  }
+
   private exibirErro(e: unknown): void {
     const body: unknown = e instanceof HttpErrorResponse ? e.error : null;
     const mensagem =

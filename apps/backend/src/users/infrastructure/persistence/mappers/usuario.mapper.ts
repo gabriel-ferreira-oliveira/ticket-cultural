@@ -37,6 +37,7 @@ export class UsuarioMapper {
       idPerfil: usuario.obterPerfil(),
       email: usuario.obterEmail(),
       senhaTrocada: !usuario.exigeTrocaDeSenha(),
+      senhaProvisoria: false,
       deletedAt: usuario.estaAtivo() ? null : new Date(),
       versaoToken: 0,
     };

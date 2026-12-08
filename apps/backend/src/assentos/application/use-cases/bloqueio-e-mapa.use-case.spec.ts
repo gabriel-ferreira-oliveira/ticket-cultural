@@ -68,6 +68,12 @@ class FakeAssentoRepositorio implements AssentoRepositorioPort {
     );
   }
 
+  carregarParaEmissao(assentoIds: string[]): Promise<AssentoRegistro[]> {
+    return Promise.resolve(
+      this.itens.filter((item) => assentoIds.includes(item.id)),
+    );
+  }
+
   buscarPorIdentificacao(
     fila: string,
     numero: number,

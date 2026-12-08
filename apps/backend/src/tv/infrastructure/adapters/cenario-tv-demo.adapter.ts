@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { ingressoDemoHabilitado } from '../../../ingressos/infrastructure/demo/ingresso-demo.config';
 import type { CenarioTvDemoPort } from '../../application/ports/cenario-tv-demo.port';
 import { tvDemoHabilitado } from '../demo/tv-demo.config';
 
@@ -17,6 +18,9 @@ export class CenarioTvDemoAdapter implements CenarioTvDemoPort {
 
   estaIndisponivel(identificacao: string): boolean {
     if (!this.habilitado) return false;
+    // Com a bilheteria demo ativa, o mapa da TV deve refletir apenas os
+    // ingressos reais; o cenário extra deixaria a TV divergente do mapa.
+    if (ingressoDemoHabilitado()) return false;
     if (!this.indisponiveis) {
       this.indisponiveis = this.carregar();
     }

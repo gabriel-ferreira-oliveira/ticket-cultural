@@ -69,7 +69,7 @@ export class SeedService implements OnApplicationBootstrap {
           bairro: this.obterConfiguracaoObrigatoria('ADMIN_BAIRRO'),
           perfil: 2,
           ativo: true,
-          exigeTrocaSenha: true,
+          exigeTrocaSenha: false,
         });
 
         const senhaHash = await bcrypt.hash(adminPassword, 10);

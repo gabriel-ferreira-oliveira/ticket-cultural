@@ -1,0 +1,488 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-4 p-1 sm:p-2">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="font-serif text-2xl font-semibold text-[#fffcf6]">
+        Emissão de ingresso
+      </h1>
+      <p class="text-xs text-[#fffcf6]/80">
+        Selecione o evento, o espectador, os dependentes e os assentos.
+      </p>
+    </div>
+
+    <label class="flex flex-col gap-1 text-xs font-semibold text-[#fffcf6]">
+      Evento
+      <select
+        class="h-11 min-w-64 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+        (change)="selecionarEvento($event)"
+      >
+        @for (item of eventos(); track item.id) {
+          <option [value]="item.id" [selected]="item.id === evento()?.id">
+            {{ item.titulo }} · {{ item.inicio | date: 'dd/MM/yyyy HH:mm' }}
+          </option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (erro(); as mensagem) {
+    <div
+      role="alert"
+      class="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+    >
+      {{ mensagem }}
+    </div>
+  }
+
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div class="flex flex-col gap-4">
+      <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+        <h2 class="font-serif text-lg font-semibold">Espectador</h2>
+
+        @if (espectador(); as titular) {
+          <div class="mt-3 flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-semibold">{{ titular.nome }}</p>
+              <p class="text-xs text-[#5c6b67]">
+                CPF {{ cpfMascarado(titular.cpf) }} ·
+                {{ titular.dataNascimento | date: 'dd/MM/yyyy' }} ·
+                {{ necessidadeLabel(titular.necessidade) }}
+              </p>
+            </div>
+            <button
+              type="button"
+              ui-button
+              variant="outline"
+              (click)="limparEspectador()"
+            >
+              Trocar
+            </button>
+          </div>
+
+          <div class="mt-5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">
+                Dependentes ({{ dependentesSelecionados().size }}/4)
+              </h3>
+              <button
+                type="button"
+                ui-button
+                variant="outline"
+                (click)="abrirDepForm()"
+              >
+                Adicionar dependente
+              </button>
+            </div>
+
+            @if (titular.dependentes.length === 0) {
+              <p class="text-xs text-[#5c6b67]">
+                Nenhum dependente cadastrado para este titular.
+              </p>
+            }
+
+            @for (dependente of titular.dependentes; track dependente.id) {
+              <label
+                class="flex cursor-pointer items-start gap-3 rounded-lg border border-[#e4ded2] px-3 py-2.5 transition-colors hover:bg-[#f6f1e7]"
+              >
+                <input
+                  type="checkbox"
+                  class="mt-1 h-4 w-4 rounded border-[#cfc4b2] text-[#117871] focus:ring-[#117871]"
+                  [checked]="dependentesSelecionados().has(dependente.id)"
+                  (change)="toggleDependente(dependente.id)"
+                />
+                <span class="flex flex-col">
+                  <span class="text-sm font-semibold">{{ dependente.nome }}</span>
+                  <span class="text-xs text-[#5c6b67]">
+                    {{ dependente.grauParentesco }} ·
+                    {{ dependente.dataNascimento | date: 'dd/MM/yyyy' }} ·
+                    {{ necessidadeLabel(dependente.necessidade) }}
+                  </span>
+                </span>
+              </label>
+            }
+          </div>
+        } @else {
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              type="search"
+              class="h-11 min-w-0 flex-1 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              placeholder="Buscar por CPF ou nome"
+              [value]="busca()"
+              (input)="onBusca($event)"
+              (keyup.enter)="pesquisar()"
+            />
+            <button
+              type="button"
+              ui-button
+              variant="default"
+              [disabled]="buscando()"
+              (click)="pesquisar()"
+            >
+              {{ buscando() ? 'Buscando...' : 'Buscar' }}
+            </button>
+            <button
+              type="button"
+              ui-button
+              variant="outline"
+              (click)="abrirEspForm()"
+            >
+              Cadastrar espectador
+            </button>
+          </div>
+
+          @if (resultados().length > 0) {
+            <div class="mt-3 flex flex-col gap-2">
+              @for (resultado of resultados(); track resultado.id) {
+                <button
+                  type="button"
+                  class="flex flex-col gap-1 rounded-lg border border-[#e4ded2] px-3 py-2.5 text-left transition-colors hover:bg-[#f6f1e7]"
+                  (click)="selecionarEspectador(resultado)"
+                >
+                  <span class="text-sm font-semibold">{{ resultado.nome }}</span>
+                  <span class="text-xs text-[#5c6b67]">
+                    CPF {{ cpfMascarado(resultado.cpf) }} ·
+                    {{ resultado.dataNascimento | date: 'dd/MM/yyyy' }} ·
+                    {{ necessidadeLabel(resultado.necessidade) }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-serif text-lg font-semibold">Mapa de assentos</h2>
+            <p class="text-xs text-[#5c6b67]">
+              {{ n() }} assento(s) para titular + dependentes
+            </p>
+          </div>
+          <span class="text-xs text-[#5c6b67]">
+            {{ evento()?.janelaEmissaoAberta ? 'Janela de emissão aberta' : 'Janela fechada' }}
+          </span>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-[#5c6b67]" aria-live="polite">
+            {{ sugestaoMensagem() ?? 'A sugestão prioriza assentos livres, simples e não preferenciais.' }}
+          </p>
+          <button
+            type="button"
+            class="text-xs font-semibold text-[#117871] underline-offset-2 hover:underline"
+            (click)="sugerirNovamente()"
+          >
+            Usar sugestão
+          </button>
+        </div>
+
+        @if (carregandoMapa()) {
+          <p class="mt-4 text-sm text-[#5c6b67]">Carregando mapa...</p>
+        } @else {
+          <div class="mt-3 rounded-lg border border-[#e4ded2] bg-[#fffcf6] p-3">
+            <app-mapa-selecao-assentos
+              [assentos]="assentosView()"
+              [selecionados]="selecionados()"
+              (selecaoChange)="onSelecaoChange($event)"
+              [limiteSelecao]="n()"
+              [mostrarControles]="true"
+              [mostrarLegenda]="true"
+              [mostrarDicas]="true"
+              (limiteAtingido)="onLimiteAtingido()"
+              (assentoAcao)="onAssentoIndisponivel()"
+            />
+          </div>
+        }
+      </section>
+    </div>
+
+    <aside class="flex flex-col gap-4">
+      <section class="rounded-xl bg-surface p-5 text-[#1f2a2a]">
+        <h2 class="font-serif text-lg font-semibold">Resumo da reserva</h2>
+
+        <p class="mt-4 text-xs text-[#5c6b67]">Evento</p>
+        <p class="text-sm font-semibold">
+          {{ evento()?.titulo ?? 'Selecione um evento' }}
+        </p>
+        @if (evento(); as selecionado) {
+          <p class="text-xs text-[#5c6b67]">
+            {{ selecionado.inicio | date: 'dd/MM/yyyy HH:mm' }}
+          </p>
+        }
+
+        <p class="mt-4 text-xs text-[#5c6b67]">Titular</p>
+        <p class="text-sm font-semibold">
+          {{ espectador()?.nome ?? 'Não selecionado' }}
+        </p>
+
+        <p class="mt-4 text-xs text-[#5c6b67]">
+          Assentos ({{ selecionados().size }}/{{ n() }})
+        </p>
+        @if (resumoAssentos().length === 0) {
+          <p class="text-sm text-[#8a5a12]">Nenhum assento selecionado.</p>
+        } @else {
+          <div class="flex flex-col gap-1">
+            @for (item of resumoAssentos(); track item.identificacao) {
+              <div class="flex items-center justify-between gap-2 text-sm">
+                <span class="font-semibold">{{ item.identificacao }}</span>
+                <span class="text-xs text-[#5c6b67]">{{ item.nome }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        <p class="mt-4 text-xs text-[#5c6b67]">
+          Dependentes: {{ dependentesSelecionados().size }} de 4
+        </p>
+
+        <button
+          type="button"
+          ui-button
+          variant="default"
+          class="mt-5 w-full"
+          [disabled]="!podeConfirmar()"
+          (click)="confirmar()"
+        >
+          {{ confirmando() ? 'Confirmando reserva...' : 'Concluir reserva' }}
+        </button>
+      </section>
+    </aside>
+  </div>
+</div>
+
+@if (espFormAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="espectador-form-title"
+  >
+    <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
+      <div class="flex items-start justify-between gap-4 px-6 py-4">
+        <div>
+          <h2 id="espectador-form-title" class="font-serif text-[20px] font-semibold">
+            Cadastrar espectador
+          </h2>
+          <p class="mt-1 text-xs text-[#5c6b67]">
+            Cadastro rápido para a emissão. Os campos com * são obrigatórios.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="cursor-pointer rounded-md p-1 text-[#64706a] hover:bg-[#f3ede2]"
+          aria-label="Fechar"
+          (click)="fecharEspForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4 overflow-y-auto px-6 pb-6">
+        @if (espErro(); as mensagem) {
+          <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+            {{ mensagem }}
+          </div>
+        }
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Nome completo *
+          <input
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="novoNome()"
+            (input)="onInput($event, novoNome)"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          CPF (somente dígitos) *
+          <input
+            inputmode="numeric"
+            maxlength="11"
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="novoCpf()"
+            (input)="onInput($event, novoCpf)"
+          />
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-sm font-semibold">
+            Data de nascimento *
+            <input
+              type="date"
+              [max]="hoje"
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              [value]="novoNascimento()"
+              (input)="onInput($event, novoNascimento)"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold">
+            Telefone *
+            <input
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              [value]="novoTelefone()"
+              (input)="onInput($event, novoTelefone)"
+            />
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          E-mail
+          <input
+            type="email"
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="novoEmail()"
+            (input)="onInput($event, novoEmail)"
+          />
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <label class="flex flex-col gap-1 text-sm font-semibold">
+            CEP *
+            <input
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              [value]="novoCep()"
+              (input)="onInput($event, novoCep)"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
+            Endereço *
+            <input
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              [value]="novoEndereco()"
+              (input)="onInput($event, novoEndereco)"
+            />
+          </label>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-sm font-semibold">
+            Bairro *
+            <input
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              [value]="novoBairro()"
+              (input)="onInput($event, novoBairro)"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-sm font-semibold">
+            Necessidade
+            <select
+              class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+              (change)="onSelectNecessidade($event, novoNecessidade)"
+            >
+              <option value="" [selected]="novoNecessidade() === ''">Nenhuma</option>
+              @for (necessidade of necessidades; track necessidade.value) {
+                <option
+                  [value]="necessidade.value"
+                  [selected]="necessidade.value === novoNecessidade()"
+                >
+                  {{ necessidade.label }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-[#e4ded2] px-6 py-4">
+        <button type="button" ui-button variant="outline" [disabled]="espSalvando()" (click)="fecharEspForm()">
+          Cancelar
+        </button>
+        <button type="button" ui-button variant="default" [disabled]="espSalvando()" (click)="salvarEspectador()">
+          {{ espSalvando() ? 'Salvando...' : 'Salvar espectador' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (depFormAberto()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dependente-form-title"
+  >
+    <div class="flex w-full max-w-md flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
+      <div class="flex items-start justify-between gap-4 px-6 py-4">
+        <div>
+          <h2 id="dependente-form-title" class="font-serif text-[20px] font-semibold">
+            Adicionar dependente
+          </h2>
+          <p class="mt-1 text-xs text-[#5c6b67]">Menor de 18 anos, vinculado ao titular.</p>
+        </div>
+        <button
+          type="button"
+          class="cursor-pointer rounded-md p-1 text-[#64706a] hover:bg-[#f3ede2]"
+          aria-label="Fechar"
+          (click)="fecharDepForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4 px-6 pb-6">
+        @if (depErro(); as mensagem) {
+          <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+            {{ mensagem }}
+          </div>
+        }
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Nome completo *
+          <input
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="depNome()"
+            (input)="onInput($event, depNome)"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Data de nascimento *
+          <input
+            type="date"
+            [max]="hoje"
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="depNascimento()"
+            (input)="onInput($event, depNascimento)"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Grau de parentesco *
+          <input
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            [value]="depGrau()"
+            (input)="onInput($event, depGrau)"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm font-semibold">
+          Necessidade
+          <select
+            class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+            (change)="onSelectNecessidade($event, depNecessidade)"
+          >
+            <option value="" [selected]="depNecessidade() === ''">Nenhuma</option>
+            @for (necessidade of necessidades; track necessidade.value) {
+              <option
+                [value]="necessidade.value"
+                [selected]="necessidade.value === depNecessidade()"
+              >
+                {{ necessidade.label }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-[#e4ded2] px-6 py-4">
+        <button type="button" ui-button variant="outline" [disabled]="depSalvando()" (click)="fecharDepForm()">
+          Cancelar
+        </button>
+        <button type="button" ui-button variant="default" [disabled]="depSalvando()" (click)="salvarDependente()">
+          {{ depSalvando() ? 'Salvando...' : 'Adicionar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

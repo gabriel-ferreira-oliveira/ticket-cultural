@@ -44,11 +44,24 @@ export class InputComponent
 
   id = input<string>(`ui-input-${Math.random().toString(36).substring(2, 9)}`);
   type = input<string>('text');
+  step = input<string | number | null>(null);
   placeholder = input<string>('');
   label = input<string>('');
   error = input<string | null>(null);
   control = input<AbstractControl | null>(null);
   class = input<string>('');
+  showPasswordToggle = input<boolean>(false);
+  readonly mostrarSenha = signal(false);
+
+  readonly tipoEfetivo = computed(() =>
+    this.type() === 'password' && this.mostrarSenha()
+      ? 'text'
+      : this.type(),
+  );
+
+  alternarSenha(): void {
+    this.mostrarSenha.update((valor) => !valor);
+  }
 
   value = signal<string>('');
   disabled = signal<boolean>(false);

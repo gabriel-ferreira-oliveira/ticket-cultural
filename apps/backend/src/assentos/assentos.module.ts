@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditoriaModule } from '../common/audit/auditoria.module';
+import { EventoModule } from '../evento/evento.module';
 import {
   AUDITORIA_PORT,
   AuditoriaPort,
@@ -41,24 +42,34 @@ import { ListarBloqueios } from './application/use-cases/listar-bloqueios.use-ca
 import { PrevisualizarSequencia } from './application/use-cases/previsualizar-sequencia.use-case';
 import { Assento } from './entities/assento.entity';
 import { BloqueioAssento } from './entities/bloqueio-assento.entity';
-import { FakeEventoConsultaAdapter } from './infrastructure/adapters/fake-evento-consulta.adapter';
-import { FakeIngressoConsultaAdapter } from './infrastructure/adapters/fake-ingresso-consulta.adapter';
+import { AssentoEmissaoAdapter } from './infrastructure/adapters/assento-emissao.adapter';
+import { EventoConsultaAdapter } from './infrastructure/adapters/evento-consulta.adapter';
 import { SystemRelogioAdapter } from './infrastructure/adapters/system-relogio.adapter';
+import { ASSENTO_EMISSAO_PORT } from './application/ports/assento-emissao.port';
+import { IngressosConsultaModule } from '../ingressos/ingressos-consulta.module';
 import { TypeOrmAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-assento-repositorio.adapter';
 import { TypeOrmBloqueioAssentoRepositorioAdapter } from './infrastructure/adapters/typeorm-bloqueio-assento-repositorio.adapter';
 import { LayoutTeatroService } from './infrastructure/layout/layout-teatro.service';
 import { AssentosController } from './infrastructure/http/controllers/assentos.controller';
 import { BloqueiosController } from './infrastructure/http/controllers/bloqueios.controller';
 import { MapaController } from './infrastructure/http/controllers/mapa.controller';
+import { EventoAtivoMapaController } from './infrastructure/http/controllers/evento-ativo-mapa.controller';
 import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Assento, BloqueioAssento]),
     AuditoriaModule,
+    EventoModule,
     TransactionModule,
+    IngressosConsultaModule,
   ],
-  controllers: [AssentosController, BloqueiosController, MapaController],
+  controllers: [
+    AssentosController,
+    BloqueiosController,
+    MapaController,
+    EventoAtivoMapaController,
+  ],
   providers: [
     SeedAssentosService,
     LayoutTeatroService,
@@ -75,16 +86,15 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
       useClass: SystemRelogioAdapter,
     },
     /*
-     * Adaptadores temporários. Serão substituídos quando os módulos de
-     * Evento e Emissão forem implementados pelos outros times.
+     * Adaptadores de integração com o módulo de Eventos.
      */
     {
       provide: EVENTO_CONSULTA_PORT,
-      useClass: FakeEventoConsultaAdapter,
+      useClass: EventoConsultaAdapter,
     },
     {
-      provide: INGRESSO_CONSULTA_PORT,
-      useClass: FakeIngressoConsultaAdapter,
+      provide: ASSENTO_EMISSAO_PORT,
+      useClass: AssentoEmissaoAdapter,
     },
     {
       provide: CadastrarAssento,
@@ -253,6 +263,7 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
     DesbloquearAssentos,
     ListarBloqueios,
     ConsultarMapa,
+    ASSENTO_EMISSAO_PORT,
   ],
 })
 export class AssentosModule {}

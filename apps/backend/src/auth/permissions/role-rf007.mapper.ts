@@ -15,6 +15,10 @@ const PERMISSAO_POR_ROLE: Readonly<Record<string, PermissaoRF007>> = {
   'perfis:delete': 'permissoes:gerenciar',
   'perfis:sync': 'permissoes:gerenciar',
   'global:dados-sensiveis': 'permissoes:gerenciar',
+  'ingressos:read': 'ingressos:emitir',
+  'ingressos:create': 'ingressos:emitir',
+  'ingressos:update': 'ingressos:cancelar',
+  'ingressos:delete': 'ingressos:cancelar',
 };
 
 export function permissaoCorrespondente(role: string): PermissaoRF007 | null {

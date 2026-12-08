@@ -21,7 +21,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Operation } from '../auth/permissions/operation.decorator';
-import { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -29,6 +28,7 @@ import { CadastrarUsuarioUseCase } from './application/use-cases/cadastrar-usuar
 import { ConsultarUsuariosUseCase } from './application/use-cases/consultar-usuarios.use-case';
 import { AtualizarUsuarioUseCase } from './application/use-cases/atualizar-usuario.use-case';
 import { AlterarStatusUsuarioUseCase } from './application/use-cases/alterar-status-usuario.use-case';
+import { RedefinirSenhaAdministrativa } from './application/use-cases/redefinir-senha-administrativa.use-case';
 import type { CadastrarUsuarioInput } from './application/dto/cadastrar-usuario.input';
 import type {
   AtualizarUsuarioInput,
@@ -41,6 +41,7 @@ import { UsuarioAdministracaoError } from './domain/errors/usuario-administracao
 import { UsuarioDomainError } from './domain/errors/usuario-domain.errors';
 import { AtualizarUsuarioDto } from './dto/atualizar-usuario.dto';
 import { CadastrarUsuarioDto } from './dto/cadastrar-usuario.dto';
+import { ResetPasswordAdminDto } from './dto/reset-password-admin.dto';
 
 @ApiBearerAuth('JWT-auth')
 @ApiTags('users')
@@ -51,7 +52,7 @@ export class UsersController {
     private readonly consultarUsuarios: ConsultarUsuariosUseCase,
     private readonly atualizarUsuario: AtualizarUsuarioUseCase,
     private readonly alterarStatusUsuario: AlterarStatusUsuarioUseCase,
-    private readonly solicitarRecuperacaoSenhaAdministrativa: SolicitarRecuperacaoSenhaAdministrativa,
+    private readonly redefinirSenhaAdministrativa: RedefinirSenhaAdministrativa,
   ) {}
 
   @Post()
@@ -224,14 +225,32 @@ export class UsersController {
 
   @Post(':id/reset-password')
   @Operation('users:reset-password')
-  @ApiOperation({ summary: 'Solicitar redefinição administrativa de senha' })
+  @ApiOperation({
+    summary: 'Definir senha temporária pelo Administrador',
+    description:
+      'Define uma senha temporária; o usuário deverá trocá-la no próximo login, inclusive quando for Administrador.',
+  })
   @ApiParam({ name: 'id', type: Number, description: 'ID numérico do usuário' })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'Solicitação de recuperação processada.',
+    description: 'Senha temporária definida com sucesso.',
   })
-  resetPassword(@Param('id', ParseIntPipe) id: number) {
-    return this.solicitarRecuperacaoSenhaAdministrativa.executar(id);
+  async resetPassword(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ResetPasswordAdminDto,
+    @CurrentUser() ator: AuthenticatedUser | null,
+  ): Promise<{ message: string }> {
+    const atorId = this.obterIdNumericoDoAtor(ator);
+    try {
+      return await this.redefinirSenhaAdministrativa.executar(
+        id,
+        dto.novaSenha,
+        dto.confirmarNovaSenha,
+        atorId,
+      );
+    } catch (erro: unknown) {
+      this.mapearErro(erro);
+    }
   }
 
   private obterIdNumericoDoAtor(ator: AuthenticatedUser | null): number {

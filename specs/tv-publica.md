@@ -14,7 +14,7 @@ Requisitos canônicos: `RF005.11` e `RF005.12`; caso de uso `CU05` (UC005.03 e U
 - Playlist de 8 s, transição ortográfica de 1,4 s, fade de 300 ms e `prefers-reduced-motion`.
 - SSE com eventos `snapshot`, `mapa`, `destaque` e `ping`.
 - Destaque do guichê em memória: 5 assentos por usuário, 4 guichês, TTL de 10 s e renovação de 5 s.
-- Evento demo e ocupação de referência atrás de `TV_DEMO`, com selo “Demonstração”.
+- Evento ativo real do módulo de Eventos; o cenário extra de ocupação fica atrás de `TV_DEMO`, com selo “Demonstração”.
 - Guichê de demonstração `/tv/guiche`, autenticado, que publica pela API real.
 
 ## 3. Playlist

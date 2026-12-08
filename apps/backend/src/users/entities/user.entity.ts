@@ -38,4 +38,11 @@ export class User extends BaseEntity {
   @ManyToMany(() => Perfil)
   @JoinTable({ name: 'users_perfis' })
   perfis!: Perfil[];
+
+  @ApiProperty({
+    example: true,
+    description: 'Indica se o usuário precisa trocar a senha no próximo login',
+  })
+  @Column({ default: false })
+  exigeTrocaSenha!: boolean;
 }

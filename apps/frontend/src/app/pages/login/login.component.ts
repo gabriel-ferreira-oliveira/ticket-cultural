@@ -53,7 +53,12 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
                 type="password" 
                 formControlName="password"
                 placeholder="••••••••"
+                [showPasswordToggle]="true"
               ></ui-input>
+            </div>
+
+            <div *ngIf="camposObrigatorios()" class="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg text-sm">
+              {{ camposObrigatorios() }}
             </div>
 
             <div *ngIf="errorMsg()" class="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg text-sm">
@@ -64,7 +69,7 @@ import { ButtonComponent } from '../../shared/components/ui/button.component';
               ui-button 
               variant="default"
               type="submit" 
-              [disabled]="loginForm.invalid || isLoading()"
+              [disabled]="isLoading()"
               class="w-full mt-2">
               <span *ngIf="isLoading()" class="mr-2">
                 <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
@@ -90,24 +95,32 @@ export class LoginComponent {
 
   isLoading = signal(false);
   errorMsg = signal('');
+  camposObrigatorios = signal('');
 
   onSubmit() {
-    if (this.loginForm.valid) {
-      this.isLoading.set(true);
-      this.errorMsg.set('');
-
-      const { email, password } = this.loginForm.value;
-
-      this.authService.login({ email, senha: password }).subscribe({
-        next: () => {
-          this.router.navigate(['/']);
-          this.isLoading.set(false);
-        },
-        error: (err) => {
-          this.errorMsg.set(parseAuthError(err));
-          this.isLoading.set(false);
-        }
-      });
+    if (this.loginForm.invalid) {
+      this.camposObrigatorios.set('Preencha todos os campos obrigatórios');
+      this.loginForm.markAllAsTouched();
+      return;
     }
+
+    this.camposObrigatorios.set('');
+    this.isLoading.set(true);
+    this.errorMsg.set('');
+
+    const { email, password } = this.loginForm.value;
+
+    this.authService.login({ email, senha: password }).subscribe({
+      next: ({ exigeAlteracaoSenha }) => {
+        this.router.navigate([
+          exigeAlteracaoSenha ? '/change-password-first-access' : '/'
+        ]);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        this.errorMsg.set(parseAuthError(err));
+        this.isLoading.set(false);
+      }
+    });
   }
 }

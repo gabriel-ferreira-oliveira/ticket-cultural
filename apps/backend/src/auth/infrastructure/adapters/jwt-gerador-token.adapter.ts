@@ -12,6 +12,7 @@ export class JwtGeradorTokenAdapter implements GeradorTokenPort {
       email: usuario.email,
       sub: usuario.id,
       nome: usuario.nome,
+      exigeAlteracaoSenha: usuario.exigeAlteracaoSenha,
     });
   }
 }

@@ -37,11 +37,11 @@ O núcleo do sistema está implementado e com os gates locais verdes:
 - auditoria das operações de assento e bloqueio;
 - painel de indicadores com ocupação, perfil demográfico, acessibilidade, retenção, filtros, comparação, detalhe de evento e relatório analítico;
 - interface Angular com mapa e lista de assentos, filtros, responsividade, atalhos de teclado e feedback de ações;
-- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07), implementado de forma isolada e sem tela de emissão nesta entrega;
+- serviço de sugestão de assentos para reservas de até 5 ingressos (RF004.06/.07) e o módulo de Emissão de ingressos (RF004/CU04) finalizado na branch `feature/ingresso`: API de emissão/reimpressão/cancelamento/troca, telas de bilheteria, comprovante em 80 mm e testes;
 - TV pública do saguão em `/tv`, com mapa 2D, vistas 3D, playlist, SSE e destaque transitório do guichê;
 - guichê de demonstração em `/tv/guiche`, autenticado, que publica os casos D6, G18, H32 e o grupo G18/G19/G20 pela API real.
 
-O sistema ainda não possui integração com os módulos de Eventos e Emissão. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
+O sistema ainda não possui integração com o módulo real de Espectador; a Emissão está finalizada com o módulo real de Eventos e mantém o cadastro demo de espectador até o outro time entrar. As consequências estão descritas em [Limites atuais e próximos passos](#limites-atuais-e-próximos-passos).
 
 ## Funcionalidades
 
@@ -89,7 +89,7 @@ Eles não fazem parte do escopo funcional do Ticket Cultural neste momento. A re
 - Assentos em seleção em amarelo, com anel e número; a legenda e o rodapé não dependem apenas de cor.
 - Atualização por SSE (`snapshot`, `mapa`, `destaque` e `ping`), sem consulta periódica.
 - Destaque do guichê em memória: até 5 assentos por usuário, até 4 guichês, TTL de 10 s renovado a cada 5 s; nada é gravado em banco ou auditoria e nenhum dado pessoal é publicado.
-- Evento demo e ocupação de referência atrás de `TV_DEMO`, com selo “Demonstração”. Com `TV_DEMO=false`, a TV mostra “Nenhum evento ativo” até o módulo de Eventos existir.
+- Evento ativo real e ocupação real da emissão; o cenário extra de ocupação continua atrás de `TV_DEMO`, com selo “Demonstração”.
 - Guichê de demonstração `/tv/guiche`, protegido por `assentos:read`, com os casos D6, G18, H32 e o grupo G18/G19/G20. Ele publica pela mesma API da futura tela de Emissão, mas não é a tela de Emissão.
 - Referência de geometria e checkpoints em `docs/assentos-docs/pacote-agente-manter-assento/` (local): `referencia-tv-checkpoints-plateia.json` e `referencia-tv-plateia.png`.
 - Para rodar: backend com `TV_DEMO=true` e frontend em `http://localhost:4200` (ou `4300`, ambas aceitas no CORS); abrir `/tv`. Para publicar, entrar em `/tv/guiche` com um usuário que tenha `assentos:read`.
@@ -161,18 +161,38 @@ A planta operacional foi substituída pela linguagem visual do preview v4. A mud
 - O alinhamento provisório encosta o bloco superior no corredor pelo fim, centraliza o bloco central e encosta o inferior no corredor pelo início. A borda externa fica irregular até a confirmação da planta oficial.
 - O mapa anterior permanece acessível por `/assentos?mapa=v3` apenas para comparação durante a validação. A planta v4 é o padrão.
 
-## Emissão de ingressos (em preparação)
+## Emissão de ingressos
 
-A emissão ainda não tem tela neste repositório. O fluxo documentado no KB é: Eventos -> selecionar evento -> adicionar reserva -> escolher assentos -> preencher espectador -> concluir reserva -> emitir. A tela `/assentos` continua sendo a gestão de assentos do RF005 e não deve ser confundida com a emissão.
+A emissão está implementada na branch `feature/ingresso`, com a especificação [`specs/ingresso.md`](specs/ingresso.md) e o plano [`specs/plan/ingresso-plan.md`](specs/plan/ingresso-plan.md). O fluxo no frontend é: **Bilheteria → Emitir ingresso** → selecionar evento → buscar/cadastrar espectador e dependentes → escolher assentos no mapa → concluir reserva → comprovante em 80 mm.
 
-Nesta entrega foi implementado somente o serviço puro de sugestão:
+Backend:
 
-- `apps/frontend/src/app/core/ingressos/sugestao-ingressos.ts`: sugere um grupo de N assentos e calcula a janela do arraste.
-- Limite de 5 assentos por reserva de um único titular, incluindo dependentes.
-- A sugestão automática só usa assentos livres, simples e não preferenciais; duplo, cadeirante e preferencial são manuais e só com N = 1.
-- A escolha é determinística, sem IA, pela fileira mais próxima do palco, distância ao eixo, bloco e primeiro número.
-- A TV, a tela de reserva e a reserva atômica no servidor ficam para as fases de Eventos, Emissão e TV.
-- A referência numérica da orientação da plateia está em `referencia-ingressos-casos-plateia.json` no pacote de documentação local.
+- contratos compartilhados em `packages/utils/src/contracts/ingressos.ts`;
+- `BaseEntityInt` para as PKs `SERIAL`;
+- tabelas `ingressos`, `ingressos_dependentes` e `ingressos_assentos`, com migration e índices únicos parciais;
+- `EventoPort` ligado ao módulo real de Eventos e stub demo de Espectador enquanto o módulo de Espectador não entra;
+- `POST /ingressos` com reserva atômica, `FOR SHARE`, limite de 5 assentos, elegibilidade duplo/cadeirante, número sequencial e auditoria;
+- `POST /ingressos/:id/reimprimir`, `POST /ingressos/:id/cancelar`, `POST /ingressos/:id/trocar-assento` e `GET /ingressos/:id/comprovante`;
+- listagem somente leitura pelo CRUD genérico (`PATCH`/`DELETE` respondem 405);
+- testes unitários, de schema, de controller e de integração com PostgreSQL real.
+
+Frontend:
+
+- `/ingressos`: listagem com filtros, reimpressão, cancelamento e troca;
+- `/ingressos/emitir`: emissão com busca de espectador, cadastro rápido, dependentes, sugestão automática de assentos, troca manual da seleção e botão **Usar sugestão**;
+- `/ingressos/:id/trocar-assento`: troca do grupo inteiro com comparação dos assentos;
+- `/ingressos/:id/comprovante`: comprovante em 80 mm com impressão automática via `?imprimir=1`;
+- `MapaSelecaoAssentosComponent` compartilhado entre gestão, emissão e troca, com Shift+clique, seleção por fileira, `Esc`, `R`, zoom e limite de seleção.
+
+O serviço puro de sugestão continua em `apps/frontend/src/app/core/ingressos/sugestao-ingressos.ts`:
+
+- sugere um grupo de N assentos e calcula a janela do arraste;
+- limite de 5 assentos por reserva de um único titular, incluindo dependentes;
+- a sugestão automática só usa assentos livres, simples e não preferenciais; duplo, cadeirante e preferencial são manuais e só com N = 1;
+- a escolha é determinística, sem IA, pela fileira mais próxima do palco, distância ao eixo, bloco e primeiro número;
+- a referência numérica da orientação da plateia está em `referencia-ingressos-casos-plateia.json` no pacote de documentação local.
+
+A integração com Eventos está concluída. Falta apenas o módulo real de Espectador e o preenchimento automático de CEP pelo caso de uso de endereço.
 
 ## Arquitetura
 
@@ -206,6 +226,7 @@ apps/
       categorias/          módulo de exemplo do CRUD genérico
       filmes/              módulo de exemplo do CRUD genérico
       assentos/            domínio, casos de uso, HTTP e persistência de assentos
+      ingressos/           emissão, reimpressão, cancelamento e troca de assento
       dashboard/           painel de indicadores, filtros, comparação e relatório
       common/              CRUD compartilhado, auditoria, filtros e transações
       database/            migrations, seeds e configuração do banco
@@ -281,7 +302,7 @@ JWT_SECRET=troque-por-uma-chave-forte
 JWT_EXPIRES_IN=1h
 
 ADMIN_EMAIL=admin@ueg.br
-ADMIN_PASSWORD=admin123
+ADMIN_PASSWORD=Admin@12345
 
 EMAIL_DISABLED=true
 ```
@@ -335,6 +356,146 @@ pnpm --filter backend dev
 pnpm --filter frontend dev
 ```
 
+## Início rápido (passo a passo)
+
+### 1. Pré-requisitos
+
+- Node.js 24 LTS
+- pnpm 9+
+- PostgreSQL 16
+- Git
+
+### 2. Criar os bancos
+
+Crie o banco de desenvolvimento e o banco de testes:
+
+```bash
+createdb -h 127.0.0.1 -p 5432 -U postgres ticket_cultural
+createdb -h 127.0.0.1 -p 5432 -U postgres ticket_cultural_test
+```
+
+No PostgreSQL portátil usado neste projeto, a porta costuma ser `5433`:
+
+```bash
+createdb -h 127.0.0.1 -p 5433 -U postgres ticket_cultural
+createdb -h 127.0.0.1 -p 5433 -U postgres ticket_cultural_test
+```
+
+O banco de testes precisa ter `test` no nome. As migrations são executadas automaticamente quando o backend inicia; o seed cria o administrador e os 390 assentos.
+
+### 3. Configurar o backend
+
+```bash
+cp apps/backend/.env.example apps/backend/.env
+```
+
+No PowerShell:
+
+```powershell
+Copy-Item apps/backend/.env.example apps/backend/.env
+```
+
+Preencha `apps/backend/.env` com os valores do seu ambiente:
+
+| Variável | Obrigatória | Uso |
+|---|---|---|
+| `PORT` | sim | Porta da API (padrão `3000`) |
+| `DB_HOST` | sim | Host do PostgreSQL |
+| `DB_PORT` | sim | Porta do PostgreSQL (`5432` no Docker, `5433` no portátil local) |
+| `DB_USER` | sim | Usuário do PostgreSQL |
+| `DB_PASSWORD` | sim | Senha do PostgreSQL (pode ser vazia no local) |
+| `DB_NAME` | sim | Banco de desenvolvimento |
+| `DB_NAME_TEST` | sim | Banco de testes; precisa conter `test` no nome |
+| `JWT_SECRET` | sim | Chave usada para assinar os tokens JWT |
+| `JWT_EXPIRES_IN` | não | Expiração do token (ex.: `1h`) |
+| `FRONTEND_URL` | sim | URL usada nos links de recuperação de senha |
+| `CORS_ORIGIN` | sim | Origens permitidas, separadas por vírgula |
+| `ADMIN_EMAIL` | sim | E-mail do administrador criado pelo seed |
+| `ADMIN_PASSWORD` | sim | Senha inicial do administrador; deve atender à política de senha |
+| `ADMIN_NOME` | sim | Nome do administrador |
+| `ADMIN_CPF` | sim | CPF do administrador |
+| `ADMIN_DATA_NASCIMENTO` | sim | Data de nascimento (`AAAA-MM-DD`) |
+| `ADMIN_TELEFONE` | sim | Telefone do administrador |
+| `ADMIN_CEP` | sim | CEP do administrador |
+| `ADMIN_ENDERECO` | sim | Endereço do administrador |
+| `ADMIN_BAIRRO` | sim | Bairro do administrador |
+| `EMAIL_DISABLED` | não | `true` grava e-mails simulados em arquivo em vez de enviar SMTP |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | não | Necessárias apenas com `EMAIL_DISABLED=false` |
+| `TV_DEMO` | não | Mantém o cenário extra de ocupação da TV em desenvolvimento |
+| `INGRESSO_DEMO` | não | Mantém o cadastro demo de espectador enquanto o módulo real não entra |
+
+O frontend usa a URL da API definida em `apps/frontend/src/environments/environment.ts` (`http://localhost:3000` por padrão).
+
+### 4. Instalar dependências e preparar os contratos
+
+```bash
+pnpm install
+pnpm --filter @repo/utils build
+```
+
+O build do `@repo/utils` é importante: backend e frontend resolvem os contratos por `dist`. Se os contratos mudarem, repita esse comando e reinicie o frontend.
+
+### 5. Subir backend e frontend
+
+Na raiz do repositório:
+
+```bash
+pnpm dev
+```
+
+Ou, em terminais separados:
+
+```bash
+pnpm --filter backend dev
+pnpm --filter frontend dev
+```
+
+Serviços:
+
+| Serviço | URL |
+|---|---|
+| Frontend | `http://localhost:4200` |
+| API | `http://localhost:3000` |
+| Swagger | `http://localhost:3000/api/docs` |
+
+Use `localhost` no navegador, não `127.0.0.1`, porque o CORS padrão libera `http://localhost:4200`.
+
+### 6. Primeiro acesso
+
+Entre com o e-mail e a senha definidos em `ADMIN_EMAIL` e `ADMIN_PASSWORD`. O seed padrão de exemplo usa:
+
+```text
+E-mail: admin@ueg.br
+Senha: Admin@12345
+```
+
+Se o seed usar outro valor, vale o que estiver no `.env`.
+
+### 7. Criar o primeiro evento
+
+Depois do merge do módulo de Eventos, a emissão não usa mais evento demo. Para testar a bilheteria:
+
+1. Entre como administrador.
+2. Abra **Eventos → Novo evento**.
+3. Cadastre um evento com início futuro e uma antecedência de emissão compatível. A janela de emissão abre `antecedencia_emissao_hora` horas antes do início. Para testar imediatamente, use uma antecedência igual ou ligeiramente menor que as horas até o início (por exemplo, início em 48h e antecedência 48); a janela abre na hora.
+4. Abra **Bilheteria → Emitir ingresso**. O evento com janela aberta aparece no seletor.
+5. Para a TV, abra `/tv`; o evento ativo vem do módulo real.
+
+### 8. Executar testes
+
+```bash
+pnpm --filter frontend test
+pnpm --filter backend test
+pnpm typecheck
+pnpm build
+```
+
+Para os testes de integração com PostgreSQL real:
+
+```bash
+pnpm --filter backend test:postgres
+```
+
 ## Acesso inicial
 
 O seed de desenvolvimento cria o administrador com os valores definidos em `ADMIN_EMAIL` e `ADMIN_PASSWORD`:
@@ -342,8 +503,10 @@ O seed de desenvolvimento cria o administrador com os valores definidos em `ADMI
 | Campo | Valor padrão |
 |---|---|
 | E-mail | `admin@ueg.br` |
-| Senha | `admin123` |
+| Senha | `Admin@12345` |
 | Perfil | Administrador |
+
+A senha inicial precisa ter pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo. No primeiro login, o sistema redireciona para a tela de troca de senha antes de liberar o restante do sistema.
 
 Altere a senha e o `JWT_SECRET` antes de qualquer publicação.
 
@@ -375,12 +538,19 @@ A documentação interativa fica em `/api/docs`. As rotas principais são:
 | PATCH | `/bloqueios/:id` | Edição do bloqueio |
 | POST | `/bloqueios/desbloqueio` | Desbloqueio de assentos |
 | GET | `/eventos/:eventoId/mapa` | Mapa operacional por evento |
+| GET, POST, PATCH, DELETE | `/eventos` | Gestão de eventos |
+| GET | `/evento-ativo` | Evento ativo/próximo para a bilheteria |
+| GET | `/evento-ativo/mapa` | Mapa do evento ativo |
+| GET | `/ingressos/eventos/disponiveis` | Eventos com janela de emissão aberta |
+| GET | `/ingressos/eventos/:id` | Detalhe do evento vinculado ao ingresso |
 | GET | `/publico/tv` | Snapshot público da TV |
 | GET | `/publico/tv/stream` | Stream SSE da TV |
 | PUT | `/eventos/:eventoId/destaque` | Publica o destaque do guichê |
 | DELETE | `/eventos/:eventoId/destaque` | Limpa o destaque do guichê |
 
 As rotas `/categorias` e `/filmes` pertencem aos módulos de exemplo. Elas continuam disponíveis para estudo e demonstração da arquitetura genérica, mas não representam o escopo funcional principal do Ticket Cultural.
+
+As rotas `GET /ingressos/eventos/disponiveis` e `GET /ingressos/eventos/:id` usam o módulo real de Eventos. A rota `GET/POST /ingressos/demo/espectadores` continua temporária até o módulo de Espectador entrar. As rotas de bilheteria (`GET/POST /ingressos`, `POST /ingressos/:id/reimprimir`, `/cancelar`, `/trocar-assento` e `GET /ingressos/:id/comprovante`) já estão disponíveis; `PATCH` e `DELETE /ingressos/:id` respondem 405.
 
 Não existe `DELETE /assentos/:id`.
 
@@ -395,6 +565,8 @@ Roles da feature de assentos:
 | `bloqueios:read` | Consultar bloqueios |
 | `bloqueios:update` | Editar bloqueio |
 | `bloqueios:unlock` | Desbloquear assentos |
+
+Roles da emissão: `ingressos:read` (alias de leitura), `ingressos:emitir`, `ingressos:reimprimir`, `ingressos:cancelar` e `ingressos:trocar-assento`.
 
 ## Banco de dados
 
@@ -444,11 +616,13 @@ Estado da última execução local, em 05/12/2026:
 |---|---|
 | Typecheck | 4 tarefas concluídas |
 | Lint estrito do backend | Sem erros |
-| Frontend | 49 suítes e 238 testes |
-| Backend | 93 suítes e 496 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
+| Frontend | 50 suítes e 242 testes |
+| Backend | 94 suítes e 506 testes, com 1 suíte e 1 teste ignorados por exigirem PostgreSQL real |
 | Utils | 4 suítes e 24 testes |
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
+
+Na branch `feature/ingresso` (08/12/2026), a suíte completa do backend com `POSTGRES_TEST=1` tem 127 suítes e 656 testes: 654 aprovados e 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. O frontend tem 64 suítes e 307 testes aprovados, incluindo as telas de bilheteria. Os testes de schema, emissão, cancelamento, troca, reimpressão e concorrência do ingresso passam com PostgreSQL real. O lint estrito do backend ainda acusa erros pré-existentes em `auth`/`migrations`; os arquivos de ingressos passam.
 
 O projeto proíbe `any` no TypeScript e exige testes para novas funcionalidades e correções.
 
@@ -490,6 +664,7 @@ O frontend é servido pelo Nginx na porta definida em `FRONTEND_PORT`. O proxy e
 - `specs/arquitetura.md`: arquitetura geral do sistema.
 - `specs/design-system.md`: padrões visuais e componentes.
 - `specs/assentos.md` e `specs/plan/assentos-plan.md`: especificação, plano e pendências da feature de assentos, mantidos localmente.
+- `specs/ingresso.md` e `specs/plan/ingresso-plan.md`: especificação e plano da emissão de ingressos, na branch `feature/ingresso`.
 - `specs/tv-publica.md` e `specs/plan/tv-publica-plan.md`: especificação e plano da TV pública.
 - `docs/assentos-docs/`: preview e guia de design da feature de assentos, mantidos localmente.
 - `ticket-cultural-kb/docs/`: requisitos, casos de uso, pendências e planos canônicos do projeto, mantidos fora deste repositório.
@@ -498,15 +673,15 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 
 ## Limites atuais e próximos passos
 
-- Integração com Eventos pendente. O módulo ainda não expõe listagem de eventos, então a tela de assentos opera em modo de catálogo, sem evento selecionado, situação por evento ou ocupação.
-- Integração com Emissão pendente. O contrato de consulta de ingressos ainda usa adaptador fake e o `FOR SHARE` na emissão depende do time responsável.
+- A tela de assentos usa o módulo real de Eventos para montar o seletor de evento ativo/próximo e a situação do mapa.
+- Emissão finalizada na branch `feature/ingresso`: API, telas de bilheteria, troca e comprovante 80 mm implementados. O evento vem do módulo real de Eventos; falta apenas o módulo real de Espectador e o CEP automático.
 - O painel de indicadores usa dados de demonstração determinísticos até Eventos, Emissão e Público existirem. A troca do adapter não altera domínio, contratos ou interface (ADR-012).
 - A validação manual do painel foi feita com Administrador. O teste com Funcionário e o e2e autenticado completo ainda estão pendentes.
 - O painel usa a identidade visual SECULT desde 06/12/2026: teal `#117871`, papel quente e latão; as cores da UEG não são usadas. A pesquisa e a alternativa de co-brand UEG estão em `docs/painel-indicadores-docs/docs/paleta-e-identidade.md`. A exportação do relatório em PDF está fora da v1.
-- Ocupação e marcação de assentos com ingresso emitido dependem da Emissão.
+- Ocupação e marcação de assentos com ingresso emitido usam o adapter real da Emissão e o evento real do módulo de Eventos.
 - O seed cria todos os assentos com `preferencial=false`. Uma lista oficial de assentos preferenciais ainda não foi fornecida.
-- A TV pública e o destaque do guichê estão implementados com evento demo, ocupação de referência e guichê de demonstração. O evento ativo real e a ocupação por emissão dependem de Eventos/Emissão (P-066).
-- A tela de reserva/emissão e a reserva atômica de assentos continuam futuras. O serviço de sugestão de ingressos (RF004.06/.07) está isolado e testado, mas ainda não é chamado por uma tela.
+- A TV pública e o destaque do guichê estão implementados. O evento ativo vem do módulo de Eventos; o cenário extra de ocupação continua atrás de `TV_DEMO`.
+- A tela de reserva/emissão está implementada em `/ingressos/emitir`. A reserva atômica, o `FOR SHARE` e a integração com o mapa/TV usam os dados reais de Eventos e Ingressos. Falta apenas o Espectador real e o CEP automático.
 - O layout foi validado contra o preview da feature. A conferência final com a planta física oficial do teatro ainda pode ser necessária.
 - O preview desenha 327 assentos, enquanto o mapa operacional mantém os 388 assentos fixos. A diferença está registrada na documentação local.
 - A barra de seleção tem as ações Bloquear e Limpar. A ação secundária Bloquear com detalhes do preview não foi criada para não duplicar o fluxo detalhado já existente no modal.
@@ -524,3 +699,4 @@ Os documentos marcados como locais não fazem parte do versionamento por decisã
 - Não usar `confirm()`, `alert()` ou `prompt()` para confirmações da interface.
 - Não criar remoção de assento. O bloqueio de manutenção é o mecanismo previsto.
 - Documentação técnica versionada em `docs/` e `specs/`; documentos locais da feature não são commitados.
+- Toda implementação deve usar as skills do repositório (`.agents/skills`), em especial `generic-crud-usecase` para novos módulos CRUD, `nestjs-best-practices` no backend e `documentation-and-adrs` para documentação.

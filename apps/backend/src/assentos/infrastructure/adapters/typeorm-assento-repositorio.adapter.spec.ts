@@ -111,4 +111,30 @@ describe('TypeOrmAssentoRepositorioAdapter', () => {
     expect(pagina.total).toBe(2);
     expect(pagina.items).toHaveLength(1);
   });
+
+  it('carrega assentos para emissão em ordem crescente de id', async () => {
+    const primeiro = await adapter.criar({
+      fila: 'D',
+      numero: 1,
+      tipo: 'SIMPLES',
+      preferencial: false,
+      ultimoUsuarioId: null,
+    });
+    const segundo = await adapter.criar({
+      fila: 'D',
+      numero: 2,
+      tipo: 'SIMPLES',
+      preferencial: false,
+      ultimoUsuarioId: null,
+    });
+
+    const carregados = await adapter.carregarParaEmissao([
+      segundo.id,
+      primeiro.id,
+    ]);
+
+    expect(carregados.map((item) => item.id)).toEqual(
+      [primeiro.id, segundo.id].sort(),
+    );
+  });
 });

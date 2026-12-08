@@ -7,4 +7,8 @@ export class BcryptGeradorHashSenhaAdapter implements GeradorHashSenhaPort {
   gerar(senha: string): Promise<string> {
     return bcrypt.hash(senha, 10);
   }
+
+  comparar(senha: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(senha, hash);
+  }
 }

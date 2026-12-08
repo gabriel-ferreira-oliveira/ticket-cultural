@@ -1,0 +1,257 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  INGRESSO_ROLES,
+  MOTIVOS_REIMPRESSAO,
+  mascararCpfUltimos3,
+  type IngressoDto,
+  type MotivoReimpressao,
+} from '@repo/utils';
+import {
+  GenericCrudPageComponent,
+  type CrudPageConfig,
+} from '../../shared/components/crud/generic-crud-page.component';
+import type {
+  TableColumnDef,
+  TableRowAction,
+} from '../../shared/components/crud/crud-table-data-source';
+import type { GenericCrudService } from '../../core/crud/generic-crud.service';
+import { ButtonComponent } from '../../shared/components/ui/button.component';
+import { ToastService } from '../../shared/components/ui/toast.service';
+import { IngressosService } from './ingressos.service';
+
+const MOTIVO_LABEL: Record<MotivoReimpressao, string> = {
+  PERDA_DANO: 'Perda ou dano',
+  FALHA_IMPRESSAO: 'Falha de impressão',
+  VIA_ERRADA: 'Entrega de via errada',
+};
+
+@Component({
+  selector: 'app-ingressos-page',
+  standalone: true,
+  imports: [GenericCrudPageComponent, ButtonComponent],
+  templateUrl: './ingressos-page.component.html',
+  styleUrl: './ingressos-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class IngressosPageComponent {
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  private readonly ingressosService = inject(IngressosService);
+  private readonly crudPage = viewChild(GenericCrudPageComponent);
+
+  readonly motivos = MOTIVOS_REIMPRESSAO.map((motivo) => ({
+    value: motivo,
+    label: MOTIVO_LABEL[motivo],
+  }));
+
+  readonly reimprimirIngresso = signal<IngressoDto | null>(null);
+  readonly reimprimirMotivo = signal<MotivoReimpressao>('PERDA_DANO');
+  readonly cancelarIngresso = signal<IngressoDto | null>(null);
+  readonly cancelarMotivo = signal('');
+  readonly salvando = signal(false);
+  readonly erro = signal<string | null>(null);
+
+  readonly pageConfig: CrudPageConfig<IngressoDto> = {
+    title: 'Ingressos',
+    subtitle:
+      'Reservas emitidas, reimpressões, cancelamentos e troca de assento.',
+    entityLabel: 'Ingresso',
+    resource: 'ingressos',
+    service: this.ingressosService as unknown as GenericCrudService<IngressoDto>,
+    showCreateButton: false,
+    canEditRow: () => false,
+    canDeleteRow: () => false,
+    headerActions: [
+      {
+        id: 'nova-reserva',
+        label: 'Nova reserva',
+        variant: 'default',
+        permission: INGRESSO_ROLES.emit,
+        handler: () => void this.router.navigate(['/ingressos/emitir']),
+      },
+    ],
+    columns: [
+      { key: 'numero', label: 'Número', sortable: true, type: 'text' },
+      { key: 'eventoTitulo', label: 'Evento', type: 'text' },
+      { key: 'eventoInicio', label: 'Início', type: 'datetime' },
+      { key: 'titularNome', label: 'Titular', sortable: true, type: 'text' },
+      {
+        key: 'titularCpf',
+        label: 'CPF',
+        type: 'text',
+        formatter: (row) => mascararCpfUltimos3(row.titularCpf),
+      },
+      {
+        key: 'assentosIdentificacao',
+        label: 'Assentos',
+        type: 'badges',
+        badgeExtractor: (row) =>
+          row.assentosIdentificacao.map((label) => ({
+            label,
+            variant: 'secondary' as const,
+          })),
+      },
+      {
+        key: 'dependentesNomes',
+        label: 'Dependentes',
+        type: 'badges',
+        badgeExtractor: (row) =>
+          row.dependentesNomes.map((label) => ({
+            label,
+            variant: 'outline' as const,
+          })),
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        sortable: true,
+        type: 'badges',
+        badgeExtractor: (row) => [
+          {
+            label: row.status === 'VALIDO' ? 'Válido' : 'Cancelado',
+            variant:
+              row.status === 'VALIDO'
+                ? ('success' as const)
+                : ('destructive' as const),
+          },
+        ],
+      },
+      { key: 'viasImpressas', label: 'Vias', type: 'text' },
+      { key: 'emitidoEm', label: 'Emitido em', sortable: true, type: 'datetime' },
+    ] satisfies TableColumnDef<IngressoDto>[],
+    extraRowActions: [
+      {
+        id: 'reimprimir',
+        label: 'Reimprimir',
+        variant: 'outline',
+        permission: INGRESSO_ROLES.reprint,
+        visible: (row) => row.status === 'VALIDO',
+        handler: (row) => this.abrirReimprimir(row),
+      },
+      {
+        id: 'cancelar',
+        label: 'Cancelar',
+        variant: 'destructive',
+        permission: INGRESSO_ROLES.cancel,
+        visible: (row) => row.status === 'VALIDO',
+        handler: (row) => this.abrirCancelar(row),
+      },
+      {
+        id: 'trocar',
+        label: 'Trocar assento',
+        variant: 'outline',
+        permission: INGRESSO_ROLES.exchange,
+        visible: (row) => row.status === 'VALIDO',
+        handler: (row) =>
+          void this.router.navigate([
+            '/ingressos',
+            row.id,
+            'trocar-assento',
+          ]),
+      },
+    ] satisfies TableRowAction<IngressoDto>[],
+  };
+
+  abrirReimprimir(ingresso: IngressoDto): void {
+    this.erro.set(null);
+    this.reimprimirMotivo.set('PERDA_DANO');
+    this.reimprimirIngresso.set(ingresso);
+  }
+
+  fecharReimprimir(): void {
+    this.reimprimirIngresso.set(null);
+    this.erro.set(null);
+  }
+
+  alterarMotivoReimpressao(event: Event): void {
+    const valor = (event.target as HTMLSelectElement)
+      .value as MotivoReimpressao;
+    this.reimprimirMotivo.set(valor);
+  }
+
+  confirmarReimpressao(): void {
+    const ingresso = this.reimprimirIngresso();
+    if (!ingresso) return;
+
+    this.salvando.set(true);
+    this.erro.set(null);
+    this.ingressosService
+      .reimprimir(ingresso.id, {
+        motivo: this.reimprimirMotivo(),
+        version: ingresso.version,
+      })
+      .subscribe({
+        next: () => {
+          this.salvando.set(false);
+          this.reimprimirIngresso.set(null);
+          this.toast.success('Via reimpressa com sucesso!');
+          void this.router.navigate(
+            ['/ingressos', ingresso.id, 'comprovante'],
+            { queryParams: { imprimir: 1 } },
+          );
+        },
+        error: (erro: unknown) => {
+          this.salvando.set(false);
+          this.erro.set(this.mensagemErro(erro));
+        },
+      });
+  }
+
+  abrirCancelar(ingresso: IngressoDto): void {
+    this.erro.set(null);
+    this.cancelarMotivo.set('');
+    this.cancelarIngresso.set(ingresso);
+  }
+
+  fecharCancelar(): void {
+    this.cancelarIngresso.set(null);
+    this.erro.set(null);
+  }
+
+  alterarMotivoCancelamento(event: Event): void {
+    this.cancelarMotivo.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  confirmarCancelamento(): void {
+    const ingresso = this.cancelarIngresso();
+    const motivo = this.cancelarMotivo().trim();
+    if (!ingresso) return;
+    if (!motivo) {
+      this.erro.set('Informe o motivo do cancelamento');
+      return;
+    }
+
+    this.salvando.set(true);
+    this.erro.set(null);
+    this.ingressosService
+      .cancelar(ingresso.id, { motivo, version: ingresso.version })
+      .subscribe({
+        next: () => {
+          this.salvando.set(false);
+          this.cancelarIngresso.set(null);
+          this.toast.success('Ingresso cancelado com sucesso!');
+          this.crudPage()?.dataSource()?.refresh();
+        },
+        error: (erro: unknown) => {
+          this.salvando.set(false);
+          this.erro.set(this.mensagemErro(erro));
+        },
+      });
+  }
+
+  private mensagemErro(erro: unknown): string {
+    if (erro instanceof HttpErrorResponse) {
+      const body = erro.error as { message?: string } | null;
+      return body?.message ?? 'Não foi possível concluir a operação';
+    }
+    return 'Não foi possível concluir a operação';
+  }
+}
