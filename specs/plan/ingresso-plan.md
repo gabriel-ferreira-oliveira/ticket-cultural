@@ -189,13 +189,13 @@ apps/frontend/src/app/
 
 ### Fase 2 — Schema, entidades e migrations
 
-- [ ] **T020** Criar `Ingresso` (`ingressos`), `IngressoAssento` (`ingressos_assentos`) e `IngressoDependente` (`ingressos_dependentes`) estendendo `BaseEntityInt`, com colunas/snapshots/índices parciais de §3.3–3.5 da especificação.
-- [ ] **T021** Adicionar getters `assentosIdentificacao`/`dependentesNomes` e `toJSON()` no `Ingresso`.
-- [ ] **T022** Criar a migration `CreateIngressos` com as três tabelas, FKs, checks de status, sequence `ingressos_numero_seq`, índices únicos parciais e `down` reversível.
-- [ ] **T023** Registrar as entidades em `postgresDataSourceOptions.entities` e a migration no glob.
-- [ ] **T024** Atualizar `migrations.integration.spec.ts` com as três tabelas; testar colunas `evento_id`, `numero`, `status`, `ingresso_origem_id`.
-- [ ] **T025** Teste de integração do índice: dois `ingressos_assentos` válidos no mesmo `(evento_id, assento_id)` falham; um cancelado permite o novo; dois ingressos válidos do mesmo titular/evento falham; um cancelado permite.
-- [ ] **T026** Teste da sequence: `nextval` gera valores crescentes; o adapter formata `AAAA-000000`.
+- [x] **T020** Criar `Ingresso` (`ingressos`), `IngressoAssento` (`ingressos_assentos`) e `IngressoDependente` (`ingressos_dependentes`) estendendo `BaseEntityInt`, com colunas/snapshots/índices parciais de §3.3-3.5 da especificação.
+- [x] **T021** Adicionar getters `assentosIdentificacao`/`dependentesNomes` e `toJSON()` no `Ingresso`.
+- [x] **T022** Criar a migration `CreateIngressos` com as três tabelas, FKs, checks de status, sequence `ingressos_numero_seq`, índices únicos parciais e `down` reversível.
+- [x] **T023** Registrar as entidades em `postgresDataSourceOptions.entities` e a migration no glob.
+- [x] **T024** Atualizar `migrations.integration.spec.ts` com as três tabelas; testar colunas `evento_id`, `numero`, `status`, `ingresso_origem_id`.
+- [x] **T025** Teste de integração do índice: dois `ingressos_assentos` válidos no mesmo `(evento_id, assento_id)` falham; um cancelado permite o novo; dois ingressos válidos do mesmo titular/evento falham; um cancelado permite.
+- [/] **T026** Teste da sequence: `nextval` gera valores crescentes; o adapter formata `AAAA-000000`.
 
 **Casos de teste (TDD):**
 
