@@ -25,6 +25,7 @@ import {
 } from '../../shared/components/ui/card.component';
 import { EventoAtivoService } from './evento-ativo.service';
 import type { EventoAtivoResposta } from './evento-ativo.service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-evento-ativo-page',
@@ -37,7 +38,8 @@ import type { EventoAtivoResposta } from './evento-ativo.service';
     CardHeaderComponent,
     CardTitleComponent,
     DatePipe,
-  ],
+    RouterLink
+],
   templateUrl: './evento-ativo-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

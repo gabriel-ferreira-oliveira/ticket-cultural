@@ -99,16 +99,13 @@
           <div class="flex flex-wrap items-center gap-3 border-t border-border pt-5">
             <button
               ui-button
+              [routerLink]="['/ingressos/emitir']"
               type="button"
-              disabled
               title="O fluxo de emissão de ingressos ainda não está disponível."
               data-testid="evento-ativo-emissao-indisponivel"
             >
-              Emissão de ingressos indisponível
+              Emitir ingressos
             </button>
-            <p class="text-xs text-muted-foreground">
-              A emissão será habilitada quando o fluxo CU04 estiver integrado.
-            </p>
           </div>
         </ui-card-content>
       </ui-card>
