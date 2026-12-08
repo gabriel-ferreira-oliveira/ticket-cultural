@@ -476,7 +476,7 @@ Estado da última execução local, em 05/12/2026:
 | Concorrência PostgreSQL | 1 teste aprovado |
 | Build | 3 tarefas concluídas |
 
-Na branch `feature/ingresso` (08/12/2026), a suíte completa do backend com `POSTGRES_TEST=1` tem 112 suítes e 593 testes: 591 aprovados e 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. O frontend tem 55 suítes e 270 testes aprovados, incluindo as telas de bilheteria. Os testes de schema, emissão, cancelamento, troca, reimpressão e concorrência do ingresso passam com PostgreSQL real. O lint estrito do backend ainda acusa erros pré-existentes em `auth`/`migrations`; os arquivos de ingressos passam.
+Na branch `feature/ingresso` (08/12/2026), a suíte completa do backend com `POSTGRES_TEST=1` tem 112 suítes e 593 testes: 591 aprovados e 2 falhas pré-existentes em `auth-characterization.integration.spec.ts` (`USUARIO_NAO_ENCONTRADO` em vez de `RESOURCE_NOT_FOUND` e o matcher do `access_token`), fora do escopo da emissão. O frontend tem 56 suítes e 275 testes aprovados, incluindo as telas de bilheteria. Os testes de schema, emissão, cancelamento, troca, reimpressão e concorrência do ingresso passam com PostgreSQL real. O lint estrito do backend ainda acusa erros pré-existentes em `auth`/`migrations`; os arquivos de ingressos passam.
 
 O projeto proíbe `any` no TypeScript e exige testes para novas funcionalidades e correções.
 
