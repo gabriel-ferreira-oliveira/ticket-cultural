@@ -17,6 +17,10 @@ import {
   roleGuard,
 } from './core/auth/auth.guard';
 import { AssentosPageComponent } from './pages/assentos/assentos-page.component';
+import { IngressosPageComponent } from './pages/ingressos/ingressos-page.component';
+import { EmissaoPageComponent } from './pages/ingressos/emissao-page.component';
+import { TrocaAssentoPageComponent } from './pages/ingressos/troca-assento-page.component';
+import { ComprovantePageComponent } from './pages/ingressos/comprovante-page.component';
 import { TvPageComponent } from './pages/tv/tv-page.component';
 import { TvGuicheDemoComponent } from './pages/tv/tv-guiche-demo.component';
 import { AuthService } from './core/auth/auth.service';
@@ -28,8 +32,17 @@ function defaultLanding(authService: AuthService): string {
   if (authService.hasRole('assentos:read')) {
     return '/assentos';
   }
+  if (authService.hasRole('ingressos:read')) {
+    return '/ingressos';
+  }
   if (authService.hasRole('dashboard:read')) {
     return '/dashboard';
+  }
+  if (authService.hasRole('eventos:ver-ativo')) {
+    return '/evento-do-dia';
+  }
+  if (authService.hasRole('eventos:read')) {
+    return '/eventos';
   }
   return '/access-denied';
 }
@@ -94,6 +107,43 @@ export const routes: Routes = [
     path: 'assentos',
     component: AssentosPageComponent,
     canActivate: [authGuard, roleGuard('assentos:read')],
+  },
+  {
+    path: 'evento-do-dia',
+    loadComponent: () =>
+      import('./pages/eventos/evento-ativo-page.component').then(
+        (module) => module.EventoAtivoPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('eventos:ver-ativo')],
+  },
+  {
+    path: 'eventos',
+    loadComponent: () =>
+      import('./pages/eventos/eventos-page.component').then(
+        (module) => module.EventosPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('eventos:read')],
+  },
+  {
+    path: 'ingressos/emitir',
+    component: EmissaoPageComponent,
+    canActivate: [authGuard, roleGuard('ingressos:emitir')],
+  },
+  {
+    path: 'ingressos/:id/trocar-assento',
+    component: TrocaAssentoPageComponent,
+    canActivate: [authGuard, roleGuard('ingressos:trocar-assento')],
+  },
+  {
+    path: 'ingressos/:id/comprovante',
+    component: ComprovantePageComponent,
+    canActivate: [authGuard, roleGuard('ingressos:read')],
+  },
+  {
+    path: 'ingressos',
+    component: IngressosPageComponent,
+    pathMatch: 'full',
+    canActivate: [authGuard, roleGuard('ingressos:read')],
   },
   {
     path: 'dashboard',

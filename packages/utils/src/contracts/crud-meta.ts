@@ -78,6 +78,7 @@ export type FormInputType =
   | "select"
   | "multiselect"
   | "date"
+  | "datetime-local"
   | "richtext"
   | "hidden";
 

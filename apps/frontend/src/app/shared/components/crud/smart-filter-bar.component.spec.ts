@@ -158,6 +158,50 @@ describe('SmartFilterBarComponent', () => {
     expect(optionTexts).toContain('Operador');
   });
 
+  it('should expose dynamic option failures and allow retrying the endpoint', () => {
+    const config: SearchFilterConfigDto = {
+      resource: 'eventos',
+      fields: [
+        {
+          field: 'organizadorId',
+          label: 'Organizador',
+          type: 'uuid',
+          controlType: 'select',
+          operators: ['eq'],
+          defaultOperator: 'eq',
+          quickFilter: true,
+          optionsEndpoint: '/organizadores',
+          optionsValueKey: 'id',
+          optionsLabelKey: 'nome',
+        },
+      ],
+    };
+    fixture.componentRef.setInput('config', config);
+    fixture.detectChanges();
+
+    httpMock
+      .expectOne((request) => request.url.endsWith('/organizadores'))
+      .flush(
+        { message: 'Falha ao carregar' },
+        { status: 503, statusText: 'Unavailable' },
+      );
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      host.querySelector('[data-testid="filter-options-error-organizadorId"]'),
+    ).not.toBeNull();
+    const retryButton = host.querySelector(
+      '[data-testid="filter-options-retry-organizadorId"]',
+    ) as HTMLButtonElement;
+    retryButton.click();
+
+    const retryRequest = httpMock.expectOne((request) =>
+      request.url.endsWith('/organizadores'),
+    );
+    retryRequest.flush([{ id: 'org-1', nome: 'Organização' }]);
+  });
+
   it('should handle master-detail cascade: selecting parent loads child options from childEndpoint with parentParamName and resets child value', () => {
     initWithConfig();
     const host = fixture.nativeElement as HTMLElement;

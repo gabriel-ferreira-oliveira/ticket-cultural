@@ -239,6 +239,89 @@ describe('GenericCrudFormComponent', () => {
     });
   });
 
+  it('should preserve the timestamp when editing and submitting a date-time field', () => {
+    const timestamp = '2026-12-10T18:30:00.000Z';
+    const schema: CrudFormSchemaDto = {
+      mode: 'update',
+      fields: [
+        {
+          name: 'data_horario_inicio',
+          label: 'Início',
+          inputType: 'datetime-local',
+          required: true,
+          order: 1,
+          hidden: false,
+          readOnly: false,
+          validations: [{ type: 'required' }],
+        },
+      ],
+    };
+
+    fixture.componentRef.setInput('schema', schema);
+    fixture.componentRef.setInput('initialData', {
+      data_horario_inicio: timestamp,
+    });
+    fixture.detectChanges();
+
+    expect(component.form.get('data_horario_inicio')?.value).not.toBe(timestamp);
+    expect(component.getHtmlInputType(schema.fields[0])).toBe(
+      'datetime-local',
+    );
+
+    const submitSpy = vi.fn();
+    component.formSubmit.subscribe(submitSpy);
+    component.onSubmit();
+
+    const submittedValue = (
+      submitSpy.mock.calls[0][0] as Record<string, string>
+    )['data_horario_inicio'];
+    expect(new Date(submittedValue).toISOString()).toBe(timestamp);
+  });
+
+  it('should show a retry action when dynamic form options fail to load', () => {
+    const schema: CrudFormSchemaDto = {
+      mode: 'create',
+      fields: [
+        {
+          name: 'organizadorId',
+          label: 'Organizador',
+          inputType: 'select',
+          required: false,
+          order: 1,
+          hidden: false,
+          readOnly: false,
+          optionsEndpoint: '/organizadores',
+          validations: [],
+        },
+      ],
+    };
+    fixture.componentRef.setInput('schema', schema);
+    fixture.detectChanges();
+
+    const firstRequest = httpMock.expectOne((request) =>
+      request.url.endsWith('/organizadores'),
+    );
+    firstRequest.flush(
+      { message: 'Falha ao carregar' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      host.querySelector('[data-testid="form-options-error-organizadorId"]'),
+    ).not.toBeNull();
+    const retryButton = host.querySelector(
+      '[data-testid="form-options-retry-organizadorId"]',
+    ) as HTMLButtonElement;
+    retryButton.click();
+
+    const retryRequest = httpMock.expectOne((request) =>
+      request.url.endsWith('/organizadores'),
+    );
+    retryRequest.flush([{ id: 'org-1', nome: 'Organização' }]);
+  });
+
   it('should disable masked/readOnly fields and omit fields marked with omitOnSubmit from payload', () => {
     const maskedSchema: CrudFormSchemaDto = {
       mode: 'update',

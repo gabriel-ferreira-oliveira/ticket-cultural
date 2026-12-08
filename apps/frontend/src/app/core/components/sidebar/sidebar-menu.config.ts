@@ -5,6 +5,7 @@ export type SidebarIconName =
   | 'folder'
   | 'layers'
   | 'seat'
+  | 'ticket'
   | 'chart'
   | 'filter'
   | 'report'
@@ -67,6 +68,22 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     icon: 'seat',
     children: [
       {
+        id: 'evento-ativo',
+        label: 'Evento do Dia',
+        icon: 'folder',
+        route: '/evento-do-dia',
+        exact: true,
+        roles: ['eventos:ver-ativo'],
+      },
+      {
+        id: 'eventos',
+        label: 'Eventos',
+        icon: 'folder',
+        route: '/eventos',
+        exact: true,
+        roles: ['eventos:read'],
+      },
+      {
         id: 'assentos',
         label: 'Gerenciar assentos',
         icon: 'seat',
@@ -81,6 +98,30 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
         route: '/tv/guiche',
         exact: true,
         roles: ['assentos:read'],
+      },
+    ],
+  },
+  {
+    id: 'bilheteria',
+    label: 'Bilheteria',
+    section: 'Bilheteria',
+    icon: 'ticket',
+    children: [
+      {
+        id: 'ingressos',
+        label: 'Ingressos',
+        icon: 'ticket',
+        route: '/ingressos',
+        exact: true,
+        roles: ['ingressos:read'],
+      },
+      {
+        id: 'emitir-ingresso',
+        label: 'Emitir ingresso',
+        icon: 'ticket',
+        route: '/ingressos/emitir',
+        exact: true,
+        roles: ['ingressos:emitir'],
       },
     ],
   },

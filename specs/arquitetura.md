@@ -212,4 +212,4 @@ O backend expõe `GET /publico/tv` e `GET /publico/tv/stream` (SSE com `snapshot
 
 O registro de destaques é em memória (`RegistroDeDestaquesEmMemoria`), com `PoliticaDeDestaque` para 5 assentos por usuário, 4 usuários, TTL de 10 s e renovação de 5 s. Nada é gravado em banco ou auditoria; o payload público não leva usuário nem dado pessoal. O `PublicadorDeMapa` avisa a TV quando bloqueio/desbloqueio/edição muda a disponibilidade.
 
-Enquanto o módulo de Eventos não existe, o evento demo e a ocupação de referência ficam atrás de `TV_DEMO`, com selo “Demonstração”. O guichê de demonstração fica em `/tv/guiche` e usa a mesma API da futura tela de Emissão. A dependência está registrada em P-066.
+O evento ativo da TV vem do módulo de Eventos. O cenário extra de ocupação fica atrás de `TV_DEMO`, com selo “Demonstração”. O guichê de demonstração fica em `/tv/guiche` e usa a mesma API da tela de Emissão.

@@ -25,3 +25,33 @@ export interface UserDto {
 export interface UserRolesResponse {
   roles: string[];
 }
+
+export interface EventoDto {
+  id: string;
+  titulo: string;
+  descricao: string;
+  antecedencia_emissao_hora: number;
+  tempo_tolerancia: number;
+  status: string;
+  data_horario_inicio: string;
+  data_horario_fim: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  ultimoUsuarioId: number | null;
+}
+
+export interface EventoCriacaoDto {
+  titulo: string;
+  descricao: string;
+  antecedencia_emissao_hora: number;
+  tempo_tolerancia: number;
+  data_horario_inicio: string;
+  data_horario_fim: string;
+}
+
+export interface EventoAtualizacaoDto extends Partial<EventoCriacaoDto> {
+  status?: string;
+  version: number;
+}

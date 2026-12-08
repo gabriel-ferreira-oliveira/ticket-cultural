@@ -1,0 +1,490 @@
+metadata:
+  generated: "2026-12-07"
+  source_tasks: "specs/plan/eventos-frontend/plan.md"
+  last_updated: "2026-12-07"
+
+summary:
+  total_tasks: 13
+  completed_tasks: 12
+  in_progress_tasks: 0
+  pending_tasks: 0
+  blocked_tasks: 1
+  completion_percentage: 92.3
+
+tasks:
+  - task_id: "T001"
+    description: "Anotar DTO ativo e validar metadata de formulários"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/backend/src/evento/dto/create-evento.dto.ts"
+          changes:
+            - change_type: "modified"
+              description: "Adiciona metadados para campos editáveis e data/hora."
+        - file: "apps/backend/src/evento/dto/evento.dto.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Verifica schemas de criação e atualização."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter backend exec jest --runInBand --runTestsByPath src/evento/dto/evento.dto.spec.ts"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Testes unitários da metadata passaram; e2e bloqueado por banco indisponível."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-003"]
+      full_trace: "REQ-003 → Phase-1.1 → T001 → DTO e schema tests"
+
+  - task_id: "T002"
+    description: "Respeitar like, paginação, ordenação e soft delete na listagem"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/backend/src/evento/application/ports/evento.port.ts"
+          changes:
+            - change_type: "modified"
+              description: "Adiciona consulta paginada ao port."
+        - file: "apps/backend/src/evento/application/use-cases/listar-evento.use-case.ts"
+          changes:
+            - change_type: "modified"
+              description: "Encaminha filtros e parâmetros paginados."
+        - file: "apps/backend/src/evento/infrastructure/adapters/evento-crud-lista-leitura.adapter.ts"
+          changes:
+            - change_type: "modified"
+              description: "Adapta a consulta CRUD para o caso de uso paginado."
+        - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts"
+          changes:
+            - change_type: "modified"
+              description: "Aplica operadores allowlisted, ordenação, paginação, total e exclusão lógica."
+        - file: "apps/backend/src/evento/utils/evento.filter.util.ts"
+          changes:
+            - change_type: "modified"
+              description: "Define o contrato da consulta paginada."
+        - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Verifica filtros parciais case-insensitive e paginação."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter backend exec jest --runInBand --runTestsByPath src/evento/infrastructure/typeorm-evento-repositorio.adapter.spec.ts"
+        passed: 1
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Consulta usa mapa explícito de colunas; os filtros combinam por AND."
+    upstream_trace:
+      plan_item: "1.2"
+      requirements: ["REQ-002", "REQ-005"]
+      full_trace: "REQ-002, REQ-005 → Phase-1.2 → T002 → repository query"
+
+  - task_id: "T003"
+    description: "Publicar somente filtros com endpoint e relação existentes"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/backend/src/evento/evento.config.ts"
+          changes:
+            - change_type: "modified"
+              description: "Remove filtros de organizador e campos sem suporte de listagem."
+        - file: "apps/backend/src/evento/dto/evento.dto.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Garante filtros like de título/descrição e ausência de organizador/categoria."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter backend exec jest --runInBand --runTestsByPath src/evento/dto/evento.dto.spec.ts"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Novos filtros poderão ser habilitados pela metadata quando houver contrato executável."
+    upstream_trace:
+      plan_item: "1.3"
+      requirements: ["REQ-003", "REQ-006"]
+      full_trace: "REQ-003, REQ-006 → Phase-1.3 → T003 → eventoCrudConfig"
+
+  - task_id: "T004"
+    description: "Suportar tipo date-time em formulários genéricos"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "packages/utils/src/contracts/crud-meta.ts"
+          changes:
+            - change_type: "modified"
+              description: "Adiciona datetime-local ao contrato de formulário."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.ts"
+          changes:
+            - change_type: "modified"
+              description: "Converte timestamps ISO de/para valores locais de data e hora."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.html"
+          changes:
+            - change_type: "modified"
+              description: "Renderiza controle date-time e estados de opções dinâmicas."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Testa serialização e estados de opções."
+        - file: "apps/frontend/src/app/shared/components/ui/input.component.ts"
+          changes:
+            - change_type: "modified"
+              description: "Aceita step no input genérico."
+        - file: "apps/frontend/src/app/shared/components/ui/input.component.html"
+          changes:
+            - change_type: "modified"
+              description: "Encaminha step ao elemento HTML."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend test"
+        passed: 247
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "A suíte completa frontend passou antes do teste final adicional de navegação."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-003"]
+      full_trace: "REQ-003 → Phase-2.1 → T004 → generic date-time form"
+
+  - task_id: "T005"
+    description: "Parametrizar nome e modo da confirmação de exclusão"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.ts"
+          changes:
+            - change_type: "modified"
+              description: "Aceita campo de exibição e modo de exclusão."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Verifica mensagem de soft delete."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend test"
+        passed: 247
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "A suíte completa frontend passou."
+    upstream_trace:
+      plan_item: "2.2"
+      requirements: ["REQ-005"]
+      full_trace: "REQ-005 → Phase-2.2 → T005 → generic CRUD confirmation"
+
+  - task_id: "T006"
+    description: "Exibir falha e permitir retry para opções dinâmicas"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.ts"
+          changes:
+            - change_type: "modified"
+              description: "Representa loading, erro e retry das opções do formulário."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.html"
+          changes:
+            - change_type: "modified"
+              description: "Exibe falha e ação de retry."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Testa retry no formulário."
+        - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.ts"
+          changes:
+            - change_type: "modified"
+              description: "Representa loading, erro e retry de filtros remotos."
+        - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.html"
+          changes:
+            - change_type: "modified"
+              description: "Exibe falha e ação de retry."
+        - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Testa retry nos filtros."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend test"
+        passed: 247
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "A suíte completa frontend passou."
+    upstream_trace:
+      plan_item: "2.3"
+      requirements: ["REQ-003", "REQ-006"]
+      full_trace: "REQ-003, REQ-006 → Phase-2.3 → T006 → dynamic options UI"
+
+  - task_id: "T007"
+    description: "Implementar contratos compartilhados de Evento e serviço CRUD"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "packages/utils/src/contracts/entities.ts"
+          changes:
+            - change_type: "modified"
+              description: "Declara EventoDto, EventoCriacaoDto e EventoAtualizacaoDto."
+        - file: "apps/frontend/src/app/pages/eventos/eventos.service.ts"
+          changes:
+            - change_type: "created"
+              description: "Usa GenericCrudService para o recurso eventos."
+        - file: "apps/frontend/src/app/pages/eventos/eventos.service.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Verifica serialização, consulta individual e operações CRUD versionadas."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos.service.spec.ts"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "O serviço especifica EventoDto; a página genérica aceita payloads dinâmicos Record<string, unknown>."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-003", "REQ-004"]
+      full_trace: "REQ-003, REQ-004 → Phase-3.1 → T007 → EventosService"
+
+  - task_id: "T008"
+    description: "Configurar página e GenericCrudPageComponent"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.ts"
+          changes:
+            - change_type: "created"
+              description: "Configura colunas e comportamento da rota."
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.html"
+          changes:
+            - change_type: "created"
+              description: "Renderiza a página CRUD genérica."
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.scss"
+          changes:
+            - change_type: "created"
+              description: "Adiciona estilos da página."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos-page.component.spec.ts"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "A interface não codifica endpoints/opções de organizador ou categoria."
+    upstream_trace:
+      plan_item: "3.2"
+      requirements: ["REQ-001", "REQ-002", "REQ-003"]
+      full_trace: "REQ-001, REQ-002, REQ-003 → Phase-3.2 → T008 → EventosPageComponent"
+
+  - task_id: "T009"
+    description: "Registrar rota lazy protegida e item de menu"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/app.routes.ts"
+          changes:
+            - change_type: "modified"
+              description: "Registra /eventos com authGuard e roleGuard."
+        - file: "apps/frontend/src/app/core/components/sidebar/sidebar-menu.config.ts"
+          changes:
+            - change_type: "modified"
+              description: "Adiciona item de menu condicionado a eventos:read."
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Verifica configuração da rota e menu."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos-page.component.spec.ts"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "A configuração declarativa aponta para eventos:read."
+    upstream_trace:
+      plan_item: "3.3"
+      requirements: ["REQ-001"]
+      full_trace: "REQ-001 → Phase-3.3 → T009 → guarded route and sidebar"
+
+  - task_id: "T010"
+    description: "Conectar filtros remotos e operações CRUD com versionamento"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.ts"
+          changes:
+            - change_type: "created"
+              description: "Configura título, campo identificador e soft delete no CRUD genérico."
+        - file: "apps/frontend/src/app/pages/eventos/eventos.service.ts"
+          changes:
+            - change_type: "created"
+              description: "Usa endpoints CRUD padrão."
+        - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts"
+          changes:
+            - change_type: "modified"
+              description: "Implementa filtros remotos e exclusão lógica na listagem."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos.service.spec.ts"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Versão enviada para PATCH e DELETE; listagem remota recebe os filtros."
+    upstream_trace:
+      plan_item: "3.4"
+      requirements: ["REQ-002", "REQ-004", "REQ-005"]
+      full_trace: "REQ-002, REQ-004, REQ-005 → Phase-3.4 → T010 → CRUD flow"
+
+  - task_id: "T011"
+    description: "Testar chamadas HTTP e serialização do serviço"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/pages/eventos/eventos.service.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Testa listagem, filtros, consulta, criação, edição e exclusão."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos.service.spec.ts"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Não há chamadas diretas a endpoints de organizador/categoria."
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-004"]
+      full_trace: "REQ-004 → Phase-4.1 → T011 → EventosService HTTP specs"
+
+  - task_id: "T012"
+    description: "Testar rota, menu e página de Eventos"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.spec.ts"
+          changes:
+            - change_type: "created"
+              description: "Testa renderização, filtros, rota lazy e menu autorizado."
+        - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Verifica exibição de registro por campo configurado e soft-delete."
+    verification:
+      build_passed: true
+      test_results:
+        command: "pnpm --filter frontend test"
+        passed: 247
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "O spec da página atualizado também foi executado isoladamente: 3 testes passaram."
+    upstream_trace:
+      plan_item: "4.2"
+      requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-005"]
+      full_trace: "REQ-001, REQ-002, REQ-004, REQ-005 → Phase-4.2 → T012 → route/page tests"
+
+  - task_id: "T013"
+    description: "Executar testes e gates de integração"
+    status: "blocked"
+    implementation:
+      files_changed:
+        - file: "apps/backend/src/evento/eventos.service.spec.ts"
+          changes:
+            - change_type: "modified"
+              description: "Corrige o tipo numérico do id de usuário no fixture para passar o typecheck."
+    verification:
+      build_passed: true
+      test_results:
+        command: "frontend full tests, frontend/backend typecheck and builds, Evento backend tests"
+        passed: 257
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "As verificações estáticas/unitárias passaram. A verificação runtime não iniciou porque o PostgreSQL em 127.0.0.1:5433 recusou conexão."
+    upstream_trace:
+      plan_item: "4.3"
+      requirements: ["REQ-003", "REQ-007"]
+      full_trace: "REQ-003, REQ-007 → Phase-4.3 → T013 → validation gates"
+
+pending_tasks: []
+
+blocked_tasks:
+  - task_id: "T013"
+    description: "Concluir a verificação runtime dos endpoints CRUD."
+    blocked_by: []
+    priority: "P1"
+    reason: "PostgreSQL esperado em 127.0.0.1:5433 está indisponível."
+
+untracked_changes: []
+
+traceability_chain:
+  - chain_id: "TRACE-001"
+    requirement: "REQ-001"
+    plan_phase: "Phase-3"
+    plan_item: "3.3"
+    tasks: ["T008", "T009", "T012"]
+    files: ["apps/frontend/src/app/app.routes.ts", "apps/frontend/src/app/core/components/sidebar/sidebar-menu.config.ts", "apps/frontend/src/app/pages/eventos/"]
+    status: "complete"
+  - chain_id: "TRACE-002"
+    requirement: "REQ-002"
+    plan_phase: "Phase-1/Phase-3"
+    plan_item: "1.2, 3.2, 3.4"
+    tasks: ["T002", "T008", "T010", "T011", "T012"]
+    files: ["apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts", "apps/frontend/src/app/pages/eventos/"]
+    status: "complete"
+  - chain_id: "TRACE-003"
+    requirement: "REQ-003"
+    plan_phase: "Phase-1/Phase-2/Phase-3"
+    plan_item: "1.1, 1.3, 2.1, 2.3, 3.1, 3.2"
+    tasks: ["T001", "T003", "T004", "T006", "T007", "T008"]
+    files: ["apps/backend/src/evento/dto/create-evento.dto.ts", "apps/backend/src/evento/evento.config.ts", "packages/utils/src/contracts/", "apps/frontend/src/app/shared/components/crud/", "apps/frontend/src/app/pages/eventos/"]
+    status: "complete"
+  - chain_id: "TRACE-004"
+    requirement: "REQ-004"
+    plan_phase: "Phase-3/Phase-4"
+    plan_item: "3.1, 3.4, 4.1, 4.2"
+    tasks: ["T007", "T010", "T011", "T012"]
+    files: ["apps/frontend/src/app/pages/eventos/", "apps/backend/src/evento/"]
+    status: "complete"
+  - chain_id: "TRACE-005"
+    requirement: "REQ-005"
+    plan_phase: "Phase-1/Phase-2/Phase-3"
+    plan_item: "1.2, 2.2, 3.4"
+    tasks: ["T002", "T005", "T010", "T012"]
+    files: ["apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts", "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.ts", "apps/frontend/src/app/pages/eventos/"]
+    status: "complete"
+  - chain_id: "TRACE-006"
+    requirement: "REQ-006"
+    plan_phase: "Phase-1/Phase-2/Phase-3"
+    plan_item: "1.3, 2.3, 3.2"
+    tasks: ["T003", "T006", "T008", "T011"]
+    files: ["apps/backend/src/evento/evento.config.ts", "apps/frontend/src/app/shared/components/crud/", "apps/frontend/src/app/pages/eventos/"]
+    status: "complete"
+  - chain_id: "TRACE-007"
+    requirement: "REQ-007"
+    plan_phase: "Phase-4"
+    plan_item: "4.1, 4.2, 4.3"
+    tasks: ["T011", "T012", "T013"]
+    files: ["apps/frontend/src/app/pages/eventos/", "apps/backend/src/evento/"]
+    status: "partial"
+
+validation:
+  passed: false
+  errors: []
+  warnings:
+    - "O build frontend emite avisos de orçamento e CommonJS."
+  blocking_issues:
+    - "A verificação runtime dos endpoints requer PostgreSQL em 127.0.0.1:5433; o serviço não estava disponível durante a execução."
