@@ -8,8 +8,8 @@
 }
 
 .planta-fileira-tag {
-  fill: #f1ebdd;
-  stroke: rgba(31, 42, 42, 0.08);
+  fill: #eef2f9;
+  stroke: rgba(11, 31, 68, 0.08);
   stroke-width: 1;
   transition:
     fill 150ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -24,7 +24,7 @@
 
 .planta-fileira:hover .planta-fileira-tag,
 .planta-fileira:focus-visible .planta-fileira-tag {
-  fill: #efe8da;
+  fill: #e6ecf7;
   stroke: #2f4ac0;
 }
 
@@ -110,7 +110,7 @@
 
 .assento--preferencial .assento-numero,
 .assento--cadeirante .assento-numero {
-  fill: #0e655f;
+  fill: #0c6e78;
 }
 
 .assento--bloqueado .assento-almofada {

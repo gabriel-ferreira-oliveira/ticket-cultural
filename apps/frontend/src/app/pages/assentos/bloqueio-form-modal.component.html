@@ -1,13 +1,13 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#0b1f44]">
   <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="font-serif text-[20px] font-semibold text-[#1f2a2a]">{{ titulo() }}</h2>
-      <p class="mt-1 text-xs text-[#5c6b67]">{{ subtitulo() }}</p>
+      <h2 class="text-[20px] font-semibold text-[#0b1f44]">{{ titulo() }}</h2>
+      <p class="mt-1 text-xs text-[#3d5173]">{{ subtitulo() }}</p>
     </div>
     <button
       type="button"
       (click)="onClose()"
-      class="cursor-pointer rounded-md p-1 text-[#64706a] transition-colors hover:bg-[#f3ede2] hover:text-[#1f2a2a]"
+      class="cursor-pointer rounded-md p-1 text-[#4d6185] transition-colors hover:bg-[#eef2f9] hover:text-[#0b1f44]"
       aria-label="Fechar"
     >
       <svg
@@ -42,7 +42,7 @@
       <div class="flex flex-wrap gap-1.5">
         @for (assento of assentos(); track assento.id) {
           <span
-            class="rounded-full border border-[#cfc4b2] px-3 py-0.5 text-xs font-semibold text-[#5c6b67]"
+            class="rounded-full border border-[#c5d4ea] px-3 py-0.5 text-xs font-semibold text-[#3d5173]"
           >
             {{ assento.identificacao }}
           </span>
@@ -51,65 +51,65 @@
     }
 
     <fieldset class="flex flex-col gap-2">
-      <legend class="mb-1 text-sm font-semibold text-[#1f2a2a]">Motivo *</legend>
+      <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Motivo *</legend>
       @for (item of motivos; track item) {
         <label
           class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
           [class]="
             motivo() === item
-              ? 'border-[#117871] bg-[#e4f1ee]'
-              : 'border-[#e2d9c8] bg-surface hover:bg-[#f9f4ea]'
+              ? 'border-[#1c55c9] bg-[#eaf1ff]'
+              : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
           "
         >
           <input
             type="radio"
             formControlName="motivo"
             [value]="item"
-            class="mt-1 h-4 w-4 border-[#cfc4b2] text-[#117871] focus:ring-[#117871]"
+            class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
           />
           <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#1f2a2a]">{{
+            <span class="text-sm font-semibold text-[#0b1f44]">{{
               item === 'MANUTENCAO' ? 'Manutenção' : 'Reserva'
             }}</span>
-            <span class="text-xs text-[#5c6b67]">{{ descricaoMotivo(item) }}</span>
+            <span class="text-xs text-[#3d5173]">{{ descricaoMotivo(item) }}</span>
           </span>
         </label>
       }
     </fieldset>
 
     <fieldset class="flex flex-col gap-2">
-      <legend class="mb-1 text-sm font-semibold text-[#1f2a2a]">Abrangência *</legend>
+      <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Abrangência *</legend>
       @for (item of abrangencias; track item) {
         <label
           class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
           [class]="
             abrangencia() === item
-              ? 'border-[#117871] bg-[#e4f1ee]'
-              : 'border-[#e2d9c8] bg-surface hover:bg-[#f9f4ea]'
+              ? 'border-[#1c55c9] bg-[#eaf1ff]'
+              : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
           "
         >
           <input
             type="radio"
             formControlName="abrangencia"
             [value]="item"
-            class="mt-1 h-4 w-4 border-[#cfc4b2] text-[#117871] focus:ring-[#117871]"
+            class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
           />
           <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#1f2a2a]">{{
+            <span class="text-sm font-semibold text-[#0b1f44]">{{
               item === 'TODOS' ? 'Todos os eventos' : 'Evento específico'
             }}</span>
-            <span class="text-xs text-[#5c6b67]">{{ descricaoAbrangencia(item) }}</span>
+            <span class="text-xs text-[#3d5173]">{{ descricaoAbrangencia(item) }}</span>
           </span>
         </label>
       }
     </fieldset>
 
     @if (abrangencia() === 'EVENTO') {
-      <label class="flex flex-col gap-1 text-sm font-semibold text-[#1f2a2a]">
+      <label class="flex flex-col gap-1 text-sm font-semibold text-[#0b1f44]">
         Evento *
         <select
           formControlName="eventoId"
-          class="h-11 rounded-lg border border-[#cfc4b2] bg-surface px-3 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+          class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
         >
           <option value="">Selecione o evento</option>
           @for (evento of eventosDisponiveis(); track evento.id) {
@@ -127,21 +127,21 @@
       </label>
     }
 
-    <label class="flex flex-col gap-1 text-sm font-semibold text-[#1f2a2a]">
+    <label class="flex flex-col gap-1 text-sm font-semibold text-[#0b1f44]">
       Observação
       <textarea
         formControlName="observacao"
         rows="3"
         maxlength="200"
-        class="rounded-lg border border-[#cfc4b2] bg-surface px-3 py-2 text-sm font-normal text-[#1f2a2a] focus:border-transparent focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+        class="rounded-lg border border-[#c5d4ea] bg-surface px-3 py-2 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
         placeholder="Opcional"
       ></textarea>
-      <span class="text-xs font-normal text-[#64706a]"
+      <span class="text-xs font-normal text-[#4d6185]"
         >Opcional · só informações operacionais (LGPD)</span
       >
     </label>
 
-    <div class="rounded-lg bg-[#e4f1ee] px-3.5 py-2.5 text-xs text-[#5c6b67]">
+    <div class="rounded-lg bg-[#eaf1ff] px-3.5 py-2.5 text-xs text-[#3d5173]">
       O log guarda os valores anteriores e os novos.
     </div>
 
@@ -158,7 +158,7 @@
         variant="outline"
         (click)="onClose()"
         [disabled]="submitting()"
-        class="border-[#cfc4b2] text-[#1f2a2a]"
+        class="border-[#c5d4ea] text-[#0b1f44]"
       >
         Cancelar
       </button>
@@ -166,7 +166,7 @@
         ui-button
         type="submit"
         [disabled]="!podeSalvar()"
-        class="bg-[#117871] hover:bg-[#0e655f]"
+        class="bg-[#1c55c9] hover:bg-[#0f3a91]"
       >
         {{ submitting() ? 'Salvando...' : 'Confirmar bloqueio' }}
       </button>

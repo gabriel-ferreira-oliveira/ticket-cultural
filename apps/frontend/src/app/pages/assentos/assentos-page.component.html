@@ -1,10 +1,10 @@
-<section class="-m-2 min-h-[calc(100vh-65px)] bg-[#0a4f4a] px-[26px] py-6 sm:-m-4 lg:-m-5">
+<section class="-m-2 min-h-[calc(100vh-65px)] bg-[#0b2a6b] px-[26px] py-6 sm:-m-4 lg:-m-5">
   <div
     class="grid w-full grid-cols-1 gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1fr)_300px] min-[1800px]:gap-x-[51px] min-[1800px]:grid-cols-[minmax(0,1fr)_320px]"
   >
     <header class="pt-1 xl:col-start-2 xl:row-start-1 xl:pt-9">
-      <h1 class="font-serif text-[28px] font-semibold leading-[1.22] text-[#fffcf6]">Gerenciar assentos</h1>
-      <p class="mt-1 text-xs text-[#cbe3de]">Teatro Municipal · {{ total() }} lugares</p>
+      <h1 class="text-[28px] font-semibold leading-[1.22] text-[#ffffff]">Gerenciar assentos</h1>
+      <p class="mt-1 text-xs text-[#c7d9f7]">Teatro Municipal · {{ total() }} lugares</p>
     </header>
 
     <form
@@ -13,14 +13,14 @@
     >
       <div class="flex flex-wrap items-end gap-x-2.5 gap-y-3">
         <div class="flex min-w-[210px] flex-1 flex-col gap-1.5 xl:max-w-[520px]">
-          <label for="assentos-evento" class="text-xs font-semibold text-[#5c6b67]"> Evento </label>
+          <label for="assentos-evento" class="text-xs font-semibold text-[#3d5173]"> Evento </label>
           <div class="relative">
             <select
               id="assentos-evento"
               [value]="eventoId()"
               (change)="onEventoChange($event)"
               title="A listagem de eventos será ligada ao módulo de Eventos; por enquanto o catálogo completo é exibido."
-              class="h-11 w-full appearance-none rounded-lg border border-[#cfc4b2] bg-surface px-3 pr-9 text-[13px] text-[#5c6b67] focus:border-[#117871] focus:ring-[3px] focus:ring-[#e4f1ee] focus:outline-hidden"
+              class="h-11 w-full appearance-none rounded-lg border border-[#c5d4ea] bg-surface px-3 pr-9 text-[13px] text-[#3d5173] focus:border-[#1c55c9] focus:ring-[3px] focus:ring-[#eaf1ff] focus:outline-hidden"
             >
               <option value="">Sem evento (catálogo)</option>
               @for (evento of eventos(); track evento.id) {
@@ -28,7 +28,7 @@
               }
             </select>
             <svg
-              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#64706a]"
+              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#4d6185]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -41,12 +41,12 @@
         </div>
 
         <div class="flex w-[180px] flex-col gap-1.5 min-[1800px]:w-[280px]">
-          <label for="filtro-identificacao" class="text-xs font-semibold text-[#5c6b67]">
+          <label for="filtro-identificacao" class="text-xs font-semibold text-[#3d5173]">
             Identificação
           </label>
           <div class="relative">
             <svg
-              class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7a8b86]"
+              class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7a8fae]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -62,19 +62,19 @@
               [value]="filtroIdentificacao()"
               (input)="onFiltroIdentificacaoInput($event)"
               placeholder="Ex.: C14"
-              class="h-11 w-full rounded-lg border border-[#cfc4b2] bg-surface pl-10 pr-3 text-[13px] text-[#1f2a2a] placeholder:text-[#64706a] focus:border-[#117871] focus:ring-[3px] focus:ring-[#e4f1ee] focus:outline-hidden"
+              class="h-11 w-full rounded-lg border border-[#c5d4ea] bg-surface pl-10 pr-3 text-[13px] text-[#0b1f44] placeholder:text-[#4d6185] focus:border-[#1c55c9] focus:ring-[3px] focus:ring-[#eaf1ff] focus:outline-hidden"
             />
           </div>
         </div>
 
         <div class="flex w-[130px] flex-col gap-1.5 min-[1800px]:w-[170px]">
-          <label for="filtro-tipo" class="text-xs font-semibold text-[#5c6b67]"> Tipo </label>
+          <label for="filtro-tipo" class="text-xs font-semibold text-[#3d5173]"> Tipo </label>
           <div class="relative">
             <select
               id="filtro-tipo"
               [value]="filtroTipo()"
               (change)="onFiltroTipoChange($event)"
-              class="h-11 w-full appearance-none rounded-lg border border-[#cfc4b2] bg-surface px-3 pr-8 text-[13px] text-[#5c6b67] focus:border-[#117871] focus:ring-[3px] focus:ring-[#e4f1ee] focus:outline-hidden"
+              class="h-11 w-full appearance-none rounded-lg border border-[#c5d4ea] bg-surface px-3 pr-8 text-[13px] text-[#3d5173] focus:border-[#1c55c9] focus:ring-[3px] focus:ring-[#eaf1ff] focus:outline-hidden"
             >
               <option value="">Todos os tipos</option>
               @for (tipo of tipos; track tipo) {
@@ -82,7 +82,7 @@
               }
             </select>
             <svg
-              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#64706a]"
+              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#4d6185]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -95,7 +95,7 @@
         </div>
 
         <div class="flex w-[140px] flex-col gap-1.5 min-[1800px]:w-[180px]">
-          <label for="filtro-situacao" class="text-xs font-semibold text-[#5c6b67]">
+          <label for="filtro-situacao" class="text-xs font-semibold text-[#3d5173]">
             Situação
           </label>
           <div class="relative">
@@ -104,7 +104,7 @@
               [value]="filtroSituacao()"
               (change)="onFiltroSituacaoChange($event)"
               [disabled]="!eventoId()"
-              class="h-11 w-full appearance-none rounded-lg border border-[#cfc4b2] bg-surface px-3 pr-8 text-[13px] text-[#5c6b67] focus:border-[#117871] focus:ring-[3px] focus:ring-[#e4f1ee] focus:outline-hidden disabled:cursor-not-allowed disabled:bg-[#f3ede2] disabled:text-[#64706a]"
+              class="h-11 w-full appearance-none rounded-lg border border-[#c5d4ea] bg-surface px-3 pr-8 text-[13px] text-[#3d5173] focus:border-[#1c55c9] focus:ring-[3px] focus:ring-[#eaf1ff] focus:outline-hidden disabled:cursor-not-allowed disabled:bg-[#eef2f9] disabled:text-[#4d6185]"
             >
               <option value="">Todas as situações</option>
               @for (situacao of situacoes; track situacao) {
@@ -112,7 +112,7 @@
               }
             </select>
             <svg
-              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#64706a]"
+              class="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-[#4d6185]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -150,7 +150,7 @@
     >
       <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-[18px]">
         <div
-          class="inline-flex h-8 w-[180px] items-center rounded-lg bg-[#f3ede2] p-[3px]"
+          class="inline-flex h-8 w-[180px] items-center rounded-lg bg-[#eef2f9] p-[3px]"
           role="tablist"
           aria-label="Visualização de assentos"
         >
@@ -161,8 +161,8 @@
             (click)="onVisualizacaoChange('mapa')"
             [class]="
               visualizacao() === 'mapa'
-                ? 'h-[26px] flex-1 cursor-pointer rounded-md bg-[#117871] text-[12px] font-semibold text-[#fffcf6]'
-                : 'h-[26px] flex-1 cursor-pointer rounded-md bg-transparent text-[12px] font-medium text-[#64706a] hover:bg-surface/55'
+                ? 'h-[26px] flex-1 cursor-pointer rounded-md bg-[#1c55c9] text-[12px] font-semibold text-[#ffffff]'
+                : 'h-[26px] flex-1 cursor-pointer rounded-md bg-transparent text-[12px] font-medium text-[#4d6185] hover:bg-surface/55'
             "
           >
             Mapa
@@ -174,8 +174,8 @@
             (click)="onVisualizacaoChange('lista')"
             [class]="
               visualizacao() === 'lista'
-                ? 'h-[26px] flex-1 cursor-pointer rounded-md bg-[#117871] text-[12px] font-semibold text-[#fffcf6]'
-                : 'h-[26px] flex-1 cursor-pointer rounded-md bg-transparent text-[12px] font-medium text-[#64706a] hover:bg-surface/55'
+                ? 'h-[26px] flex-1 cursor-pointer rounded-md bg-[#1c55c9] text-[12px] font-semibold text-[#ffffff]'
+                : 'h-[26px] flex-1 cursor-pointer rounded-md bg-transparent text-[12px] font-medium text-[#4d6185] hover:bg-surface/55'
             "
           >
             Lista
@@ -186,7 +186,7 @@
           <div class="flex items-center gap-2" aria-label="Controles do mapa">
             <button
               type="button"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2] disabled:cursor-not-allowed disabled:opacity-50"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9] disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Diminuir zoom"
               (click)="diminuirZoom()"
               [disabled]="zoom() <= 0.6"
@@ -203,13 +203,13 @@
               </svg>
             </button>
             <span
-              class="flex h-8 w-[52px] items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[11.5px] font-semibold text-[#5c6b67]"
+              class="flex h-8 w-[52px] items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[11.5px] font-semibold text-[#3d5173]"
             >
               {{ zoomPercent() }}%
             </span>
             <button
               type="button"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2] disabled:cursor-not-allowed disabled:opacity-50"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9] disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Aumentar zoom"
               (click)="aumentarZoom()"
               [disabled]="zoom() >= 1.4"
@@ -227,7 +227,7 @@
             </button>
             <button
               type="button"
-              class="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2d9c8] bg-surface text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2]"
+              class="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
               aria-label="Ajustar mapa"
               (click)="ajustarZoom()"
             >
@@ -248,7 +248,7 @@
             @if (plantaV4()) {
               <button
                 type="button"
-                class="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[12px] font-medium text-[#5c6b67] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#f3ede2]"
+                class="ml-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[12px] font-medium text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
                 aria-label="Rotacionar mapa (R)"
                 title="Rotacionar mapa (R)"
                 (click)="girarMapa()"
@@ -269,7 +269,7 @@
                 </svg>
                 <span class="hidden sm:inline">Girar</span>
                 <kbd
-                  class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1 py-0.5 text-[10px] font-semibold text-[#5c6b67]"
+                  class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1 py-0.5 text-[10px] font-semibold text-[#3d5173]"
                   >R</kbd
                 >
               </button>
@@ -281,38 +281,38 @@
       @if (visualizacao() === 'mapa') {
         <div class="mt-[18px] flex flex-wrap items-center gap-2 px-6">
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span class="h-4 w-4 rounded-[4px] border border-[#8b93a7] bg-surface"></span>
-            Disponível <b class="text-xs font-medium text-[#64706a]">{{ totalLivres() }}</b>
+            Disponível <b class="text-xs font-medium text-[#4d6185]">{{ totalLivres() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span class="h-4 w-4 rounded-[4px] border border-[#2f4ac0] bg-[#2f4ac0]"></span>
-            Selecionado <b class="text-xs font-medium text-[#64706a]">{{ totalSelecionados() }}</b>
+            Selecionado <b class="text-xs font-medium text-[#4d6185]">{{ totalSelecionados() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span class="h-4 w-4 rounded-[4px] bg-[#e4e6ee]"></span>
-            Ocupado <b class="text-xs font-medium text-[#64706a]">{{ totalOcupados() }}</b>
+            Ocupado <b class="text-xs font-medium text-[#4d6185]">{{ totalOcupados() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span class="h-4 w-4 rounded-[4px] border border-[#0f9aa6] bg-[#e2f6f7]"></span>
             Preferencial
-            <b class="text-xs font-medium text-[#64706a]">{{ totalPreferenciais() }}</b>
+            <b class="text-xs font-medium text-[#4d6185]">{{ totalPreferenciais() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span class="h-4 w-[34px] rounded-md border border-[#8b93a7] bg-surface"></span>
-            Duplo <b class="text-xs font-medium text-[#64706a]">{{ totalDuplos() }}</b>
+            Duplo <b class="text-xs font-medium text-[#4d6185]">{{ totalDuplos() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <svg
               class="h-4 w-4 text-[#0f9aa6]"
@@ -329,15 +329,15 @@
               <path d="M11 11.2h4.6" />
               <path d="M7.4 12.2a5.6 5.6 0 1 0 7 7.6" />
             </svg>
-            Cadeirante <b class="text-xs font-medium text-[#64706a]">{{ totalCadeirantes() }}</b>
+            Cadeirante <b class="text-xs font-medium text-[#4d6185]">{{ totalCadeirantes() }}</b>
           </span>
           <span
-            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2d9c8] bg-surface px-2.5 text-[13px] text-[#5c6b67]"
+            class="inline-flex h-8 items-center gap-2 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-[13px] text-[#3d5173]"
           >
             <span
               class="h-4 w-4 rounded-[4px] border border-[#d9532b] bg-[#fff1eb]"
             ></span>
-            Bloqueado <b class="text-xs font-medium text-[#64706a]">{{ totalBloqueados() }}</b>
+            Bloqueado <b class="text-xs font-medium text-[#4d6185]">{{ totalBloqueados() }}</b>
           </span>
         </div>
 
@@ -360,7 +360,7 @@
         }
 
         @if (carregando()) {
-          <div class="flex flex-1 items-center justify-center p-12 text-[13px] text-[#64706a]">
+          <div class="flex flex-1 items-center justify-center p-12 text-[13px] text-[#4d6185]">
             Carregando assentos...
           </div>
         } @else {
@@ -384,21 +384,21 @@
 
         @if (selecionados().size > 0) {
           <div
-            class="absolute bottom-[54px] left-1/2 z-10 flex max-w-[calc(100%-32px)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-xl border border-[#e2d9c8] bg-surface py-1.5 pl-4 pr-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            class="absolute bottom-[54px] left-1/2 z-10 flex max-w-[calc(100%-32px)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-xl border border-[#e2e9f4] bg-surface py-1.5 pl-4 pr-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
             role="toolbar"
             aria-label="Ações para os assentos selecionados"
           >
-            <span class="whitespace-nowrap text-[13px] font-semibold text-[#1f2a2a]">
+            <span class="whitespace-nowrap text-[13px] font-semibold text-[#0b1f44]">
               {{ selecionados().size }}
               {{ selecionados().size === 1 ? 'assento selecionado' : 'assentos selecionados' }}
             </span>
-            <span class="max-w-[220px] truncate text-[13px] text-[#64706a]">
+            <span class="max-w-[220px] truncate text-[13px] text-[#4d6185]">
               {{ identificacoesSelecionadas().join(', ') }}
             </span>
             @if (podeBloquear()) {
               <button
                 type="button"
-                class="h-8 cursor-pointer rounded-md bg-[#117871] px-3.5 text-[13px] font-semibold text-[#fffcf6] hover:bg-[#0e655f]"
+                class="h-8 cursor-pointer rounded-md bg-[#1c55c9] px-3.5 text-[13px] font-semibold text-[#ffffff] hover:bg-[#0f3a91]"
                 (click)="bloquearSelecionados()"
               >
                 Bloquear
@@ -406,12 +406,12 @@
             }
             <button
               type="button"
-              class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#e2d9c8] bg-surface px-3 text-[13px] font-semibold text-[#5c6b67] hover:bg-[#f3ede2]"
+              class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#e2e9f4] bg-surface px-3 text-[13px] font-semibold text-[#3d5173] hover:bg-[#eef2f9]"
               (click)="limparSelecao()"
             >
               Limpar
               <kbd
-                class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-[11px] font-medium text-[#5c6b67]"
+                class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-[11px] font-medium text-[#3d5173]"
                 >Esc</kbd
               >
             </button>
@@ -419,18 +419,18 @@
         }
 
         <div
-          class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e2d9c8] px-6 py-3 text-xs text-[#64706a]"
+          class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e2e9f4] px-6 py-3 text-xs text-[#4d6185]"
         >
           <span class="inline-flex items-center gap-1.5">
             <kbd
-              class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]"
+              class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]"
               >Shift</kbd
             >
             + clique seleciona intervalo
           </span>
           <span class="inline-flex items-center gap-1.5">
             <kbd
-              class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]"
+              class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]"
               >Esc</kbd
             >
             limpa a seleção
@@ -438,7 +438,7 @@
           @if (plantaV4()) {
             <span class="inline-flex items-center gap-1.5">
               <kbd
-                class="rounded border border-[#e2d9c8] bg-[#f3ede2] px-1.5 py-0.5 text-xs font-medium text-[#5c6b67]"
+                class="rounded border border-[#e2e9f4] bg-[#eef2f9] px-1.5 py-0.5 text-xs font-medium text-[#3d5173]"
                 >R</kbd
               >
               gira o mapa
@@ -446,7 +446,7 @@
           }
           <span>Clique em um assento bloqueado para editar o bloqueio.</span>
           @if (selecionados().size > 0) {
-            <span class="ml-auto font-semibold text-[#117871]">
+            <span class="ml-auto font-semibold text-[#1c55c9]">
               {{ selecionados().size }} selecionado(s)
             </span>
           }
@@ -454,8 +454,8 @@
       } @else {
         <div class="flex flex-1 flex-col">
           <div class="px-6 pb-3 pt-6">
-            <h2 class="font-serif text-lg font-semibold text-[#1f2a2a]">Lista de assentos</h2>
-            <p class="text-xs text-[#64706a]">
+            <h2 class="text-lg font-semibold text-[#0b1f44]">Lista de assentos</h2>
+            <p class="text-xs text-[#4d6185]">
               {{ totalFiltrado() }} assentos exibidos · filtros ativos: {{ filtrosAtivos() }}
             </p>
           </div>
@@ -470,21 +470,21 @@
           }
 
           @if (carregando()) {
-            <div class="flex flex-1 items-center justify-center p-12 text-[13px] text-[#64706a]">
+            <div class="flex flex-1 items-center justify-center p-12 text-[13px] text-[#4d6185]">
               Carregando assentos...
             </div>
           } @else if (totalFiltrado() === 0) {
             <div
-              class="mx-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#cfc4b2] p-10 text-center"
+              class="mx-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#c5d4ea] p-10 text-center"
             >
-              <p class="text-[13px] font-semibold text-[#1f2a2a]">Nenhum assento encontrado</p>
-              <p class="text-[13px] text-[#64706a]">
+              <p class="text-[13px] font-semibold text-[#0b1f44]">Nenhum assento encontrado</p>
+              <p class="text-[13px] text-[#4d6185]">
                 Ajuste a identificação, o tipo ou a situação para ver resultados.
               </p>
               <button
                 ui-button
                 type="button"
-                class="mt-2 h-10 bg-[#117871] text-[#fffcf6] hover:bg-[#0e655f]"
+                class="mt-2 h-10 bg-[#1c55c9] text-[#ffffff] hover:bg-[#0f3a91]"
                 (click)="limparFiltros()"
               >
                 Limpar filtros
@@ -495,7 +495,7 @@
               <div class="min-w-[760px] overflow-hidden rounded-lg">
                 <table class="min-w-full border-collapse text-xs">
                   <thead>
-                    <tr class="bg-[#f3ede2] text-left text-xs text-[#64706a]">
+                    <tr class="bg-[#eef2f9] text-left text-xs text-[#4d6185]">
                       <th scope="col" class="px-5 py-3 font-semibold">Identificação</th>
                       <th scope="col" class="px-5 py-3 font-semibold">Tipo</th>
                       <th scope="col" class="px-5 py-3 font-semibold">Situação</th>
@@ -506,12 +506,12 @@
                   <tbody>
                     @for (assento of paginaAtual(); track assento.id) {
                       <tr
-                        class="h-[46px] border-b border-[#e2d9c8] odd:bg-surface even:bg-[#f9f4ea] hover:bg-[#f3ede2]"
+                        class="h-[46px] border-b border-[#e2e9f4] odd:bg-surface even:bg-[#f7f9fc] hover:bg-[#eef2f9]"
                       >
-                        <td class="px-5 py-2 text-xs font-semibold text-[#1f2a2a]">
+                        <td class="px-5 py-2 text-xs font-semibold text-[#0b1f44]">
                           {{ assento.identificacao }}
                         </td>
-                        <td class="px-5 py-2 text-xs text-[#5c6b67]">
+                        <td class="px-5 py-2 text-xs text-[#3d5173]">
                           {{ rotuloTipo(assento.tipo) }}
                         </td>
                         <td class="px-5 py-2">
@@ -520,15 +520,15 @@
                               rotuloSituacao(assento.situacao)
                             }}</ui-badge>
                           } @else {
-                            <span class="text-[#64706a]">—</span>
+                            <span class="text-[#4d6185]">—</span>
                           }
                         </td>
                         <td class="px-5 py-2">
                           @if (bloqueioPorAssento().get(assento.id); as bloqueio) {
-                            <span class="block text-xs font-medium text-[#1f2a2a]">
+                            <span class="block text-xs font-medium text-[#0b1f44]">
                               {{ bloqueio.motivo === 'MANUTENCAO' ? 'Manutenção' : 'Reserva' }}
                             </span>
-                            <span class="block text-xs text-[#64706a]">
+                            <span class="block text-xs text-[#4d6185]">
                               {{
                                 bloqueio.abrangencia === 'TODOS'
                                   ? 'Todos os eventos'
@@ -536,7 +536,7 @@
                               }}
                             </span>
                           } @else {
-                            <span class="text-[#64706a]">—</span>
+                            <span class="text-[#4d6185]">—</span>
                           }
                         </td>
                         <td class="px-5 py-2">
@@ -597,7 +597,7 @@
           }
 
           <div
-            class="mt-auto flex flex-col gap-2 border-t border-[#e2d9c8] px-6 py-3 text-xs text-[#64706a] sm:flex-row sm:items-center sm:justify-between"
+            class="mt-auto flex flex-col gap-2 border-t border-[#e2e9f4] px-6 py-3 text-xs text-[#4d6185] sm:flex-row sm:items-center sm:justify-between"
           >
             <div class="flex items-center gap-2">
               <span
@@ -608,7 +608,7 @@
                 [value]="porPagina()"
                 (change)="onPorPaginaChange($event)"
                 aria-label="Itens por página"
-                class="h-8 rounded-md border border-[#cfc4b2] bg-surface px-2 text-xs focus:ring-2 focus:ring-[#117871] focus:outline-hidden"
+                class="h-8 rounded-md border border-[#c5d4ea] bg-surface px-2 text-xs focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
               >
                 <option [value]="10">10</option>
                 <option [value]="20">20</option>

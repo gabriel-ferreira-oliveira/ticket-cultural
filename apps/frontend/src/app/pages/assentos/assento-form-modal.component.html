@@ -1,13 +1,13 @@
-<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#1f2a2a]">
+<div class="flex max-h-[85vh] flex-col overflow-hidden rounded-xl bg-surface text-[#0b1f44]">
   <div class="flex shrink-0 items-start justify-between gap-4 px-8 py-5">
     <div>
-      <h2 class="font-serif text-[20px] font-semibold text-[#1f2a2a]">{{ titulo() }}</h2>
-      <p class="mt-1 text-xs text-[#5c6b67]">{{ subtitulo() }}</p>
+      <h2 class="text-[20px] font-semibold text-[#0b1f44]">{{ titulo() }}</h2>
+      <p class="mt-1 text-xs text-[#3d5173]">{{ subtitulo() }}</p>
     </div>
     <button
       type="button"
       (click)="onClose()"
-      class="cursor-pointer rounded-md p-1 text-[#64706a] transition-colors hover:bg-[#f3ede2] hover:text-[#1f2a2a]"
+      class="cursor-pointer rounded-md p-1 text-[#4d6185] transition-colors hover:bg-[#eef2f9] hover:text-[#0b1f44]"
       aria-label="Fechar"
     >
       <svg
@@ -43,27 +43,27 @@
       data-testid="assento-identificacao-input"
       formControlName="identificacao"
       placeholder="Ex.: C14"
-      [class]="'h-11 rounded-lg border-[#cfc4b2] bg-surface text-[#1f2a2a]'"
+      [class]="'h-11 rounded-lg border-[#c5d4ea] bg-surface text-[#0b1f44]'"
     />
     @if (identificacaoBloqueada()) {
-      <span class="-mt-2 text-xs text-[#5c6b67]"
+      <span class="-mt-2 text-xs text-[#3d5173]"
         >Não pode ser alterada: há ingresso vinculado.</span
       >
     } @else {
-      <span class="-mt-2 text-xs text-[#64706a]"
+      <span class="-mt-2 text-xs text-[#4d6185]"
         >Fileira + número, como no mapa. Deve ser única no teatro.</span
       >
     }
 
     <fieldset class="flex flex-col gap-2">
-      <legend class="mb-1 text-sm font-semibold text-[#1f2a2a]">Tipo do assento *</legend>
+      <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Tipo do assento *</legend>
       @for (item of tipos; track item) {
         <label
           class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
           [class]="
             form.controls.tipo.value === item
-              ? 'border-[#117871] bg-[#e4f1ee]'
-              : 'border-[#e2d9c8] bg-surface hover:bg-[#f9f4ea]'
+              ? 'border-[#1c55c9] bg-[#eaf1ff]'
+              : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
           "
         >
           <input
@@ -71,11 +71,11 @@
             data-testid="assento-tipo-radio"
             formControlName="tipo"
             [value]="item"
-            class="mt-1 h-4 w-4 border-[#cfc4b2] text-[#117871] focus:ring-[#117871] disabled:opacity-50"
+            class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9] disabled:opacity-50"
           />
           <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#1f2a2a]">{{ rotuloTipo(item) }}</span>
-            <span class="text-xs text-[#5c6b67]">{{ descricaoTipo(item) }}</span>
+            <span class="text-sm font-semibold text-[#0b1f44]">{{ rotuloTipo(item) }}</span>
+            <span class="text-xs text-[#3d5173]">{{ descricaoTipo(item) }}</span>
             @if (tipoBloqueado()) {
               <span class="text-xs text-[#8a5a12]"
                 >Não pode ser alterado: há ingresso emitido para evento futuro.</span
@@ -87,17 +87,17 @@
     </fieldset>
 
     <label
-      class="flex cursor-pointer items-start gap-3 rounded-lg border border-[#e2d9c8] bg-surface px-3 py-2.5 transition-colors hover:bg-[#f9f4ea]"
+      class="flex cursor-pointer items-start gap-3 rounded-lg border border-[#e2e9f4] bg-surface px-3 py-2.5 transition-colors hover:bg-[#f7f9fc]"
     >
       <input
         type="checkbox"
         data-testid="assento-preferencial-checkbox"
         formControlName="preferencial"
-        class="mt-1 h-4 w-4 rounded border-[#cfc4b2] text-[#117871] focus:ring-[#117871] disabled:opacity-50"
+        class="mt-1 h-4 w-4 rounded border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9] disabled:opacity-50"
       />
       <span class="flex flex-col">
-        <span class="text-sm font-semibold text-[#1f2a2a]">Assento preferencial</span>
-        <span class="text-xs text-[#5c6b67]"
+        <span class="text-sm font-semibold text-[#0b1f44]">Assento preferencial</span>
+        <span class="text-xs text-[#3d5173]"
           >Localização adequada: perto do palco, da saída ou sem escada. Não é um tipo.</span
         >
       </span>
@@ -110,7 +110,7 @@
         variant="outline"
         (click)="onClose()"
         [disabled]="submitting()"
-        class="border-[#cfc4b2] text-[#1f2a2a]"
+        class="border-[#c5d4ea] text-[#0b1f44]"
       >
         Cancelar
       </button>
@@ -122,7 +122,7 @@
           data-testid="assento-salvar-novo"
           (click)="salvar(true)"
           [disabled]="!podeSalvar()"
-          class="border border-[#cfc4b2] bg-surface text-[#1f2a2a]"
+          class="border border-[#c5d4ea] bg-surface text-[#0b1f44]"
         >
           Salvar e cadastrar outro
         </button>
@@ -132,7 +132,7 @@
         type="submit"
         data-testid="assento-salvar"
         [disabled]="!podeSalvar()"
-        class="bg-[#117871] hover:bg-[#0e655f]"
+        class="bg-[#1c55c9] hover:bg-[#0f3a91]"
       >
         {{ submitting() ? 'Salvando...' : 'Salvar' }}
       </button>
