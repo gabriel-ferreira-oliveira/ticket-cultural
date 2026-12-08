@@ -11,6 +11,9 @@ import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
 import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
+import { EspectadorEntity } from '../espectadores/entities/espectador.entity';
+import { DependenteEntity } from '../espectadores/entities/dependente.entity';
+import { TipoDeficienciaEntity } from '../espectadores/entities/tipo-deficiencia.entity';
 
 const isTest = process.env.NODE_ENV === 'test';
 
@@ -35,6 +38,9 @@ export const postgresDataSourceOptions: DataSourceOptions = {
     LogAuditoria,
     DashboardSettings,
     DashboardAccessLog,
+    EspectadorEntity,
+    DependenteEntity,
+    TipoDeficienciaEntity,
   ],
   migrations: [join(__dirname, 'migrations-postgres', '*{.ts,.js}')],
   synchronize: isTest,

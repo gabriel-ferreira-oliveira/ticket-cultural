@@ -57,7 +57,6 @@ const PERMISSOES_FUNCIONARIO = [
   'eventos:ver-ativo',
   'espectadores:cadastrar',
   'espectadores:editar',
-  'espectadores:desabilitar',
   'espectadores:buscar',
 ] as const satisfies readonly PermissaoRF007[];
 

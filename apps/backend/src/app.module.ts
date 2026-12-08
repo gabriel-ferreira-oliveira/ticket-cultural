@@ -20,6 +20,8 @@ import { PublicadorDeMapaModule } from './common/events/publicador-de-mapa.modul
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
+import { CepModule } from './common/cep/cep.module';
+import { EspectadoresModule } from './espectadores/espectadores.module';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
     AuditoriaLogModule,
     PermissionsModule,
     CrudModule,
+    CepModule,
+    EspectadoresModule,
     PerfisModule,
     AssentosModule,
     TvModule,
