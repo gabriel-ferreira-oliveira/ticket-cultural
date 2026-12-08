@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { IsNull } from 'typeorm';
 import { TransactionRunner } from '../../../common/crud/transaction-runner';
 import type { UsuarioRepositoryPort } from '../../application/ports/usuario-repository.port';
 import type { UsuarioAdministracaoRepositorioPort } from '../../application/ports/usuario-administracao-repositorio.port';
@@ -84,6 +85,50 @@ export class TypeOrmUsuarioRepositoryAdapter
 
     const usuario = await query.getOne();
     return usuario ? this.paraOutput(usuario) : null;
+  }
+
+  async buscarPorIdComSenha(
+    id: number,
+  ): Promise<{ id: number; email: string; senhaHash: string } | null> {
+    const usuario = await this.transactionRunner
+      .getManager()
+      .getRepository(UsuarioOrmEntity)
+      .createQueryBuilder('usuario')
+      .addSelect('usuario.senhaHash')
+      .where('usuario.id = :id', { id })
+      .andWhere('usuario.deletedAt IS NULL')
+      .getOne();
+
+    return usuario
+      ? {
+          id: usuario.id,
+          email: usuario.email,
+          senhaHash: usuario.senhaHash,
+        }
+      : null;
+  }
+
+  async redefinirSenhaTemporaria(
+    id: number,
+    senhaHash: string,
+  ): Promise<void> {
+    await this.transactionRunner.runInTransaction(async (manager) => {
+      const repository = manager.getRepository(UsuarioOrmEntity);
+      const resultado = await repository.update(
+        { id, deletedAt: IsNull() },
+        {
+          senhaHash,
+          senhaTrocada: false,
+          senhaProvisoria: true,
+        },
+      );
+
+      if (resultado.affected !== 1) {
+        throw new Error('Usuário não encontrado durante o reset administrativo');
+      }
+
+      await repository.increment({ id }, 'versaoToken', 1);
+    });
   }
 
   async listar(input: ConsultaUsuariosInput): Promise<ListaUsuariosOutput> {

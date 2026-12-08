@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { parseAuthError } from '../../core/utils/error-handler.util';
 
@@ -15,23 +15,11 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
         class="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl"
       >
         <h2 class="text-3xl font-bold mb-2 text-center text-white">Recuperar Senha</h2>
-        <p class="text-gray-400 text-center mb-8">Enviaremos um link para o seu e-mail</p>
-
-        <div
-          *ngIf="successMsg()"
-          class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-4 rounded-xl text-center mb-6"
-        >
-          <p class="font-medium">{{ successMsg() }}</p>
-          <button
-            routerLink="/login"
-            class="mt-4 inline-block px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 rounded-lg transition-colors"
-          >
-            Voltar para o Login
-          </button>
-        </div>
+        <p class="text-gray-400 text-center mb-8">
+          Enviaremos um código de 6 dígitos para o seu e-mail
+        </p>
 
         <form
-          *ngIf="!successMsg()"
           [formGroup]="forgotForm"
           (ngSubmit)="onSubmit()"
           class="space-y-5"
@@ -57,11 +45,11 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
             <span *ngIf="isLoading()" class="mr-2">
               <svg class="animate-spin h-5 w-5 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             </span>
-            {{ isLoading() ? 'Enviando...' : 'Enviar Link' }}
+            {{ isLoading() ? 'Enviando...' : 'Enviar código' }}
           </button>
         </form>
 
-        <p *ngIf="!successMsg()" class="mt-8 text-center text-sm text-muted-foreground">
+        <p class="mt-8 text-center text-sm text-muted-foreground">
           Lembrou a senha? 
           <a routerLink="/login" class="text-primary hover:text-primary-hover font-medium transition-colors">Voltar</a>
         </p>
@@ -72,6 +60,7 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
 export class ForgotPasswordComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   forgotForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -84,7 +73,6 @@ export class ForgotPasswordComponent {
 
   isLoading = signal(false);
   errorMsg = signal('');
-  successMsg = signal('');
 
   onSubmit() {
     if (this.forgotForm.valid) {
@@ -94,9 +82,11 @@ export class ForgotPasswordComponent {
       const { email } = this.forgotForm.value;
 
       this.authService.forgotPassword(email as string).subscribe({
-        next: (res) => {
-          this.successMsg.set(res.message);
+        next: () => {
           this.isLoading.set(false);
+          void this.router.navigate(['/verify-recovery-code'], {
+            state: { emailRecuperacao: email },
+          });
         },
         error: (err) => {
           this.errorMsg.set(parseAuthError(err));

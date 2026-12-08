@@ -27,7 +27,13 @@ describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
     });
     expect(getRepository.mock.calls).toEqual([[UsuarioOrmEntity]]);
     expect(findOne.mock.calls).toEqual([
-      [{ where: { email: 'ana@exemplo.com' } }],
+      [
+        {
+          where: expect.objectContaining({
+            email: 'ana@exemplo.com',
+          }),
+        },
+      ],
     ]);
   });
 
@@ -44,7 +50,14 @@ describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
       adapter.atualizarSenha(42, 'hash-novo'),
     ).resolves.toBeUndefined();
     expect(update.mock.calls).toEqual([
-      [42, { senhaHash: 'hash-novo', senhaTrocada: true }],
+      [
+        42,
+        {
+          senhaHash: 'hash-novo',
+          senhaTrocada: true,
+          senhaProvisoria: false,
+        },
+      ],
     ]);
     expect(increment.mock.calls).toEqual([[{ id: 42 }, 'versaoToken', 1]]);
   });

@@ -142,6 +142,9 @@ describe('AuthService', () => {
     expect(service.rolesLoaded()).toBe(true);
 
     service.logout();
+    httpMock
+      .expectOne(`${environment.apiUrl}/auth/logout`)
+      .flush(null);
 
     expect(localStorage.getItem('access_token')).toBeNull();
     expect(service.isAuth()).toBe(false);
@@ -149,19 +152,6 @@ describe('AuthService', () => {
     expect(service.roles()).toEqual([]);
     expect(service.rolesLoaded()).toBe(false);
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/login']);
-  });
-
-  it('should register a new user', () => {
-    const mockUserData = { email: 'user@ueg.br', nome: 'New User', senha: 'password' };
-
-    service.register(mockUserData).subscribe(res => {
-      expect(res).toBeTruthy();
-    });
-
-    const req = httpMock.expectOne(`${environment.apiUrl}/auth/register`);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual(mockUserData);
-    req.flush({ success: true });
   });
 
   it('should retrieve users list for admins', () => {
@@ -201,16 +191,55 @@ describe('AuthService', () => {
     req.flush({ message: 'E-mail enviado' });
   });
 
-  it('should send first-access password changes to the auth endpoint', () => {
-    service.changePasswordFirstAccess('SenhaNova123').subscribe((res) => {
-      expect(res.message).toBe('Senha trocada com sucesso.');
+  it('should verify the recovery code', () => {
+    service.verifyRecoveryCode('usuario@ueg.br', '123456').subscribe((res) => {
+      expect(res.valido).toBe(true);
     });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/auth/verify-recovery-code`,
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'usuario@ueg.br',
+      codigo: '123456',
+    });
+    req.flush({ valido: true, expiraEm: new Date().toISOString() });
+  });
+
+  it('should reset the password with e-mail and code', () => {
+    const dados = {
+      email: 'usuario@ueg.br',
+      codigo: '123456',
+      novaSenha: 'NovaSenha@123',
+      confirmarNovaSenha: 'NovaSenha@123',
+    };
+
+    service.resetPassword(dados).subscribe((res) => {
+      expect(res.message).toBe('Senha redefinida com sucesso.');
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/auth/reset-password`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dados);
+    req.flush({ message: 'Senha redefinida com sucesso.' });
+  });
+
+  it('should send first-access password changes to the auth endpoint', () => {
+    service
+      .changePasswordFirstAccess('SenhaNova@123', 'SenhaNova@123')
+      .subscribe((res) => {
+        expect(res.message).toBe('Senha trocada com sucesso.');
+      });
 
     const req = httpMock.expectOne(
       `${environment.apiUrl}/auth/change-password-first-access`,
     );
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ novaSenha: 'SenhaNova123' });
+    expect(req.request.body).toEqual({
+      novaSenha: 'SenhaNova@123',
+      confirmarNovaSenha: 'SenhaNova@123',
+    });
     req.flush({ message: 'Senha trocada com sucesso.' });
   });
 });

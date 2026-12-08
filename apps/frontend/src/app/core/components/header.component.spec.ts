@@ -1,8 +1,10 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -15,11 +17,16 @@ describe('HeaderComponent', () => {
     hasRole: (role: string) => role === 'users:read',
     logout: vi.fn(),
   };
+  const mockDialog = { confirm: vi.fn(() => of(true)) };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: mockAuthService }],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: mockAuthService },
+        { provide: UiDialogService, useValue: mockDialog },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderComponent);
@@ -57,5 +64,18 @@ describe('HeaderComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Ticket Cultural');
     expect(host.textContent).not.toContain('UEG Secure Portal');
+  });
+
+  it('confirms before logging out', () => {
+    component.logout();
+
+    expect(mockDialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Deseja mesmo sair da conta?',
+        confirmText: 'Sair',
+        cancelText: 'Cancelar',
+      }),
+    );
+    expect(mockAuthService.logout).toHaveBeenCalled();
   });
 });

@@ -20,12 +20,16 @@ describe('TrocaSenhaPrimeiroAcessoAdapter', () => {
 
     expect(update).toHaveBeenCalledTimes(1);
     const [criteria, changes] = update.mock.calls[0] as [
-      { id: number; senhaTrocada: boolean; deletedAt: unknown },
-      { senhaHash: string; senhaTrocada: boolean },
+      { id: number; deletedAt: unknown },
+      { senhaHash: string; senhaTrocada: boolean; senhaProvisoria: boolean },
     ];
-    expect(criteria).toMatchObject({ id: 42, senhaTrocada: false });
+    expect(criteria).toMatchObject({ id: 42 });
     expect(criteria.deletedAt).toBeDefined();
-    expect(changes).toEqual({ senhaHash: 'hash-novo', senhaTrocada: true });
+    expect(changes).toEqual({
+      senhaHash: 'hash-novo',
+      senhaTrocada: true,
+      senhaProvisoria: false,
+    });
   });
 
   it('retorna false quando nenhum primeiro acesso pendente foi atualizado', async () => {

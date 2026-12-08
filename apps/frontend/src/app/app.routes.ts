@@ -4,6 +4,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { LoginComponent } from './pages/login/login.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
+import { VerifyRecoveryCodeComponent } from './pages/verify-recovery-code/verify-recovery-code.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { ChangePasswordFirstAccessComponent } from './pages/change-pssword-first-access/change-password-first-access.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
@@ -11,6 +12,7 @@ import { UsersListComponent } from './pages/admin/users-list.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import {
   authGuard,
+  firstAccessGuard,
   guestGuard,
   roleGuard,
 } from './core/auth/auth.guard';
@@ -35,7 +37,10 @@ function defaultLanding(authService: AuthService): string {
 function landingRedirect(): Promise<string> {
   const authService = inject(AuthService);
   if (!authService.isAuth()) {
-    return Promise.resolve('/access-denied');
+    return Promise.resolve('/login');
+  }
+  if (authService.isFirstAccessPending()) {
+    return Promise.resolve('/change-password-first-access');
   }
   if (authService.rolesLoaded()) {
     return Promise.resolve(defaultLanding(authService));
@@ -52,6 +57,10 @@ function landingRedirect(): Promise<string> {
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent },
+  {
+    path: 'verify-recovery-code',
+    component: VerifyRecoveryCodeComponent,
+  },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
   { path: 'tv', component: TvPageComponent, pathMatch: 'full' },
@@ -123,7 +132,7 @@ export const routes: Routes = [
   {
     path: 'change-password-first-access',
     component: ChangePasswordFirstAccessComponent,
-    canActivate: [authGuard],
+    canActivate: [firstAccessGuard],
   },
   {
     path: '',

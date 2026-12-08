@@ -1,8 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { UsuarioCredenciaisPort } from '../../application/ports/usuario-credenciais.port';
+import {
+  ResultadoFalhaLogin,
+  UsuarioCredenciaisPort,
+} from '../../application/ports/usuario-credenciais.port';
 import { UsuarioComSenha } from '../../domain/usuario-autenticavel';
 import { UsuarioOrmEntity } from '../../../users/infrastructure/persistence/entities/usuario.orm-entity';
+
+const MAX_TENTATIVAS = 5;
+const BLOQUEIO_MS = 10 * 60 * 1000;
 
 @Injectable()
 export class TypeOrmUsuarioCredenciaisAdapter implements UsuarioCredenciaisPort {
@@ -15,11 +21,10 @@ export class TypeOrmUsuarioCredenciaisAdapter implements UsuarioCredenciaisPort 
       .addSelect('usuario.senhaHash')
       .innerJoinAndSelect('usuario.funcionario', 'funcionario')
       .innerJoinAndSelect('funcionario.pessoa', 'pessoa')
+      .withDeleted()
       .where('LOWER(usuario.email) = LOWER(:email)', {
         email: email.trim(),
       })
-      .andWhere('usuario.deletedAt IS NULL')
-      .andWhere('funcionario.deletedAt IS NULL')
       .getOne();
 
     if (!usuario) {
@@ -30,9 +35,55 @@ export class TypeOrmUsuarioCredenciaisAdapter implements UsuarioCredenciaisPort 
       id: usuario.id,
       email: usuario.email,
       nome: usuario.funcionario.pessoa.nome,
-      ativo: true,
+      ativo: usuario.deletedAt === null,
       senha: usuario.senhaHash,
-      exigeAlteracaoSenha: !usuario.senhaTrocada,
+      exigeAlteracaoSenha:
+        usuario.senhaProvisoria ||
+        (!usuario.senhaTrocada && usuario.idPerfil !== 2),
+      tentativasFalhas: usuario.tentativasFalhas,
+      bloqueadoAte: usuario.bloqueadoAte,
     };
+  }
+
+  async registrarFalhaLogin(email: string): Promise<ResultadoFalhaLogin | null> {
+    return this.dataSource.transaction(async (manager) => {
+      const repositorio = manager.getRepository(UsuarioOrmEntity);
+      const usuario = await repositorio
+        .createQueryBuilder('usuario')
+        .setLock('pessimistic_write')
+        .where('LOWER(usuario.email) = LOWER(:email)', {
+          email: email.trim(),
+        })
+        .getOne();
+
+      if (!usuario) {
+        return null;
+      }
+
+      const agora = new Date();
+      const bloqueioExpirado =
+        usuario.bloqueadoAte !== null &&
+        usuario.bloqueadoAte.getTime() <= agora.getTime();
+      const tentativas =
+        (bloqueioExpirado ? 0 : (usuario.tentativasFalhas ?? 0)) + 1;
+      const bloqueadoAte =
+        tentativas >= MAX_TENTATIVAS
+          ? new Date(agora.getTime() + BLOQUEIO_MS)
+          : null;
+
+      await repositorio.update(usuario.id, {
+        tentativasFalhas: tentativas,
+        bloqueadoAte,
+      });
+
+      return { tentativas, bloqueadoAte };
+    });
+  }
+
+  async limparFalhasLogin(usuarioId: number): Promise<void> {
+    await this.dataSource.getRepository(UsuarioOrmEntity).update(usuarioId, {
+      tentativasFalhas: 0,
+      bloqueadoAte: null,
+    });
   }
 }

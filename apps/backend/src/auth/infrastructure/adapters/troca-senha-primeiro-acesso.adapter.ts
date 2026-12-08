@@ -27,7 +27,9 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
     }
     return {
       id: usuario.id,
-      exigeTrocaSenha: usuario.senhaTrocada === false,
+      exigeTrocaSenha:
+        usuario.senhaProvisoria ||
+        (!usuario.senhaTrocada && usuario.idPerfil !== 2),
       senhaHash: usuario.senhaHash,
     };
   }
@@ -37,8 +39,8 @@ export class TrocaSenhaPrimeiroAcessoAdapter implements TrocaSenhaPrimeiroAcesso
     senhaHash: string,
   ): Promise<boolean> {
     const resultado = await this.user.update(
-      { id: userId, senhaTrocada: false, deletedAt: IsNull() },
-      { senhaHash, senhaTrocada: true },
+      { id: userId, deletedAt: IsNull() },
+      { senhaHash, senhaTrocada: true, senhaProvisoria: false },
     );
 
     return resultado.affected === 1;

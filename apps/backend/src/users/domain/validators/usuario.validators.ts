@@ -1,3 +1,7 @@
+import {
+  avaliarSenhaForte,
+  mensagemSenhaForte,
+} from '../../../common/domain/validators/senha.validator';
 import { UsuarioDomainError } from '../errors/usuario-domain.errors';
 
 export function normalizarEmail(email: string): string {
@@ -56,16 +60,12 @@ export function normalizarTelefone(telefone: string): string {
 }
 
 export function validarSenhaForte(senha: string): void {
-  if (
-    senha.length < 8 ||
-    !/[A-Z]/.test(senha) ||
-    !/[a-z]/.test(senha) ||
-    !/[0-9]/.test(senha) ||
-    !/[^A-Za-z0-9\s]/.test(senha)
-  ) {
+  const avaliacao = avaliarSenhaForte(senha);
+
+  if (!avaliacao.valida) {
     throw new UsuarioDomainError(
       'SENHA_FRACA',
-      'Senha não atende aos requisitos',
+      mensagemSenhaForte(avaliacao.faltantes),
     );
   }
 }

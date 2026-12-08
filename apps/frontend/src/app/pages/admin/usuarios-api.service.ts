@@ -70,7 +70,14 @@ export class UsuariosApiService {
   ativar(id: number) {
     return this.http.patch<UsuarioDetalhe>(`${this.url}/${id}/activate`, {});
   }
-  redefinirSenha(id: number) {
-    return this.http.post<{ message: string }>(`${this.url}/${id}/reset-password`, {});
+  redefinirSenha(
+    id: number,
+    novaSenha: string,
+    confirmarNovaSenha: string,
+  ) {
+    return this.http.post<{ message: string }>(
+      `${this.url}/${id}/reset-password`,
+      { novaSenha, confirmarNovaSenha },
+    );
   }
 }

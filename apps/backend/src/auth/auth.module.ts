@@ -6,13 +6,17 @@ import { JwtModule } from '@nestjs/jwt';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
-import { RecoveryService } from './infrastructure/recovery.service';
 import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
 import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
 import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
-import { SolicitarRecuperacaoSenhaAdministrativa } from './application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
+import { ValidarCodigoRecuperacao } from './application/use-cases/validar-codigo-recuperacao.use-case';
+import { VerificarCodigoRecuperacao } from './application/use-cases/verificar-codigo-recuperacao.use-case';
+import {
+  LOG_ACESSO_PORT,
+  type LogAcessoPort,
+} from '../auditoria/application/ports/log-acesso.port';
 import {
   COMPARADOR_SENHA_PORT,
   ComparadorSenhaPort,
@@ -30,9 +34,9 @@ import {
   UsuarioRecuperacaoPort,
 } from './application/ports/usuario-recuperacao.port';
 import {
-  TOKEN_RECUPERACAO_PORT,
-  TokenRecuperacaoPort,
-} from './application/ports/token-recuperacao.port';
+  RECUPERACAO_SENHA_PORT,
+  RecuperacaoSenhaPort,
+} from './application/ports/recuperacao-senha.port';
 import {
   EMAIL_RECUPERACAO_PORT,
   EmailRecuperacaoPort,
@@ -45,15 +49,12 @@ import {
   PERMISSOES_USUARIO_PORT,
   PermissoesUsuarioPort,
 } from './application/ports/permissoes-usuario.port';
-import {
-  USUARIO_ADMINISTRATIVO_PORT,
-  UsuarioAdministrativoPort,
-} from './application/ports/usuario-administrativo.port';
 import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
 import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
 import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
 import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
-import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
+import { TypeOrmRecuperacaoSenhaAdapter } from './infrastructure/adapters/typeorm-recuperacao-senha.adapter';
+import { RecuperacaoSenha } from './infrastructure/entities/recuperacao-senha.entity';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
@@ -69,7 +70,7 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
 @Module({
   imports: [
     forwardRef(() => UsersModule),
-    TypeOrmModule.forFeature([UsuarioOrmEntity]),
+    TypeOrmModule.forFeature([UsuarioOrmEntity, RecuperacaoSenha]),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({
@@ -85,7 +86,6 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
   providers: [
     LocalStrategy,
     JwtStrategy,
-    RecoveryService,
     {
       provide: USUARIO_CREDENCIAIS_PORT,
       useClass: TypeOrmUsuarioCredenciaisAdapter,
@@ -103,8 +103,8 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
       useClass: TypeOrmUsuarioRecuperacaoAdapter,
     },
     {
-      provide: TOKEN_RECUPERACAO_PORT,
-      useExisting: RecoveryService,
+      provide: RECUPERACAO_SENHA_PORT,
+      useClass: TypeOrmRecuperacaoSenhaAdapter,
     },
     {
       provide: EMAIL_RECUPERACAO_PORT,
@@ -115,16 +115,17 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
       useClass: BcryptGeradorHashSenhaAdapter,
     },
     {
-      provide: USUARIO_ADMINISTRATIVO_PORT,
-      useClass: TypeOrmUsuarioAdministrativoAdapter,
-    },
-    {
       provide: ValidarCredenciais,
       useFactory: (
         usuarios: UsuarioCredenciaisPort,
         comparadorSenha: ComparadorSenhaPort,
-      ) => new ValidarCredenciais(usuarios, comparadorSenha),
-      inject: [USUARIO_CREDENCIAIS_PORT, COMPARADOR_SENHA_PORT],
+        logAcesso: LogAcessoPort,
+      ) => new ValidarCredenciais(usuarios, comparadorSenha, logAcesso),
+      inject: [
+        USUARIO_CREDENCIAIS_PORT,
+        COMPARADOR_SENHA_PORT,
+        LOG_ACESSO_PORT,
+      ],
     },
     {
       provide: GerarToken,
@@ -142,39 +143,61 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
       provide: SolicitarRecuperacaoSenha,
       useFactory: (
         usuarios: UsuarioRecuperacaoPort,
-        tokens: TokenRecuperacaoPort,
+        recuperacao: RecuperacaoSenhaPort,
         email: EmailRecuperacaoPort,
-      ) => new SolicitarRecuperacaoSenha(usuarios, tokens, email),
-      inject: [
-        USUARIO_RECUPERACAO_PORT,
-        TOKEN_RECUPERACAO_PORT,
-        EMAIL_RECUPERACAO_PORT,
-      ],
-    },
-    {
-      provide: RedefinirSenha,
-      useFactory: (
-        tokens: TokenRecuperacaoPort,
-        usuarios: UsuarioRecuperacaoPort,
         geradorHash: GeradorHashSenhaPort,
-      ) => new RedefinirSenha(tokens, usuarios, geradorHash),
+      ) =>
+        new SolicitarRecuperacaoSenha(
+          usuarios,
+          recuperacao,
+          email,
+          geradorHash,
+        ),
       inject: [
-        TOKEN_RECUPERACAO_PORT,
         USUARIO_RECUPERACAO_PORT,
+        RECUPERACAO_SENHA_PORT,
+        EMAIL_RECUPERACAO_PORT,
         GERADOR_HASH_SENHA_PORT,
       ],
     },
     {
-      provide: SolicitarRecuperacaoSenhaAdministrativa,
+      provide: ValidarCodigoRecuperacao,
       useFactory: (
-        usuarios: UsuarioAdministrativoPort,
-        tokens: TokenRecuperacaoPort,
-        email: EmailRecuperacaoPort,
-      ) => new SolicitarRecuperacaoSenhaAdministrativa(usuarios, tokens, email),
+        usuarios: UsuarioRecuperacaoPort,
+        recuperacao: RecuperacaoSenhaPort,
+        geradorHash: GeradorHashSenhaPort,
+      ) => new ValidarCodigoRecuperacao(usuarios, recuperacao, geradorHash),
       inject: [
-        USUARIO_ADMINISTRATIVO_PORT,
-        TOKEN_RECUPERACAO_PORT,
-        EMAIL_RECUPERACAO_PORT,
+        USUARIO_RECUPERACAO_PORT,
+        RECUPERACAO_SENHA_PORT,
+        GERADOR_HASH_SENHA_PORT,
+      ],
+    },
+    {
+      provide: VerificarCodigoRecuperacao,
+      useFactory: (validarCodigo: ValidarCodigoRecuperacao) =>
+        new VerificarCodigoRecuperacao(validarCodigo),
+      inject: [ValidarCodigoRecuperacao],
+    },
+    {
+      provide: RedefinirSenha,
+      useFactory: (
+        recuperacao: RecuperacaoSenhaPort,
+        usuarios: UsuarioRecuperacaoPort,
+        validarCodigo: ValidarCodigoRecuperacao,
+        geradorHash: GeradorHashSenhaPort,
+      ) =>
+        new RedefinirSenha(
+          recuperacao,
+          usuarios,
+          validarCodigo,
+          geradorHash,
+        ),
+      inject: [
+        RECUPERACAO_SENHA_PORT,
+        USUARIO_RECUPERACAO_PORT,
+        ValidarCodigoRecuperacao,
+        GERADOR_HASH_SENHA_PORT,
       ],
     },
     {
@@ -190,6 +213,6 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
       inject: [TROCA_SENHA_PRIMEIRO_ACESSO_PORT, GERADOR_HASH_SENHA_PORT],
     },
   ],
-  exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
+  exports: [],
 })
 export class AuthModule {}
