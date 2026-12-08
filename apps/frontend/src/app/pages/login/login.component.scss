@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.login-split {
+  font-family: Figtree, 'Segoe UI', system-ui, sans-serif;
+}
+
+.login-brand {
+  background-color: #0a1020;
+  border-bottom: 1px solid rgba(125, 180, 255, 0.14);
+
+  @media (min-width: 1024px) {
+    border-bottom: 0;
+    border-right: 1px solid rgba(125, 180, 255, 0.14);
+  }
+}
+
+.login-brand__stage {
+  background-color: #0a1020;
+}
+
+.login-panel {
+  --color-background: #ffffff;
+  --color-foreground: #0b2a6b;
+  --color-muted-foreground: #475c82;
+  --color-border: #c5d6ee;
+  --color-primary: #1c55c9;
+  --color-primary-hover: #0f3a91;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #1c55c9;
+  background-color: #f7faff;
+}
+
+.login-card {
+  border-color: #d6e2f5;
+  box-shadow: 0 14px 36px rgba(11, 42, 107, 0.07);
+}

@@ -1,9 +1,23 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { signal } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { App } from './app';
 import { AuthService } from './core/auth/auth.service';
+
+@Component({
+  selector: 'test-login-route',
+  standalone: true,
+  template: '<p>Login stub</p>',
+})
+class DummyLoginRouteComponent {}
+
+@Component({
+  selector: 'test-forgot-route',
+  standalone: true,
+  template: '<p>Forgot stub</p>',
+})
+class DummyForgotRouteComponent {}
 
 describe('App', () => {
   const mockAuthService = {
@@ -25,7 +39,10 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'login', component: DummyLoginRouteComponent },
+          { path: 'forgot-password', component: DummyForgotRouteComponent },
+        ]),
         { provide: AuthService, useValue: mockAuthService },
       ],
     }).compileComponents();
@@ -35,6 +52,19 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('should hide app-header on /login and show it on other guest routes', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/login');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-header')).toBeNull();
+
+    await router.navigateByUrl('/forgot-password');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-header')).toBeTruthy();
   });
 
   it('should persist desktop sidebarCollapsed state in localStorage', () => {
