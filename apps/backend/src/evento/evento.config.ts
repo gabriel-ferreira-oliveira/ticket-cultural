@@ -24,7 +24,7 @@ export const eventoCrudConfig: CrudConfig<
       controlType: 'text',
       defaultOperator: 'like',
       quickFilter: true,
-      placeholder: 'Buscar por nome...',
+      placeholder: 'Buscar por título...',
       operators: ['eq', 'like'],
     },
     descricao: {
@@ -33,7 +33,7 @@ export const eventoCrudConfig: CrudConfig<
       controlType: 'text',
       defaultOperator: 'like',
       quickFilter: true,
-      placeholder: 'Buscar por e-mail...',
+      placeholder: 'Buscar por descrição...',
       operators: ['eq', 'like'],
     },
     status: {

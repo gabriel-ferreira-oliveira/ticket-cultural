@@ -10,6 +10,6 @@ export async function transfer(eventoInput: EventoInput): Promise<Evento> {
     evento.descricao = eventoInput.descricao;
     evento.antecedencia_emissao_hora = eventoInput.antecedencia_emissao_hora;
     evento.tempo_tolerancia = eventoInput.tempo_tolerancia;
-    evento.status = eventoInput.status ?? 'agendado';
+    evento.status = eventoInput.status ?? 'Não Iniciado';
     return evento;
 }

@@ -1,5 +1,6 @@
 import { AntecedenciaEmissaoConflito } from "../../domain/errors/evento_antecedencia-emissao-conflito";
 import { DataConflitanteErro } from "../../domain/errors/evento_data-conflitante";
+import { DataFimAnteriorIgualInicioError } from "../../domain/errors/evento_data-fim-anterior-igual-data-inicio";
 import { EventoNaoEncontradoError } from "../../domain/errors/evento_nao-encontrado";
 import { UpdateEventoDto } from "../../dto/update-evento.dto";
 import { EventoPort } from "../ports/evento.port";
@@ -20,17 +21,22 @@ export class EditarEventoUseCase {
         }
         const dataInicio = editarEvento.data_horario_inicio ?? evento.data_horario_inicio;
         const antecedencia = editarEvento.antecedencia_emissao_hora ?? evento.antecedencia_emissao_hora;
-        const eventoConflito = await this.eventoRepo.listar(
-            {data_horario_inicio: dataInicio}
-        );
-        if(eventoConflito.some((conflito) => conflito.id !== id)) {
+
+        const jaExiste = await this.eventoRepo.existeEventoNaData(dataInicio, id);
+        if (jaExiste) {
             throw new DataConflitanteErro(dataInicio);
         }
+
         const dataAtual = new Date();
         const horasAteInicio =
             (dataInicio.getTime() - dataAtual.getTime()) / 3600000;
         if(horasAteInicio < antecedencia) {
             throw new AntecedenciaEmissaoConflito(antecedencia);
+        }
+        const dataFim =
+            editarEvento.data_horario_fim ?? evento.data_horario_fim;
+        if(dataFim <= dataInicio) {
+            throw new DataFimAnteriorIgualInicioError();
         }
         const input: UpdateEventoInput = {
             titulo: editarEvento.titulo ?? evento.titulo,
@@ -38,7 +44,7 @@ export class EditarEventoUseCase {
             antecedencia_emissao_hora: antecedencia,
             tempo_tolerancia: editarEvento.tempo_tolerancia ?? evento.tempo_tolerancia,
             data_horario_inicio: dataInicio,
-            data_horario_fim: editarEvento.data_horario_fim ?? evento.data_horario_fim,
+            data_horario_fim: dataFim,
             status: editarEvento.status ?? evento.status,
             version: editarEvento.version,
         };

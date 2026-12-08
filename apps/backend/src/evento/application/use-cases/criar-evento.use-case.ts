@@ -1,6 +1,7 @@
 import { AntecedenciaEmissaoConflito } from "../../domain/errors/evento_antecedencia-emissao-conflito";
 import { CamposObrigatoriosError } from "../../domain/errors/evento_campos-obrigatorios";
 import { DataConflitanteErro } from "../../domain/errors/evento_data-conflitante";
+import { DataFimAnteriorIgualInicioError } from "../../domain/errors/evento_data-fim-anterior-igual-data-inicio";
 import { CreateEventoDto } from "../../dto/create-evento.dto";
 import { EventoPort } from "../ports/evento.port";
 
@@ -9,14 +10,17 @@ export class CriarEventoUseCase {
     constructor(private eventoRepo: EventoPort) {}
 
     async executar(criarEvento: CreateEventoDto) {
-        const eventoConflito = await this.eventoRepo.listar(
-            {data_horario_inicio: criarEvento.data_horario_inicio}
-        );
-        if(eventoConflito.length>0) {
-            throw new DataConflitanteErro(criarEvento.data_horario_inicio);
-        }
         if(await this.isEmpty(criarEvento)) {
             throw new CamposObrigatoriosError();
+        }
+        if(criarEvento.data_horario_fim <= criarEvento.data_horario_inicio) {
+            throw new DataFimAnteriorIgualInicioError();
+        }
+        const eventoConflito = await this.eventoRepo.existeEventoNaData(
+            criarEvento.data_horario_inicio,
+        );
+        if(eventoConflito) {
+            throw new DataConflitanteErro(criarEvento.data_horario_inicio);
         }
         const dataAtual = new Date();
         const horasAteInicio =
@@ -33,12 +37,12 @@ export class CriarEventoUseCase {
 
     async isEmpty(criarEvento: CreateEventoDto) {
         return (
-            !criarEvento.antecedencia_emissao_hora &&
-            !criarEvento.data_horario_fim &&
-            !criarEvento.data_horario_inicio &&
-            !criarEvento.descricao &&
-            !criarEvento.titulo &&
-            !criarEvento.tempo_tolerancia
+            !criarEvento.titulo?.trim() ||
+            !criarEvento.descricao?.trim() ||
+            criarEvento.antecedencia_emissao_hora == null ||
+            criarEvento.tempo_tolerancia == null ||
+            !criarEvento.data_horario_inicio ||
+            !criarEvento.data_horario_fim
         )
     }
 }

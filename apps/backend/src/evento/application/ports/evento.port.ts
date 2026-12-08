@@ -13,6 +13,7 @@ export interface EventoPort {
   criar(eventoInput: EventoInput): Promise<Evento>;
   editar(id: string, eventoInput: UpdateEventoInput): Promise<Evento | null>;
   buscar(id: string): Promise<Evento | null>;
+  existeEventoNaData(data: Date, ignorarId?: string): Promise<boolean>;
   listar(whereClause?: EventoFilters): Promise<Evento[]>;
   listarPaginado(
     consulta: EventoConsultaPaginada,

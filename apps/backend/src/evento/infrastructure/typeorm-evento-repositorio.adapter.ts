@@ -11,6 +11,7 @@ import {
 } from '../utils/evento.filter.util';
 import { EventoInput, UpdateEventoInput } from '../utils/evento.input.util';
 import { transfer } from '../utils/evento.transfer.util';
+import { obterIntervaloDoDia } from '../utils/evento.find.same-day.event';
 
 const EVENTO_COLUMNS: Record<string, string> = {
   id: 'evento.id',
@@ -53,6 +54,20 @@ export class EventoRepository implements EventoPort {
 
   async buscar(id: string) {
     return this.repositorio.findOneBy({ id });
+  }
+
+  async existeEventoNaData(data: Date, ignorarId?: string) {
+    const { inicio, fim } = obterIntervaloDoDia(data);
+    const queryBuilder = this.repositorio
+      .createQueryBuilder('evento')
+      .where('evento.data_horario_inicio >= :inicio', { inicio })
+      .andWhere('evento.data_horario_inicio < :fim', { fim });
+
+    if (ignorarId) {
+      queryBuilder.andWhere('evento.id != :ignorarId', { ignorarId });
+    }
+
+    return (await queryBuilder.getCount()) > 0;
   }
 
   async listar(filters: EventoFilters = {}) {
