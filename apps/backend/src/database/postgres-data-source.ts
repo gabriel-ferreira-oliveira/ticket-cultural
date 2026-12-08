@@ -9,6 +9,9 @@ import { FuncionarioOrmEntity } from '../users/infrastructure/persistence/entiti
 import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
 import { Assento } from '../assentos/entities/assento.entity';
 import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
+import { Ingresso } from '../ingressos/entities/ingresso.entity';
+import { IngressoAssento } from '../ingressos/entities/ingresso-assento.entity';
+import { IngressoDependente } from '../ingressos/entities/ingresso-dependente.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 import { LogAcesso } from '../auditoria/infrastructure/entities/log-acesso.entity';
 import { RecuperacaoSenha } from '../auth/infrastructure/entities/recuperacao-senha.entity';
@@ -37,6 +40,9 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
     Assento,
     Evento,
     BloqueioAssento,
+    Ingresso,
+    IngressoAssento,
+    IngressoDependente,
     LogAuditoria,
     LogAcesso,
     RecuperacaoSenha,

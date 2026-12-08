@@ -49,6 +49,9 @@ describe('PostgreSQL migrations', () => {
       'perfis_funcionalidades_acoes',
       'assentos',
       'bloqueios_assento',
+      'ingressos',
+      'ingressos_dependentes',
+      'ingressos_assentos',
       'log_auditoria',
       'log_acesso',
       'recuperacao_senha',
@@ -87,6 +90,24 @@ describe('PostgreSQL migrations', () => {
     expect(usuario?.findColumnByName('isSenhaProvisoria')).toBeDefined();
     expect(usuario?.findColumnByName('tentativas_falhas')).toBeDefined();
     expect(usuario?.findColumnByName('bloqueado_ate')).toBeDefined();
+
+    const ingressos = await queryRunner.getTable('ingressos');
+    expect(ingressos?.findColumnByName('evento_id')).toBeDefined();
+    expect(ingressos?.findColumnByName('numero')).toBeDefined();
+    expect(ingressos?.findColumnByName('status')).toBeDefined();
+    expect(ingressos?.findColumnByName('ingresso_origem_id')).toBeDefined();
+
+    const ingressosAssentos = await queryRunner.getTable('ingressos_assentos');
+    expect(ingressosAssentos?.findColumnByName('assento_id')).toBeDefined();
+    expect(ingressosAssentos?.findColumnByName('status')).toBeDefined();
+    expect(
+      ingressosAssentos?.findColumnByName('ingresso_dependente_id'),
+    ).toBeDefined();
+
+    const sequencia = await queryRunner.query(
+      `SELECT nextval('ingressos_numero_seq') AS valor`,
+    );
+    expect(Number(sequencia[0].valor)).toBeGreaterThan(0);
 
     await queryRunner.release();
   });

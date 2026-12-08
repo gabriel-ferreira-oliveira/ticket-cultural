@@ -10,6 +10,7 @@ export const PERMISSIONS_CACHE_TTL_MS = 300_000;
 
 interface CacheEntry {
   roles: ReadonlySet<string>;
+  perfil: PerfilCodigo | null;
   expiresAt: number;
 }
 
@@ -42,6 +43,7 @@ export class PermissionsService {
       const emptySet = new Set<string>();
       this.cache.set(userId, {
         roles: emptySet,
+        perfil: null,
         expiresAt: now + PERMISSIONS_CACHE_TTL_MS,
       });
       return emptySet;
@@ -68,9 +70,20 @@ export class PermissionsService {
 
     this.cache.set(userId, {
       roles: effective,
+      perfil: codigoPerfil,
       expiresAt: now + PERMISSIONS_CACHE_TTL_MS,
     });
     return effective;
+  }
+
+  /**
+   * Retorna o código do perfil efetivo (1 = Funcionário, 2 = Administrador),
+   * reaproveitando o mesmo cache de roles. Usado para regras de janela que
+   * diferenciam Administrador e Funcionário.
+   */
+  public async getPerfil(userId: number): Promise<PerfilCodigo | null> {
+    await this.getEffectiveRoles(userId);
+    return this.cache.get(userId)?.perfil ?? null;
   }
 
   public invalidate(userId: number | string): void {

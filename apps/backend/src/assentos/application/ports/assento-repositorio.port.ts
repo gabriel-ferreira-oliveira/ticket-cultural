@@ -41,6 +41,7 @@ export interface AssentoRepositorioPort {
   criarEmLote(dados: NovoAssento[]): Promise<AssentoRegistro[]>;
   buscarPorId(id: string): Promise<AssentoRegistro | null>;
   carregarParaBloqueio(assentoIds: string[]): Promise<AssentoRegistro[]>;
+  carregarParaEmissao(assentoIds: string[]): Promise<AssentoRegistro[]>;
   buscarPorIdentificacao(
     fila: string,
     numero: number,

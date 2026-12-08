@@ -149,3 +149,21 @@
     box-shadow: none !important;
   }
 }
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  app-sidebar,
+  app-header,
+  .no-print {
+    display: none !important;
+  }
+}

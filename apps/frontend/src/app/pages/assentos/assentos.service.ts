@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import {
   AlterarAssentoDto,
   AlterarBloqueioDto,
@@ -33,6 +33,33 @@ export class AssentosService {
     return this.http.get<PageResult<AssentoDto>>(this.assentosUrl, {
       params: this.toParams(filtro),
     });
+  }
+
+  /**
+   * Carrega o catálogo inteiro respeitando o limite de 100 itens por página
+   * da API de assentos. Usado pelos mapas de emissão e troca de assento.
+   */
+  listarTodos(): Observable<AssentoDto[]> {
+    const pagina = (page: number) => this.listar({ page, limit: 100 });
+
+    return pagina(1).pipe(
+      switchMap((primeira) => {
+        const paginas = Math.ceil(primeira.total / 100);
+        if (paginas <= 1) {
+          return of(primeira.items);
+        }
+
+        const restantes = Array.from({ length: paginas - 1 }, (_, indice) =>
+          pagina(indice + 2),
+        );
+        return forkJoin(restantes).pipe(
+          map((resultados) => [
+            ...primeira.items,
+            ...resultados.flatMap((resultado) => resultado.items),
+          ]),
+        );
+      }),
+    );
   }
 
   detalhar(id: string): Observable<AssentoDetalheDto> {

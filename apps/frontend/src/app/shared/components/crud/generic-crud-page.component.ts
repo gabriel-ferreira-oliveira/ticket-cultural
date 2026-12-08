@@ -52,6 +52,8 @@ export interface CrudPageConfig<
   columns: TableColumnDef<E>[];
   extraRowActions?: TableRowAction<E>[];
   headerActions?: CrudPageHeaderAction[];
+  /** Oculta o botão padrão de criação (ex.: quando a criação tem uma rota própria). */
+  showCreateButton?: boolean;
   customModalComponent?: Type<unknown>;
   isRowReadOnly?: (row: E) => boolean;
   canEditRow?: (row: E) => boolean;
@@ -98,6 +100,10 @@ export class GenericCrudPageComponent<
     const cfg = this.config();
     return this.authService.hasRole(`${cfg.resource}:create`);
   });
+
+  readonly showCreateButton = computed(
+    () => this.config().showCreateButton !== false,
+  );
 
   readonly createButtonLabel = computed(() => {
     const label = this.config().entityLabel;
