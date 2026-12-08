@@ -135,7 +135,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Solicitação de recuperação de senha',
     description:
-      'Dispara e-mail com token temporário para redefinição de senha.',
+      'Gera e envia por e-mail um código de 6 dígitos, com validade de 5 minutos.',
   })
   @ApiBody({ type: ForgotPasswordDto })
   @ApiResponse({
@@ -145,7 +145,7 @@ export class AuthController {
       properties: {
         message: {
           type: 'string',
-          example: 'Se o e-mail existir, um link de recuperação será enviado.',
+          example: 'Código enviado para o e-mail caso seja cadastrado.',
         },
       },
     },

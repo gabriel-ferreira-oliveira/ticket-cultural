@@ -90,10 +90,10 @@ export class AuthService {
           return;
         }
         this.loadRoles().subscribe({
-          error: () => this.logout()
+          error: () => this.clearSession()
         })
       } else {
-        this.logout();
+        this.clearSession();
       }
     }
   }
