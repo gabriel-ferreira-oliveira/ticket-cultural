@@ -1,0 +1,13 @@
+.organizador-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  button {
+    border: 1px solid #d8d0bf;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #0a4f4a;
+    padding: 0.55rem 0.75rem;
+  }
+}

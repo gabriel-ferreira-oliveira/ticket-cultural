@@ -155,6 +155,14 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
         exact: true,
         roles: ['perfis:read'],
       },
+      {
+        id: 'organizadores',
+        label: 'Organizadores',
+        icon: 'folder',
+        route: '/organizadores',
+        exact: true,
+        roles: ['organizadores:read'],
+      },
     ],
   },
 ];

@@ -16,6 +16,7 @@ import {
   roleGuard,
 } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
+import { OrganizadoresPageComponent } from './pages/organizadores/organizadores-page.component';
 
 function defaultLanding(authService: AuthService): string {
   if (authService.hasRole('users:read')) {
@@ -115,6 +116,11 @@ export const routes: Routes = [
         (module) => module.PerfisPageComponent,
       ),
     canActivate: [authGuard, roleGuard('perfis:read')],
+  },
+  {
+    path: 'organizadores',
+    component: OrganizadoresPageComponent,
+    canActivate: [authGuard, roleGuard('organizadores:read')],
   },
   {
     path: 'assentos',

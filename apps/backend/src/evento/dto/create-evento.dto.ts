@@ -1,9 +1,32 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { FormFieldMeta } from '../../common/crud/decorators/form-field-meta.decorator';
 
 export class CreateEventoDto {
+  @FormFieldMeta({
+    label: 'Organizador',
+    inputType: 'select',
+    optionsEndpoint: '/organizadores/opcoes',
+    optionsValueKey: 'id',
+    optionsLabelKey: 'nome',
+    order: 1,
+  })
+  @ApiProperty({
+    description: 'Identificador do organizador ativo responsável pelo evento',
+    format: 'uuid',
+  })
+  @IsUUID('4', { message: 'O organizador informado é inválido' })
+  @IsNotEmpty({ message: 'O organizador do evento é obrigatório' })
+  id_organizador!: string;
+
   @FormFieldMeta({
     label: 'Título',
     inputType: 'text',

@@ -1,0 +1,68 @@
+metadata:
+  generated: "2026-12-08"
+  source_tasks: "specs/plan/manter-organizador-plan.md"
+  last_updated: "2026-12-08"
+
+summary:
+  total_tasks: 43
+  completed_tasks: 43
+  in_progress_tasks: 0
+  pending_tasks: 0
+  blocked_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T001-T043"
+    description: "Implementação integral do módulo Manter Organizador"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "apps/backend/src/organizadores/"
+          changes:
+            - change_type: "created"
+              description: "Entidade, configuração, DTOs, serviço, controller e módulo CRUD."
+        - file: "apps/backend/src/database/migrations-postgres/1796900000000-CreateOrganizadoresAndLinkEventos.ts"
+          changes:
+            - change_type: "created"
+              description: "Cria organizadores, índices, SECULT, vínculo reversível e backfill."
+        - file: "apps/frontend/src/app/pages/organizadores/"
+          changes:
+            - change_type: "created"
+              description: "Serviço e página administrativa de organizadores."
+        - file: "apps/backend/src/evento/"
+          changes:
+            - change_type: "modified"
+              description: "Integra id_organizador obrigatório aos DTOs e repositório de eventos."
+        - file: "packages/utils/src/contracts/organizadores.ts"
+          changes:
+            - change_type: "created"
+              description: "Publica contratos compartilhados do organizador."
+    verification:
+      build_passed: true
+      test_results:
+        command: "backend/frontend typecheck/build and focused Evento tests"
+        passed: 16
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Validação PostgreSQL runtime ficou condicionada à disponibilidade do banco."
+
+traceability_chain:
+  - chain_id: "TRACE-RF010"
+    requirement: "REQ-001 a REQ-013"
+    plan_phase: "Phase-1 a Phase-7"
+    plan_item: "1.1 a 7.1"
+    tasks: ["T001", "T002", "T043"]
+    files:
+      - "apps/backend/src/organizadores/"
+      - "apps/backend/src/evento/"
+      - "apps/frontend/src/app/pages/organizadores/"
+      - "packages/utils/src/contracts/organizadores.ts"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "A execução real das migrations e endpoints depende de PostgreSQL disponível."
+

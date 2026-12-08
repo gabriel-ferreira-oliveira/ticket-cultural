@@ -35,6 +35,11 @@ export const PERMISSOES_RF007 = [
   'espectadores:listar',
   'lgpd:atender-direitos',
   'organizadores:manter',
+  'organizadores:create',
+  'organizadores:read',
+  'organizadores:update',
+  'organizadores:delete',
+  'organizadores:activate',
   'categorias:manter',
   'logs:consultar',
 ] as const;

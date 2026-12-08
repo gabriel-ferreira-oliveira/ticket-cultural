@@ -16,8 +16,19 @@ export const eventoCrudConfig: CrudConfig<
   createDto: CreateEventoDto,
   updateDto: UpdateEventoDto,
   deleteMode: 'soft',
-  relations: [],
+  relations: ['organizador'],
   filters: {
+    id_organizador: {
+      type: 'string',
+      label: 'Organizador',
+      controlType: 'select',
+      defaultOperator: 'eq',
+      operators: ['eq'],
+      quickFilter: true,
+      optionsEndpoint: '/organizadores/opcoes',
+      optionsValueKey: 'id',
+      optionsLabelKey: 'nome',
+    },
     titulo: {
       type: 'string',
       label: 'Título',

@@ -1,4 +1,5 @@
 export type EventoInput = {
+    id_organizador: string;
     antecedencia_emissao_hora: number;
     tempo_tolerancia: number;
     titulo: string;
@@ -9,6 +10,7 @@ export type EventoInput = {
 }
 
 export type UpdateEventoInput = {
+    id_organizador?: string;
     antecedencia_emissao_hora?: number;
     tempo_tolerancia?: number;
     titulo?: string;

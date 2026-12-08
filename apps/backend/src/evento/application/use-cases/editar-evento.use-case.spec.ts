@@ -9,6 +9,9 @@ import { AntecedenciaEmissaoConflito } from '../../domain/errors/evento_antecede
 import { DataFimAnteriorIgualInicioError } from '../../domain/errors/evento_data-fim-anterior-igual-data-inicio';
 
 describe('EditarEventoUseCase', () => {
+  const organizadorAtivo = {
+    estaAtivo: jest.fn().mockResolvedValue(true),
+  };
   const inicio = new Date(Date.now() + 7 * 86400000);
   const fim = new Date(inicio.getTime() + 2 * 3600000);
   const evento = {
@@ -18,6 +21,7 @@ describe('EditarEventoUseCase', () => {
     antecedencia_emissao_hora: 24,
     tempo_tolerancia: 10,
     status: 'Não Iniciado',
+    id_organizador: 'organizador-ativo',
     data_horario_inicio: inicio,
     data_horario_fim: fim,
     version: 2,
@@ -32,6 +36,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(
@@ -61,6 +66,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(
@@ -80,6 +86,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(
@@ -103,6 +110,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(
@@ -122,6 +130,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
     const novoInicio = new Date(Date.now() + 3600000);
 
@@ -144,6 +153,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(
@@ -165,6 +175,7 @@ describe('EditarEventoUseCase', () => {
     };
     const useCase = new EditarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     try {
@@ -176,5 +187,58 @@ describe('EditarEventoUseCase', () => {
         HttpStatus.CONFLICT,
       );
     }
+  });
+
+  it('rejeita novo vínculo com organizador inativo', async () => {
+    const repositorio = {
+      buscar: jest.fn().mockResolvedValue(evento),
+      existeEventoNaData: jest.fn().mockResolvedValue(false),
+      editar: jest.fn(),
+    };
+    const organizadorInativo = {
+      estaAtivo: jest.fn().mockResolvedValue(false),
+    };
+    const useCase = new EditarEventoUseCase(
+      repositorio as unknown as EventoPort,
+      organizadorInativo,
+    );
+
+    await expect(
+      useCase.executar(evento.id, {
+        id_organizador: 'organizador-inativo',
+        version: 2,
+      } as UpdateEventoDto),
+    ).rejects.toMatchObject({
+      code: 'ORGANIZADOR_NOT_FOUND_OR_DISABLED',
+      details: [expect.objectContaining({ field: 'id_organizador' })],
+    });
+    expect(organizadorInativo.estaAtivo).toHaveBeenCalledWith(
+      'organizador-inativo',
+    );
+    expect(repositorio.editar).not.toHaveBeenCalled();
+  });
+
+  it('preserva vínculo atual sem revalidar organizador ao editar outros campos', async () => {
+    const repositorio = {
+      buscar: jest.fn().mockResolvedValue(evento),
+      existeEventoNaData: jest.fn().mockResolvedValue(false),
+      editar: jest.fn().mockResolvedValue(evento),
+    };
+    const organizadorInativo = {
+      estaAtivo: jest.fn().mockResolvedValue(false),
+    };
+    const useCase = new EditarEventoUseCase(
+      repositorio as unknown as EventoPort,
+      organizadorInativo,
+    );
+
+    await expect(
+      useCase.executar(evento.id, { version: 2 } as UpdateEventoDto),
+    ).resolves.toBe(evento);
+    expect(organizadorInativo.estaAtivo).not.toHaveBeenCalled();
+    expect(repositorio.editar).toHaveBeenCalledWith(
+      evento.id,
+      expect.objectContaining({ id_organizador: evento.id_organizador }),
+    );
   });
 });

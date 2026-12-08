@@ -1,7 +1,17 @@
-import { AfterLoad, BeforeInsert, BeforeUpdate, Column, Entity } from 'typeorm';
+import {
+  AfterLoad,
+  BeforeInsert,
+  BeforeUpdate,
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  RelationId,
+} from 'typeorm';
 import { BaseEntity } from '../../common/crud/base.entity';
 import { IsOptional } from 'class-validator';
 import { calcularStatusEvento } from '../utils/evento-status.util';
+import { Organizador } from '../../organizadores/organizador.entity';
 
 @Entity('eventos')
 export class Evento extends BaseEntity {
@@ -37,6 +47,10 @@ export class Evento extends BaseEntity {
     );
   }
 
-//   @OneToMany({})
-//   organizadorId!: string;
+  @ManyToOne(() => Organizador, { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'id_organizador' })
+  organizador!: Organizador;
+
+  @RelationId((evento: Evento) => evento.organizador)
+  id_organizador?: string;
 }
