@@ -183,3 +183,11 @@ Para manter a reutilização do CRUD Genérico (filtros, tabela, paginação, ex
 - **Persistência (`readOnly === false`)**:
   - As alterações nos toggles atualizam o estado local do formulário e são enviadas em lote (`acaoIds: string[]`) apenas ao clicar no botão **"Salvar"**.
 
+## 7. Acesso operacional ao evento ativo (RF006.05)
+
+- Funcionário e Administrador consultam `GET /evento-ativo`, protegido pela role `eventos:ver-ativo`. Essa permissão não concede ao Funcionário acesso ao CRUD genérico de eventos (`eventos:read`).
+- O Administrador recebe `eventos:ver-ativo` pelo catálogo sincronizado; o Funcionário recebe essa role pela matriz de permissões de runtime.
+- A tela operacional também consulta `GET /assentos/layout`, protegido por `assentos:consultar-mapa`, e `GET /evento-ativo/mapa?eventoId=<uuid>`, protegido por `eventos:ver-ativo`. O backend revalida que o ID informado ainda corresponde ao evento ativo.
+- A elegibilidade considera a janela inclusiva de emissão, exclui eventos com soft delete e reserva a política central para os estados futuros `Cancelado` e `Desabilitado`. Esses estados ainda não fazem parte do ciclo de vida implementado.
+- Sobreposição de mais de um evento ativo resulta em conflito explícito; a aplicação não escolhe um evento arbitrariamente. A tela é somente leitura. O fluxo CU04 de emissão não está integrado neste módulo, portanto a ação de emissão permanece indisponível.
+
