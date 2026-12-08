@@ -99,8 +99,10 @@ export class LoginComponent {
       const { email, password } = this.loginForm.value;
 
       this.authService.login({ email, senha: password }).subscribe({
-        next: () => {
-          this.router.navigate(['/']);
+        next: ({exigeAlteracaoSenha}) => {
+          this.router.navigate([
+            exigeAlteracaoSenha ? '/change-password-first-access' : '/'
+          ]);
           this.isLoading.set(false);
         },
         error: (err) => {
