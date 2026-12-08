@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { SenhaForte } from '../../common/validators/senha-forte.validator';
 
 export class ResetPasswordDto {
   @ApiProperty({
@@ -11,12 +12,20 @@ export class ResetPasswordDto {
   token!: string;
 
   @ApiProperty({
-    example: 'novaSenhaSegura456',
-    description: 'Nova senha do usuário (mínimo 6 caracteres)',
-    minLength: 6,
+    example: 'NovaSenha@456',
+    description:
+      'Nova senha do usuário (mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial)',
   })
   @IsString({ message: 'A nova senha deve ser uma string válida' })
-  @MinLength(6, { message: 'A nova senha deve ter pelo menos 6 caracteres' })
   @IsNotEmpty({ message: 'A nova senha é obrigatória' })
+  @SenhaForte()
   newPassword!: string;
+
+  @ApiProperty({
+    example: 'NovaSenha@456',
+    description: 'Confirmação da nova senha',
+  })
+  @IsString({ message: 'A confirmação da senha deve ser uma string válida' })
+  @IsNotEmpty({ message: 'A confirmação da senha é obrigatória' })
+  confirmarNovaSenha!: string;
 }

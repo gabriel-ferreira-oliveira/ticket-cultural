@@ -142,6 +142,9 @@ describe('AuthService', () => {
     expect(service.rolesLoaded()).toBe(true);
 
     service.logout();
+    httpMock
+      .expectOne(`${environment.apiUrl}/auth/logout`)
+      .flush(null);
 
     expect(localStorage.getItem('access_token')).toBeNull();
     expect(service.isAuth()).toBe(false);
@@ -202,15 +205,20 @@ describe('AuthService', () => {
   });
 
   it('should send first-access password changes to the auth endpoint', () => {
-    service.changePasswordFirstAccess('SenhaNova123').subscribe((res) => {
-      expect(res.message).toBe('Senha trocada com sucesso.');
-    });
+    service
+      .changePasswordFirstAccess('SenhaNova@123', 'SenhaNova@123')
+      .subscribe((res) => {
+        expect(res.message).toBe('Senha trocada com sucesso.');
+      });
 
     const req = httpMock.expectOne(
       `${environment.apiUrl}/auth/change-password-first-access`,
     );
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ novaSenha: 'SenhaNova123' });
+    expect(req.request.body).toEqual({
+      novaSenha: 'SenhaNova@123',
+      confirmarNovaSenha: 'SenhaNova@123',
+    });
     req.flush({ message: 'Senha trocada com sucesso.' });
   });
 });

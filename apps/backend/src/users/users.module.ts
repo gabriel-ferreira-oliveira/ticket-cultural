@@ -17,6 +17,7 @@ import { CadastrarUsuarioUseCase } from './application/use-cases/cadastrar-usuar
 import { ConsultarUsuariosUseCase } from './application/use-cases/consultar-usuarios.use-case';
 import { AtualizarUsuarioUseCase } from './application/use-cases/atualizar-usuario.use-case';
 import { AlterarStatusUsuarioUseCase } from './application/use-cases/alterar-status-usuario.use-case';
+import { RedefinirSenhaAdministrativa } from './application/use-cases/redefinir-senha-administrativa.use-case';
 import { UsersController } from './users.controller';
 import { TypeOrmUsuarioRepositoryAdapter } from './infrastructure/adapters/typeorm-usuario-repository.adapter';
 import { PermissionsServiceCacheUsuarioAdapter } from './infrastructure/adapters/permissions-service-cache-usuario.adapter';
@@ -84,6 +85,27 @@ import { CACHE_PERMISSOES_USUARIO_PORT } from '../perfis/application/ports/cache
       ) => new AlterarStatusUsuarioUseCase(repositorio, logAuditoria, cache),
       inject: [
         USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+        LOG_AUDITORIA_PORT,
+        CACHE_PERMISSOES_USUARIO_PORT,
+      ],
+    },
+    {
+      provide: RedefinirSenhaAdministrativa,
+      useFactory: (
+        repositorio: UsuarioAdministracaoRepositorioPort,
+        geradorHash: GeradorHashSenhaPort,
+        logAuditoria: LogAuditoriaPort,
+        cache: CachePermissoesUsuarioPort,
+      ) =>
+        new RedefinirSenhaAdministrativa(
+          repositorio,
+          geradorHash,
+          logAuditoria,
+          cache,
+        ),
+      inject: [
+        USUARIO_ADMINISTRACAO_REPOSITORIO_PORT,
+        GERADOR_HASH_SENHA_PORT,
         LOG_AUDITORIA_PORT,
         CACHE_PERMISSOES_USUARIO_PORT,
       ],

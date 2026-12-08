@@ -69,6 +69,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect((res.body as LoginResponse).access_token).toEqual(
       expect.any(String),
     );
+    expect((res.body as LoginResponse).exigeAlteracaoSenha).toBe(false);
   });
 
   it('POST /auth/login com credenciais erradas retorna 400 AUTH_INVALID_CREDENTIALS', async () => {
@@ -164,7 +165,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
 
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token, newPassword: '123' })
+      .send({ token, newPassword: '123', confirmarNovaSenha: '123' })
       .expect(400);
 
     const body = res.body as ErrorResponse;
@@ -177,27 +178,63 @@ describe('Auth HTTP characterization (Fase 1)', () => {
   it('POST /auth/reset-password com token inválido retorna 400 AUTH_INVALID_TOKEN', async () => {
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token: 'token-invalido', newPassword: '123456' })
+      .send({
+        token: 'token-invalido',
+        newPassword: 'NovaSenha@123',
+        confirmarNovaSenha: 'NovaSenha@123',
+      })
       .expect(400);
 
     expect((res.body as ErrorResponse).error).toBe('AUTH_INVALID_TOKEN');
   });
 
-  it('POST /users/:id/reset-password com admin autenticado dispara a recuperação', async () => {
+  it('POST /users/:id/reset-password define senha temporária e força a troca', async () => {
     const login = await request(server)
       .post('/auth/login')
       .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
       .expect(201);
     const adminToken = (login.body as LoginResponse).access_token;
 
-    const res = await request(server)
-      .post('/users/1/reset-password')
+    const criado = await request(server)
+      .post('/users')
       .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        nomeCompleto: 'Funcionário Reset',
+        email: 'funcionario.reset@ueg.br',
+        cpf: '11144477735',
+        dataNascimento: '1992-03-15',
+        telefone: '62988887777',
+        cep: '74000-000',
+        endereco: 'Rua do Reset, 10',
+        bairro: 'Centro',
+        senha: 'SenhaInicial@123',
+        perfil: 1,
+      })
+      .expect(201);
+    const usuarioId = (criado.body as { id: number }).id;
+
+    const res = await request(server)
+      .post(`/users/${usuarioId}/reset-password`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        novaSenha: 'Temporaria@123',
+        confirmarNovaSenha: 'Temporaria@123',
+      })
       .expect(201);
 
     expect(res.body).toEqual({
-      message: 'E-mail de recuperação de senha enviado com sucesso.',
+      message:
+        'Senha temporária definida com sucesso. O usuário deverá trocá-la no próximo login.',
     });
+
+    const loginTemporario = await request(server)
+      .post('/auth/login')
+      .send({ email: 'funcionario.reset@ueg.br', senha: 'Temporaria@123' })
+      .expect(201);
+
+    expect((loginTemporario.body as LoginResponse).exigeAlteracaoSenha).toBe(
+      true,
+    );
   });
 
   it('POST /users/:id/reset-password com usuário inexistente retorna 404 RESOURCE_NOT_FOUND', async () => {
@@ -210,6 +247,10 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     const res = await request(server)
       .post('/users/999999/reset-password')
       .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        novaSenha: 'Temporaria@123',
+        confirmarNovaSenha: 'Temporaria@123',
+      })
       .expect(404);
 
     expect((res.body as ErrorResponse).error).toBe('RESOURCE_NOT_FOUND');
@@ -221,14 +262,18 @@ describe('Auth HTTP characterization (Fase 1)', () => {
 
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token, newPassword: 'novaSenhaAdmin123' })
+      .send({
+        token,
+        newPassword: 'NovaSenhaAdmin@123',
+        confirmarNovaSenha: 'NovaSenhaAdmin@123',
+      })
       .expect(201);
 
     expect(res.body).toEqual({ message: 'Senha redefinida com sucesso.' });
 
     const login = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'novaSenhaAdmin123' })
+      .send({ email: 'admin@ueg.br', senha: 'NovaSenhaAdmin@123' })
       .expect(201);
 
     expect((login.body as LoginResponse).access_token).toEqual(
@@ -237,7 +282,11 @@ describe('Auth HTTP characterization (Fase 1)', () => {
 
     const reutilizacao = await request(server)
       .post('/auth/reset-password')
-      .send({ token, newPassword: 'outraSenha123' })
+      .send({
+        token,
+        newPassword: 'OutraSenha@123',
+        confirmarNovaSenha: 'OutraSenha@123',
+      })
       .expect(400);
 
     expect((reutilizacao.body as ErrorResponse).error).toBe(
@@ -245,13 +294,13 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     );
   });
 
-  it('POST /auth/change-password-first-access atualiza a senha do administrador', async () => {
+  it('POST /auth/change-password-first-access atualiza a senha temporária do administrador', async () => {
     const repository = app.get(DataSource).getRepository(UsuarioOrmEntity);
     const senhaInicial = 'AdminPassword123!';
     const senhaHash = await bcrypt.hash(senhaInicial, 10);
     const atualizacao = await repository.update(
       { email: 'admin@ueg.br' },
-      { senhaHash, senhaTrocada: false },
+      { senhaHash, senhaTrocada: false, senhaProvisoria: true },
     );
     expect(atualizacao.affected).toBe(1);
 
@@ -259,23 +308,32 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       .post('/auth/login')
       .send({ email: 'admin@ueg.br', senha: senhaInicial })
       .expect(201);
+    expect((login.body as LoginResponse).exigeAlteracaoSenha).toBe(true);
     const token = (login.body as LoginResponse).access_token;
 
     await request(server)
       .post('/auth/change-password-first-access')
       .set('Authorization', `Bearer ${token}`)
-      .send({ novaSenha: 'SenhaInicialAtualizada123!' })
+      .send({
+        novaSenha: 'SenhaInicialAtualizada@123',
+        confirmarNovaSenha: 'SenhaInicialAtualizada@123',
+      })
       .expect(200)
-      .expect({ message: 'Senha trocada com sucesso.' });
+      .expect({
+        message: 'Nova senha cadastrada com sucesso!',
+        access_token: expect.any(String),
+        exigeAlteracaoSenha: false,
+      });
 
     const usuarioAtualizado = await repository.findOne({
       where: { email: 'admin@ueg.br' },
     });
     expect(usuarioAtualizado?.senhaTrocada).toBe(true);
+    expect(usuarioAtualizado?.senhaProvisoria).toBe(false);
 
     const novoLogin = await request(server)
       .post('/auth/login')
-      .send({ email: 'admin@ueg.br', senha: 'SenhaInicialAtualizada123!' })
+      .send({ email: 'admin@ueg.br', senha: 'SenhaInicialAtualizada@123' })
       .expect(201);
     expect((novoLogin.body as LoginResponse).exigeAlteracaoSenha).toBe(false);
   });

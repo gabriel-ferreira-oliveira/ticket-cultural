@@ -8,6 +8,7 @@ import {
   HttpStatus,
   Logger,
   HttpCode,
+  Inject,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -22,6 +23,7 @@ import { GerarToken } from './application/use-cases/gerar-token.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { PermitirSenhaPendente } from './permissions/permitir-senha-pendente.decorator';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -36,6 +38,10 @@ import {
 import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
 import { FirstAccessResetPasswordDto } from './dto/first-access-reset-password.dto';
+import {
+  LOG_ACESSO_PORT,
+  type LogAcessoPort,
+} from '../auditoria/application/ports/log-acesso.port';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -48,6 +54,8 @@ export class AuthController {
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
     private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
+    @Inject(LOG_ACESSO_PORT)
+    private readonly logAcesso: LogAcessoPort,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -104,7 +112,7 @@ export class AuthController {
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
     description:
-      'Credenciais inválidas (AUTH_INVALID_CREDENTIALS) ou usuário inativo (AUTH_USER_INACTIVE).',
+      'Credenciais inválidas (AUTH_INVALID_CREDENTIALS) ou conta temporariamente bloqueada (AUTH_ACCOUNT_LOCKED).',
   })
   async login(@Request() req: express.Request) {
     if (!req.user) {
@@ -181,15 +189,45 @@ export class AuthController {
     description: 'Token inválido ou expirado (AUTH_INVALID_TOKEN).',
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    const { token, newPassword } = resetPasswordDto;
+    const { token, newPassword, confirmarNovaSenha } = resetPasswordDto;
     try {
-      return await this.redefinirSenha.executar(token, newPassword);
+      return await this.redefinirSenha.executar(
+        token,
+        newPassword,
+        confirmarNovaSenha,
+      );
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }
   }
 
   @UseGuards(JwtAuthGuard)
+  @PermitirSenhaPendente()
+  @ApiBearerAuth('JWT-auth')
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Encerrar a sessão do usuário' })
+  @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'Sessão encerrada.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'JWT ausente ou inválido.' })
+  async logout(
+    @CurrentUser() user: AuthenticatedUser,
+    @Request() req: express.Request,
+  ): Promise<void> {
+    try {
+      await this.logAcesso.registrarEvento({
+        usuarioId: user.id,
+        email: user.email,
+        evento: 'LOGOUT',
+        origem: req.ip ?? null,
+        userAgent: req.headers['user-agent'] ?? null,
+      });
+    } catch {
+      // O logout não deve falhar por causa do registro de auditoria.
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @PermitirSenhaPendente()
   @ApiBearerAuth('JWT-auth')
   @Post('change-password-first-access')
   @HttpCode(HttpStatus.OK)
@@ -216,10 +254,24 @@ export class AuthController {
     @Body() dto: FirstAccessResetPasswordDto,
   ) {
     try {
-      return await this.trocarSenhaPrimeiroAcesso.executar(
+      const resultado = await this.trocarSenhaPrimeiroAcesso.executar(
         user.id,
         dto.novaSenha,
+        dto.confirmarNovaSenha,
       );
+      const { access_token } = await this.gerarToken.executar({
+        id: user.id,
+        email: user.email,
+        nome: user.nome,
+        ativo: true,
+        exigeAlteracaoSenha: false,
+      });
+
+      return {
+        ...resultado,
+        access_token,
+        exigeAlteracaoSenha: false,
+      };
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }

@@ -6,7 +6,7 @@ import type { CadastrarUsuarioUseCase } from './application/use-cases/cadastrar-
 import type { ConsultarUsuariosUseCase } from './application/use-cases/consultar-usuarios.use-case';
 import type { AtualizarUsuarioUseCase } from './application/use-cases/atualizar-usuario.use-case';
 import type { AlterarStatusUsuarioUseCase } from './application/use-cases/alterar-status-usuario.use-case';
-import type { SolicitarRecuperacaoSenhaAdministrativa } from '../auth/application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
+import type { RedefinirSenhaAdministrativa } from './application/use-cases/redefinir-senha-administrativa.use-case';
 
 describe('UsersController', () => {
   const actor: AuthenticatedUser = {
@@ -39,7 +39,7 @@ describe('UsersController', () => {
     ativar: jest.fn(),
     desativar: jest.fn(),
   };
-  const recuperar = { executar: jest.fn() };
+  const redefinirSenha = { executar: jest.fn() };
   let controller: UsersController;
 
   beforeEach(() => {
@@ -49,7 +49,7 @@ describe('UsersController', () => {
       consultar as unknown as ConsultarUsuariosUseCase,
       atualizar as unknown as AtualizarUsuarioUseCase,
       status as unknown as AlterarStatusUsuarioUseCase,
-      recuperar as unknown as SolicitarRecuperacaoSenhaAdministrativa,
+      redefinirSenha as unknown as RedefinirSenhaAdministrativa,
     );
   });
 
@@ -108,6 +108,26 @@ describe('UsersController', () => {
     await expect(controller.ativar(42, actor)).resolves.toEqual(usuario);
     expect(status.desativar).toHaveBeenCalledWith(42, actor.id);
     expect(status.ativar).toHaveBeenCalledWith(42, actor.id);
+  });
+
+  it('define a senha temporária com o ator autenticado', async () => {
+    redefinirSenha.executar.mockResolvedValue({
+      message: 'Senha temporária definida com sucesso.',
+    });
+    const dto = {
+      novaSenha: 'Temporaria@123',
+      confirmarNovaSenha: 'Temporaria@123',
+    };
+
+    await expect(controller.resetPassword(42, dto, actor)).resolves.toEqual({
+      message: 'Senha temporária definida com sucesso.',
+    });
+    expect(redefinirSenha.executar).toHaveBeenCalledWith(
+      42,
+      dto.novaSenha,
+      dto.confirmarNovaSenha,
+      actor.id,
+    );
   });
 
   it('mapeia usuário inexistente para 404', async () => {

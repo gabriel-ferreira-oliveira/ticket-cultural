@@ -44,7 +44,14 @@ describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
       adapter.atualizarSenha(42, 'hash-novo'),
     ).resolves.toBeUndefined();
     expect(update.mock.calls).toEqual([
-      [42, { senhaHash: 'hash-novo', senhaTrocada: true }],
+      [
+        42,
+        {
+          senhaHash: 'hash-novo',
+          senhaTrocada: true,
+          senhaProvisoria: false,
+        },
+      ],
     ]);
     expect(increment.mock.calls).toEqual([[{ id: 42 }, 'versaoToken', 1]]);
   });

@@ -2,14 +2,21 @@ import { describe, it, expect } from 'vitest';
 import { parseAuthError } from './error-handler.util';
 
 describe('parseAuthError', () => {
-  it('should return custom message for AUTH_USER_INACTIVE', () => {
+  it('should keep inactive accounts indistinguishable from invalid credentials', () => {
     const error = { error: { error: 'AUTH_USER_INACTIVE' } };
-    expect(parseAuthError(error)).toBe('Sua conta está aguardando liberação do administrador.');
+    expect(parseAuthError(error)).toBe('E-mail ou senha incorretos.');
   });
 
   it('should return custom message for AUTH_INVALID_CREDENTIALS', () => {
     const error = { error: { error: 'AUTH_INVALID_CREDENTIALS' } };
     expect(parseAuthError(error)).toBe('E-mail ou senha incorretos.');
+  });
+
+  it('should return the lockout message for AUTH_ACCOUNT_LOCKED', () => {
+    const error = { error: { error: 'AUTH_ACCOUNT_LOCKED' } };
+    expect(parseAuthError(error)).toBe(
+      'Limite de tentativas excedido. Tente novamente em 10 minutos.',
+    );
   });
 
   it('should return custom message for AUTH_EMAIL_EXISTS', () => {
@@ -19,7 +26,9 @@ describe('parseAuthError', () => {
 
   it('should return custom message for AUTH_INVALID_TOKEN', () => {
     const error = { error: { error: 'AUTH_INVALID_TOKEN' } };
-    expect(parseAuthError(error)).toBe('O token de recuperação é inválido ou expirou.');
+    expect(parseAuthError(error)).toBe(
+      'O token de recuperação é inválido ou expirou.',
+    );
   });
 
   it('should keep reading error.error.error for the new ApiErrorResponse format', () => {
@@ -27,8 +36,8 @@ describe('parseAuthError', () => {
       error: {
         statusCode: 400,
         error: 'AUTH_INVALID_CREDENTIALS',
-        message: 'Invalid email or password'
-      }
+        message: 'Invalid email or password',
+      },
     };
     expect(parseAuthError(apiErrorResponse)).toBe('E-mail ou senha incorretos.');
   });
@@ -44,8 +53,11 @@ describe('parseAuthError', () => {
   });
 
   it('should return fallback message for unexpected error', () => {
-    expect(parseAuthError(null)).toBe('Ocorreu um erro inesperado. Tente novamente mais tarde.');
-    expect(parseAuthError({})).toBe('Ocorreu um erro inesperado. Tente novamente mais tarde.');
+    expect(parseAuthError(null)).toBe(
+      'Ocorreu um erro inesperado. Tente novamente mais tarde.',
+    );
+    expect(parseAuthError({})).toBe(
+      'Ocorreu um erro inesperado. Tente novamente mais tarde.',
+    );
   });
 });
-

@@ -21,6 +21,11 @@ import {
   type DadosUsuario,
   type PerfilUsuario,
 } from './usuarios-api.service';
+import {
+  ResetPasswordDialogComponent,
+  type ResetPasswordDialogData,
+  type ResetPasswordDialogResult,
+} from './reset-password-dialog.component';
 
 @Component({
   selector: 'app-users-list',
@@ -386,6 +391,31 @@ export class UsersListComponent implements OnInit {
       },
     });
   }
+  redefinirSenha(usuario: UsuarioResumo): void {
+    this.dialog
+      .open<ResetPasswordDialogResult | null, ResetPasswordDialogData>(
+        ResetPasswordDialogComponent,
+        {
+          data: { usuario },
+          width: '460px',
+        },
+      )
+      .closed.subscribe((resultado) => {
+        if (!resultado) return;
+
+        this.api
+          .redefinirSenha(
+            usuario.id,
+            resultado.novaSenha,
+            resultado.confirmarNovaSenha,
+          )
+          .subscribe({
+            next: (res) => this.exibirMensagem(res.message),
+            error: (e: unknown) => this.exibirErro(e),
+          });
+      });
+  }
+
   private exibirErro(e: unknown): void {
     const body: unknown = e instanceof HttpErrorResponse ? e.error : null;
     const mensagem =

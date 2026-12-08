@@ -11,6 +11,7 @@ import { UsersListComponent } from './pages/admin/users-list.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import {
   authGuard,
+  firstAccessGuard,
   guestGuard,
   roleGuard,
 } from './core/auth/auth.guard';
@@ -35,7 +36,10 @@ function defaultLanding(authService: AuthService): string {
 function landingRedirect(): Promise<string> {
   const authService = inject(AuthService);
   if (!authService.isAuth()) {
-    return Promise.resolve('/access-denied');
+    return Promise.resolve('/login');
+  }
+  if (authService.isFirstAccessPending()) {
+    return Promise.resolve('/change-password-first-access');
   }
   if (authService.rolesLoaded()) {
     return Promise.resolve(defaultLanding(authService));
@@ -123,7 +127,7 @@ export const routes: Routes = [
   {
     path: 'change-password-first-access',
     component: ChangePasswordFirstAccessComponent,
-    canActivate: [authGuard],
+    canActivate: [firstAccessGuard],
   },
   {
     path: '',

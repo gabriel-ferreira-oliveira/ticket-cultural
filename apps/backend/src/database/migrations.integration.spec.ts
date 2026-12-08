@@ -44,6 +44,7 @@ describe('PostgreSQL migrations', () => {
       'assentos',
       'bloqueios_assento',
       'log_auditoria',
+      'log_acesso',
       'dashboard_settings',
       'dashboard_access_log',
       'Pessoa',
@@ -60,6 +61,9 @@ describe('PostgreSQL migrations', () => {
     expect(usuario?.findColumnByName('id_funcionario')).toBeDefined();
     expect(usuario?.findColumnByName('id_perfil')).toBeDefined();
     expect(usuario?.findColumnByName('email')).toBeDefined();
+    expect(usuario?.findColumnByName('isSenhaProvisoria')).toBeDefined();
+    expect(usuario?.findColumnByName('tentativas_falhas')).toBeDefined();
+    expect(usuario?.findColumnByName('bloqueado_ate')).toBeDefined();
 
     await queryRunner.release();
   });

@@ -35,8 +35,16 @@ export class AuthService {
   readonly roles = this.rolesSignal.asReadonly();
   readonly rolesLoaded = this.rolesLoadedSignal.asReadonly();
   readonly isAuth = computed(() => !!this.currentUserSignal());
+  readonly isFirstAccessPending = computed(
+    () => this.currentUserSignal()?.exigeAlteracaoSenha === true,
+  );
 
   constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('auth:session-expired', () => {
+        this.sessionExpired();
+      });
+    }
     this.loadToken();
   }
 
@@ -76,7 +84,9 @@ export class AuthService {
     const token = localStorage.getItem('access_token');
     if (token) {
       if (this.extractUserFromToken(token)) {
-        if(this.currentUserSignal()?.exigeAlteracaoSenha) {
+        if (this.isFirstAccessPending()) {
+          this.rolesSignal.set([]);
+          this.rolesLoadedSignal.set(true);
           return;
         }
         this.loadRoles().subscribe({
@@ -121,11 +131,25 @@ export class AuthService {
   }
 
   logout(): void {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      this.http
+        .post(`${this.apiUrl}/logout`, {})
+        .subscribe({ error: () => undefined });
+    }
+    this.clearSession();
+  }
+
+  sessionExpired(): void {
+    this.clearSession();
+  }
+
+  private clearSession(): void {
     localStorage.removeItem('access_token');
     this.currentUserSignal.set(null);
     this.rolesSignal.set([]);
     this.rolesLoadedSignal.set(false);
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   // Administrative methods
@@ -139,11 +163,31 @@ export class AuthService {
     return this.http.patch<User>(`${this.usersApiUrl}/${id}/activate`, {});
   }
 
-  changePasswordFirstAccess(novaSenha: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(
-      `${this.apiUrl}/change-password-first-access`,
-      { novaSenha },
-    );
+  changePasswordFirstAccess(
+    novaSenha: string,
+    confirmarNovaSenha?: string,
+  ): Observable<{
+    message: string;
+    access_token: string;
+    exigeAlteracaoSenha: false;
+  }> {
+    return this.http.post<{
+      message: string;
+      access_token: string;
+      exigeAlteracaoSenha: false;
+    }>(`${this.apiUrl}/change-password-first-access`, {
+      novaSenha,
+      confirmarNovaSenha,
+    });
+  }
+
+  applyAccessToken(token: string): boolean {
+    if (!this.extractUserFromToken(token)) {
+      return false;
+    }
+
+    localStorage.setItem('access_token', token);
+    return true;
   }
 
   resetUserPassword(id: string): Observable<{ message: string }> {

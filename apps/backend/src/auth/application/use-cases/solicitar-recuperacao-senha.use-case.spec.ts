@@ -7,6 +7,7 @@ describe('SolicitarRecuperacaoSenha', () => {
   let useCase: SolicitarRecuperacaoSenha;
   let usuarios: {
     buscarPorEmail: jest.Mock;
+    buscarPorEmailComSenha: jest.Mock;
     atualizarSenha: jest.Mock;
   };
   let tokens: {
@@ -21,6 +22,7 @@ describe('SolicitarRecuperacaoSenha', () => {
   beforeEach(() => {
     usuarios = {
       buscarPorEmail: jest.fn(),
+      buscarPorEmailComSenha: jest.fn(),
       atualizarSenha: jest.fn(),
     };
     tokens = {

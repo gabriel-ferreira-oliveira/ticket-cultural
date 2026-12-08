@@ -16,6 +16,7 @@ import { LocalStrategy } from './strategies/local.strategy';
 import { AppValidationPipe } from '../common/pipes/app-validation.pipe';
 import { BusinessException } from '../common/exceptions/business.exception';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { LOG_ACESSO_PORT } from '../auditoria/application/ports/log-acesso.port';
 
 describe('AuthController (integration)', () => {
   let app: INestApplication;
@@ -26,6 +27,10 @@ describe('AuthController (integration)', () => {
   let redefinirSenhaMock: { executar: jest.Mock };
   let validarCredenciaisMock: { executar: jest.Mock };
   let trocarSenhaPrimeiroAcessoMock: { executar: jest.Mock };
+  let logAcessoMock: {
+    registrarEvento: jest.Mock;
+    registrarAcessoNegado: jest.Mock;
+  };
 
   const JWT_SECRET = 'test_jwt_secret_12345';
 
@@ -56,6 +61,10 @@ describe('AuthController (integration)', () => {
         message: 'Senha atualizada com sucesso.',
       }),
     };
+    logAcessoMock = {
+      registrarEvento: jest.fn().mockResolvedValue(undefined),
+      registrarAcessoNegado: jest.fn().mockResolvedValue(undefined),
+    };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
@@ -82,6 +91,7 @@ describe('AuthController (integration)', () => {
           provide: TrocarSenhaPrimeiroAcesso,
           useValue: trocarSenhaPrimeiroAcessoMock,
         },
+        { provide: LOG_ACESSO_PORT, useValue: logAcessoMock },
         {
           provide: ConfigService,
           useValue: {
@@ -150,6 +160,10 @@ describe('AuthController (integration)', () => {
     expect(validarCredenciaisMock.executar).toHaveBeenCalledWith(
       'user@ueg.br',
       'password123',
+      expect.objectContaining({
+        origem: expect.any(String),
+        userAgent: null,
+      }),
     );
     expect(gerarTokenMock.executar).toHaveBeenCalledWith(usuario);
     expect(res.body).toEqual({
@@ -259,7 +273,11 @@ describe('AuthController (integration)', () => {
     const server = app.getHttpServer() as Parameters<typeof request>[0];
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token: 'token-invalido', newPassword: '123456' })
+      .send({
+        token: 'token-invalido',
+        newPassword: 'NovaSenha@123',
+        confirmarNovaSenha: 'NovaSenha@123',
+      })
       .expect(400);
 
     expect(res.body).toEqual(
@@ -270,7 +288,8 @@ describe('AuthController (integration)', () => {
     );
     expect(redefinirSenhaMock.executar).toHaveBeenCalledWith(
       'token-invalido',
-      '123456',
+      'NovaSenha@123',
+      'NovaSenha@123',
     );
   });
 
@@ -278,19 +297,39 @@ describe('AuthController (integration)', () => {
     const server = app.getHttpServer() as Parameters<typeof request>[0];
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token: 'token-123', newPassword: '123456' })
+      .send({
+        token: 'token-123',
+        newPassword: 'NovaSenha@123',
+        confirmarNovaSenha: 'NovaSenha@123',
+      })
       .expect(201);
 
     expect(res.body).toEqual({ message: 'Senha redefinida com sucesso.' });
     expect(redefinirSenhaMock.executar).toHaveBeenCalledWith(
       'token-123',
-      '123456',
+      'NovaSenha@123',
+      'NovaSenha@123',
     );
   });
 
   it('GET /auth/me/roles should return 401 without token', async () => {
     const server = app.getHttpServer() as Parameters<typeof request>[0];
     await request(server).get('/auth/me/roles').expect(401);
+  });
+
+  it('GET /auth/me/roles should return 403 while first access is pending', async () => {
+    const token = jwtService.sign({
+      sub: 222,
+      email: 'user@ueg.br',
+      nome: 'Usuario Token',
+      exigeAlteracaoSenha: true,
+    });
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server)
+      .get('/auth/me/roles')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(403);
   });
 
   it('GET /auth/me/roles should delegate to ConsultarRolesUsuario', async () => {
@@ -312,12 +351,36 @@ describe('AuthController (integration)', () => {
     });
   });
 
+  it('registra o logout e retorna 204', async () => {
+    const token = jwtService.sign({
+      sub: 77,
+      email: 'user@ueg.br',
+      nome: 'Usuario',
+      exigeAlteracaoSenha: false,
+    });
+
+    const server = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(server)
+      .post('/auth/logout')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(204);
+
+    expect(logAcessoMock.registrarEvento).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usuarioId: 77,
+        email: 'user@ueg.br',
+        evento: 'LOGOUT',
+      }),
+    );
+  });
+
   it('troca a senha usando o usuário do JWT, não um ID do corpo', async () => {
     const userId = 22222222;
     const token = jwtService.sign({
       sub: userId,
       email: 'user@ueg.br',
       nome: 'Usuario',
+      exigeAlteracaoSenha: true,
     });
 
     const server = app.getHttpServer() as Parameters<typeof request>[0];
@@ -325,12 +388,16 @@ describe('AuthController (integration)', () => {
     await request(server)
       .post('/auth/change-password-first-access')
       .set('Authorization', `Bearer ${token}`)
-      .send({ novaSenha: 'NovaSenha123' })
+      .send({
+        novaSenha: 'NovaSenha@123',
+        confirmarNovaSenha: 'NovaSenha@123',
+      })
       .expect(200);
 
     expect(trocarSenhaPrimeiroAcessoMock.executar).toHaveBeenCalledWith(
       userId,
-      'NovaSenha123',
+      'NovaSenha@123',
+      'NovaSenha@123',
     );
   });
 });

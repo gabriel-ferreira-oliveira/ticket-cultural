@@ -1,10 +1,16 @@
 export function parseAuthError(error: unknown): string {
   const errObj = error as { error?: { error?: string; message?: string | string[] } } | null | undefined;
-  if (errObj?.error?.error === 'AUTH_USER_INACTIVE') {
-    return 'Sua conta está aguardando liberação do administrador.';
-  }
-  if (errObj?.error?.error === 'AUTH_INVALID_CREDENTIALS') {
+  if (
+    errObj?.error?.error === 'AUTH_USER_INACTIVE' ||
+    errObj?.error?.error === 'AUTH_INVALID_CREDENTIALS'
+  ) {
     return 'E-mail ou senha incorretos.';
+  }
+  if (errObj?.error?.error === 'AUTH_ACCOUNT_LOCKED') {
+    return 'Limite de tentativas excedido. Tente novamente em 10 minutos.';
+  }
+  if (errObj?.error?.error === 'AUTH_PASSWORD_CHANGE_REQUIRED') {
+    return 'Troque sua senha antes de continuar.';
   }
   if (errObj?.error?.error === 'AUTH_EMAIL_EXISTS') {
     return 'Este e-mail já está em uso.';

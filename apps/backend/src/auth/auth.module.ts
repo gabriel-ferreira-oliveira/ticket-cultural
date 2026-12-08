@@ -14,6 +14,10 @@ import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-rec
 import { SolicitarRecuperacaoSenhaAdministrativa } from './application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
 import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
 import {
+  LOG_ACESSO_PORT,
+  type LogAcessoPort,
+} from '../auditoria/application/ports/log-acesso.port';
+import {
   COMPARADOR_SENHA_PORT,
   ComparadorSenhaPort,
 } from './application/ports/comparador-senha.port';
@@ -123,8 +127,13 @@ import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/u
       useFactory: (
         usuarios: UsuarioCredenciaisPort,
         comparadorSenha: ComparadorSenhaPort,
-      ) => new ValidarCredenciais(usuarios, comparadorSenha),
-      inject: [USUARIO_CREDENCIAIS_PORT, COMPARADOR_SENHA_PORT],
+        logAcesso: LogAcessoPort,
+      ) => new ValidarCredenciais(usuarios, comparadorSenha, logAcesso),
+      inject: [
+        USUARIO_CREDENCIAIS_PORT,
+        COMPARADOR_SENHA_PORT,
+        LOG_ACESSO_PORT,
+      ],
     },
     {
       provide: GerarToken,

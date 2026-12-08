@@ -10,6 +10,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import type { PerfilCodigo } from '../../perfis/domain/perfil-codigo';
+import { SenhaForte } from '../../common/validators/senha-forte.validator';
 
 export class CadastrarUsuarioDto {
   @ApiProperty({ example: 'Ana da Silva', maxLength: 120 })
@@ -65,6 +66,7 @@ export class CadastrarUsuarioDto {
   @ApiProperty({ example: 'SenhaForte@123', minLength: 8, writeOnly: true })
   @IsString()
   @IsNotEmpty()
+  @SenhaForte()
   senha!: string;
 
   @ApiProperty({

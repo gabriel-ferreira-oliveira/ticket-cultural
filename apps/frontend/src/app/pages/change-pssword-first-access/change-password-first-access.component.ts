@@ -1,26 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { parseAuthError } from '../../core/utils/error-handler.util';
+import {
+  senhaForteValidator,
+  senhasIguaisValidator,
+} from '../../core/validators/senha.validator';
 import { ToastService } from '../../shared/components/ui/toast.service';
-
-function senhasCoincidem(control: AbstractControl): ValidationErrors | null {
-  const novaSenha = control.get('novaSenha')?.value;
-  const confirmarNovaSenha = control.get('confirmarNovaSenha')?.value;
-
-  if (!confirmarNovaSenha) {
-    return null;
-  }
-
-  return novaSenha === confirmarNovaSenha ? null : { senhasDiferentes: true };
-}
 
 @Component({
   selector: 'app-change-password-first-access',
@@ -32,6 +20,7 @@ function senhasCoincidem(control: AbstractControl): ValidationErrors | null {
 export class ChangePasswordFirstAccessComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   readonly isLoading = signal(false);
@@ -39,10 +28,10 @@ export class ChangePasswordFirstAccessComponent {
 
   readonly changePasswordForm = this.fb.nonNullable.group(
     {
-      novaSenha: ['', [Validators.required, Validators.minLength(8)]],
+      novaSenha: ['', [Validators.required, senhaForteValidator]],
       confirmarNovaSenha: ['', Validators.required],
     },
-    { validators: senhasCoincidem },
+    { validators: senhasIguaisValidator('novaSenha', 'confirmarNovaSenha') },
   );
 
   onChangePassword(): void {
@@ -55,15 +44,33 @@ export class ChangePasswordFirstAccessComponent {
     this.errorMsg.set('');
 
     const novaSenha = this.changePasswordForm.controls.novaSenha.value;
-    this.authService.changePasswordFirstAccess(novaSenha).subscribe({
-      next: (response) => {
-        this.toastService.success(response.message);
-        this.authService.logout();
-      },
-      error: (error: unknown) => {
-        this.errorMsg.set(parseAuthError(error));
-        this.isLoading.set(false);
-      },
-    });
+    const confirmarNovaSenha =
+      this.changePasswordForm.controls.confirmarNovaSenha.value;
+    this.authService
+      .changePasswordFirstAccess(novaSenha, confirmarNovaSenha)
+      .subscribe({
+        next: (response) => {
+          if (!this.authService.applyAccessToken(response.access_token)) {
+            this.errorMsg.set(
+              'Não foi possível concluir a troca de senha. Faça login novamente.',
+            );
+            this.isLoading.set(false);
+            return;
+          }
+
+          this.toastService.success(response.message);
+          this.authService.loadRoles().subscribe({
+            next: () => {
+              this.isLoading.set(false);
+              void this.router.navigate(['/']);
+            },
+            error: () => this.authService.logout(),
+          });
+        },
+        error: (error: unknown) => {
+          this.errorMsg.set(parseAuthError(error));
+          this.isLoading.set(false);
+        },
+      });
   }
 }

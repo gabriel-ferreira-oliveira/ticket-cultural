@@ -4,6 +4,10 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { parseAuthError } from '../../core/utils/error-handler.util';
+import {
+  senhaForteValidator,
+  senhasIguaisValidator,
+} from '../../core/validators/senha.validator';
 
 @Component({
   selector: 'app-reset-password',
@@ -36,6 +40,31 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
               class="w-full px-4 py-3 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent transition-colors outline-none text-foreground placeholder:text-muted-foreground"
               placeholder="••••••••"
             />
+            <p class="mt-1 text-xs text-muted-foreground">
+              Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial.
+            </p>
+            <p
+              *ngIf="resetForm.controls.newPassword.touched && resetForm.controls.newPassword.getError('senhaFraca') as faltantes"
+              class="mt-1 text-sm text-destructive"
+            >
+              A senha deve conter {{ faltantes.join(', ') }}.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Confirme a Nova Senha</label>
+            <input 
+              type="password" 
+              formControlName="confirmarNovaSenha"
+              class="w-full px-4 py-3 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent transition-colors outline-none text-foreground placeholder:text-muted-foreground"
+              placeholder="••••••••"
+            />
+            <p
+              *ngIf="resetForm.controls.confirmarNovaSenha.touched && resetForm.hasError('senhasDiferentes')"
+              class="mt-1 text-sm text-destructive"
+            >
+              As senhas informadas não coincidem.
+            </p>
           </div>
 
           <div *ngIf="errorMsg()" class="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm">
@@ -61,9 +90,13 @@ export class ResetPasswordComponent implements OnInit {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
 
-  resetForm = this.fb.group({
-    newPassword: ['', [Validators.required, Validators.minLength(6)]]
-  });
+  resetForm = this.fb.group(
+    {
+      newPassword: ['', [Validators.required, senhaForteValidator]],
+      confirmarNovaSenha: ['', Validators.required],
+    },
+    { validators: senhasIguaisValidator('newPassword', 'confirmarNovaSenha') },
+  );
 
   token = '';
   isLoading = signal(false);
@@ -83,9 +116,13 @@ export class ResetPasswordComponent implements OnInit {
       this.isLoading.set(true);
       this.errorMsg.set('');
       
-      const { newPassword } = this.resetForm.value;
+      const { newPassword, confirmarNovaSenha } = this.resetForm.value;
       
-      this.authService.resetPassword({ token: this.token, newPassword }).subscribe({
+      this.authService.resetPassword({
+        token: this.token,
+        newPassword,
+        confirmarNovaSenha,
+      }).subscribe({
         next: (res) => {
           this.successMsg.set(res.message);
           this.isLoading.set(false);

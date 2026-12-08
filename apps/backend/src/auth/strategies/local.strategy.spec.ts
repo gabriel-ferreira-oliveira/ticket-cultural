@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import { ValidationException } from '../../common/exceptions/validation.exception';
 import { ValidarCredenciais } from '../application/use-cases/validar-credenciais.use-case';
 import { CredenciaisInvalidasError } from '../domain/errors/credenciais-invalidas.error';
@@ -11,6 +12,11 @@ describe('LocalStrategy', () => {
     executar,
   } as unknown as ValidarCredenciais;
   const strategy = new LocalStrategy(validarCredenciais);
+  const req = {
+    ip: '127.0.0.1',
+    socket: { remoteAddress: '127.0.0.1' },
+    headers: { 'user-agent': 'jest' },
+  } as unknown as Request;
 
   const usuario: UsuarioAutenticado = {
     id: 1,
@@ -27,14 +33,17 @@ describe('LocalStrategy', () => {
   it('delega a validação ao caso de uso e retorna o usuário autenticado', async () => {
     executar.mockResolvedValue(usuario);
 
-    await expect(strategy.validate('user@ueg.br', '123456')).resolves.toBe(
+    await expect(strategy.validate(req, 'user@ueg.br', '123456')).resolves.toBe(
       usuario,
     );
-    expect(executar).toHaveBeenCalledWith('user@ueg.br', '123456');
+    expect(executar).toHaveBeenCalledWith('user@ueg.br', '123456', {
+      origem: '127.0.0.1',
+      userAgent: 'jest',
+    });
   });
 
   it('rejeita credenciais não textuais sem chamar o caso de uso', async () => {
-    await expect(strategy.validate(123, 456)).rejects.toBeInstanceOf(
+    await expect(strategy.validate(req, 123, 456)).rejects.toBeInstanceOf(
       ValidationException,
     );
     expect(executar).not.toHaveBeenCalled();
@@ -44,21 +53,21 @@ describe('LocalStrategy', () => {
     executar.mockRejectedValue(new CredenciaisInvalidasError());
 
     await expect(
-      strategy.validate('user@ueg.br', 'senha-errada'),
+      strategy.validate(req, 'user@ueg.br', 'senha-errada'),
     ).rejects.toMatchObject({
       message: 'E-mail/senha não confere',
       code: 'AUTH_INVALID_CREDENTIALS',
     });
   });
 
-  it('mapeia UsuarioInativoError para AUTH_USER_INACTIVE', async () => {
+  it('mapeia UsuarioInativoError para a mensagem genérica', async () => {
     executar.mockRejectedValue(new UsuarioInativoError());
 
     await expect(
-      strategy.validate('user@ueg.br', '123456'),
+      strategy.validate(req, 'user@ueg.br', '123456'),
     ).rejects.toMatchObject({
-      message: 'Conta aguardando liberação do administrador',
-      code: 'AUTH_USER_INACTIVE',
+      message: 'E-mail ou senha incorretos.',
+      code: 'AUTH_INVALID_CREDENTIALS',
     });
   });
 
@@ -66,6 +75,8 @@ describe('LocalStrategy', () => {
     const erro = new Error('falha de banco');
     executar.mockRejectedValue(erro);
 
-    await expect(strategy.validate('user@ueg.br', '123456')).rejects.toBe(erro);
+    await expect(strategy.validate(req, 'user@ueg.br', '123456')).rejects.toBe(
+      erro,
+    );
   });
 });

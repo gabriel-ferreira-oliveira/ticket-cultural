@@ -193,6 +193,11 @@
                     ) {
                       <button type="button" (click)="editar(usuario)">Editar</button>
                     }
+                    @if (auth.hasRole('users:reset-password') && usuario.ativo) {
+                      <button type="button" (click)="redefinirSenha(usuario)">
+                        Redefinir senha
+                      </button>
+                    }
                     @if (auth.hasRole('users:delete') && usuario.id !== +auth.currentUser()?.id!) {
                       <button type="button" (click)="confirmarStatus(usuario)">
                         {{ usuario.ativo ? 'Desativar' : 'Reativar' }}

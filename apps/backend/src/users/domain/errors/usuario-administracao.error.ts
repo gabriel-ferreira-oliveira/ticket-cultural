@@ -6,7 +6,9 @@ export type CodigoErroUsuarioAdministracao =
   | 'ULTIMO_ADMINISTRADOR'
   | 'EMAIL_DUPLICADO'
   | 'CPF_DUPLICADO'
-  | 'TELEFONE_DUPLICADO';
+  | 'TELEFONE_DUPLICADO'
+  | 'SENHA_ATUAL'
+  | 'SENHAS_NAO_COINCIDEM';
 
 export class UsuarioAdministracaoError extends Error {
   constructor(

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import { HeaderComponent as UiHeaderComponent } from '../../shared/components/layout/header.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { BadgeComponent } from '../../shared/components/ui/badge.component';
@@ -65,11 +66,23 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
 })
 export class HeaderComponent {
   readonly authService = inject(AuthService);
+  private readonly dialog = inject(UiDialogService);
   readonly showSidebarToggle = input<boolean>(false);
   readonly sidebarCollapsed = input<boolean>(false);
   readonly menuToggle = output<void>();
 
   logout(): void {
-    this.authService.logout();
+    this.dialog
+      .confirm({
+        title: 'Sair da conta',
+        message: 'Deseja mesmo sair da conta?',
+        confirmText: 'Sair',
+        cancelText: 'Cancelar',
+      })
+      .subscribe((confirmado) => {
+        if (confirmado) {
+          this.authService.logout();
+        }
+      });
   }
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
@@ -11,23 +12,35 @@ describe('ChangePasswordFirstAccessComponent', () => {
 
   const authServiceMock = {
     changePasswordFirstAccess: vi.fn(),
+    applyAccessToken: vi.fn(),
+    loadRoles: vi.fn(),
     logout: vi.fn(),
   };
   const toastServiceMock = {
     success: vi.fn(),
   };
+  const routerMock = {
+    navigate: vi.fn(),
+  };
 
   beforeEach(async () => {
     vi.clearAllMocks();
     authServiceMock.changePasswordFirstAccess.mockReturnValue(
-      of({ message: 'Senha trocada com sucesso.' }),
+      of({
+        message: 'Nova senha cadastrada com sucesso!',
+        access_token: 'novo-token',
+        exigeAlteracaoSenha: false,
+      }),
     );
+    authServiceMock.applyAccessToken.mockReturnValue(true);
+    authServiceMock.loadRoles.mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ChangePasswordFirstAccessComponent],
       providers: [
         { provide: AuthService, useValue: authServiceMock },
         { provide: ToastService, useValue: toastServiceMock },
+        { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
 
@@ -44,29 +57,33 @@ describe('ChangePasswordFirstAccessComponent', () => {
     confirmarNovaSenha.setValue('curta');
     expect(component.changePasswordForm.invalid).toBe(true);
 
-    novaSenha.setValue('SenhaNova123');
-    confirmarNovaSenha.setValue('SenhaNova124');
+    novaSenha.setValue('SenhaNova@123');
+    confirmarNovaSenha.setValue('SenhaNova@124');
     expect(component.changePasswordForm.invalid).toBe(true);
 
-    confirmarNovaSenha.setValue('SenhaNova123');
+    confirmarNovaSenha.setValue('SenhaNova@123');
     expect(component.changePasswordForm.valid).toBe(true);
   });
 
-  it('submits the new password, confirms success, and requires a new login', () => {
+  it('submits the new password, updates the session, and navigates home', () => {
     component.changePasswordForm.setValue({
-      novaSenha: 'SenhaNova123',
-      confirmarNovaSenha: 'SenhaNova123',
+      novaSenha: 'SenhaNova@123',
+      confirmarNovaSenha: 'SenhaNova@123',
     });
 
     component.onChangePassword();
 
     expect(authServiceMock.changePasswordFirstAccess).toHaveBeenCalledWith(
-      'SenhaNova123',
+      'SenhaNova@123',
+      'SenhaNova@123',
     );
+    expect(authServiceMock.applyAccessToken).toHaveBeenCalledWith('novo-token');
     expect(toastServiceMock.success).toHaveBeenCalledWith(
-      'Senha trocada com sucesso.',
+      'Nova senha cadastrada com sucesso!',
     );
-    expect(authServiceMock.logout).toHaveBeenCalled();
+    expect(authServiceMock.loadRoles).toHaveBeenCalled();
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
+    expect(authServiceMock.logout).not.toHaveBeenCalled();
   });
 
   it('shows backend errors and allows retrying', () => {
@@ -74,8 +91,8 @@ describe('ChangePasswordFirstAccessComponent', () => {
       throwError(() => ({ error: { message: 'A troca não está pendente.' } })),
     );
     component.changePasswordForm.setValue({
-      novaSenha: 'SenhaNova123',
-      confirmarNovaSenha: 'SenhaNova123',
+      novaSenha: 'SenhaNova@123',
+      confirmarNovaSenha: 'SenhaNova@123',
     });
 
     component.onChangePassword();
