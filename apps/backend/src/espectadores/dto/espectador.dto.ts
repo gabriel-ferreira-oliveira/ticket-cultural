@@ -31,6 +31,10 @@ export class CriarEspectadorDto {
   @IsOptional() @IsString() @IsNotEmpty() @MaxLength(200) bairro?: string;
   @IsOptional() @IsString() @MaxLength(200) sexo?: string;
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  idTipoDeficiencia?: number;
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(4)
   @ValidateNested({ each: true })

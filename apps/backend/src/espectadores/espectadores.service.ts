@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { DeepPartial } from 'typeorm';
+import { DeepPartial, EntityManager } from 'typeorm';
 import { CrudDeps, CrudService } from '../common/crud/crud.service';
 import { CrudContext } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
@@ -7,6 +7,7 @@ import { ViaCepService } from '../common/cep/viacep.service';
 import { DependentesService } from './dependentes.service';
 import { Pessoa } from '../users/infrastructure/persistence/entities/pessoa.orm-entity';
 import { EspectadorEntity } from './entities/espectador.entity';
+import { TipoDeficienciaEntity } from './entities/tipo-deficiencia.entity';
 import {
   AtualizarEspectadorDto,
   CriarEspectadorDto,
@@ -59,6 +60,9 @@ export class EspectadoresService extends CrudService<
     return {
       ...(input.email !== undefined ? { email: input.email } : {}),
       ...(input.idPessoa !== undefined ? { idPessoa: input.idPessoa } : {}),
+      ...(input.idTipoDeficiencia !== undefined
+        ? { idTipoDeficiencia: input.idTipoDeficiencia }
+        : {}),
     };
   }
 
@@ -117,6 +121,7 @@ export class EspectadoresService extends CrudService<
       this.mapearErro(error);
     }
     await this.validarUnicidade(ctx, dados.cpf, dados.email);
+    await this.validarTipoDeficiencia(ctx.manager, dados.idTipoDeficiencia);
     const endereco = await this.cepService.consultar(dados.cep);
     const logradouro = (dados.endereco || endereco.endereco).trim();
     const bairro = (dados.bairro || endereco.bairro).trim();
@@ -169,6 +174,7 @@ export class EspectadoresService extends CrudService<
       );
     }
     await this.validarUnicidade(ctx, dados.cpf, dados.email);
+    await this.validarTipoDeficiencia(ctx.manager, dados.idTipoDeficiencia);
     if (dados.cep !== undefined && dados.cep !== normalizarCep(pessoa.cep)) {
       const endereco = await this.cepService.consultar(dados.cep);
       dados.endereco ??= endereco.endereco || pessoa.endereco;
@@ -189,6 +195,24 @@ export class EspectadoresService extends CrudService<
         'DADOS_INVALIDOS',
       );
     await repo.save(pessoa);
+  }
+
+  private async validarTipoDeficiencia(
+    manager: EntityManager,
+    idTipoDeficiencia: number | undefined,
+  ): Promise<void> {
+    if (idTipoDeficiencia === undefined) return;
+    const existe = await manager
+      .getRepository(TipoDeficienciaEntity)
+      .existsBy({ id: idTipoDeficiencia });
+    if (!existe) {
+      throw new BusinessException(
+        'Tipo de deficiência inválido',
+        'TIPO_DEFICIENCIA_INVALIDO',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'idTipoDeficiencia',
+      );
+    }
   }
 
   private mapearErro(erro: unknown): never {
