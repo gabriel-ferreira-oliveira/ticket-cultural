@@ -56,9 +56,26 @@ describe('API de demonstração', () => {
         senha: 'Demo@123',
       }),
     );
+    const headers = { Authorization: `Bearer ${login.access_token}` };
+    const roles = await firstValueFrom(
+      http.get<{ roles: string[] }>(`${url}/auth/me/roles`, { headers }),
+    );
+    expect(roles.roles).toContain('organizadores:read');
+
+    const organizadores = await firstValueFrom(
+      http.get<{
+        items: { sigla: string }[];
+        total: number;
+        page: number;
+        limit: number;
+      }>(`${url}/organizadores`, { headers, params: { page: '1', limit: '10' } }),
+    );
+    expect(organizadores.items.map((item) => item.sigla)).toEqual(['SECULT']);
+    expect(organizadores.total).toBe(1);
+
     const lista = await firstValueFrom(
       http.get<{ dados: { id: number }[] }>(`${url}/users`, {
-        headers: { Authorization: `Bearer ${login.access_token}` },
+        headers,
       }),
     );
     expect(lista.dados).toHaveLength(10);
@@ -67,6 +84,23 @@ describe('API de demonstração', () => {
         http.post(`${url}/auth/login`, { email: 'admin@demo.local', senha: 'incorreta' }),
       ),
     ).rejects.toBeInstanceOf(HttpErrorResponse);
+  });
+
+  it('não permite que funcionário consulte organizadores no modo de demonstração', async () => {
+    const login = await firstValueFrom(
+      http.post<{ access_token: string }>(`${url}/auth/login`, {
+        email: 'funcionario@demo.local',
+        senha: 'Demo@123',
+      }),
+    );
+
+    await expect(
+      firstValueFrom(
+        http.get(`${url}/organizadores`, {
+          headers: { Authorization: `Bearer ${login.access_token}` },
+        }),
+      ),
+    ).rejects.toMatchObject({ status: 403 });
   });
 
   it('filtra usuários por nome e CPF formatado', async () => {

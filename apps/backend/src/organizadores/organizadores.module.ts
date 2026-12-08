@@ -44,6 +44,7 @@ import {
   CreateOrganizadorDto,
   UpdateOrganizadorDto,
 } from './dto/organizador.dto';
+import { ListarOrganizadoresDesativadosUseCase } from './application/use-cases/listar-organizadores-desativados.use-case';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Organizador]), CrudModule],
@@ -92,6 +93,12 @@ import {
       provide: VerificarOrganizadorAtivoUseCase,
       useFactory: (repositorio: OrganizadorRepositorioPort) =>
         new VerificarOrganizadorAtivoUseCase(repositorio),
+      inject: [ORGANIZADOR_REPOSITORIO_PORT],
+    },
+    {
+      provide: ListarOrganizadoresDesativadosUseCase,
+      useFactory: (repositorio: OrganizadorRepositorioPort) =>
+        new ListarOrganizadoresDesativadosUseCase(repositorio),
       inject: [ORGANIZADOR_REPOSITORIO_PORT],
     },
     OrganizadoresService,

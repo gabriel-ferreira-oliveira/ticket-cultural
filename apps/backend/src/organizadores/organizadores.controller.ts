@@ -61,4 +61,12 @@ export class OrganizadoresController extends BaseCrudController {
     const parsedVersion = Number(version);
     return this.organizadoresService.reativar(id, parsedVersion, user);
   }
+
+  @Get('opcoes/desativados')
+  @HttpCode(HttpStatus.OK)
+  @Operation('organizadores:read')
+  @ApiOperation({ summary: 'Buscar os organizadores inativos' })
+  async desativados(): Promise<Organizador[]> {
+    return this.organizadoresService.listarInativos();
+  }
 }
