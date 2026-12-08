@@ -1,5 +1,7 @@
 export interface FalhaRegistroAcesso {
-  evento: 'FALHA_AO_REGISTRAR_ACESSO_NEGADO';
+  evento:
+    | 'FALHA_AO_REGISTRAR_ACESSO_NEGADO'
+    | 'FALHA_AO_CONSULTAR_EVENTO_ATIVO';
   tipoErro: string;
 }
 
