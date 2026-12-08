@@ -1,0 +1,339 @@
+.report-page {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  color: var(--dash-text);
+  font-family: var(--dash-font);
+}
+
+.report-page--denied {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.report-denied {
+  max-width: 520px;
+  border-radius: var(--dash-radius-card);
+  background: var(--dash-card);
+  padding: 28px;
+  box-shadow: var(--dash-shadow-card);
+  text-align: center;
+}
+
+.report-denied h1 {
+  margin: 0 0 8px;
+  color: var(--dash-text-strong);
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.report-denied p {
+  margin: 0 0 14px;
+}
+
+.report-back {
+  color: var(--dash-navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.report-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 22px 28px 6px;
+}
+
+.report-header__eyebrow {
+  margin: 0 0 4px;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
+}
+
+.report-header h1 {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+.report-header__meta {
+  margin: 3px 0 0;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+  gap: 16px;
+  padding: 16px 28px 24px;
+}
+
+.report-card {
+  border-radius: var(--dash-radius-card);
+  background: var(--dash-card);
+  padding: 18px 20px;
+  box-shadow: var(--dash-shadow-card);
+}
+
+.report-card--output {
+  min-height: 400px;
+  background: var(--dash-surface);
+}
+
+.report-card__header {
+  margin-bottom: 12px;
+}
+
+.report-card__header h2 {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.report-card__header p {
+  margin: 3px 0 0;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
+}
+
+.report-form {
+  display: grid;
+  gap: 10px;
+}
+
+.report-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.report-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--dash-text-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-form select,
+.report-form input[type='date'] {
+  height: 38px;
+  border: 0;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-control);
+  box-shadow: inset 0 0 0 1px var(--dash-control-inset);
+  padding: 0 12px;
+  color: var(--dash-text);
+  font-family: var(--dash-font);
+  font-size: 13px;
+}
+
+.report-input--error {
+  outline: 2px solid var(--dash-error-border);
+}
+
+.report-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 7px;
+  font-weight: 500 !important;
+  line-height: 1.35;
+}
+
+.report-check input {
+  margin-top: 2px;
+  accent-color: var(--dash-navy);
+}
+
+.report-form__error {
+  margin: 0;
+  border-radius: 14px;
+  background: var(--dash-error-bg);
+  padding: 9px 10px;
+  color: var(--dash-error-text);
+  font-size: 13px;
+}
+
+.report-form__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.report-form__note {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--dash-divider);
+  padding-top: 10px;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.report-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--dash-info-text);
+  font-size: 12.5px;
+}
+
+.report-progress__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--dash-info-border);
+  border-top-color: var(--dash-blue);
+  border-radius: 50%;
+  animation: report-spin 0.8s linear infinite;
+}
+
+@keyframes report-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.report-output__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--dash-divider);
+  padding-bottom: 10px;
+}
+
+.report-output__eyebrow,
+.report-output__meta {
+  margin: 0 0 2px;
+  color: var(--dash-text-muted);
+  font-size: 12.5px;
+}
+
+.report-output__header h2 {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+
+.report-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--dash-text);
+  font-size: 12.5px;
+}
+
+.report-sections {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.report-sections article {
+  border-bottom: 1px solid var(--dash-divider);
+  padding-bottom: 9px;
+}
+
+.report-sections h3,
+.report-conclusions h3 {
+  margin: 0 0 3px;
+  color: var(--dash-text-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-sections p {
+  margin: 0;
+  color: var(--dash-text);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.report-conclusions {
+  margin-top: 14px;
+}
+
+.report-conclusions ul {
+  margin: 5px 0 0;
+  padding-left: 18px;
+  color: var(--dash-text);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.report-review {
+  margin: 14px 0 0;
+  border-radius: 14px;
+  background: var(--dash-warn-bg);
+  padding: 9px 10px;
+  color: var(--dash-warn-text);
+  font-size: 12.5px;
+}
+
+.report-output__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.report-placeholder {
+  display: flex;
+  min-height: 340px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--dash-control-border);
+  border-radius: var(--dash-radius-card);
+  color: var(--dash-text-muted);
+  font-size: 13px;
+}
+
+.report-placeholder strong {
+  color: var(--dash-text-strong);
+  font-weight: 500;
+}
+
+@media (max-width: 980px) {
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .report-header {
+    padding: 20px 20px 6px;
+  }
+
+  .report-header h1 {
+    font-size: 26px;
+  }
+
+  .report-grid {
+    padding: 14px 20px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .report-form__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-progress__spinner {
+    animation: none;
+  }
+}

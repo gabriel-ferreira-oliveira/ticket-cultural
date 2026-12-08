@@ -6,13 +6,14 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { loadingInterceptor } from './core/loading/loading.interceptor';
 import { errorInterceptor } from './core/errors/error.interceptor';
+import { demoInterceptor } from './core/demo/demo.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([loadingInterceptor, authInterceptor, errorInterceptor]),
+      withInterceptors([loadingInterceptor, authInterceptor, errorInterceptor, demoInterceptor]),
     ),
   ],
 };

@@ -9,6 +9,7 @@ import {
   Post,
   Query,
   ParseUUIDPipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,21 +20,22 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import {
+import type {
   CrudFormSchemaDto,
   CrudResourceMetaDto,
   SearchFilterConfigDto,
 } from '@repo/utils';
-import { BaseEntity } from './base.entity';
-import { AuthenticatedUser, CrudConfig } from './crud.types';
-import { CrudService } from './crud.service';
+import type { CrudEntity } from './base.entity';
+import type { AuthenticatedUser, CrudConfig, CrudId } from './crud.types';
+import type { CrudEscritaPort } from './application/ports/crud-escrita.port';
+import type { CrudLeituraPort } from './application/ports/crud-leitura.port';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { DtoValidationPipe } from './pipes/dto-validation.pipe';
 import { Operation } from '../../auth/permissions/operation.decorator';
 import { ValidationException } from '../exceptions/validation.exception';
 
 export interface ICrudController<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
 > {
@@ -48,36 +50,56 @@ export interface ICrudController<
     createForm: CrudFormSchemaDto;
     updateForm: CrudFormSchemaDto;
   }>;
-  findOne(id: string, user: AuthenticatedUser | null): Promise<E>;
-  update(id: string, dto: U, user: AuthenticatedUser | null): Promise<E>;
+  findOne(id: CrudId, user: AuthenticatedUser | null): Promise<E>;
+  update(id: CrudId, dto: U, user: AuthenticatedUser | null): Promise<E>;
   remove(
-    id: string,
+    id: CrudId,
     rawVersion: unknown,
     user: AuthenticatedUser | null,
   ): Promise<void>;
 }
 
 export function createCrudController<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
 >(
   config: CrudConfig<E, C, U>,
-): new (service: CrudService<E, C, U>) => ICrudController<E, C, U> {
+): new (
+  escrita: CrudEscritaPort<E, C, U>,
+  leitura: CrudLeituraPort<E>,
+) => ICrudController<E, C, U> {
   const resource = config.resource;
 
-  const uuidPipe = new ParseUUIDPipe({
-    exceptionFactory: () =>
-      new ValidationException(
-        [{ field: 'id', message: 'O id deve ser um UUID válido' }],
-        'Dados inválidos',
-      ),
-  });
+  const idPipe =
+    config.idType === 'integer'
+      ? new ParseIntPipe({
+          exceptionFactory: () =>
+            new ValidationException(
+              [
+                {
+                  field: 'id',
+                  message: 'O id deve ser um número inteiro válido',
+                },
+              ],
+              'Dados inválidos',
+            ),
+        })
+      : new ParseUUIDPipe({
+          exceptionFactory: () =>
+            new ValidationException(
+              [{ field: 'id', message: 'O id deve ser um UUID válido' }],
+              'Dados inválidos',
+            ),
+        });
 
   @ApiBearerAuth('JWT-auth')
   @ApiTags(resource)
   class CrudControllerBase implements ICrudController<E, C, U> {
-    constructor(protected readonly service: CrudService<E, C, U>) {}
+    constructor(
+      protected readonly escrita: CrudEscritaPort<E, C, U>,
+      protected readonly leitura: CrudLeituraPort<E>,
+    ) {}
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
@@ -112,7 +134,7 @@ export function createCrudController<
       @Body(new DtoValidationPipe(config.createDto)) dto: C,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.create(dto, user);
+      return this.escrita.create(dto, user);
     }
 
     @Get()
@@ -169,7 +191,7 @@ export function createCrudController<
       @Query() query: Record<string, unknown>,
       @CurrentUser() user: AuthenticatedUser | null,
     ) {
-      return this.service.findAll(query, user);
+      return this.leitura.findAll(query, user);
     }
 
     @Get('meta')
@@ -186,7 +208,7 @@ export function createCrudController<
     public async getMeta(
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<CrudResourceMetaDto> {
-      return this.service.getMeta(user);
+      return this.leitura.getMeta(user);
     }
 
     @Get('meta/filters')
@@ -203,7 +225,7 @@ export function createCrudController<
     public async getFilterMeta(
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<SearchFilterConfigDto> {
-      return this.service.getFilterMeta(user);
+      return this.leitura.getFilterMeta(user);
     }
 
     @Get('meta/form')
@@ -223,7 +245,7 @@ export function createCrudController<
       createForm: CrudFormSchemaDto;
       updateForm: CrudFormSchemaDto;
     }> {
-      return this.service.getFormMeta(user);
+      return this.leitura.getFormMeta(user);
     }
 
     @Get(':id')
@@ -235,9 +257,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiResponse({
       status: HttpStatus.OK,
@@ -246,7 +271,10 @@ export function createCrudController<
     })
     @ApiResponse({
       status: HttpStatus.BAD_REQUEST,
-      description: 'ID inválido (não é UUID).',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico inválido.'
+          : 'UUID inválido.',
     })
     @ApiResponse({
       status: HttpStatus.UNAUTHORIZED,
@@ -261,10 +289,10 @@ export function createCrudController<
       description: 'Registro não encontrado ou excluído.',
     })
     public async findOne(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.findOne(id, user);
+      return this.leitura.findOne(id, user);
     }
 
     @Patch(':id')
@@ -276,9 +304,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiBody({ type: config.updateDto })
     @ApiResponse({
@@ -307,11 +338,11 @@ export function createCrudController<
       description: 'Conflito de versão ou regra de negócio.',
     })
     public async update(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @Body(new DtoValidationPipe(config.updateDto)) dto: U,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<E> {
-      return this.service.update(id, dto, user);
+      return this.escrita.update(id, dto, user);
     }
 
     @Delete(':id')
@@ -323,9 +354,12 @@ export function createCrudController<
     })
     @ApiParam({
       name: 'id',
-      type: String,
-      format: 'uuid',
-      description: 'UUID do registro',
+      type: config.idType === 'integer' ? Number : String,
+      format: config.idType === 'integer' ? undefined : 'uuid',
+      description:
+        config.idType === 'integer'
+          ? 'ID numérico do registro'
+          : 'UUID do registro',
     })
     @ApiQuery({
       name: 'version',
@@ -359,7 +393,7 @@ export function createCrudController<
       description: 'Conflito de versão ou registro em uso.',
     })
     public async remove(
-      @Param('id', uuidPipe) id: string,
+      @Param('id', idPipe) id: CrudId,
       @Query('version') rawVersion: unknown,
       @CurrentUser() user: AuthenticatedUser | null,
     ): Promise<void> {
@@ -392,7 +426,7 @@ export function createCrudController<
         );
       }
 
-      await this.service.remove(id, version, user);
+      await this.escrita.remove(id, version, user);
     }
   }
 

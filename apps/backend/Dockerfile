@@ -28,7 +28,6 @@ RUN pnpm install --prod --frozen-lockfile
 USER node
 EXPOSE 3000
 ENV PORT=3000
-ENV DATABASE_NAME=/data/database.sqlite
 
 WORKDIR /app/apps/backend
 CMD ["node", "dist/main.js"]

@@ -48,7 +48,7 @@ describe('crud-query', () => {
       createdAt: { type: 'date', operators: ['gte', 'lte', 'between'] },
       userId: { type: 'uuid', operators: ['eq', 'in'] },
       perfilId: {
-        type: 'uuid',
+        type: 'number',
         operators: ['eq', 'in'],
         relationField: 'perfis.id',
       },
@@ -426,11 +426,11 @@ describe('crud-query', () => {
   });
 
   it('should parse and apply filter on a relationField (e.g. perfilId mapped to perfis.id with eq and in operators)', () => {
-    const validUuid1 = '123e4567-e89b-12d3-a456-426614174000';
-    const validUuid2 = '223e4567-e89b-12d3-a456-426614174000';
+    const validPerfilId1 = '1';
+    const validPerfilId2 = '2';
 
     const parsedEq = parseCrudQuery(
-      { perfilId: validUuid1 },
+      { perfilId: validPerfilId1 },
       dummyConfig,
       new Set(),
       maskedFields,
@@ -439,7 +439,7 @@ describe('crud-query', () => {
       {
         field: 'perfilId',
         operator: 'eq',
-        value: validUuid1,
+        value: 1,
         relationField: 'perfis.id',
       },
     ]);
@@ -462,11 +462,11 @@ describe('crud-query', () => {
     applyToQueryBuilder(mockQb, parsedEq, 'entity');
     expect(leftJoinMock).toHaveBeenCalledWith('entity.perfis', 'perfis');
     expect(andWhereMock).toHaveBeenCalledWith('perfis.id = :p_0', {
-      p_0: validUuid1,
+      p_0: 1,
     });
 
     const parsedIn = parseCrudQuery(
-      { perfilId__in: `${validUuid1},${validUuid2}` },
+      { perfilId__in: `${validPerfilId1},${validPerfilId2}` },
       dummyConfig,
       new Set(),
       maskedFields,
@@ -475,7 +475,7 @@ describe('crud-query', () => {
       {
         field: 'perfilId',
         operator: 'in',
-        value: [validUuid1, validUuid2],
+        value: [1, 2],
         relationField: 'perfis.id',
       },
     ]);
@@ -496,7 +496,7 @@ describe('crud-query', () => {
     applyToQueryBuilder(mockQbWithExistingJoin, parsedIn, 'entity');
     expect(leftJoinMock2).not.toHaveBeenCalled();
     expect(andWhereMock2).toHaveBeenCalledWith('perfis.id IN (:...p_0)', {
-      p_0: [validUuid1, validUuid2],
+      p_0: [1, 2],
     });
   });
 });

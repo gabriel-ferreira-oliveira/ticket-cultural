@@ -1,0 +1,339 @@
+@if (!allowed()) {
+  <div class="filters-page filters-page--denied" role="alert">
+    <section class="filters-denied">
+      <h1>Filtrar e comparar</h1>
+      <p>Você não possui permissão para acessar o painel de indicadores.</p>
+      <a routerLink="/" class="filters-back">Voltar</a>
+    </section>
+  </div>
+} @else {
+  <div class="filters-page">
+    <header class="filters-header">
+      <button ui-button type="button" variant="secondary" size="sm" (click)="goBack()">
+        ← Voltar
+      </button>
+      <div>
+        <p class="filters-header__eyebrow">Painel de Indicadores</p>
+        <h1>Filtrar e comparar</h1>
+        <p class="filters-header__meta">
+          Combine filtros, liste eventos e compare até cinco itens do mesmo tipo.
+        </p>
+      </div>
+    </header>
+
+    @if (error(); as dashboardError) {
+      <app-error-state
+        [error]="dashboardError"
+        (action)="handleErrorAction($event)"
+      />
+    }
+
+    <section class="filters-card">
+      <div class="filters-card__header">
+        <div>
+          <h2>Filtros</h2>
+          <p>Nenhum filtro é obrigatório. Sem filtros, todos os eventos são considerados.</p>
+        </div>
+      </div>
+      <app-dashboard-filter-form
+        [filter]="filter()"
+        [options]="options()"
+        [optionsFailed]="store.optionsFailed()"
+        (apply)="applyFilters($event)"
+        (clear)="clearFilters()"
+        (retry)="store.reloadOptions()"
+      />
+    </section>
+
+    <section class="filters-card">
+      <div class="filters-card__header">
+        <div>
+          <h2>Eventos encontrados</h2>
+          <p>
+            {{ eventsPage()?.total ?? 0 }} eventos ·
+            ordenados por
+            {{ sortBy() === 'startsAt' ? 'data' : sortBy() }}
+          </p>
+        </div>
+        @if (loading()) {
+          <span class="filters-loading" role="status">Carregando...</span>
+        }
+      </div>
+
+      <div class="comparison-tabs" role="tablist" aria-label="Tipo de comparação">
+        @for (option of comparisonKinds; track option.kind; let index = $index) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'comparison-tab-' + option.kind"
+            [attr.aria-selected]="kind() === option.kind"
+            [attr.aria-controls]="'comparison-panel-' + option.kind"
+            [attr.tabindex]="kind() === option.kind ? 0 : -1"
+            [class.comparison-tabs__button--active]="kind() === option.kind"
+            class="comparison-tabs__button"
+            (click)="changeKind(option.kind)"
+            (keydown)="onKindKeydown($event, index)"
+          >
+            {{ option.label }}
+          </button>
+        }
+        <span class="comparison-tabs__hint">Compare apenas itens do mesmo tipo.</span>
+      </div>
+
+      <div
+        role="tabpanel"
+        [attr.id]="'comparison-panel-' + kind()"
+        [attr.aria-labelledby]="'comparison-tab-' + kind()"
+      >
+        @if (kind() === 'EVENTS') {
+        @if (eventItems().length === 0) {
+          <div class="filters-empty">
+            <strong>Nenhum evento encontrado para os filtros informados.</strong>
+            <button
+              ui-button
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="clearFilters()"
+            >
+              Limpar filtros
+            </button>
+          </div>
+        } @else {
+          <div class="filters-table-wrap">
+            <table class="filters-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="filters-table__check">
+                    <span class="sr-only">Selecionar</span>
+                  </th>
+                  <th
+                    scope="col"
+                    [attr.aria-sort]="
+                      sortBy() === 'name'
+                        ? sortDir() === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    "
+                  >
+                    <button type="button" (click)="sort('name')">
+                      Evento
+                      <span class="filters-sort" aria-hidden="true">
+                        {{
+                          sortBy() === 'name'
+                            ? sortDir() === 'asc'
+                              ? '▲'
+                              : '▼'
+                            : '↕'
+                        }}
+                      </span>
+                    </button>
+                  </th>
+                  <th scope="col">Categoria</th>
+                  <th
+                    scope="col"
+                    [attr.aria-sort]="
+                      sortBy() === 'occupancyRate'
+                        ? sortDir() === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                    "
+                  >
+                    <button type="button" (click)="sort('occupancyRate')">
+                      Ocupação
+                      <span class="filters-sort" aria-hidden="true">
+                        {{
+                          sortBy() === 'occupancyRate'
+                            ? sortDir() === 'asc'
+                              ? '▲'
+                              : '▼'
+                            : '↕'
+                        }}
+                      </span>
+                    </button>
+                  </th>
+                  <th scope="col">Faixa predominante</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (event of eventItems(); track event.eventId) {
+                  <tr>
+                    <td class="filters-table__check">
+                      <input
+                        type="checkbox"
+                        [checked]="isEventSelected(event.eventId)"
+                        [disabled]="event.isPartial"
+                        [attr.aria-label]="'Selecionar ' + event.name"
+                        (change)="onEventCheck($event, event.eventId)"
+                      />
+                    </td>
+                    <th scope="row">
+                      <button
+                        type="button"
+                        class="filters-event-link"
+                        (click)="openEvent(event.eventId)"
+                      >
+                        {{ event.name }}
+                      </button>
+                      <span class="filters-event-date">
+                        {{ formatDate(event.startsAt) }}
+                      </span>
+                      @if (event.isPartial) {
+                        <span class="filters-partial">parcial</span>
+                      }
+                    </th>
+                    <td>{{ event.categoryName }}</td>
+                    <td class="filters-number">
+                      {{ formatPercent(event.occupancyRate) }}
+                    </td>
+                    <td>{{ ageBandLabel(event.predominantAgeBand) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="filters-pagination">
+            <span>
+              Página {{ page() }} de {{ totalPages() }}
+            </span>
+            <div>
+              <button
+                ui-button
+                type="button"
+                variant="outline"
+                size="sm"
+                [disabled]="page() <= 1"
+                (click)="changePage(-1)"
+              >
+                Anterior
+              </button>
+              <button
+                ui-button
+                type="button"
+                variant="outline"
+                size="sm"
+                [disabled]="page() >= totalPages()"
+                (click)="changePage(1)"
+              >
+                Próxima
+              </button>
+            </div>
+          </div>
+          }
+        } @else if (kind() === 'CATEGORIES') {
+          <div class="filters-categories">
+            @for (category of options()?.categories ?? []; track category.id) {
+              <label class="filters-category">
+                <input
+                  type="checkbox"
+                  [checked]="isCategorySelected(category.id)"
+                  (change)="onCategoryCheck($event, category.id)"
+                />
+                <span>{{ category.name }}</span>
+              </label>
+            } @empty {
+              <p class="filters-muted">Nenhuma categoria disponível.</p>
+            }
+          </div>
+        } @else {
+          <div class="filters-period">
+            <label>
+              <span>Data inicial</span>
+              <input type="date" [value]="periodStart()" (input)="onPeriodStart($event)" />
+            </label>
+            <label>
+              <span>Data final</span>
+              <input type="date" [value]="periodEnd()" (input)="onPeriodEnd($event)" />
+            </label>
+            <button ui-button type="button" variant="outline" size="sm" (click)="addPeriod()">
+              Adicionar período
+            </button>
+          </div>
+          @if (selectedPeriods().length > 0) {
+            <ul class="filters-period-list">
+              @for (period of selectedPeriods(); track $index; let index = $index) {
+                <li>
+                  <span>{{ period.label }}</span>
+                  <button type="button" (click)="removePeriod(index)">Remover</button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </div>
+
+      <div class="filters-actions">
+        <span class="filters-muted">
+          {{ selectedCount() }} itens selecionados
+        </span>
+        <button
+          ui-button
+          type="button"
+          size="sm"
+          [disabled]="!canCompare()"
+          (click)="compare()"
+        >
+          Comparar
+        </button>
+      </div>
+
+      @if (selectionNotice(); as noticeMessage) {
+        <p class="filters-selection-notice" role="status">{{ noticeMessage }}</p>
+      }
+    </section>
+
+    @if (comparison(); as result) {
+      <section class="filters-card">
+        <div class="filters-card__header">
+          <div>
+            <h2>Comparação entre {{ comparisonKindLabel(result.kind) }}</h2>
+            <p>Ocupação, faixa predominante e pessoas com deficiência.</p>
+          </div>
+        </div>
+
+        <div class="comparison-bars">
+          @for (item of result.items; track item.id) {
+            <div class="comparison-row">
+              <span class="comparison-row__label">{{ item.label }}</span>
+              <span class="comparison-row__track" aria-hidden="true">
+                <span
+                  class="comparison-row__bar"
+                  [style.width.%]="item.occupancyRate ?? 0"
+                ></span>
+              </span>
+              <span class="comparison-row__value">
+                {{ formatPercent(item.occupancyRate) }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <div class="filters-table-wrap">
+          <table class="filters-table">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Faixa predominante</th>
+                <th scope="col">Pessoas com deficiência</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of result.items; track item.id) {
+                <tr>
+                  <th scope="row">{{ item.label }}</th>
+                  <td>{{ ageBandLabel(item.predominantAgeBand) }}</td>
+                  <td class="filters-number">
+                    {{ formatProtected(item.peopleWithDisability) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+}

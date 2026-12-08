@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { join } from 'path';
+import { postgresTestOptions } from '../../database/testing/postgres-test-data-source';
 import { SENSITIVE_DATA_ROLE, ERROR_CODES } from '@repo/utils';
 import { CrudService, CrudDeps } from './crud.service';
 import { CrudConfig, AuthenticatedUser } from './crud.types';
@@ -8,7 +8,6 @@ import { EntityStatus } from './decorators/entity-status.decorator';
 import { createUpdateDto } from './create-update-dto';
 import { BaseEntity } from './base.entity';
 import { Column, Entity, JoinTable, ManyToMany } from 'typeorm';
-import { Categoria } from '../../categorias/entities/categoria.entity';
 import { User } from '../../users/entities/user.entity';
 import { Perfil } from '../../perfis/entities/perfil.entity';
 import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
@@ -17,6 +16,21 @@ import { TransactionRunner } from './transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
 import { MaskService } from './masking/mask.service';
 import { BusinessException } from '../exceptions/business.exception';
+import { Masked } from './masking/masked.decorator';
+
+@Entity('categorias')
+class Categoria extends BaseEntity {
+  @Column({ type: 'varchar', length: 100 })
+  nome!: string;
+
+  @EntityStatus({ inactiveLabel: 'Removido' })
+  @Column({ type: 'boolean', default: true })
+  ativo!: boolean;
+
+  @Masked({ maskValue: 99999 })
+  @Column({ type: 'integer', nullable: true })
+  valor!: number | null;
+}
 
 interface CreateTestCategoriaDto {
   nome: string;
@@ -106,7 +120,7 @@ describe('CrudService', () => {
   let service: TestCategoriaService;
 
   const defaultUser: AuthenticatedUser = {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: 7,
     email: 'test@ueg.br',
     nome: 'Tester',
   };
@@ -132,17 +146,12 @@ describe('CrudService', () => {
   };
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      entities: [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
-      migrations: [
-        join(__dirname, '..', '..', 'database', 'migrations', '*{.ts,.js}'),
-      ],
-      synchronize: false,
-      migrationsRun: true,
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions(
+        [User, Perfil, Funcionalidade, FuncionalidadeAcao, Categoria],
+        { logging: false },
+      ),
+    );
     await dataSource.initialize();
 
     runner = new TransactionRunner(dataSource);
@@ -680,9 +689,8 @@ describe('CrudService', () => {
     });
 
     it('should throw 409 RESOURCE_IN_USE on foreign key violation in hard mode', async () => {
-      await dataSource.query('PRAGMA foreign_keys = ON');
       await dataSource.query(
-        'CREATE TABLE test_perfil_ref (id varchar PRIMARY KEY, perfilId varchar, CONSTRAINT FK_test_perfil FOREIGN KEY (perfilId) REFERENCES perfis(id) ON DELETE RESTRICT)',
+        'CREATE TABLE test_perfil_ref (id varchar PRIMARY KEY, "perfilId" integer, CONSTRAINT "FK_test_perfil" FOREIGN KEY ("perfilId") REFERENCES perfis(id) ON DELETE RESTRICT)',
       );
 
       const perfilRepo = dataSource.getRepository(Perfil);
@@ -696,11 +704,11 @@ describe('CrudService', () => {
       );
 
       await dataSource.query(
-        'INSERT INTO test_perfil_ref (id, perfilId) VALUES ("ref1", ?)',
-        [p.id],
+        'INSERT INTO test_perfil_ref (id, "perfilId") VALUES ($1, $2)',
+        ['ref1', p.id],
       );
 
-      class HardCreateDto { }
+      class HardCreateDto {}
       class HardUpdateDto {
         version!: number;
       }
@@ -709,7 +717,7 @@ describe('CrudService', () => {
         Perfil,
         HardCreateDto,
         HardUpdateDto
-      > { }
+      > {}
 
       const hardPerfilService = new HardPerfilService(deps, {
         resource: 'perfis',
@@ -792,19 +800,18 @@ describe('CrudService', () => {
         parceiroId!: string | null;
       }
 
-      const localDs = new DataSource({
-        type: 'sqlite',
-        database: ':memory:',
-        entities: [
-          TestParceiroEntity,
-          TestContratoEntity,
-          Perfil,
-          Funcionalidade,
-          FuncionalidadeAcao,
-        ],
-        synchronize: true,
-        logging: false,
-      });
+      const localDs = new DataSource(
+        postgresTestOptions(
+          [
+            TestParceiroEntity,
+            TestContratoEntity,
+            Perfil,
+            Funcionalidade,
+            FuncionalidadeAcao,
+          ],
+          { logging: false },
+        ),
+      );
       await localDs.initialize();
 
       try {
@@ -826,13 +833,13 @@ describe('CrudService', () => {
           })
           parceiroId?: string;
         }
-        class UpdateContratoDto extends createUpdateDto(CreateContratoDto) { }
+        class UpdateContratoDto extends createUpdateDto(CreateContratoDto) {}
 
         class TestContratoService extends CrudService<
           TestContratoEntity,
           CreateContratoDto,
           UpdateContratoDto
-        > { }
+        > {}
 
         const contratoService = new TestContratoService(localDeps, {
           resource: 'test-contratos',
@@ -935,13 +942,18 @@ describe('CrudService', () => {
         tags!: TestTagEntity[];
       }
 
-      const localDs = new DataSource({
-        type: 'sqlite',
-        database: ':memory:',
-        entities: [TestTagEntity, TestArtigoEntity, Perfil, Funcionalidade, FuncionalidadeAcao],
-        synchronize: true,
-        logging: false,
-      });
+      const localDs = new DataSource(
+        postgresTestOptions(
+          [
+            TestTagEntity,
+            TestArtigoEntity,
+            Perfil,
+            Funcionalidade,
+            FuncionalidadeAcao,
+          ],
+          { logging: false },
+        ),
+      );
       await localDs.initialize();
 
       try {
@@ -962,13 +974,13 @@ describe('CrudService', () => {
           })
           tagIds?: string[];
         }
-        class UpdateArtigoDto extends createUpdateDto(CreateArtigoDto) { }
+        class UpdateArtigoDto extends createUpdateDto(CreateArtigoDto) {}
 
         class TestArtigoService extends CrudService<
           TestArtigoEntity,
           CreateArtigoDto,
           UpdateArtigoDto
-        > { }
+        > {}
 
         const artigoService = new TestArtigoService(localDeps, {
           resource: 'test-artigos',

@@ -609,7 +609,7 @@ describe('GenericCrudFormComponent', () => {
     });
   });
 
-  it('should display field-level backend error on boolean fields (e.g. CATEGORIA_IN_USE on ativo) and clear it on change', () => {
+  it('should display a resource-in-use field error on boolean fields and clear it on change', () => {
     fixture.componentRef.setInput('schema', userCreateSchema);
     fixture.detectChanges();
     flushPerfis();
@@ -618,13 +618,13 @@ describe('GenericCrudFormComponent', () => {
       status: 409,
       error: {
         statusCode: 409,
-        error: 'CATEGORIA_IN_USE',
-        message: 'Não é possível inativar uma categoria vinculada a filmes ativos',
+        error: 'RESOURCE_IN_USE',
+        message: 'Não é possível inativar um registro vinculado',
         details: [
           {
             field: 'ativo',
             message:
-              'Não é possível inativar uma categoria vinculada a filmes ativos',
+              'Não é possível inativar um registro vinculado',
           },
         ],
       },
@@ -637,7 +637,7 @@ describe('GenericCrudFormComponent', () => {
     const ativoField = host.querySelector('[data-testid="form-field-ativo"]');
     const fieldError = ativoField?.querySelector('[data-testid="field-error"]');
     expect(fieldError?.textContent).toContain(
-      'Não é possível inativar uma categoria vinculada a filmes ativos',
+      'Não é possível inativar um registro vinculado',
     );
     expect(component.bannerError()).toBeNull();
 

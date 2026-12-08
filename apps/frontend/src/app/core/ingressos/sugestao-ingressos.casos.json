@@ -1,0 +1,147 @@
+{
+ "regra": "ordem total: (índice da fileira, distância do centro do grupo ao eixo, bloco[superior,central,inferior], número inicial); elegível = livre e simples; orientação da plateia",
+ "orientacao": "plateia",
+ "limite_ingressos": 5,
+ "eixo_y": 470,
+ "casos": {
+  "sala_vazia": {
+   "ocupados": [],
+   "bloqueados": [],
+   "sugestoes": {
+    "1": [
+     "A17"
+    ],
+    "2": [
+     "A17",
+     "A18"
+    ],
+    "3": [
+     "A16",
+     "A17",
+     "A18"
+    ],
+    "4": [
+     "A16",
+     "A17",
+     "A18",
+     "A19"
+    ],
+    "5": [
+     "A15",
+     "A16",
+     "A17",
+     "A18",
+     "A19"
+    ]
+   }
+  },
+  "ocupacao_da_referencia_da_tv": {
+   "ocupados": [
+    "A2",
+    "A4",
+    "A7",
+    "A9",
+    "A11",
+    "B1",
+    "B4",
+    "B11",
+    "C2",
+    "C3",
+    "C11",
+    "C12",
+    "E6",
+    "F2",
+    "F4",
+    "G6",
+    "H2",
+    "H5",
+    "H6",
+    "H8",
+    "H12",
+    "I11",
+    "J7",
+    "K3",
+    "A13",
+    "A15",
+    "A16",
+    "A20",
+    "A21",
+    "A22",
+    "B13",
+    "B15",
+    "B18",
+    "B22",
+    "C14",
+    "C15",
+    "C20",
+    "C23",
+    "C25",
+    "F15",
+    "F16",
+    "G24",
+    "I13",
+    "I14",
+    "I17",
+    "I23",
+    "I24",
+    "K9",
+    "K20",
+    "A23",
+    "A33",
+    "C38",
+    "C39",
+    "D28",
+    "D30",
+    "D34",
+    "D37",
+    "F32",
+    "F35",
+    "G28",
+    "G32",
+    "G34",
+    "G37",
+    "H30",
+    "H34",
+    "H35",
+    "H38",
+    "I29",
+    "I31",
+    "J29",
+    "J32",
+    "J34",
+    "K27",
+    "K29"
+   ],
+   "bloqueados": [
+    "B16"
+   ],
+   "sugestoes": {
+    "1": [
+     "A17"
+    ],
+    "2": [
+     "A17",
+     "A18"
+    ],
+    "3": [
+     "A17",
+     "A18",
+     "A19"
+    ],
+    "4": [
+     "A29",
+     "A30",
+     "A31",
+     "A32"
+    ],
+    "5": [
+     "A28",
+     "A29",
+     "A30",
+     "A31",
+     "A32"
+    ]
+   }
+  }
+ }
+}

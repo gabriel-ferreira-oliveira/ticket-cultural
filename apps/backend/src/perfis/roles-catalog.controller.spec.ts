@@ -5,14 +5,30 @@ import { RolesCatalog } from '../auth/permissions/roles-catalog';
 import { OPERATION_KEY } from '../auth/permissions/operation.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { RolesSyncService } from './roles-sync.service';
-import { Funcionalidade } from './entities/funcionalidade.entity';
-import { Repository } from 'typeorm';
+import { ConsultarCatalogoRoles } from './application/use-cases/consultar-catalogo-roles.use-case';
+import { SincronizarCatalogoRoles } from './application/use-cases/sincronizar-catalogo-roles.use-case';
+import { FuncionalidadeCatalogo } from './domain/catalogo-roles';
 
 describe('RolesCatalogController', () => {
   let controller: RolesCatalogController;
-  let funcRepoMock: Partial<Repository<Funcionalidade>>;
-  let rolesSyncServiceMock: Partial<RolesSyncService>;
+  let consultarCatalogoRolesMock: { executar: jest.Mock };
+  let sincronizarCatalogoRolesMock: { executar: jest.Mock };
+
+  const funcionalidades: FuncionalidadeCatalogo[] = [
+    {
+      id: 'f-perfis',
+      nome: 'perfis',
+      acoes: [
+        { id: 'a-perfis-create', acao: 'create', role: 'perfis:create' },
+        { id: 'a-perfis-read', acao: 'read', role: 'perfis:read' },
+      ],
+    },
+    {
+      id: 'f-users',
+      nome: 'users',
+      acoes: [{ id: 'a-users-read', acao: 'read', role: 'users:read' }],
+    },
+  ];
 
   beforeEach(() => {
     RolesCatalog.clearForTests();
@@ -20,45 +36,11 @@ describe('RolesCatalogController', () => {
     RolesCatalog.register('perfis:read');
     RolesCatalog.register('users:read');
 
-    funcRepoMock = {
-      find: jest.fn().mockResolvedValue([
-        {
-          id: 'f-users',
-          nome: 'users',
-          deletedAt: null,
-          acoes: [
-            {
-              id: 'a-users-read',
-              funcionalidadeId: 'f-users',
-              acao: 'read',
-              deletedAt: null,
-            },
-          ],
-        },
-        {
-          id: 'f-perfis',
-          nome: 'perfis',
-          deletedAt: null,
-          acoes: [
-            {
-              id: 'a-perfis-read',
-              funcionalidadeId: 'f-perfis',
-              acao: 'read',
-              deletedAt: null,
-            },
-            {
-              id: 'a-perfis-create',
-              funcionalidadeId: 'f-perfis',
-              acao: 'create',
-              deletedAt: null,
-            },
-          ],
-        },
-      ]),
+    consultarCatalogoRolesMock = {
+      executar: jest.fn().mockResolvedValue({ funcionalidades }),
     };
-
-    rolesSyncServiceMock = {
-      sync: jest.fn().mockResolvedValue({
+    sincronizarCatalogoRolesMock = {
+      executar: jest.fn().mockResolvedValue({
         addedActions: 2,
         removedActions: 0,
         totalActiveActions: 3,
@@ -66,26 +48,16 @@ describe('RolesCatalogController', () => {
     };
 
     controller = new RolesCatalogController(
-      funcRepoMock as Repository<Funcionalidade>,
-      rolesSyncServiceMock as RolesSyncService,
+      consultarCatalogoRolesMock as unknown as ConsultarCatalogoRoles,
+      sincronizarCatalogoRolesMock as unknown as SincronizarCatalogoRoles,
     );
   });
 
-  it('GET /roles should return active funcionalidades and their active acoes grouped and sorted', async () => {
+  it('GET /roles delega ao caso de uso e retorna o catálogo agrupado', async () => {
     const result = await controller.getRoles();
-    expect(result.funcionalidades).toHaveLength(2);
 
-    // Sorted by nome ascending: 'perfis' then 'users'
-    expect(result.funcionalidades[0].nome).toBe('perfis');
-    expect(result.funcionalidades[1].nome).toBe('users');
-
-    // Inside 'perfis', acoes sorted by acao: 'create' then 'read'
-    expect(result.funcionalidades[0].acoes.map((a) => a.acao)).toEqual([
-      'create',
-      'read',
-    ]);
-    expect(result.funcionalidades[0].acoes[0].role).toBe('perfis:create');
-    expect(result.funcionalidades[0].acoes[1].role).toBe('perfis:read');
+    expect(result).toEqual({ funcionalidades });
+    expect(consultarCatalogoRolesMock.executar).toHaveBeenCalledWith();
   });
 
   it('GET /roles should require perfis:read and apply JwtAuthGuard and RolesGuard', () => {
@@ -103,7 +75,7 @@ describe('RolesCatalogController', () => {
     expect(guards).toContain(RolesGuard);
   });
 
-  it('POST /roles/sync should require perfis:sync, apply guards and invoke RolesSyncService.sync()', async () => {
+  it('POST /roles/sync should require perfis:sync, apply guards and invoke SincronizarCatalogoRoles.executar()', async () => {
     const reflector = new Reflector();
     const handler = Reflect.get(
       RolesCatalogController.prototype,
@@ -118,7 +90,7 @@ describe('RolesCatalogController', () => {
     expect(guards).toContain(RolesGuard);
 
     const result = await controller.syncRoles();
-    expect(rolesSyncServiceMock.sync).toHaveBeenCalled();
+    expect(sincronizarCatalogoRolesMock.executar).toHaveBeenCalledWith();
     expect(result).toEqual({
       addedActions: 2,
       removedActions: 0,

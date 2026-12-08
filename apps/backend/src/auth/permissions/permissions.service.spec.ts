@@ -1,339 +1,105 @@
-import { DataSource, Repository } from 'typeorm';
+import { DataSource } from 'typeorm';
+import { UsuarioOrmEntity } from '../../users/infrastructure/persistence/entities/usuario.orm-entity';
+import { Perfil } from '../../perfis/entities/perfil.entity';
 import {
   PermissionsService,
   PERMISSIONS_CACHE_TTL_MS,
 } from './permissions.service';
 import { RolesCatalog } from './roles-catalog';
-import { User } from '../../users/entities/user.entity';
-import { Perfil } from '../../perfis/entities/perfil.entity';
-import { Funcionalidade } from '../../perfis/entities/funcionalidade.entity';
-import { FuncionalidadeAcao } from '../../perfis/entities/funcionalidade-acao.entity';
 
-function createMockAcao(
-  id: string,
-  funcNome: string,
-  acaoNome: string,
-  softDeleted = false,
-  funcSoftDeleted = false,
-): FuncionalidadeAcao {
+function criarUsuario(
+  id: number,
+  perfilId: 1 | 2,
+  opcoes: { usuarioExcluido?: boolean; perfilAtivo?: boolean } = {},
+): UsuarioOrmEntity {
   return {
     id,
-    funcionalidadeId: `f-${funcNome}`,
-    acao: acaoNome,
-    deletedAt: softDeleted ? new Date() : null,
-    funcionalidade: {
-      id: `f-${funcNome}`,
-      nome: funcNome,
-      deletedAt: funcSoftDeleted ? new Date() : null,
-    } as Funcionalidade,
-  } as FuncionalidadeAcao;
+    idPerfil: perfilId,
+    deletedAt: opcoes.usuarioExcluido ? new Date() : null,
+    perfil: {
+      id: perfilId,
+      ativo: opcoes.perfilAtivo ?? true,
+      deletedAt: null,
+    } as Perfil,
+  } as UsuarioOrmEntity;
 }
 
 describe('PermissionsService', () => {
   let service: PermissionsService;
-  let userRepoMock: Partial<Repository<User>>;
-  let dataSourceMock: Partial<DataSource>;
+  let findOne: jest.Mock;
+  let dataSource: DataSource;
 
   beforeEach(() => {
     jest.useFakeTimers();
     RolesCatalog.clearForTests();
     RolesCatalog.register('users:read');
     RolesCatalog.register('users:create');
-    RolesCatalog.register('categorias:read');
 
-    userRepoMock = {
-      findOne: jest.fn(),
-    };
-
-    dataSourceMock = {
-      getRepository: jest.fn().mockReturnValue(userRepoMock),
-    };
-
-    service = new PermissionsService(dataSourceMock as DataSource);
+    findOne = jest.fn();
+    dataSource = {
+      getRepository: jest.fn().mockReturnValue({ findOne }),
+    } as unknown as DataSource;
+    service = new PermissionsService(dataSource);
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('should return the union of roles of active non-deleted perfis', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-        {
-          id: 'p2',
-          nome: 'P2',
-          ativo: true,
-          deletedAt: null,
-          acoes: [
-            createMockAcao('a2', 'users', 'create'),
-            createMockAcao('a3', 'categorias', 'read'),
-          ],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
+  it('carrega o usuário pelo ID numérico e aplica a matriz do perfil', async () => {
+    findOne.mockResolvedValue(criarUsuario(21, 1));
 
-    const roles = await service.getEffectiveRoles('u1');
-    expect(roles).toEqual(
-      new Set(['users:read', 'users:create', 'categorias:read']),
-    );
-    expect(userRepoMock.findOne).toHaveBeenCalledWith({
-      where: { id: 'u1' },
-      relations: ['perfis', 'perfis.acoes', 'perfis.acoes.funcionalidade'],
+    const roles = await service.getEffectiveRoles(21);
+
+    expect(roles).toEqual(new Set(['users:read']));
+    expect(findOne).toHaveBeenCalledWith({
+      where: { id: 21 },
+      relations: ['perfil'],
     });
   });
 
-  it('should ignore inactive perfis', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-        {
-          id: 'p2',
-          nome: 'P2',
-          ativo: false,
-          deletedAt: null,
-          acoes: [createMockAcao('a2', 'users', 'create')],
-        } as Perfil,
-        {
-          id: 'p3',
-          nome: 'P3',
-          ativo: true,
-          deletedAt: new Date(),
-          acoes: [createMockAcao('a3', 'categorias', 'read')],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
+  it('concede as permissões de administrador pelo perfil atual', async () => {
+    findOne.mockResolvedValue(criarUsuario(22, 2));
 
-    const roles = await service.getEffectiveRoles('u1');
-    expect(roles).toEqual(new Set(['users:read']));
+    const roles = await service.getEffectiveRoles(22);
+
+    expect(roles).toEqual(new Set(['users:read', 'users:create']));
   });
 
-  it('should ignore soft-deleted acoes or acoes with soft-deleted funcionalidade', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [
-            createMockAcao('a1', 'users', 'read'),
-            createMockAcao('a2', 'users', 'create', true), // acao soft-deleted
-            createMockAcao('a3', 'categorias', 'read', false, true), // funcionalidade soft-deleted
-          ],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
-
-    const roles = await service.getEffectiveRoles('u1');
-    expect(roles).toEqual(new Set(['users:read']));
-  });
-
-  it('should return empty set for inactive or deleted user', async () => {
-    const inactiveUser: Partial<User> = {
-      id: 'u1',
-      ativo: false,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(inactiveUser);
-
-    let roles = await service.getEffectiveRoles('u1');
-    expect(roles.size).toBe(0);
-
-    service.invalidateAll();
-
-    const deletedUser: Partial<User> = {
-      id: 'u2',
-      ativo: true,
-      deletedAt: new Date(),
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(deletedUser);
-
-    roles = await service.getEffectiveRoles('u2');
-    expect(roles.size).toBe(0);
-  });
-
-  it('should return empty set for user without perfis', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
-
-    const roles = await service.getEffectiveRoles('u1');
-    expect(roles.size).toBe(0);
-  });
-
-  it('should drop roles that are not in the catalog', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [
-            createMockAcao('a1', 'users', 'read'),
-            createMockAcao('a2', 'obsolete', 'role'),
-          ],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
-
-    const roles = await service.getEffectiveRoles('u1');
-    expect(roles).toEqual(new Set(['users:read']));
-    expect(roles.has('obsolete:role')).toBe(false);
-  });
-
-  it('should serve from cache within 5 minutes without hitting the database', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
-
-    await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(1);
-
-    // 4 minutes later
-    jest.advanceTimersByTime(4 * 60 * 1000);
-    const cachedRoles = await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(1);
-    expect(cachedRoles).toEqual(new Set(['users:read']));
-  });
-
-  it('should reload after the 5 minute TTL expires', async () => {
-    const user: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [
-        {
-          id: 'p1',
-          nome: 'P1',
-          ativo: true,
-          deletedAt: null,
-          acoes: [createMockAcao('a1', 'users', 'read')],
-        } as Perfil,
-      ],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user);
-
-    await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(1);
-
-    // Advance 5 minutes + 1ms
-    jest.advanceTimersByTime(PERMISSIONS_CACHE_TTL_MS + 1);
-    await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(2);
-  });
-
-  it('invalidate should drop only that user', async () => {
-    const user1: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [],
-    };
-    const user2: Partial<User> = {
-      id: 'u2',
-      ativo: true,
-      deletedAt: null,
-      perfis: [],
-    };
-    (userRepoMock.findOne as jest.Mock).mockImplementation(
-      (opts: { where: { id: string } }) => {
-        if (opts.where.id === 'u1') return Promise.resolve(user1);
-        return Promise.resolve(user2);
-      },
+  it('nega permissões para usuário excluído, perfil inativo ou usuário ausente', async () => {
+    findOne.mockResolvedValueOnce(
+      criarUsuario(23, 2, { usuarioExcluido: true }),
     );
+    expect(await service.getEffectiveRoles(23)).toEqual(new Set());
 
-    await service.getEffectiveRoles('u1');
-    await service.getEffectiveRoles('u2');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(2);
+    findOne.mockResolvedValueOnce(criarUsuario(24, 2, { perfilAtivo: false }));
+    expect(await service.getEffectiveRoles(24)).toEqual(new Set());
 
-    service.invalidate('u1');
-
-    await service.getEffectiveRoles('u2'); // cached
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(2);
-
-    await service.getEffectiveRoles('u1'); // reloaded
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(3);
+    findOne.mockResolvedValueOnce(null);
+    expect(await service.getEffectiveRoles(25)).toEqual(new Set());
   });
 
-  it('invalidateAll should drop every entry', async () => {
-    const user1: Partial<User> = {
-      id: 'u1',
-      ativo: true,
-      deletedAt: null,
-      perfis: [],
-    };
-    (userRepoMock.findOne as jest.Mock).mockResolvedValue(user1);
+  it('usa o cache e o invalida por ID numérico', async () => {
+    findOne.mockResolvedValue(criarUsuario(26, 1));
 
-    await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(1);
+    await service.getEffectiveRoles(26);
+    await service.getEffectiveRoles(26);
+    expect(findOne).toHaveBeenCalledTimes(1);
 
+    service.invalidate(26);
+    await service.getEffectiveRoles(26);
+    expect(findOne).toHaveBeenCalledTimes(2);
+
+    jest.advanceTimersByTime(PERMISSIONS_CACHE_TTL_MS + 1);
+    await service.getEffectiveRoles(26);
+    expect(findOne).toHaveBeenCalledTimes(3);
+  });
+
+  it('limpa o cache inteiro quando um perfil muda', async () => {
+    findOne.mockResolvedValue(criarUsuario(27, 1));
+    await service.getEffectiveRoles(27);
     service.invalidateAll();
-
-    await service.getEffectiveRoles('u1');
-    expect(userRepoMock.findOne).toHaveBeenCalledTimes(2);
+    await service.getEffectiveRoles(27);
+    expect(findOne).toHaveBeenCalledTimes(2);
   });
 });

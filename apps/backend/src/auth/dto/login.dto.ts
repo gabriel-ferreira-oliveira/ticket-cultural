@@ -6,6 +6,7 @@ export class LoginDto {
     example: 'admin@ueg.br',
     description: 'E-mail de acesso do usuário',
   })
+  @IsString({ message: 'O e-mail deve ser uma string válida' })
   @IsEmail({}, { message: 'O e-mail deve ser válido' })
   @IsNotEmpty({ message: 'O e-mail é obrigatório' })
   email!: string;

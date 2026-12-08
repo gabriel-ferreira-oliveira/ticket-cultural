@@ -1,0 +1,118 @@
+.kpi {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+  border-radius: var(--dash-radius-tile);
+  background: var(--dash-tile);
+  padding: 14px 16px;
+}
+
+.kpi--accent {
+  background: var(--dash-blue-soft);
+}
+
+.kpi__value {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__label {
+  margin: 0;
+  color: var(--dash-text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.kpi__caption {
+  margin: 2px 0 0;
+  color: var(--dash-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kpi__ticks {
+  display: flex;
+  height: 14px;
+  gap: 2px;
+  margin: 10px 0 8px;
+}
+
+.kpi__tick {
+  height: 100%;
+  flex: 1;
+  max-width: 5px;
+  border-radius: 2px;
+  background: var(--dash-track-ticks);
+}
+
+.kpi__tick--filled {
+  background: var(--dash-blue);
+}
+
+.kpi__ticks--green .kpi__tick--filled {
+  background: var(--dash-green-2);
+}
+
+.kpi__ring-wrap {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 2px 0 8px;
+}
+
+.kpi__ring {
+  display: block;
+  width: 104px;
+  height: 104px;
+  overflow: visible;
+  filter: var(--dash-shadow-ring);
+}
+
+.kpi__ring-start {
+  stop-color: var(--dash-blue-light);
+}
+
+.kpi__ring-end {
+  stop-color: var(--dash-navy);
+}
+
+.kpi__ring-track,
+.kpi__ring-progress {
+  fill: none;
+  stroke-width: 12;
+}
+
+.kpi__ring-track {
+  stroke: var(--dash-track);
+}
+
+.kpi__ring-progress {
+  stroke: url('#dashboard-ring-gradient');
+  stroke-linecap: round;
+}
+
+.kpi__ring-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dash-text-strong);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .kpi__value {
+    font-size: 26px;
+  }
+}

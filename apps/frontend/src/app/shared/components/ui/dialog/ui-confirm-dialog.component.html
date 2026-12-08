@@ -15,15 +15,17 @@
   </div>
 
   <div class="flex items-center justify-end gap-3 pt-2">
-    <button
-      type="button"
-      ui-button
-      variant="outline"
-      data-testid="confirm-dialog-cancel"
-      (click)="onCancel()"
-    >
-      {{ data.cancelText || 'Cancelar' }}
-    </button>
+    @if (!data.hideCancel) {
+      <button
+        type="button"
+        ui-button
+        variant="outline"
+        data-testid="confirm-dialog-cancel"
+        (click)="onCancel()"
+      >
+        {{ data.cancelText || 'Cancelar' }}
+      </button>
+    }
     <button
       type="button"
       ui-button
@@ -35,4 +37,3 @@
     </button>
   </div>
 </div>
-

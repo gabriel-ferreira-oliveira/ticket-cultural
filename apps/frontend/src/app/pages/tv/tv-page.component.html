@@ -1,0 +1,70 @@
+<main class="tv-shell">
+  <header class="tv-header">
+    <div class="tv-header__event">
+      <p class="tv-eyebrow">TV do saguão</p>
+      <h1>{{ tituloEvento() }}</h1>
+      @if (dataEvento()) {
+        <p class="tv-date">{{ dataEvento() }}</p>
+      }
+    </div>
+
+    <div class="tv-header__status">
+      @if (modoDemo()) {
+        <span class="tv-badge tv-badge--demo">Demonstração</span>
+      }
+      <span
+        class="tv-connection"
+        [class.tv-connection--off]="!servico.conectado()"
+      >
+        <span class="tv-connection__dot" aria-hidden="true"></span>
+        {{ servico.conectado() ? 'Ao vivo' : 'Reconectando…' }}
+      </span>
+    </div>
+  </header>
+
+  <section class="tv-stage" aria-label="Mapa de assentos do teatro">
+    @if (!servico.estado()) {
+      <div class="tv-state">
+        <strong>{{ servico.erro() ? 'TV sem conexão' : 'Conectando à TV…' }}</strong>
+        @if (servico.erro()) {
+          <span>Tentando reconectar automaticamente.</span>
+        }
+      </div>
+    } @else if (!servico.estado()?.evento) {
+      <div class="tv-state">
+        <strong>Nenhum evento ativo no momento</strong>
+        <span>A TV será atualizada automaticamente quando houver um evento.</span>
+      </div>
+    } @else {
+      <div class="tv-stage__canvas" [style.opacity]="opacidadeAtual()">
+        <app-tv-canvas [quadro]="quadro()" />
+      </div>
+    }
+  </section>
+
+  <footer class="tv-footer">
+    <div class="tv-legend" aria-label="Legenda">
+      <span class="tv-legend__item">
+        <span class="tv-swatch tv-swatch--available" aria-hidden="true"></span>
+        Disponível
+      </span>
+      <span class="tv-legend__item">
+        <span class="tv-swatch tv-swatch--unavailable" aria-hidden="true"></span>
+        Indisponível
+      </span>
+      <span class="tv-legend__item">
+        <span class="tv-swatch tv-swatch--selected" aria-hidden="true"></span>
+        Em seleção no guichê
+      </span>
+    </div>
+
+    <div class="tv-view">
+      <span class="tv-view__badge">{{ seloVista() }}</span>
+      <span class="tv-view__selection">{{ textoSelecao() }}</span>
+    </div>
+  </footer>
+
+  <p class="tv-sr-only" aria-live="polite">
+    {{ seloVista() }}. {{ textoSelecao() }}
+  </p>
+</main>

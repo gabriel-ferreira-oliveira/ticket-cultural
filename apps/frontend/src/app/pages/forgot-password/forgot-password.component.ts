@@ -37,45 +37,50 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
           class="space-y-5"
         >
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-1">E-mail</label>
+            <label class="block text-sm font-medium text-foreground mb-1">E-mail</label>
             <input 
               type="email" 
               formControlName="email"
-              class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none text-white placeholder-gray-500"
+              class="w-full px-4 py-3 bg-surface border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent transition-colors outline-none text-foreground placeholder:text-muted-foreground"
               placeholder="seu@email.com"
             />
           </div>
 
-          <div *ngIf="errorMsg()" class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg text-sm">
+          <div *ngIf="errorMsg()" class="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm">
             {{ errorMsg() }}
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             [disabled]="forgotForm.invalid || isLoading()"
-            class="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl font-medium shadow-lg shadow-blue-500/30 transition-all disabled:opacity-50 flex items-center justify-center">
+            class="w-full py-3 px-4 bg-primary hover:bg-primary-hover text-primary-foreground rounded-lg font-medium shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center">
             <span *ngIf="isLoading()" class="mr-2">
-              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              <svg class="animate-spin h-5 w-5 text-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             </span>
             {{ isLoading() ? 'Enviando...' : 'Enviar Link' }}
           </button>
         </form>
 
-        <p *ngIf="!successMsg()" class="mt-8 text-center text-sm text-gray-400">
+        <p *ngIf="!successMsg()" class="mt-8 text-center text-sm text-muted-foreground">
           Lembrou a senha? 
-          <a routerLink="/login" class="text-blue-400 hover:text-blue-300 font-medium transition-colors">Voltar</a>
+          <a routerLink="/login" class="text-primary hover:text-primary-hover font-medium transition-colors">Voltar</a>
         </p>
       </div>
     </div>
-  `
+  `,
 })
 export class ForgotPasswordComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
 
   forgotForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
   });
+
+  constructor() {
+    const email: unknown = history.state?.emailRecuperacao;
+    if (typeof email === 'string') this.forgotForm.controls.email.setValue(email);
+  }
 
   isLoading = signal(false);
   errorMsg = signal('');
@@ -85,9 +90,9 @@ export class ForgotPasswordComponent {
     if (this.forgotForm.valid) {
       this.isLoading.set(true);
       this.errorMsg.set('');
-      
+
       const { email } = this.forgotForm.value;
-      
+
       this.authService.forgotPassword(email as string).subscribe({
         next: (res) => {
           this.successMsg.set(res.message);
@@ -96,7 +101,7 @@ export class ForgotPasswordComponent {
         error: (err) => {
           this.errorMsg.set(parseAuthError(err));
           this.isLoading.set(false);
-        }
+        },
       });
     }
   }

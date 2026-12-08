@@ -1,0 +1,106 @@
+.period-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.period-filter__options {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: 14px;
+  background: rgb(11 47 107 / 7%);
+  padding: 4px;
+}
+
+.period-filter__button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 8px 16px;
+  color: var(--dash-text);
+  font-family: var(--dash-font);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.period-filter__button:hover {
+  background: rgb(255 255 255 / 55%);
+}
+
+.period-filter__button--active {
+  background: var(--dash-surface);
+  color: var(--dash-navy);
+  box-shadow: 0 2px 6px -2px rgb(25 45 90 / 30%);
+}
+
+.period-filter__button:focus-visible {
+  outline: 2px solid var(--dash-blue);
+  outline-offset: 2px;
+}
+
+.period-filter__custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.period-filter__date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dash-text-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.period-filter__date input {
+  height: 38px;
+  border: 0;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-control);
+  box-shadow: inset 0 0 0 1px var(--dash-control-inset);
+  padding: 0 12px;
+  color: var(--dash-text);
+  font-family: var(--dash-font);
+  font-size: 13px;
+}
+
+.period-filter__apply {
+  height: 38px;
+  border: 0;
+  border-radius: var(--dash-radius-control);
+  background: var(--dash-surface);
+  box-shadow: inset 0 0 0 1px var(--dash-control-border);
+  padding: 0 16px;
+  color: var(--dash-navy);
+  font-family: var(--dash-font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.period-filter__apply:hover {
+  background: var(--dash-hover);
+}
+
+.period-filter__apply:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.period-filter__error {
+  margin: 0;
+  color: var(--dash-error-text);
+  font-size: 13px;
+}
+
+.period-filter--compact .period-filter__options {
+  max-width: 100%;
+}

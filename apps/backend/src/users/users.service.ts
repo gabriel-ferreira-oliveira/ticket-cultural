@@ -12,7 +12,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { PermissionsService } from '../auth/permissions/permissions.service';
 import { BusinessException } from '../common/exceptions/business.exception';
-import { AuthenticatedUser, CrudContext } from '../common/crud/crud.types';
+import { CrudContext } from '../common/crud/crud.types';
 import { userCrudConfig } from './user.config';
 
 @Injectable()
@@ -92,12 +92,14 @@ export class UsersService extends CrudService<
     const email = ctx.input.email?.toLowerCase().trim();
     if (!email) return;
     const existing = ctx.existing;
-    if (existing && existing.email.toLowerCase() === email) {
+    if (!existing) {
       return;
     }
-    const targetId = existing ? existing.id : ctx.id!;
+    if (existing.email.toLowerCase() === email) {
+      return;
+    }
     const count = await ctx.manager.getRepository(User).count({
-      where: { email, id: Not(targetId) },
+      where: { email, id: Not(existing.id) },
       withDeleted: true,
     });
     if (count > 0) {
@@ -112,7 +114,7 @@ export class UsersService extends CrudService<
 
   private async validarPerfis(
     manager: EntityManager,
-    perfilIds?: string[],
+    perfilIds?: number[],
   ): Promise<void> {
     if (!perfilIds || perfilIds.length === 0) return;
     const perfis = await manager.getRepository(Perfil).find({
@@ -174,7 +176,7 @@ export class UsersService extends CrudService<
   private async checkLastAdminProtection(
     manager: EntityManager,
     existing: User | null,
-    change: { remove?: boolean; ativo?: boolean; perfilIds?: string[] },
+    change: { remove?: boolean; ativo?: boolean; perfilIds?: number[] },
   ): Promise<void> {
     if (!existing || !existing.ativo) {
       return;
@@ -265,7 +267,7 @@ export class UsersService extends CrudService<
     });
   }
 
-  async activate(id: string, actor?: AuthenticatedUser | null): Promise<User> {
+  async activate(id: string, actor?: { id: number } | null): Promise<User> {
     return this.deps.runner.runInTransaction(async (manager) => {
       const user = await manager.getRepository(User).findOne({
         where: { id },

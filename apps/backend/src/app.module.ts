@@ -9,12 +9,17 @@ import { MailerModule } from './mailer/mailer.module';
 import { dataSourceOptions } from './database/data-source';
 import { SeedService } from './database/seed/seed.service';
 import { PermissionsModule } from './auth/permissions/permissions.module';
+import { AuditoriaModule as AuditoriaLogModule } from './auditoria/auditoria.module';
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
-import { CategoriasModule } from './categorias/categorias.module';
-import { FilmesModule } from './filmes/filmes.module';
-import { APP_FILTER } from '@nestjs/core';
+import { AssentosModule } from './assentos/assentos.module';
+import { TvModule } from './tv/tv.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { TransactionModule } from './common/transaction/transaction.module';
+import { PublicadorDeMapaModule } from './common/events/publicador-de-mapa.module';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AppValidationPipe } from './common/pipes/app-validation.pipe';
 
 @Module({
   imports: [
@@ -23,14 +28,18 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
       envFilePath: '.env',
     }),
     TypeOrmModule.forRoot(dataSourceOptions),
+    AuditoriaLogModule,
     PermissionsModule,
     CrudModule,
     PerfisModule,
-    CategoriasModule,
-    FilmesModule,
+    AssentosModule,
+    TvModule,
+    DashboardModule,
     UsersModule,
     AuthModule,
     MailerModule,
+    TransactionModule,
+    PublicadorDeMapaModule,
   ],
   controllers: [AppController],
   providers: [
@@ -39,6 +48,10 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
+    },
+    {
+      provide: APP_PIPE,
+      useClass: AppValidationPipe,
     },
   ],
 })

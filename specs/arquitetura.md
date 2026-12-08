@@ -201,3 +201,15 @@ O uso do tipo genérico `any` em TypeScript é **estritamente proibido** no fron
 ### 🧪 100% de Cobertura em Testes (TDD Mandatório)
 * **Backend**: Utiliza **Jest**. Todos os módulos de lógica de negócio (`UsersService`, `AuthService`, utilitários) devem ter arquivos `.spec.ts` com cobertura completa de casos de erro e sucesso.
 * **Frontend**: Utiliza **Vitest** e `@angular/core/testing` (TestBed). Componentes baseados em Signals, guards de roteamento e serviços HTTP devem possuir testes spec mockados completos para garantir que modificações futuras não quebrem funcionalidades existentes.
+
+---
+
+## 7. TV pública, SSE e destaque
+
+A TV do saguão é uma rota pública `/tv`, sem login e fora do shell. Ela usa a planta v4 na convenção da plateia e um motor de projeção puro no frontend (`core/tv/tv-projecao.ts`), testado contra `referencia-tv-checkpoints-plateia.json`. A renderização é feita em canvas 2:1 para suportar a playlist e as transições.
+
+O backend expõe `GET /publico/tv` e `GET /publico/tv/stream` (SSE com `snapshot`, `mapa`, `destaque` e `ping`). O guichê autenticado publica em `PUT /eventos/:eventoId/destaque` e limpa em `DELETE`, com role `assentos:read`.
+
+O registro de destaques é em memória (`RegistroDeDestaquesEmMemoria`), com `PoliticaDeDestaque` para 5 assentos por usuário, 4 usuários, TTL de 10 s e renovação de 5 s. Nada é gravado em banco ou auditoria; o payload público não leva usuário nem dado pessoal. O `PublicadorDeMapa` avisa a TV quando bloqueio/desbloqueio/edição muda a disponibilidade.
+
+Enquanto o módulo de Eventos não existe, o evento demo e a ocupação de referência ficam atrás de `TV_DEMO`, com selo “Demonstração”. O guichê de demonstração fica em `/tv/guiche` e usa a mesma API da futura tela de Emissão. A dependência está registrada em P-066.

@@ -11,6 +11,7 @@ const buttonVariants = cva(
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
         outline: 'border border-border bg-background hover:bg-muted hover:text-foreground',
         secondary: 'bg-surface text-surface-foreground hover:bg-muted shadow-sm',
+        onBrand: 'border border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10',
         ghost: 'hover:bg-muted hover:text-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
       },
@@ -43,5 +44,15 @@ export class ButtonComponent {
   @HostBinding('class')
   get hostClasses() {
     return cn(buttonVariants({ variant: this.variant(), size: this.size(), className: this.class() }));
+  }
+
+  @HostBinding('attr.data-variant')
+  get variantAttribute() {
+    return this.variant();
+  }
+
+  @HostBinding('attr.data-size')
+  get sizeAttribute() {
+    return this.size();
   }
 }

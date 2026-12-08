@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { postgresTestOptions } from '../../database/testing/postgres-test-data-source';
 import { TransactionRunner } from './transaction-runner';
 
 describe('TransactionRunner', () => {
@@ -6,12 +7,11 @@ describe('TransactionRunner', () => {
   let runner: TransactionRunner;
 
   beforeEach(async () => {
-    dataSource = new DataSource({
-      type: 'sqlite',
-      database: ':memory:',
-      synchronize: true,
-      logging: false,
-    });
+    dataSource = new DataSource(
+      postgresTestOptions([], {
+        logging: false,
+      }),
+    );
     await dataSource.initialize();
     await dataSource.query('CREATE TABLE counter (val INTEGER)');
     await dataSource.query('INSERT INTO counter VALUES (0)');

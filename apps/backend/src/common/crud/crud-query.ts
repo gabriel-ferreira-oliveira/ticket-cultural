@@ -6,8 +6,13 @@ import {
   SENSITIVE_DATA_ROLE,
 } from '@repo/utils';
 import { BusinessException } from '../exceptions/business.exception';
-import { CrudConfig, FilterOperator, FilterRule } from './crud.types';
+import { FilterOperator, FilterRule } from './crud.types';
 import { MaskedFieldMetadata } from './masking/masked.decorator';
+
+export interface CrudQueryConfig {
+  sortable?: string[];
+  filters?: Record<string, FilterRule>;
+}
 
 export interface ParsedSort {
   field: string;
@@ -124,13 +129,9 @@ function coerceSingleValue(
   }
 }
 
-export function parseCrudQuery<
-  E extends object,
-  C extends object,
-  U extends object,
->(
+export function parseCrudQuery(
   raw: Record<string, unknown>,
-  config: CrudConfig<E, C, U>,
+  config: CrudQueryConfig,
   roles: ReadonlySet<string>,
   maskedFields: MaskedFieldMetadata[],
 ): ParsedQuery {

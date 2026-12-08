@@ -1,7 +1,7 @@
 import { Type } from '../crud.types';
 
 /**
- * Registro central em memória que associa recursos CRUD ('categorias', 'perfis', etc.)
+ * Registro central em memória que associa nomes de recursos às entidades CRUD.
  * às suas respectivas classes de entidade para resolução de metadados por reflexão.
  */
 export class CrudResourceRegistry {

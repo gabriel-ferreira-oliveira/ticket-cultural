@@ -3,16 +3,22 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { ADMIN_PERFIL_NOME } from '@repo/utils';
 import { Perfil } from '../../perfis/entities/perfil.entity';
-import { User } from '../../users/entities/user.entity';
 import { TransactionRunner } from '../../common/crud/transaction-runner';
-import { RolesSyncService } from '../../perfis/roles-sync.service';
+import { SincronizarCatalogoRoles } from '../../perfis/application/use-cases/sincronizar-catalogo-roles.use-case';
+import { Usuario } from '../../users/domain/entities/usuario.domain';
+import { validarSenhaForte } from '../../users/domain/validators/usuario.validators';
+import { UsuarioMapper } from '../../users/infrastructure/persistence/mappers/usuario.mapper';
+import { Pessoa } from '../../users/infrastructure/persistence/entities/pessoa.orm-entity';
+import { FuncionarioOrmEntity } from '../../users/infrastructure/persistence/entities/funcionario.orm-entity';
+import { UsuarioOrmEntity } from '../../users/infrastructure/persistence/entities/usuario.orm-entity';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SeedService.name);
+  private readonly usuarioMapper = new UsuarioMapper();
 
   constructor(
-    private readonly rolesSyncService: RolesSyncService,
+    private readonly sincronizarCatalogoRoles: SincronizarCatalogoRoles,
     private readonly transactionRunner: TransactionRunner,
     private readonly configService: ConfigService,
   ) {}
@@ -22,23 +28,13 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   public async seed(): Promise<void> {
-    const nodeEnv = this.configService.get<string>('NODE_ENV') || 'development';
-    let adminPassword = this.configService.get<string>('ADMIN_PASSWORD');
-
-    if (!adminPassword) {
-      if (nodeEnv === 'production') {
-        throw new Error('ADMIN_PASSWORD é obrigatória em ambiente de produção');
-      }
-      adminPassword = 'admin123';
-    }
-
     const adminEmail =
-      this.configService.get<string>('ADMIN_EMAIL') || 'admin@ueg.br';
+      this.obterConfiguracaoObrigatoria('ADMIN_EMAIL').toLowerCase();
+    const adminPassword = this.obterConfiguracaoObrigatoria('ADMIN_PASSWORD');
+    validarSenhaForte(adminPassword);
 
-    // 1. Sincronizar catálogo de roles com o banco e perfil Administrador
-    await this.rolesSyncService.sync();
+    await this.sincronizarCatalogoRoles.executar();
 
-    // 2. Garantir usuário administrador vinculado ao perfil
     await this.transactionRunner.runInTransaction(async (manager) => {
       const perfilRepo = manager.getRepository(Perfil);
       const adminPerfil = await perfilRepo.findOne({
@@ -51,27 +47,63 @@ export class SeedService implements OnApplicationBootstrap {
         );
       }
 
-      const userRepo = manager.getRepository(User);
-      const existingUser = await userRepo.findOne({
+      const usuarioRepo = manager.getRepository(UsuarioOrmEntity);
+      const existingUser = await usuarioRepo.findOne({
         where: { email: adminEmail },
       });
 
       if (!existingUser) {
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(adminPassword, salt);
-
-        const newAdmin = userRepo.create({
+        const administrador = new Usuario({
+          id: null,
+          nomeCompleto:
+            this.configService.get<string>('ADMIN_NOME')?.trim() ||
+            'Administrador',
           email: adminEmail,
-          nome: 'Administrador',
-          senha: hashedPassword,
+          cpf: this.obterConfiguracaoObrigatoria('ADMIN_CPF'),
+          dataNascimento: new Date(
+            this.obterConfiguracaoObrigatoria('ADMIN_DATA_NASCIMENTO'),
+          ),
+          telefone: this.obterConfiguracaoObrigatoria('ADMIN_TELEFONE'),
+          cep: this.obterConfiguracaoObrigatoria('ADMIN_CEP'),
+          endereco: this.obterConfiguracaoObrigatoria('ADMIN_ENDERECO'),
+          bairro: this.obterConfiguracaoObrigatoria('ADMIN_BAIRRO'),
+          perfil: 2,
           ativo: true,
-          perfis: [adminPerfil],
-          ultimoUsuarioId: null,
+          exigeTrocaSenha: true,
         });
 
-        await userRepo.save(newAdmin);
-        this.logger.log(`Usuário admin (${adminEmail}) criado com sucesso.`);
+        const senhaHash = await bcrypt.hash(adminPassword, 10);
+        const pessoaRepo = manager.getRepository(Pessoa);
+        const pessoa = await pessoaRepo.save(
+          pessoaRepo.create(this.usuarioMapper.paraNovaPessoa(administrador)),
+        );
+
+        const funcionarioRepo = manager.getRepository(FuncionarioOrmEntity);
+        const funcionario = await funcionarioRepo.save(
+          funcionarioRepo.create(
+            this.usuarioMapper.paraNovoFuncionario(pessoa),
+          ),
+        );
+
+        await usuarioRepo.save(
+          usuarioRepo.create(
+            this.usuarioMapper.paraNovoUsuario(
+              administrador,
+              funcionario,
+              senhaHash,
+            ),
+          ),
+        );
+        this.logger.log('Administrador inicial criado com sucesso.');
       }
     });
+  }
+
+  private obterConfiguracaoObrigatoria(chave: string): string {
+    const valor = this.configService.get<string>(chave)?.trim();
+    if (!valor) {
+      throw new Error(`Configuração obrigatória ausente: ${chave}`);
+    }
+    return valor;
   }
 }

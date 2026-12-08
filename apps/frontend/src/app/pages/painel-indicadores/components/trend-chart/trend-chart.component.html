@@ -1,0 +1,120 @@
+@if (!hasData()) {
+  <p class="trend-empty">Não há dados de tendência para o período.</p>
+} @else {
+  <figure class="trend">
+    <svg
+      [attr.viewBox]="'0 0 ' + width + ' ' + height"
+      role="img"
+      [attr.aria-label]="chartLabel()"
+    >
+      <defs>
+        <linearGradient id="trend-area-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop class="trend__area-start" offset="0%" />
+          <stop class="trend__area-end" offset="100%" />
+        </linearGradient>
+        <linearGradient id="trend-bar-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop class="trend__bar-start" offset="0%" />
+          <stop class="trend__bar-end" offset="100%" />
+        </linearGradient>
+      </defs>
+
+      @for (grid of gridValues; track grid) {
+        <line
+          [attr.x1]="padding.left"
+          [attr.y1]="gridY(grid)"
+          [attr.x2]="width - padding.right"
+          [attr.y2]="gridY(grid)"
+          class="trend__grid"
+        />
+        <text
+          [attr.x]="padding.left - 8"
+          [attr.y]="gridY(grid) + 3"
+          text-anchor="end"
+          class="trend__axis-label"
+        >
+          {{ grid }}%
+        </text>
+      }
+
+      @if (kind() === 'bars') {
+        @for (bar of currentBars(); track bar.label) {
+          <rect
+            [attr.x]="bar.x"
+            [attr.y]="bar.y"
+            [attr.width]="bar.width"
+            [attr.height]="bar.height"
+            rx="3"
+            class="trend__bar"
+          />
+        }
+      } @else {
+        <path
+          [attr.d]="currentArea()"
+          class="trend__area"
+        />
+        <polyline
+          [attr.points]="currentLine()"
+          class="trend__line"
+        />
+        @for (point of currentPoints(); track point.label) {
+          <circle
+            [attr.cx]="point.x"
+            [attr.cy]="point.y"
+            r="4.5"
+            class="trend__dot"
+          />
+        }
+      }
+
+      @if (previousPoints().length > 0) {
+        <polyline
+          [attr.points]="previousLine()"
+          class="trend__line-previous"
+        />
+      }
+
+      @for (point of currentPoints(); track point.label) {
+        <text
+          [attr.x]="point.x"
+          [attr.y]="height - 8"
+          text-anchor="middle"
+          class="trend__axis-label"
+        >
+          {{ point.label }}
+        </text>
+      }
+    </svg>
+    <figcaption class="trend__caption">
+      <span class="trend__legend-item">
+        <span class="trend__legend trend__legend--current"></span>
+        Período atual
+      </span>
+      @if (previousPoints().length > 0) {
+        <span class="trend__legend-item">
+          <span class="trend__legend trend__legend--previous"></span>
+          Ano anterior
+        </span>
+      }
+    </figcaption>
+  </figure>
+
+  <details class="trend-table">
+    <summary>Ver dados em tabela</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Período</th>
+          <th scope="col">Ocupação</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (point of trend(); track point.bucketStart) {
+          <tr>
+            <th scope="row">{{ point.bucketStart }}</th>
+            <td>{{ formatRate(point.occupancyRate) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+}

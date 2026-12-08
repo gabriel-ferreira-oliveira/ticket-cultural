@@ -1,0 +1,165 @@
+<div class="relative">
+  <svg
+    [attr.viewBox]="viewBox"
+    role="img"
+    aria-label="Mapa de assentos do Teatro Municipal"
+    class="block h-auto w-full"
+  >
+    <defs>
+      <pattern
+        id="padrao-manutencao"
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(45)"
+      >
+        <rect width="6" height="6" fill="#f4d7d3" />
+        <rect width="4" height="6" fill="#fffcf6" />
+      </pattern>
+      <pattern
+        id="padrao-reserva"
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(-45)"
+      >
+        <rect width="6" height="6" fill="#f4d7d3" />
+        <rect width="4" height="6" fill="#fffcf6" />
+      </pattern>
+    </defs>
+
+    <rect x="596" y="151" width="260" height="30" rx="8" fill="#efe8da" />
+    <text x="726" y="170" text-anchor="middle" font-size="13" font-weight="600" fill="#5c6b67">
+      Palco
+    </text>
+
+    @for (grupo of filas(); track grupo.chave) {
+      <g
+        class="mapa-fileira"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Selecionar toda a fileira ' + grupo.fila"
+        (click)="selecionarFila(grupo.fila)"
+        (keydown.enter)="selecionarFila(grupo.fila)"
+        (keydown.space)="selecionarFila(grupo.fila); $event.preventDefault()"
+      >
+        <rect
+          [attr.x]="grupo.x - 14"
+          [attr.y]="grupo.y - 14"
+          width="28"
+          height="28"
+          rx="8"
+          fill="#f3ede2"
+          stroke="rgba(31, 42, 42, 0.08)"
+        />
+        <text
+          [attr.x]="grupo.x"
+          [attr.y]="grupo.y + 5"
+          text-anchor="middle"
+          font-size="14"
+          font-weight="600"
+          fill="#5c6b67"
+        >
+          {{ grupo.fila }}
+        </text>
+      </g>
+    }
+
+    @for (assento of assentosOrdenados(); track chave(assento)) {
+      @let selecionado = estaSelecionado(assento);
+      @let larguraAssento = largura(assento);
+      <g
+        class="assento"
+        [class.assento--ocupado]="assento.situacao === 'OCUPADO'"
+        [class.assento--selecionado]="selecionado"
+        role="button"
+        [attr.tabindex]="tabindex(assento)"
+        [attr.aria-pressed]="selecionado"
+        [attr.data-assento]="chave(assento)"
+        [attr.aria-label]="
+          rotuloLongo(assento) + ', ' + rotuloSituacao(assento.situacao).toLowerCase()
+        "
+        [attr.transform]="
+          'translate(' + (assento.layout.x ?? 0) + ' ' + (assento.layout.y ?? 0) + ')'
+        "
+        (click)="clicar(assento, $event)"
+        (keydown)="aoTeclar($event, assento)"
+        (focus)="aoFocar(assento)"
+        (blur)="aoSairDoFoco()"
+        (pointerenter)="destacar(assento)"
+        (pointerleave)="limparDestaque()"
+      >
+        <rect
+          class="assento-forma"
+          [attr.x]="-larguraAssento / 2"
+          y="-13"
+          [attr.width]="larguraAssento"
+          height="26"
+          rx="7"
+          [attr.fill]="preenchimento(assento)"
+          [attr.stroke]="borda(assento)"
+          [attr.stroke-width]="larguraBorda(assento)"
+        />
+
+        @if (assento.layout.tipo === 'CADEIRANTE') {
+          <g
+            [attr.transform]="'translate(-7.5 -7.5) scale(0.625)'"
+            fill="none"
+            [attr.stroke]="corIcone(assento)"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="4" r="1.8" [attr.fill]="corIcone(assento)" stroke="none" />
+            <path d="M11 8v7h5.2l2.3 4.5" />
+            <path d="M11 11.2h4.6" />
+            <path d="M7.4 12.2a5.6 5.6 0 1 0 7 7.6" />
+          </g>
+        } @else {
+          <g>
+            <text
+              x="0"
+              y="4.5"
+              text-anchor="middle"
+              font-size="13"
+              font-weight="600"
+              [attr.fill]="texto(assento)"
+              style="font-variant-numeric: tabular-nums"
+            >
+              {{ assento.layout.numero }}
+            </text>
+          </g>
+        }
+
+        @if (assento.layout.preferencial) {
+          <path
+            transform="translate(4 -12) scale(0.33)"
+            d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"
+            [attr.fill]="corEstrela(assento)"
+            aria-hidden="true"
+          />
+        }
+      </g>
+    }
+  </svg>
+
+  @if (assentoDestacado(); as destaque) {
+    @if (posicaoFerramenta(); as posicao) {
+      <div
+        class="mapa-ferramenta pointer-events-none absolute z-10 -mt-2 w-[164px] -translate-x-1/2 -translate-y-full rounded-lg bg-[#0a4f4a] px-2.5 py-2 text-[#fffcf6] shadow-[0_4px_12px_rgba(16,24,40,0.18)]"
+        [style.left.%]="posicao.left"
+        [style.top.%]="posicao.top"
+        role="tooltip"
+      >
+        <p class="text-xs font-semibold">{{ rotuloLongo(destaque) }}</p>
+        <p class="text-xs text-[#cbe3de]">
+          {{ rotuloSituacao(destaque.situacao) }}
+          @if (destaque.layout.preferencial) {
+            · preferencial
+          }
+        </p>
+      </div>
+    }
+  }
+</div>

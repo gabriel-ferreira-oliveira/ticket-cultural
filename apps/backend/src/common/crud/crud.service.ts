@@ -9,7 +9,7 @@ import {
   SearchFilterConfigDto,
   SENSITIVE_DATA_ROLE,
 } from '@repo/utils';
-import { BaseEntity } from './base.entity';
+import { CrudEntity } from './base.entity';
 import { getEntityStatusMeta } from './decorators/entity-status.decorator';
 import { getFormFieldsMeta } from './decorators/form-field-meta.decorator';
 import { CrudResourceRegistry } from './metadata/crud-resource-registry';
@@ -22,6 +22,7 @@ import {
   CrudContext,
   CrudOperation,
   CrudValidator,
+  CrudId,
 } from './crud.types';
 import { TransactionRunner } from './transaction-runner';
 import { PermissionsService } from '../../auth/permissions/permissions.service';
@@ -36,6 +37,7 @@ import {
   ISmartFilterConfigProvider,
 } from './metadata/smart-filter-metadata.service';
 import { DtoMetadataExplorer } from './metadata/dto-metadata.explorer';
+import { CrudEscritaPort } from './application/ports/crud-escrita.port';
 
 @Injectable()
 export class CrudDeps {
@@ -43,14 +45,16 @@ export class CrudDeps {
     public readonly runner: TransactionRunner,
     public readonly permissions: PermissionsService,
     public readonly mask: MaskService,
-  ) { }
+  ) {}
 }
 
 export abstract class CrudService<
-  E extends BaseEntity,
+  E extends CrudEntity,
   C extends object,
   U extends { version: number },
-> implements ISmartFilterConfigProvider {
+>
+  implements CrudEscritaPort<E, C, U>, ISmartFilterConfigProvider
+{
   protected readonly logger = new Logger(this.constructor.name);
   private readonly dtoExplorer = new DtoMetadataExplorer();
 
@@ -134,7 +138,7 @@ export abstract class CrudService<
   }
 
   protected async syncRelations(
-    id: string,
+    id: CrudId,
     input: C | U,
     ctx: CrudContext<E, C | U>,
   ): Promise<void> {
@@ -147,9 +151,7 @@ export abstract class CrudService<
       ctx.operation === 'create'
         ? this.config.createDto
         : this.config.updateDto;
-    const fieldsMeta = getFormFieldsMeta(
-      dtoClass as new (...args: unknown[]) => unknown,
-    );
+    const fieldsMeta = getFormFieldsMeta(dtoClass);
     const rawInput = input as Record<string, unknown>;
     const entityMetadata = ctx.manager.connection.getMetadata(
       this.config.entity,
@@ -171,14 +173,6 @@ export abstract class CrudService<
         continue;
       }
 
-      const targetEntity = relationMeta.inverseEntityMetadata.target;
-      if (
-        typeof targetEntity !== 'function' ||
-        !(targetEntity.prototype instanceof BaseEntity)
-      ) {
-        continue;
-      }
-
       const relationProp = relationMeta.propertyName;
       const currentEntity = await ctx.manager.findOne(this.config.entity, {
         where: { id } as never,
@@ -189,16 +183,22 @@ export abstract class CrudService<
       ];
       const currentIds = Array.isArray(currentList)
         ? currentList
-          .filter((item): item is BaseEntity => item instanceof BaseEntity)
-          .map((item) => item.id)
+            .filter(
+              (item): item is { id: CrudId } =>
+                typeof item === 'object' && item !== null && 'id' in item,
+            )
+            .map((item) => item.id)
         : [];
 
       const nextIds = Array.isArray(rawValue)
         ? Array.from(
-          new Set(
-            rawValue.filter((v): v is string => typeof v === 'string'),
-          ),
-        )
+            new Set(
+              rawValue.filter(
+                (v): v is CrudId =>
+                  typeof v === 'string' || typeof v === 'number',
+              ),
+            ),
+          )
         : [];
 
       await ctx.manager
@@ -356,7 +356,7 @@ export abstract class CrudService<
   }
 
   public async update(
-    id: string,
+    id: CrudId,
     dto: U,
     user: AuthenticatedUser | null,
   ): Promise<E> {
@@ -491,7 +491,7 @@ export abstract class CrudService<
   }
 
   public async remove(
-    id: string,
+    id: CrudId,
     version: number,
     user: AuthenticatedUser | null,
   ): Promise<void> {
@@ -619,7 +619,7 @@ export abstract class CrudService<
     }
   }
 
-  public async findOne(id: string, user: AuthenticatedUser | null): Promise<E> {
+  public async findOne(id: CrudId, user: AuthenticatedUser | null): Promise<E> {
     const userRoles = await this.getUserRoles(user);
 
     return this.deps.runner.runExclusive(async (manager) => {

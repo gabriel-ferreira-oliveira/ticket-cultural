@@ -14,16 +14,21 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
+    "test": "jest --runInBand",
+    "test:postgres": "jest --runInBand --testPathPattern postgres-seat-lock",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "typecheck": "tsc --noEmit",
     "typeorm": "typeorm-ts-node-commonjs -d src/database/cli-data-source.ts",
+    "typeorm:postgres": "typeorm-ts-node-commonjs -d src/database/postgres-data-source.ts",
     "migration:generate": "pnpm typeorm migration:generate",
+    "migration:generate:postgres": "pnpm typeorm:postgres migration:generate",
     "migration:run": "pnpm typeorm migration:run",
-    "migration:revert": "pnpm typeorm migration:revert"
+    "migration:revert": "pnpm typeorm migration:revert",
+    "migration:run:postgres": "pnpm typeorm:postgres migration:run",
+    "migration:revert:postgres": "pnpm typeorm:postgres migration:revert"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -43,9 +48,9 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "sqlite3": "^5.1.7",
     "typeorm": "^0.3.20"
   },
   "devDependencies": {
@@ -93,6 +98,10 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
-    "testTimeout": 30000
+    "testTimeout": 60000,
+    "setupFiles": [
+      "<rootDir>/test/setup-env.ts"
+    ],
+    "maxWorkers": 1
   }
 }

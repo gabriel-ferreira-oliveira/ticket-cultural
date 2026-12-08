@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.trend {
+  margin: 0;
+}
+
+.trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trend__grid {
+  stroke: var(--dash-neutral-200);
+  stroke-width: 1;
+}
+
+.trend__axis-label {
+  fill: var(--dash-text-muted);
+  font-size: 11px;
+}
+
+.trend__area {
+  fill: url('#trend-area-gradient');
+}
+
+.trend__area-start {
+  stop-color: var(--dash-blue);
+  stop-opacity: 0.28;
+}
+
+.trend__area-end {
+  stop-color: var(--dash-blue);
+  stop-opacity: 0;
+}
+
+.trend__line {
+  fill: none;
+  stroke: var(--dash-blue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+}
+
+.trend__line-previous {
+  fill: none;
+  stroke: var(--dash-chart-muted);
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.trend__dot {
+  fill: var(--dash-surface);
+  stroke: var(--dash-blue);
+  stroke-width: 2.5;
+}
+
+.trend__bar {
+  fill: url('#trend-bar-gradient');
+}
+
+.trend__bar-start {
+  stop-color: var(--dash-blue-light);
+}
+
+.trend__bar-end {
+  stop-color: var(--dash-navy);
+}
+
+.trend__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+  color: var(--dash-text-muted);
+  font-size: 12px;
+}
+
+.trend__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trend__legend {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--dash-blue);
+}
+
+.trend__legend--previous {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--dash-chart-muted),
+    var(--dash-chart-muted) 4px,
+    transparent 4px,
+    transparent 7px
+  );
+}
+
+.trend-empty {
+  margin: 0;
+  color: var(--dash-text-muted);
+  font-size: 13px;
+}
+
+.trend-table {
+  margin-top: 10px;
+  color: var(--dash-text);
+  font-size: 12px;
+}
+
+.trend-table summary {
+  cursor: pointer;
+  color: var(--dash-navy);
+  font-weight: 500;
+}
+
+.trend-table table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.trend-table th,
+.trend-table td {
+  border-bottom: 1px solid var(--dash-divider);
+  padding: 6px 4px;
+  text-align: left;
+}
+
+.trend-table thead th {
+  color: var(--dash-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.trend-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

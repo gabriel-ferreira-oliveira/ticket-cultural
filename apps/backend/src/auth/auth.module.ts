@@ -1,18 +1,64 @@
-import { Module, forwardRef } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
-import { RecoveryService } from './recovery.service';
+import { RecoveryService } from './infrastructure/recovery.service';
+import { ConsultarRolesUsuario } from './application/use-cases/consultar-roles-usuario.use-case';
+import { ValidarCredenciais } from './application/use-cases/validar-credenciais.use-case';
+import { GerarToken } from './application/use-cases/gerar-token.use-case';
+import { SolicitarRecuperacaoSenha } from './application/use-cases/solicitar-recuperacao-senha.use-case';
+import { SolicitarRecuperacaoSenhaAdministrativa } from './application/use-cases/solicitar-recuperacao-senha-administrativa.use-case';
+import { RedefinirSenha } from './application/use-cases/redefinir-senha.use-case';
+import {
+  COMPARADOR_SENHA_PORT,
+  ComparadorSenhaPort,
+} from './application/ports/comparador-senha.port';
+import {
+  GERADOR_TOKEN_PORT,
+  GeradorTokenPort,
+} from './application/ports/gerador-token.port';
+import {
+  USUARIO_CREDENCIAIS_PORT,
+  UsuarioCredenciaisPort,
+} from './application/ports/usuario-credenciais.port';
+import {
+  USUARIO_RECUPERACAO_PORT,
+  UsuarioRecuperacaoPort,
+} from './application/ports/usuario-recuperacao.port';
+import {
+  TOKEN_RECUPERACAO_PORT,
+  TokenRecuperacaoPort,
+} from './application/ports/token-recuperacao.port';
+import {
+  EMAIL_RECUPERACAO_PORT,
+  EmailRecuperacaoPort,
+} from './application/ports/email-recuperacao.port';
+import {
+  GERADOR_HASH_SENHA_PORT,
+  GeradorHashSenhaPort,
+} from './application/ports/gerador-hash-senha.port';
+import {
+  PERMISSOES_USUARIO_PORT,
+  PermissoesUsuarioPort,
+} from './application/ports/permissoes-usuario.port';
+import {
+  USUARIO_ADMINISTRATIVO_PORT,
+  UsuarioAdministrativoPort,
+} from './application/ports/usuario-administrativo.port';
+import { TypeOrmUsuarioCredenciaisAdapter } from './infrastructure/adapters/typeorm-usuario-credenciais.adapter';
+import { BcryptComparadorSenhaAdapter } from './infrastructure/adapters/bcrypt-comparador-senha.adapter';
+import { JwtGeradorTokenAdapter } from './infrastructure/adapters/jwt-gerador-token.adapter';
+import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/typeorm-usuario-recuperacao.adapter';
+import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
+import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
+import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
 
 @Module({
   imports: [
-    forwardRef(() => UsersModule),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({
@@ -25,7 +71,102 @@ import { RecoveryService } from './recovery.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LocalStrategy, JwtStrategy, RecoveryService],
-  exports: [AuthService, RecoveryService],
+  providers: [
+    LocalStrategy,
+    JwtStrategy,
+    RecoveryService,
+    {
+      provide: USUARIO_CREDENCIAIS_PORT,
+      useClass: TypeOrmUsuarioCredenciaisAdapter,
+    },
+    {
+      provide: COMPARADOR_SENHA_PORT,
+      useClass: BcryptComparadorSenhaAdapter,
+    },
+    {
+      provide: GERADOR_TOKEN_PORT,
+      useClass: JwtGeradorTokenAdapter,
+    },
+    {
+      provide: USUARIO_RECUPERACAO_PORT,
+      useClass: TypeOrmUsuarioRecuperacaoAdapter,
+    },
+    {
+      provide: TOKEN_RECUPERACAO_PORT,
+      useExisting: RecoveryService,
+    },
+    {
+      provide: EMAIL_RECUPERACAO_PORT,
+      useClass: MailerEmailRecuperacaoAdapter,
+    },
+    {
+      provide: GERADOR_HASH_SENHA_PORT,
+      useClass: BcryptGeradorHashSenhaAdapter,
+    },
+    {
+      provide: USUARIO_ADMINISTRATIVO_PORT,
+      useClass: TypeOrmUsuarioAdministrativoAdapter,
+    },
+    {
+      provide: ValidarCredenciais,
+      useFactory: (
+        usuarios: UsuarioCredenciaisPort,
+        comparadorSenha: ComparadorSenhaPort,
+      ) => new ValidarCredenciais(usuarios, comparadorSenha),
+      inject: [USUARIO_CREDENCIAIS_PORT, COMPARADOR_SENHA_PORT],
+    },
+    {
+      provide: GerarToken,
+      useFactory: (geradorToken: GeradorTokenPort) =>
+        new GerarToken(geradorToken),
+      inject: [GERADOR_TOKEN_PORT],
+    },
+    {
+      provide: ConsultarRolesUsuario,
+      useFactory: (permissoes: PermissoesUsuarioPort) =>
+        new ConsultarRolesUsuario(permissoes),
+      inject: [PERMISSOES_USUARIO_PORT],
+    },
+    {
+      provide: SolicitarRecuperacaoSenha,
+      useFactory: (
+        usuarios: UsuarioRecuperacaoPort,
+        tokens: TokenRecuperacaoPort,
+        email: EmailRecuperacaoPort,
+      ) => new SolicitarRecuperacaoSenha(usuarios, tokens, email),
+      inject: [
+        USUARIO_RECUPERACAO_PORT,
+        TOKEN_RECUPERACAO_PORT,
+        EMAIL_RECUPERACAO_PORT,
+      ],
+    },
+    {
+      provide: RedefinirSenha,
+      useFactory: (
+        tokens: TokenRecuperacaoPort,
+        usuarios: UsuarioRecuperacaoPort,
+        geradorHash: GeradorHashSenhaPort,
+      ) => new RedefinirSenha(tokens, usuarios, geradorHash),
+      inject: [
+        TOKEN_RECUPERACAO_PORT,
+        USUARIO_RECUPERACAO_PORT,
+        GERADOR_HASH_SENHA_PORT,
+      ],
+    },
+    {
+      provide: SolicitarRecuperacaoSenhaAdministrativa,
+      useFactory: (
+        usuarios: UsuarioAdministrativoPort,
+        tokens: TokenRecuperacaoPort,
+        email: EmailRecuperacaoPort,
+      ) => new SolicitarRecuperacaoSenhaAdministrativa(usuarios, tokens, email),
+      inject: [
+        USUARIO_ADMINISTRATIVO_PORT,
+        TOKEN_RECUPERACAO_PORT,
+        EMAIL_RECUPERACAO_PORT,
+      ],
+    },
+  ],
+  exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
 })
 export class AuthModule {}
