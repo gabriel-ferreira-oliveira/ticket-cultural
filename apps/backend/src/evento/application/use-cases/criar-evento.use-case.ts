@@ -4,6 +4,7 @@ import { DataConflitanteErro } from "../../domain/errors/evento_data-conflitante
 import { DataFimAnteriorIgualInicioError } from "../../domain/errors/evento_data-fim-anterior-igual-data-inicio";
 import { CreateEventoDto } from "../../dto/create-evento.dto";
 import { EventoPort } from "../ports/evento.port";
+import { calcularStatusEvento } from '../../utils/evento-status.util';
 
 
 export class CriarEventoUseCase {
@@ -29,7 +30,10 @@ export class CriarEventoUseCase {
         if(horasAteInicio < criarEvento.antecedencia_emissao_hora) {
             throw new AntecedenciaEmissaoConflito(criarEvento.antecedencia_emissao_hora);
         }
-        criarEvento.status = "Não Iniciado";
+        criarEvento.status = calcularStatusEvento(
+            criarEvento.data_horario_inicio,
+            criarEvento.data_horario_fim,
+        );
         const criado = await this.eventoRepo.criar(criarEvento);
 
         return criado

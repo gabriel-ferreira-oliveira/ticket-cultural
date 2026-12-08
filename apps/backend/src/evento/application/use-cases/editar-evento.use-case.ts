@@ -7,6 +7,7 @@ import { EventoPort } from "../ports/evento.port";
 import { HttpStatus } from "@nestjs/common";
 import { BusinessException } from "../../../common/exceptions/business.exception";
 import { UpdateEventoInput } from "../../utils/evento.input.util";
+import { calcularStatusEvento } from '../../utils/evento-status.util';
 
 
 export class EditarEventoUseCase {
@@ -45,7 +46,7 @@ export class EditarEventoUseCase {
             tempo_tolerancia: editarEvento.tempo_tolerancia ?? evento.tempo_tolerancia,
             data_horario_inicio: dataInicio,
             data_horario_fim: dataFim,
-            status: editarEvento.status ?? evento.status,
+            status: calcularStatusEvento(dataInicio, dataFim),
             version: editarEvento.version,
         };
         const atualizado = await this.eventoRepo.editar(id, input);

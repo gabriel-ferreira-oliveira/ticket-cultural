@@ -1,6 +1,7 @@
-import { Entity, Column } from 'typeorm';
+import { AfterLoad, BeforeInsert, BeforeUpdate, Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../common/crud/base.entity';
 import { IsOptional } from 'class-validator';
+import { calcularStatusEvento } from '../utils/evento-status.util';
 
 @Entity('eventos')
 export class Evento extends BaseEntity {
@@ -25,6 +26,16 @@ export class Evento extends BaseEntity {
 
   @Column()
   data_horario_fim!: Date;
+
+  @AfterLoad()
+  @BeforeInsert()
+  @BeforeUpdate()
+  atualizarStatus(): void {
+    this.status = calcularStatusEvento(
+      this.data_horario_inicio,
+      this.data_horario_fim,
+    );
+  }
 
 //   @OneToMany({})
 //   organizadorId!: string;
