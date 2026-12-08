@@ -32,12 +32,12 @@
         <legend>Dados do titular</legend>
         <div class="grade">
           <label
-            >Nome completo <input formControlName="nome" required /><app-mensagem-erro
+            >Nome completo * <input formControlName="nome" required /><app-mensagem-erro
               [controle]="form.controls.nome"
               nome="Nome"
           /></label>
           <label
-            >CPF
+            >CPF *
             <input
               formControlName="cpf"
               inputmode="numeric"
@@ -47,18 +47,18 @@
               required /><app-mensagem-erro [controle]="form.controls.cpf" nome="CPF"
           /></label>
           <label
-            >Data de nascimento
-            <input type="date" formControlName="dataNascimento" required /><app-mensagem-erro
+            >Data de nascimento *
+            <input type="text" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" (input)="aoDigitarData($event, form.controls.dataNascimento)" formControlName="dataNascimento" required /><app-mensagem-erro
               [controle]="form.controls.dataNascimento"
               nome="Data de nascimento"
           /></label>
           <label
-            >Telefone <input formControlName="telefone" required /><app-mensagem-erro
+            >Telefone * <input formControlName="telefone" required /><app-mensagem-erro
               [controle]="form.controls.telefone"
               nome="Telefone"
           /></label>
           <label
-            >E-mail <input type="email" formControlName="email" required /><app-mensagem-erro
+            >E-mail * <input type="email" formControlName="email" required /><app-mensagem-erro
               [controle]="form.controls.email"
               nome="E-mail"
           /></label>
@@ -72,13 +72,33 @@
               <option value="Prefiro não informar">Prefiro não informar</option>
             </select></label
           >
+          @if (editando() === null || podeDadosSensiveis) {
+            <label>Possui deficiência (opcional)
+              <select formControlName="possuiDeficiencia">
+                <option value="">Não informado</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não</option>
+              </select>
+              <app-mensagem-erro [controle]="form.controls.possuiDeficiencia" nome="Possui deficiência" />
+            </label>
+            @if (form.controls.possuiDeficiencia.value === 'sim') {
+              <label>Tipo de deficiência (opcional)
+                <select formControlName="tipoDeficienciaId">
+                  <option value="">Não informado</option>
+                  @for (tipo of tipos(); track tipo.id) {
+                    <option [value]="tipo.id">{{ tipo.descricao }}</option>
+                  }
+                </select>
+              </label>
+            }
+          }
         </div>
       </fieldset>
       <fieldset>
         <legend>Endereço</legend>
         <div class="grade">
           <label
-            >CEP
+            >CEP *
             <span class="cep-campo"
               ><input
                 formControlName="cep"
@@ -91,12 +111,12 @@
             ><app-mensagem-erro [controle]="form.controls.cep" nome="CEP"
           /></label>
           <label
-            >Endereço <input formControlName="endereco" required /><app-mensagem-erro
+            >Endereço * <input formControlName="endereco" required /><app-mensagem-erro
               [controle]="form.controls.endereco"
               nome="Endereço"
           /></label>
           <label
-            >Bairro <input formControlName="bairro" required /><app-mensagem-erro
+            >Bairro * <input formControlName="bairro" required /><app-mensagem-erro
               [controle]="form.controls.bairro"
               nome="Bairro"
           /></label>
@@ -130,12 +150,12 @@
             </div>
             <div class="grade">
               <label
-                >Nome completo <input formControlName="nomeCompleto" required /><app-mensagem-erro
+                >Nome completo * <input formControlName="nomeCompleto" required /><app-mensagem-erro
                   [controle]="dependente.controls.nomeCompleto"
                   nome="Nome"
               /></label>
               <label
-                >Data de nascimento <input type="date" formControlName="dataNascimento" required />
+                >Data de nascimento * <input type="text" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" (input)="aoDigitarData($event, dependente.controls.dataNascimento)" formControlName="dataNascimento" required />
                 @if (
                   dependente.controls.dataNascimento.touched &&
                   dependente.controls.dataNascimento.hasError('menorInvalido')
@@ -149,16 +169,16 @@
                 }
               </label>
               <label
-                >Grau de parentesco
+                >Grau de parentesco *
                 <input formControlName="grauParentesco" required /><app-mensagem-erro
                   [controle]="dependente.controls.grauParentesco"
                   nome="Parentesco"
               /></label>
               @if (!dependente.controls.id.value || podeDadosSensiveis) {
                 <label
-                  >Possui deficiência
-                  <select formControlName="possuiDeficiencia" required>
-                    <option value="">Selecione</option>
+                  >Possui deficiência (opcional)
+                  <select formControlName="possuiDeficiencia">
+                    <option value="">Não informado</option>
                     <option value="sim">Sim</option>
                     <option value="nao">Não</option></select
                   ><app-mensagem-erro

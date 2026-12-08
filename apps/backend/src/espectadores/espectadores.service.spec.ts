@@ -11,6 +11,7 @@ describe('EspectadoresService', () => {
     dataNascimento: '1990-01-01',
     telefone: '(62) 99999-9999',
     cep: '01001-000',
+    possuiDeficiencia: false,
   };
 
   function preparar(duplicado: boolean) {
@@ -91,6 +92,25 @@ describe('EspectadoresService', () => {
       expect.anything(),
       expect.objectContaining({ email: 'ana@example.com', idPessoa: 3 }),
     );
+  });
+
+  it('rejeita um tipo de deficiência quando a resposta é não', async () => {
+    const { service, salvarPessoa } = preparar(false);
+    await expect(service.create({ ...entrada, tipoDeficienciaId: 1 }, null)).rejects.toMatchObject({ code: 'TIPO_DEFICIENCIA_INVALIDO' });
+    expect(salvarPessoa).not.toHaveBeenCalled();
+  });
+
+  it('cadastra espectador sem informar deficiência', async () => {
+    const { service, manager } = preparar(false);
+    await service.create({ ...entrada, possuiDeficiencia: null }, null);
+    expect(manager.save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ possuiDeficiencia: null }));
+  });
+
+  it('impede alteração de dados sensíveis sem autorização', async () => {
+    const { service, manager } = preparar(false);
+    manager.findOne.mockResolvedValue({ id: 'spectator-id', idPessoa: 3, version: 2, deletedAt: null });
+    await expect(service.update('spectator-id', { version: 2, possuiDeficiencia: true }, null)).rejects.toMatchObject({ code: 'FORBIDDEN_SENSITIVE_FIELD' });
+    expect(manager.update).not.toHaveBeenCalled();
   });
 
   it('usa o mesmo gerenciador transacional para criar dependente com o titular', async () => {

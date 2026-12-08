@@ -32,6 +32,9 @@
 .dependente-titulo {
   margin-bottom: 0.75rem;
 }
+.grade > label {
+  align-content: start;
+}
 .dependente-acoes {
   display: flex;
   justify-content: flex-end;

@@ -7,6 +7,8 @@ import { ViaCepService } from '../common/cep/viacep.service';
 import { DependentesService } from './dependentes.service';
 import { Pessoa } from '../users/infrastructure/persistence/entities/pessoa.orm-entity';
 import { EspectadorEntity } from './entities/espectador.entity';
+import { TipoDeficienciaEntity } from './entities/tipo-deficiencia.entity';
+import { AuthenticatedUser, CrudId } from '../common/crud/crud.types';
 import {
   AtualizarEspectadorDto,
   CriarEspectadorDto,
@@ -59,7 +61,43 @@ export class EspectadoresService extends CrudService<
     return {
       ...(input.email !== undefined ? { email: input.email } : {}),
       ...(input.idPessoa !== undefined ? { idPessoa: input.idPessoa } : {}),
+      ...(input.possuiDeficiencia !== undefined ? { possuiDeficiencia: input.possuiDeficiencia } : {}),
+      ...(input.tipoDeficienciaId !== undefined ? { idTipoDeficiencia: input.tipoDeficienciaId } : {}),
     };
+  }
+
+  public async findOne(id: CrudId, user: AuthenticatedUser | null): Promise<EspectadorEntity> {
+    const entity = await super.findOne(id, user);
+    const roles = user ? await this.deps.permissions.getEffectiveRoles(user.id) : new Set<string>();
+    if (roles.has('global:dados-sensiveis')) {
+      const dados = await this.deps.runner.getManager().getRepository(EspectadorEntity)
+        .createQueryBuilder('espectador')
+        .addSelect(['espectador.possuiDeficiencia', 'espectador.idTipoDeficiencia'])
+        .where('espectador.id = :id', { id }).getOneOrFail();
+      entity.possuiDeficiencia = dados.possuiDeficiencia;
+      entity.idTipoDeficiencia = dados.idTipoDeficiencia;
+    }
+    return entity;
+  }
+
+  private async validarDeficiencia(
+    ctx: CrudContext<EspectadorEntity, CriarEspectadorDto | AtualizarEspectadorDto>,
+  ): Promise<void> {
+    const dados = ctx.input;
+    if (ctx.operation === 'update' && (dados.possuiDeficiencia !== undefined || dados.tipoDeficienciaId !== undefined) && !ctx.userRoles.has('global:dados-sensiveis'))
+      throw new BusinessException('Sem permissão para alterar dados sensíveis', 'FORBIDDEN_SENSITIVE_FIELD', HttpStatus.FORBIDDEN);
+    if ((dados.possuiDeficiencia === false || dados.possuiDeficiencia === null || (ctx.operation === 'create' && dados.possuiDeficiencia === undefined)) && dados.tipoDeficienciaId != null)
+      throw new BusinessException('Tipo de deficiência incompatível com a informação prestada', 'TIPO_DEFICIENCIA_INVALIDO');
+    if (dados.tipoDeficienciaId != null) {
+      if (dados.possuiDeficiencia === undefined && ctx.operation === 'update') {
+        const atual = await ctx.manager.getRepository(EspectadorEntity).createQueryBuilder('espectador')
+          .addSelect('espectador.possuiDeficiencia').where('espectador.id = :id', { id: ctx.id }).getOneOrFail();
+        if (!atual.possuiDeficiencia) throw new BusinessException('Tipo de deficiência incompatível com a informação prestada', 'TIPO_DEFICIENCIA_INVALIDO');
+      }
+      if (!(await ctx.manager.getRepository(TipoDeficienciaEntity).existsBy({ id: dados.tipoDeficienciaId })))
+        throw new BusinessException('Tipo de deficiência não encontrado', 'TIPO_DEFICIENCIA_INVALIDO');
+    }
+    if (dados.possuiDeficiencia === false || dados.possuiDeficiencia === null) dados.tipoDeficienciaId = null;
   }
 
   private async validarUnicidade(
@@ -108,6 +146,7 @@ export class EspectadoresService extends CrudService<
   ): Promise<void> {
     const dados = ctx.input;
     this.validarNulos(dados);
+    await this.validarDeficiencia(ctx);
     try {
       dados.cpf = normalizarCpf(dados.cpf);
       dados.email = normalizarEmail(dados.email);
@@ -146,6 +185,7 @@ export class EspectadoresService extends CrudService<
   ): Promise<void> {
     const dados = ctx.input;
     this.validarNulos(dados);
+    await this.validarDeficiencia(ctx);
     try {
       if (dados.cpf !== undefined) dados.cpf = normalizarCpf(dados.cpf);
       if (dados.email !== undefined) dados.email = normalizarEmail(dados.email);
@@ -202,7 +242,7 @@ export class EspectadoresService extends CrudService<
   }
 
   private validarNulos(dados: object): void {
-    if (Object.values(dados).some((valor) => valor === null)) {
+    if (Object.entries(dados).some(([chave, valor]) => valor === null && chave !== 'tipoDeficienciaId' && chave !== 'possuiDeficiencia')) {
       throw new BusinessException(
         'Os campos informados não podem ser nulos',
         'DADOS_INVALIDOS',

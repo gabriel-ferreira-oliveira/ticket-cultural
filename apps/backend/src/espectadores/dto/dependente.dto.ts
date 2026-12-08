@@ -30,7 +30,7 @@ export class CriarDependenteDto {
   )
   grauParentesco!: string;
 
-  @IsBoolean() possuiDeficiencia!: boolean;
+  @IsOptional() @IsBoolean() possuiDeficiencia?: boolean | null;
 
   @IsOptional() @IsInt() @Min(1) tipoDeficienciaId?: number | null;
 }

@@ -63,6 +63,12 @@ describe('DependentesService', () => {
     expect(dependentes.save).not.toHaveBeenCalled();
   });
 
+  it('cadastra dependente sem informar deficiência', async () => {
+    const { service, dependentes } = preparar(0);
+    await service.criar('t1', { ...dados, possuiDeficiencia: null }, ator);
+    expect(dependentes.save).toHaveBeenCalledWith(expect.objectContaining({ possuiDeficiencia: null }));
+  });
+
   it('rejeita nascimento de pessoa adulta', async () => {
     const { service, dependentes } = preparar(0);
     await expect(

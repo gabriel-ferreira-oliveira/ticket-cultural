@@ -22,6 +22,7 @@ describe('DTO de dependente', () => {
       cep: '01001000',
       endereco: 'Praça da Sé',
       bairro: 'Sé',
+      possuiDeficiencia: false,
       dependentes: [{ ...dependente, possuiDeficiencia: true, tipoDeficienciaId: 1 }],
     });
     expect(await validate(dto, { whitelist: true, forbidNonWhitelisted: true })).toEqual([]);

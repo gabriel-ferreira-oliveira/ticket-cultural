@@ -6,14 +6,14 @@ export interface DependenteDados {
   nomeCompleto: string;
   dataNascimento: string;
   grauParentesco: string;
-  possuiDeficiencia: boolean;
+  possuiDeficiencia?: boolean | null;
   tipoDeficienciaId?: number | null;
 }
 export interface Dependente extends Omit<DependenteDados, 'possuiDeficiencia'> {
   id: string;
   espectadorId: string;
   version: number;
-  possuiDeficiencia?: boolean;
+  possuiDeficiencia?: boolean | null;
 }
 export interface TipoDeficiencia {
   id: number;
@@ -32,6 +32,8 @@ export interface EspectadorDetalhe {
   id: string;
   email: string;
   version: number;
+  possuiDeficiencia?: boolean | null;
+  idTipoDeficiencia?: number | null;
   pessoa: {
     nome: string;
     cpf: string;
@@ -53,6 +55,8 @@ export interface EspectadorDados {
   endereco: string;
   bairro: string;
   sexo?: string;
+  possuiDeficiencia?: boolean | null;
+  tipoDeficienciaId?: number | null;
   dependentes?: DependenteDados[];
 }
 export interface PaginaEspectadores {
