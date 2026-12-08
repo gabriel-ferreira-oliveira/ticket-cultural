@@ -52,6 +52,7 @@ import { LogAcesso } from './infrastructure/entities/log-acesso.entity';
   exports: [
     LOG_AUDITORIA_PORT,
     LOG_ACESSO_PORT,
+    LOG_SISTEMA_PORT,
     RegistrarAcessoNegadoUseCase,
     ConsultarLogsAcesso,
   ],

@@ -17,6 +17,7 @@ import { LogAcesso } from '../auditoria/infrastructure/entities/log-acesso.entit
 import { RecuperacaoSenha } from '../auth/infrastructure/entities/recuperacao-senha.entity';
 import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
 import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
+import { Evento } from '../evento/entities/evento.entity';
 
 const isTest = process.env.NODE_ENV === 'test';
 
@@ -25,7 +26,7 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
   host: process.env.DB_HOST ?? '127.0.0.1',
   port: Number(process.env.DB_PORT ?? 5432),
   username: process.env.DB_USER ?? 'postgres',
-  password: process.env.DB_PASSWORD ?? '',
+  password: process.env.DB_PASSWORD ?? 'postgres',
   database: isTest
     ? (process.env.DB_NAME_TEST ?? 'ticket_cultural_test')
     : (process.env.DB_NAME ?? 'ticket_cultural'),
@@ -37,6 +38,7 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
     FuncionarioOrmEntity,
     UsuarioOrmEntity,
     Assento,
+    Evento,
     BloqueioAssento,
     Ingresso,
     IngressoAssento,

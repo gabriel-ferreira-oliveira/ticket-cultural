@@ -4,7 +4,10 @@ import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { AuthService } from '../../auth/auth.service';
 import { AppSidebarComponent } from './app-sidebar.component';
-import { SidebarMenuItem } from './sidebar-menu.config';
+import {
+  SIDEBAR_MENU_ITEMS,
+  SidebarMenuItem,
+} from './sidebar-menu.config';
 
 @Component({ standalone: true, template: '<p>Dummy</p>' })
 class DummyRouteComponent {}
@@ -84,6 +87,34 @@ describe('AppSidebarComponent', () => {
     expect(host.textContent).toContain('Relatórios');
     // Administração has only 'users:read' which is NOT in grantedRoles
     expect(host.textContent).not.toContain('Administração');
+  });
+
+  it('should expose only the event-day entry to a user with the operational role', () => {
+    grantedRoles = new Set(['eventos:ver-ativo']);
+    fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
+      ?.click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Evento do Dia');
+    expect(host.querySelector('[data-testid="sidebar-item-eventos"]')).toBeNull();
+  });
+
+  it('should expose event-day and event management entries to an administrator', () => {
+    grantedRoles = new Set(['eventos:ver-ativo', 'eventos:read']);
+    fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
+      ?.click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Evento do Dia');
+    expect(host.textContent).toContain('Eventos');
   });
 
   it('should expand and collapse nested parent group when clicked in expanded mode', () => {

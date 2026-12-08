@@ -68,6 +68,22 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     icon: 'seat',
     children: [
       {
+        id: 'evento-ativo',
+        label: 'Evento do Dia',
+        icon: 'folder',
+        route: '/evento-do-dia',
+        exact: true,
+        roles: ['eventos:ver-ativo'],
+      },
+      {
+        id: 'eventos',
+        label: 'Eventos',
+        icon: 'folder',
+        route: '/eventos',
+        exact: true,
+        roles: ['eventos:read'],
+      },
+      {
         id: 'assentos',
         label: 'Gerenciar assentos',
         icon: 'seat',

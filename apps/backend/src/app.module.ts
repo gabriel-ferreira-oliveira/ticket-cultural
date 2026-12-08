@@ -20,6 +20,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { TransactionModule } from './common/transaction/transaction.module';
 import { PublicadorDeMapaModule } from './common/events/publicador-de-mapa.module';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { EventoModule } from './evento/evento.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
 
@@ -59,6 +60,7 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
     IngressosModule,
     TvModule,
     DashboardModule,
+    EventoModule,
     UsersModule,
     AuthModule,
     MailerModule,

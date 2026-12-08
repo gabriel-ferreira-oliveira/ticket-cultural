@@ -37,6 +37,7 @@ describe("Assentos contracts", () => {
     expect(ASSENTO_ROLES).toEqual({
       create: "assentos:create",
       read: "assentos:read",
+      mapRead: "assentos:consultar-mapa",
       update: "assentos:update",
       blockCreate: "bloqueios:create",
       blockRead: "bloqueios:read",

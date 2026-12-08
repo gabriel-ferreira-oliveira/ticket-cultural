@@ -186,6 +186,38 @@
       </div>
     </div>
 
+    @for (field of cfg.fields; track field.field) {
+      @if (field.optionsEndpoint && isDynamicOptionsLoading(field.field)) {
+        <p
+          role="status"
+          class="text-xs text-muted-foreground"
+          [attr.data-testid]="'filter-options-loading-' + field.field"
+        >
+          Carregando opções para {{ field.label }}...
+        </p>
+      }
+      @if (field.optionsEndpoint && getDynamicOptionsError(field.field); as optionsError) {
+        <div
+          role="alert"
+          class="flex items-center justify-between gap-3 text-xs text-destructive"
+          [attr.data-testid]="'filter-options-error-' + field.field"
+        >
+          <span>{{ field.label }}: {{ optionsError }}</span>
+          <button
+            type="button"
+            ui-button
+            variant="outline"
+            size="sm"
+            [disabled]="isDynamicOptionsLoading(field.field)"
+            [attr.data-testid]="'filter-options-retry-' + field.field"
+            (click)="retryDynamicOptions(field)"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      }
+    }
+
     <!-- Painel de Filtros Avançados (Expansível) -->
     @if (advancedOpen()) {
       <div

@@ -97,6 +97,13 @@ export class AssentosService {
     );
   }
 
+  consultarMapaDoEventoAtivo(eventoId: string): Observable<MapaDoEventoDto> {
+    return this.http.get<MapaDoEventoDto>(
+      `${environment.apiUrl}/evento-ativo/mapa`,
+      { params: new HttpParams().set('eventoId', eventoId) },
+    );
+  }
+
   listarBloqueios(
     filtro: FiltroBloqueiosDto = {},
   ): Observable<PageResult<BloqueioDto>> {

@@ -12,7 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-ticket_cultural}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ticket_cultural}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,9 +31,9 @@ services:
       - PORT=3000
       - DB_HOST=postgres
       - DB_PORT=5432
-      - DB_USER=${DB_USER:-postgres}
-      - DB_PASSWORD=${DB_PASSWORD:-postgres}
-      - DB_NAME=${DB_NAME:-ticket_cultural}
+      - DB_USER=${POSTGRES_USER:-postgres}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - DB_NAME=${POSTGRES_DB:-ticket_cultural}
       - JWT_SECRET=${JWT_SECRET:-super-secret-jwt-key-change-in-production}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1h}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@ueg.br}
@@ -45,6 +45,8 @@ services:
       - ADMIN_CEP=${ADMIN_CEP:-}
       - ADMIN_ENDERECO=${ADMIN_ENDERECO:-}
       - ADMIN_BAIRRO=${ADMIN_BAIRRO:-}
+      - DASHBOARD_ALLOW_DEMO_DATA=${DASHBOARD_ALLOW_DEMO_DATA:-true}
+      - TV_DEMO=${TV_DEMO:-false}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost,http://localhost:4200}
       - EMAIL_DISABLED=${EMAIL_DISABLED:-true}

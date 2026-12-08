@@ -66,6 +66,18 @@ describe('AssentosService', () => {
     req.flush({ eventoId: 'evento-1', assentos: [] });
   });
 
+  it('consulta o mapa do evento ativo usando seu ID', () => {
+    service.consultarMapaDoEventoAtivo('evento-ativo').subscribe();
+
+    const req = httpMock.expectOne(
+      (request) =>
+        request.url.endsWith('/evento-ativo/mapa') &&
+        request.params.get('eventoId') === 'evento-ativo' &&
+        request.method === 'GET',
+    );
+    req.flush({ eventoId: 'evento-ativo', assentos: [] });
+  });
+
   it('lista bloqueios ativos com paginação', () => {
     service
       .listarBloqueios({ ativo: true, page: 1, limit: 100 })

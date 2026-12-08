@@ -41,6 +41,8 @@ interface FieldOptionsState {
   items: FormOptionItem[];
   loaded: boolean;
   complete: boolean;
+  loading: boolean;
+  error: string | null;
 }
 
 @Component({
@@ -169,6 +171,9 @@ export class GenericCrudFormComponent {
       }
 
       if (raw !== undefined) {
+        if (field.inputType === 'datetime-local') {
+          return this.toDateTimeLocalValue(raw);
+        }
         return raw;
       }
     }
@@ -225,7 +230,35 @@ export class GenericCrudFormComponent {
       }
     }
 
+    if (field.inputType === 'datetime-local') {
+      validators.push((control: AbstractControl) => {
+        const value = control.value;
+        if (value === null || value === undefined || value === '') {
+          return null;
+        }
+        return Number.isNaN(new Date(String(value)).getTime())
+          ? { dateTimeInvalid: true }
+          : null;
+      });
+    }
+
     return validators;
+  }
+
+  private toDateTimeLocalValue(value: unknown): string {
+    if (
+      typeof value !== 'string' &&
+      typeof value !== 'number' &&
+      !(value instanceof Date)
+    ) {
+      return '';
+    }
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+    const pad = (part: number, length = 2) => String(part).padStart(length, '0');
+    return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
   }
 
   private loadOptionsForField(field: CrudFormFieldSchema): void {
@@ -237,6 +270,17 @@ export class GenericCrudFormComponent {
       : `/${field.optionsEndpoint}`;
     const url = `${environment.apiUrl}${endpoint}`;
     const params = new HttpParams().set('limit', '1000');
+
+    this.dynamicOptionsMeta.update((previous) => ({
+      ...previous,
+      [field.name]: {
+        items: previous[field.name]?.items ?? [],
+        loaded: previous[field.name]?.loaded ?? false,
+        complete: previous[field.name]?.complete ?? false,
+        loading: true,
+        error: null,
+      },
+    }));
 
     this.http
       .get<unknown>(url, { params, context: withSkipGlobalLoading() })
@@ -250,7 +294,13 @@ export class GenericCrudFormComponent {
           );
           this.dynamicOptionsMeta.update((prev) => ({
             ...prev,
-            [field.name]: { items, loaded: true, complete },
+            [field.name]: {
+              items,
+              loaded: true,
+              complete,
+              loading: false,
+              error: null,
+            },
           }));
           this.form
             .get(field.name)
@@ -258,9 +308,30 @@ export class GenericCrudFormComponent {
           this.formStateTick.update((n) => n + 1);
         },
         error: () => {
-          // Keep empty on error
+          this.dynamicOptionsMeta.update((previous) => ({
+            ...previous,
+            [field.name]: {
+              items: previous[field.name]?.items ?? [],
+              loaded: previous[field.name]?.loaded ?? false,
+              complete: previous[field.name]?.complete ?? false,
+              loading: false,
+              error: 'Não foi possível carregar as opções.',
+            },
+          }));
         },
       });
+  }
+
+  retryOptionsForField(field: CrudFormFieldSchema): void {
+    this.loadOptionsForField(field);
+  }
+
+  isOptionsLoading(fieldName: string): boolean {
+    return this.dynamicOptionsMeta()[fieldName]?.loading ?? false;
+  }
+
+  getOptionsError(fieldName: string): string | null {
+    return this.dynamicOptionsMeta()[fieldName]?.error ?? null;
   }
 
   private extractOptions(
@@ -535,6 +606,8 @@ export class GenericCrudFormComponent {
         return 'number';
       case 'date':
         return 'date';
+      case 'datetime-local':
+        return 'datetime-local';
       default:
         return 'text';
     }
@@ -598,6 +671,9 @@ export class GenericCrudFormComponent {
 
     if (ctrl.errors['required']) {
       return 'Campo obrigatório';
+    }
+    if (ctrl.errors['dateTimeInvalid']) {
+      return 'Informe uma data e horário válidos';
     }
     if (ctrl.errors['email']) {
       return 'Informe um e-mail válido';
@@ -664,6 +740,11 @@ export class GenericCrudFormComponent {
         } else {
           payload[field.name] = Number(val);
         }
+      } else if (field.inputType === 'datetime-local') {
+        payload[field.name] =
+          val === '' || val === null || val === undefined
+            ? null
+            : new Date(String(val)).toISOString();
       } else {
         payload[field.name] = val;
       }

@@ -1,0 +1,153 @@
+metadata:
+  generated: "2026-12-07"
+  source_plan: "specs/plan/eventos-frontend/plan.md"
+  target_tasks: "Tasks inline em specs/plan/eventos-frontend/plan.md"
+
+summary:
+  total_plan_items: 13
+  covered_plan_items: 13
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 13
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Alinhar contrato e busca da API"
+    items:
+      - item_id: "1.1"
+        description: "Corrigir metadados de formulário do DTO ativo"
+        tasks:
+          - task_id: "T001"
+            description: "Anotar DTO ativo e validar schemas de metadata"
+      - item_id: "1.2"
+        description: "Respeitar like, paginação, ordenação e soft delete na listagem"
+        tasks:
+          - task_id: "T002"
+            description: "Corrigir adaptador/repositório e testes direcionados"
+      - item_id: "1.3"
+        description: "Publicar apenas filtros com endpoint e relação existentes"
+        tasks:
+          - task_id: "T003"
+            description: "Gatear organizador/categoria pela metadata executável"
+  - phase_id: "Phase-2"
+    phase_name: "Completar capacidades genéricas"
+    items:
+      - item_id: "2.1"
+        description: "Suportar tipo date-time em formulários genéricos"
+        tasks:
+          - task_id: "T004"
+            description: "Estender metadata e renderer com serialização ISO"
+      - item_id: "2.2"
+        description: "Parametrizar nome e modo da confirmação de exclusão"
+        tasks:
+          - task_id: "T005"
+            description: "Atualizar configuração genérica e testes"
+      - item_id: "2.3"
+        description: "Exibir falha e permitir retry para opções dinâmicas"
+        tasks:
+          - task_id: "T006"
+            description: "Representar estados do carregamento dinâmico"
+  - phase_id: "Phase-3"
+    phase_name: "Construir a rota"
+    items:
+      - item_id: "3.1"
+        description: "Criar EventoDto e serviço genérico"
+        tasks:
+          - task_id: "T007"
+            description: "Implementar contratos compartilhados de Evento e EventoCrudService"
+      - item_id: "3.2"
+        description: "Criar página com tabela e metadados remotos"
+        tasks:
+          - task_id: "T008"
+            description: "Configurar colunas e GenericCrudPageComponent"
+      - item_id: "3.3"
+        description: "Adicionar rota e menu com guard"
+        tasks:
+          - task_id: "T009"
+            description: "Registrar rota lazy, sidebar e permissões"
+      - item_id: "3.4"
+        description: "Ligar filtros e todas as operações CRUD"
+        tasks:
+          - task_id: "T010"
+            description: "Conectar operações com versionamento e refresh"
+  - phase_id: "Phase-4"
+    phase_name: "Testes e validação"
+    items:
+      - item_id: "4.1"
+        description: "Testar serviço HTTP e metadados"
+        tasks:
+          - task_id: "T011"
+            description: "Adicionar specs de serialização e CRUD"
+      - item_id: "4.2"
+        description: "Testar rota e fluxos de usuário"
+        tasks:
+          - task_id: "T012"
+            description: "Adicionar specs de UI, permissions e erros"
+      - item_id: "4.3"
+        description: "Testar extensões genéricas e executar gates"
+        tasks:
+          - task_id: "T013"
+            description: "Executar testes, typecheck e build aplicáveis"
+
+missing_plan_items: []
+orphan_tasks: []
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-003"]
+    tasks: ["T001"]
+    full_trace: "REQ-003 → Phase-1.1 → T001"
+  - plan_item: "1.2"
+    source_requirements: ["REQ-002", "REQ-005"]
+    tasks: ["T002"]
+    full_trace: "REQ-002,REQ-005 → Phase-1.2 → T002"
+  - plan_item: "1.3"
+    source_requirements: ["REQ-003", "REQ-006"]
+    tasks: ["T003"]
+    full_trace: "REQ-003,REQ-006 → Phase-1.3 → T003"
+  - plan_item: "2.1"
+    source_requirements: ["REQ-003"]
+    tasks: ["T004"]
+    full_trace: "REQ-003 → Phase-2.1 → T004"
+  - plan_item: "2.2"
+    source_requirements: ["REQ-005"]
+    tasks: ["T005"]
+    full_trace: "REQ-005 → Phase-2.2 → T005"
+  - plan_item: "2.3"
+    source_requirements: ["REQ-003", "REQ-006"]
+    tasks: ["T006"]
+    full_trace: "REQ-003,REQ-006 → Phase-2.3 → T006"
+  - plan_item: "3.1"
+    source_requirements: ["REQ-003", "REQ-004"]
+    tasks: ["T007"]
+    full_trace: "REQ-003,REQ-004 → Phase-3.1 → T007"
+  - plan_item: "3.2"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-003"]
+    tasks: ["T008"]
+    full_trace: "REQ-001,REQ-002,REQ-003 → Phase-3.2 → T008"
+  - plan_item: "3.3"
+    source_requirements: ["REQ-001"]
+    tasks: ["T009"]
+    full_trace: "REQ-001 → Phase-3.3 → T009"
+  - plan_item: "3.4"
+    source_requirements: ["REQ-002", "REQ-004", "REQ-005"]
+    tasks: ["T010"]
+    full_trace: "REQ-002,REQ-004,REQ-005 → Phase-3.4 → T010"
+  - plan_item: "4.1"
+    source_requirements: ["REQ-004"]
+    tasks: ["T011"]
+    full_trace: "REQ-004 → Phase-4.1 → T011"
+  - plan_item: "4.2"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-005"]
+    tasks: ["T012"]
+    full_trace: "REQ-001,REQ-002,REQ-004,REQ-005 → Phase-4.2 → T012"
+  - plan_item: "4.3"
+    source_requirements: ["REQ-003", "REQ-007"]
+    tasks: ["T013"]
+    full_trace: "REQ-003,REQ-007 → Phase-4.3 → T013"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Os itens de execução estão descritos inline no documento do plano; não foi criada uma lista tasks separada."

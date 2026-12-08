@@ -44,6 +44,7 @@ export class InputComponent
 
   id = input<string>(`ui-input-${Math.random().toString(36).substring(2, 9)}`);
   type = input<string>('text');
+  step = input<string | number | null>(null);
   placeholder = input<string>('');
   label = input<string>('');
   error = input<string | null>(null);

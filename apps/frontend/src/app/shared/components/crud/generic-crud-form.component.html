@@ -180,12 +180,42 @@
               [id]="'ctrl-' + field.name"
               [label]="field.label + (field.required ? ' *' : '')"
               [type]="getHtmlInputType(field)"
+              [step]="field.inputType === 'datetime-local' ? 'any' : null"
               [placeholder]="field.placeholder || ''"
               [formControlName]="field.name"
               [control]="form.get(field.name)"
               [error]="getControlErrorMessage(field.name)"
             ></ui-input>
           }
+        }
+        @if (field.optionsEndpoint && isOptionsLoading(field.name)) {
+          <p
+            role="status"
+            class="text-xs text-muted-foreground"
+            [attr.data-testid]="'form-options-loading-' + field.name"
+          >
+            Carregando opções...
+          </p>
+        }
+        @if (field.optionsEndpoint && getOptionsError(field.name); as optionsError) {
+          <div
+            role="alert"
+            class="flex items-center justify-between gap-3 text-xs text-destructive"
+            [attr.data-testid]="'form-options-error-' + field.name"
+          >
+            <span>{{ optionsError }}</span>
+            <button
+              type="button"
+              ui-button
+              variant="outline"
+              size="sm"
+              [disabled]="isOptionsLoading(field.name)"
+              [attr.data-testid]="'form-options-retry-' + field.name"
+              (click)="retryOptionsForField(field)"
+            >
+              Tentar novamente
+            </button>
+          </div>
         }
       </div>
     }

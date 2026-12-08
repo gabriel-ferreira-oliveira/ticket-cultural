@@ -38,6 +38,12 @@ function defaultLanding(authService: AuthService): string {
   if (authService.hasRole('dashboard:read')) {
     return '/dashboard';
   }
+  if (authService.hasRole('eventos:ver-ativo')) {
+    return '/evento-do-dia';
+  }
+  if (authService.hasRole('eventos:read')) {
+    return '/eventos';
+  }
   return '/access-denied';
 }
 
@@ -103,6 +109,20 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard('assentos:read')],
   },
   {
+    path: 'evento-do-dia',
+    loadComponent: () =>
+      import('./pages/eventos/evento-ativo-page.component').then(
+        (module) => module.EventoAtivoPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('eventos:ver-ativo')],
+  },
+  {
+    path: 'eventos',
+    loadComponent: () =>
+      import('./pages/eventos/eventos-page.component').then(
+        (module) => module.EventosPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('eventos:read')],
     path: 'ingressos/emitir',
     component: EmissaoPageComponent,
     canActivate: [authGuard, roleGuard('ingressos:emitir')],

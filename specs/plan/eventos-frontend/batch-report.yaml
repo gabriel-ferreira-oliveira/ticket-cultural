@@ -1,0 +1,286 @@
+batch_id: "B01"
+completed_tasks:
+  - "T001"
+  - "T002"
+  - "T003"
+  - "T004"
+  - "T005"
+  - "T006"
+  - "T007"
+  - "T008"
+  - "T009"
+  - "T010"
+  - "T011"
+  - "T012"
+blocked_tasks:
+  - task_id: "T013"
+    reason: "Runtime endpoint verification requires PostgreSQL at 127.0.0.1:5433, which refused the connection."
+    required_task_ids: []
+
+required_endpoints: []
+endpoint_probes:
+  - method: "GET"
+    path: "/eventos/meta"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+  - method: "GET"
+    path: "/eventos"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+  - method: "GET"
+    path: "/eventos/:id"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+  - method: "POST"
+    path: "/eventos"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+  - method: "PATCH"
+    path: "/eventos/:id"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+  - method: "DELETE"
+    path: "/eventos/:id?version=:version"
+    status: "unavailable"
+    result: "BLOCKED: PostgreSQL is unavailable."
+
+files_changed:
+  T001:
+    - file: "apps/backend/src/evento/dto/create-evento.dto.ts"
+      change_type: "modified"
+      description: "Adiciona metadados de formulário aos campos ativos do DTO."
+    - file: "apps/backend/src/evento/dto/evento.dto.spec.ts"
+      change_type: "created"
+      description: "Testa schemas de formulário e metadata ativa."
+  T002:
+    - file: "apps/backend/src/evento/application/ports/evento.port.ts"
+      change_type: "modified"
+      description: "Adiciona contrato de listagem paginada."
+    - file: "apps/backend/src/evento/application/use-cases/listar-evento.use-case.ts"
+      change_type: "modified"
+      description: "Encaminha consulta paginada para o repositório."
+    - file: "apps/backend/src/evento/infrastructure/adapters/evento-crud-lista-leitura.adapter.ts"
+      change_type: "modified"
+      description: "Conecta a query CRUD à leitura paginada."
+    - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts"
+      change_type: "modified"
+      description: "Aplica filtros allowlisted, soft-delete, ordenação, paginação e total no banco."
+    - file: "apps/backend/src/evento/utils/evento.filter.util.ts"
+      change_type: "modified"
+      description: "Define consulta paginada e resultado."
+    - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.spec.ts"
+      change_type: "created"
+      description: "Testa filtros parciais case-insensitive e paginação."
+  T003:
+    - file: "apps/backend/src/evento/evento.config.ts"
+      change_type: "modified"
+      description: "Remove filtros sem endpoint ou suporte de listagem."
+    - file: "apps/backend/src/evento/dto/evento.dto.spec.ts"
+      change_type: "modified"
+      description: "Verifica título/descrição e ausência de filtros sem contrato."
+  T004:
+    - file: "packages/utils/src/contracts/crud-meta.ts"
+      change_type: "modified"
+      description: "Adiciona tipo datetime-local."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.ts"
+      change_type: "modified"
+      description: "Converte timestamps ISO e mantém o horário no formulário."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.html"
+      change_type: "modified"
+      description: "Renderiza controle date-time e estados de opções."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.spec.ts"
+      change_type: "modified"
+      description: "Testa conversão de data/hora e retry de opções."
+    - file: "apps/frontend/src/app/shared/components/ui/input.component.ts"
+      change_type: "modified"
+      description: "Adiciona suporte ao atributo step."
+    - file: "apps/frontend/src/app/shared/components/ui/input.component.html"
+      change_type: "modified"
+      description: "Encaminha step ao input HTML."
+  T005:
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.ts"
+      change_type: "modified"
+      description: "Parametriza campo de identificação e modo de exclusão."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.spec.ts"
+      change_type: "modified"
+      description: "Testa confirmação precisa de soft delete."
+  T006:
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.ts"
+      change_type: "modified"
+      description: "Exibe estado de falha e permite retry de opções."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-form.component.html"
+      change_type: "modified"
+      description: "Renderiza erro e ação de retry."
+    - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.ts"
+      change_type: "modified"
+      description: "Expõe estados loading/error e retry para filtros dinâmicos."
+    - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.html"
+      change_type: "modified"
+      description: "Renderiza erro e ação de retry."
+    - file: "apps/frontend/src/app/shared/components/crud/smart-filter-bar.component.spec.ts"
+      change_type: "modified"
+      description: "Testa retry dos filtros dinâmicos."
+  T007:
+    - file: "packages/utils/src/contracts/entities.ts"
+      change_type: "modified"
+      description: "Declara EventoDto, EventoCriacaoDto e EventoAtualizacaoDto."
+    - file: "apps/frontend/src/app/pages/eventos/eventos.service.ts"
+      change_type: "created"
+      description: "Implementa serviço baseado em GenericCrudService."
+    - file: "apps/frontend/src/app/pages/eventos/eventos.service.spec.ts"
+      change_type: "created"
+      description: "Testa filtros e endpoints CRUD versionados."
+  T008:
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.ts"
+      change_type: "created"
+      description: "Configura a rota com colunas e comportamento genéricos."
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.html"
+      change_type: "created"
+      description: "Renderiza GenericCrudPageComponent."
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.scss"
+      change_type: "created"
+      description: "Define estilos da página."
+  T009:
+    - file: "apps/frontend/src/app/app.routes.ts"
+      change_type: "modified"
+      description: "Adiciona rota lazy protegida por autenticação e eventos:read."
+    - file: "apps/frontend/src/app/core/components/sidebar/sidebar-menu.config.ts"
+      change_type: "modified"
+      description: "Adiciona item de menu condicionado a eventos:read."
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.spec.ts"
+      change_type: "created"
+      description: "Verifica configuração declarativa de rota e menu."
+  T010:
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.ts"
+      change_type: "created"
+      description: "Liga filtros remotos, operações e soft delete ao CRUD genérico."
+    - file: "apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts"
+      change_type: "modified"
+      description: "Implementa filtros e exclusão lógica na consulta paginada."
+  T011:
+    - file: "apps/frontend/src/app/pages/eventos/eventos.service.spec.ts"
+      change_type: "created"
+      description: "Valida GET paginado, GET por id, POST, PATCH e DELETE."
+  T012:
+    - file: "apps/frontend/src/app/pages/eventos/eventos-page.component.spec.ts"
+      change_type: "created"
+      description: "Valida tela, filtros, rota lazy e item de menu."
+    - file: "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.spec.ts"
+      change_type: "modified"
+      description: "Valida campo de identificação e semântica de exclusão."
+  T013:
+    - file: "apps/backend/src/evento/eventos.service.spec.ts"
+      change_type: "modified"
+      description: "Corrige id numérico no fixture para compatibilidade com AuthenticatedUser."
+
+upstream_artifacts_consumed:
+  T001: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Requisitos de metadata do formulário e critérios de validação." }]
+  T002: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Contrato de filtros, paginação, ordenação e exclusão lógica." }]
+  T003: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Regras para não publicar dependências sem contrato." }]
+  T004: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Comportamento date-time e fidelidade de valores." }]
+  T005: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Semântica configurável de soft delete." }]
+  T006: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Estados de opções dinâmicas e retry." }]
+  T007: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Contratos e endpoints CRUD esperados." }]
+  T008: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Estrutura da página com componentes genéricos." }]
+  T009: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Rota e permissões esperadas." }]
+  T010: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Fluxo CRUD e filtros remotos." }]
+  T011: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Casos de serialização HTTP." }]
+  T012: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Critérios da rota, UI e permissões." }]
+  T013: [{ artifact: "specs/plan/eventos-frontend/plan.md", used_for: "Gates e validações definidas para a execução." }]
+
+evidence_mapping:
+  T001: [{ upstream: "plan.md#1.1", output: "create-evento.dto.ts", evidence: "metadata tests passed" }]
+  T002: [{ upstream: "plan.md#1.2", output: "typeorm-evento-repositorio.adapter.ts", evidence: "partial case-insensitive filters, pagination, sorting and soft delete tests passed" }]
+  T003: [{ upstream: "plan.md#1.3", output: "evento.config.ts", evidence: "configuration test confirms no organizer/category filters" }]
+  T004: [{ upstream: "plan.md#2.1", output: "generic-crud-form.component.ts", evidence: "frontend suite and focused tests passed" }]
+  T005: [{ upstream: "plan.md#2.2", output: "generic-crud-page.component.ts", evidence: "generic page tests passed" }]
+  T006: [{ upstream: "plan.md#2.3", output: "smart-filter-bar.component.ts", evidence: "retry behavior covered by tests" }]
+  T007: [{ upstream: "plan.md#3.1", output: "eventos.service.ts", evidence: "service HTTP tests passed" }]
+  T008: [{ upstream: "plan.md#3.2", output: "eventos-page.component.ts", evidence: "page component tests passed" }]
+  T009: [{ upstream: "plan.md#3.3", output: "app.routes.ts and sidebar-menu.config.ts", evidence: "route and menu configuration tests passed" }]
+  T010: [{ upstream: "plan.md#3.4", output: "eventos.service.ts and EventoRepository", evidence: "service/repository tests passed" }]
+  T011: [{ upstream: "plan.md#4.1", output: "eventos.service.spec.ts", evidence: "HTTP serialization and CRUD tests passed" }]
+  T012: [{ upstream: "plan.md#4.2", output: "eventos-page.component.spec.ts", evidence: "page tests and full frontend suite passed" }]
+  T013: [{ upstream: "plan.md#4.3", output: "frontend/backend validation", evidence: "247 frontend tests, 10 Evento backend tests, typechecks/builds passed; runtime probes blocked by PostgreSQL" }]
+
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "3.3"
+    task: "T009"
+    files: ["apps/frontend/src/app/app.routes.ts", "apps/frontend/src/app/core/components/sidebar/sidebar-menu.config.ts"]
+    status: "completed"
+  - requirement: "REQ-002"
+    plan_item: "1.2, 3.2, 3.4"
+    task: "T002, T008, T010, T011"
+    files: ["apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts", "apps/frontend/src/app/pages/eventos/"]
+    status: "completed"
+  - requirement: "REQ-003"
+    plan_item: "1.1, 1.3, 2.1, 2.3, 3.1"
+    task: "T001, T003, T004, T006, T007"
+    files: ["apps/backend/src/evento/", "packages/utils/src/contracts/", "apps/frontend/src/app/shared/components/crud/"]
+    status: "completed"
+  - requirement: "REQ-004"
+    plan_item: "3.1, 3.4, 4.1"
+    task: "T007, T010, T011"
+    files: ["apps/frontend/src/app/pages/eventos/"]
+    status: "completed"
+  - requirement: "REQ-005"
+    plan_item: "1.2, 2.2, 3.4"
+    task: "T002, T005, T010"
+    files: ["apps/backend/src/evento/infrastructure/typeorm-evento-repositorio.adapter.ts", "apps/frontend/src/app/shared/components/crud/generic-crud-page.component.ts"]
+    status: "completed"
+  - requirement: "REQ-006"
+    plan_item: "1.3, 2.3, 3.2"
+    task: "T003, T006, T008, T011"
+    files: ["apps/backend/src/evento/evento.config.ts", "apps/frontend/src/app/shared/components/crud/", "apps/frontend/src/app/pages/eventos/"]
+    status: "completed"
+  - requirement: "REQ-007"
+    plan_item: "4.1, 4.2, 4.3"
+    task: "T011, T012, T013"
+    files: ["apps/frontend/src/app/pages/eventos/", "apps/backend/src/evento/"]
+    status: "partial"
+
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "Runtime probes and backend e2e startup could not complete because PostgreSQL at 127.0.0.1:5433 is unavailable."
+  - severity: "LOW"
+    message: "Frontend production build emitted budget/CommonJS warnings."
+test_results:
+  T001:
+    command: "pnpm --filter backend exec jest --runInBand --runTestsByPath src/evento/dto/evento.dto.spec.ts"
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []
+  T002:
+    command: "pnpm --filter backend exec jest --runInBand --runTestsByPath src/evento/infrastructure/typeorm-evento-repositorio.adapter.spec.ts"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  T004:
+    command: "pnpm --filter frontend test"
+    passed: 247
+    failed: 0
+    skipped: 0
+    failures: []
+  T007:
+    command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos.service.spec.ts"
+    passed: 2
+    failed: 0
+    skipped: 0
+    failures: []
+  T008:
+    command: "pnpm --filter frontend exec ng test --watch=false --include src/app/pages/eventos/eventos-page.component.spec.ts"
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []
+  T013:
+    command: "frontend test/typecheck/build; backend Evento tests/typecheck/build"
+    passed: 257
+    failed: 0
+    skipped: 0
+    failures: []
