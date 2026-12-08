@@ -65,7 +65,7 @@ describe('DependentesService', () => {
 
   it('cadastra dependente sem informar deficiência', async () => {
     const { service, dependentes } = preparar(0);
-    await service.criar('t1', { ...dados, possuiDeficiencia: null }, ator);
+    await service.criar(1, { ...dados, possuiDeficiencia: null }, ator);
     expect(dependentes.save).toHaveBeenCalledWith(expect.objectContaining({ possuiDeficiencia: null }));
   });
 

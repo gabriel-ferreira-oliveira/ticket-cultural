@@ -180,7 +180,8 @@ describe('EspectadorIngressoAdapter', () => {
       expect.objectContaining({
         email: 'maria@exemplo.com',
         dataNascimento: '1990-05-10',
-        idTipoDeficiencia: 3,
+        possuiDeficiencia: true,
+        tipoDeficienciaId: 3,
       }),
       null,
     );

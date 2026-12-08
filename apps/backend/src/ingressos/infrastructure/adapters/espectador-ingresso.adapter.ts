@@ -83,6 +83,7 @@ export class EspectadorIngressoAdapter implements EspectadorPort {
       );
     }
 
+    const tipoId = await this.tipoIdParaNecessidade(dados.necessidade);
     const criado = await this.espectadoresService.create(
       {
         nome: dados.nome,
@@ -94,8 +95,8 @@ export class EspectadorIngressoAdapter implements EspectadorPort {
         endereco: dados.endereco,
         bairro: dados.bairro,
         sexo: dados.sexo ?? undefined,
-        idTipoDeficiencia:
-          (await this.tipoIdParaNecessidade(dados.necessidade)) ?? undefined,
+        possuiDeficiencia: tipoId === null ? null : true,
+        tipoDeficienciaId: tipoId,
       },
       solicitante,
     );
@@ -179,7 +180,7 @@ export class EspectadorIngressoAdapter implements EspectadorPort {
   }
 
   private async necessidade(
-    possuiDeficiencia: boolean,
+    possuiDeficiencia: boolean | null,
     tipoId: number | null,
   ): Promise<NecessidadeOperacional | null> {
     if (!possuiDeficiencia || tipoId == null) {

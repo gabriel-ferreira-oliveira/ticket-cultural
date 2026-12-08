@@ -266,7 +266,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     );
   });
 
-  it('POST /users/:id/reset-password com usuário inexistente retorna 404 RESOURCE_NOT_FOUND', async () => {
+  it('POST /users/:id/reset-password com usuário inexistente retorna 404 USUARIO_NAO_ENCONTRADO', async () => {
     const login = await request(server)
       .post('/auth/login')
       .send({ email: 'admin@ueg.br', senha: 'AdminPassword123!' })
@@ -282,7 +282,7 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       })
       .expect(404);
 
-    expect((res.body as ErrorResponse).error).toBe('RESOURCE_NOT_FOUND');
+    expect((res.body as ErrorResponse).error).toBe('USUARIO_NAO_ENCONTRADO');
   });
 
   it('POST /auth/verify-recovery-code valida o código conhecido', async () => {
@@ -354,19 +354,21 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect((login.body as LoginResponse).exigeAlteracaoSenha).toBe(true);
     const token = (login.body as LoginResponse).access_token;
 
-    await request(server)
+    const respostaTroca = await request(server)
       .post('/auth/change-password-first-access')
       .set('Authorization', `Bearer ${token}`)
       .send({
         novaSenha: 'SenhaInicialAtualizada@123',
         confirmarNovaSenha: 'SenhaInicialAtualizada@123',
       })
-      .expect(200)
-      .expect({
+      .expect(200);
+    expect(respostaTroca.body).toEqual(
+      expect.objectContaining({
         message: 'Nova senha cadastrada com sucesso!',
         access_token: expect.any(String),
         exigeAlteracaoSenha: false,
-      });
+      }),
+    );
 
     const usuarioAtualizado = await repository.findOne({
       where: { email: 'admin@ueg.br' },

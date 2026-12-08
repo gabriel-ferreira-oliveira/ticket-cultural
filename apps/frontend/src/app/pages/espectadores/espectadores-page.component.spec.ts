@@ -8,9 +8,6 @@ import { EspectadoresApiService } from './espectadores-api.service';
 import { EspectadoresPageComponent } from './espectadores-page.component';
 
 describe('EspectadoresPageComponent', () => {
-  let component: EspectadoresPageComponent;
-  let fixture: ComponentFixture<EspectadoresPageComponent>;
-
   const apiMock = {
     listar: vi.fn(),
     buscar: vi.fn(),
@@ -26,7 +23,7 @@ describe('EspectadoresPageComponent', () => {
   };
 
   const authMock = {
-    hasRole: vi.fn().mockReturnValue(true),
+    hasRole: vi.fn().mockReturnValue(false),
   };
 
   const cepMock = {
@@ -39,19 +36,20 @@ describe('EspectadoresPageComponent', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    api.tiposDeficiencia.mockReturnValue(of([
+    authMock.hasRole.mockReturnValue(false);
+    apiMock.tiposDeficiencia.mockReturnValue(of([
       { id: 1, descricao: 'Outra' },
       { id: 2, descricao: 'Visual' },
       { id: 3, descricao: 'Física' },
     ]));
-    api.criar.mockReturnValue(of({}));
+    apiMock.criar.mockReturnValue(of({}));
     await TestBed.configureTestingModule({
       imports: [EspectadoresPageComponent],
       providers: [
-        { provide: EspectadoresApiService, useValue: api },
-        { provide: AuthService, useValue: { hasRole: () => false } },
-        { provide: CepApiService, useValue: {} },
-        { provide: UiDialogService, useValue: {} },
+        { provide: EspectadoresApiService, useValue: apiMock },
+        { provide: AuthService, useValue: authMock },
+        { provide: CepApiService, useValue: cepMock },
+        { provide: UiDialogService, useValue: dialogMock },
       ],
     }).compileComponents();
   });
@@ -64,7 +62,7 @@ describe('EspectadoresPageComponent', () => {
     component.adicionarDependente();
     component.dependentes.at(0).patchValue({ nomeCompleto: 'Paulo', dataNascimento: '04/06/2019', grauParentesco: 'Filho', possuiDeficiencia: 'sim', tipoDeficienciaId: '2' });
     component.salvar();
-    expect(api.criar).toHaveBeenCalledWith(expect.objectContaining({
+    expect(apiMock.criar).toHaveBeenCalledWith(expect.objectContaining({
       dataNascimento: '2001-05-12',
       possuiDeficiencia: true,
       tipoDeficienciaId: 2,
@@ -79,7 +77,7 @@ describe('EspectadoresPageComponent', () => {
     component.salvar();
     expect(component.form.controls.dataNascimento.hasError('dataInvalida')).toBe(true);
     expect(component.form.controls.nome.touched).toBe(true);
-    expect(api.criar).not.toHaveBeenCalled();
+    expect(apiMock.criar).not.toHaveBeenCalled();
   });
 
   it('permite salvar titular e dependente sem informar deficiência', () => {
@@ -89,9 +87,28 @@ describe('EspectadoresPageComponent', () => {
     component.adicionarDependente();
     component.dependentes.at(0).patchValue({ nomeCompleto: 'Paulo', dataNascimento: '04/06/2019', grauParentesco: 'Filho' });
     component.salvar();
-    expect(api.criar).toHaveBeenCalledWith(expect.objectContaining({
+    expect(apiMock.criar).toHaveBeenCalledWith(expect.objectContaining({
       possuiDeficiencia: null,
       dependentes: [expect.objectContaining({ possuiDeficiencia: null })],
     }));
+  });
+
+  it('envia identificadores numéricos ao atualizar e remover dependente', () => {
+    authMock.hasRole.mockReturnValue(true);
+    apiMock.listar.mockReturnValue(of({ dados: [], total: 0, pagina: 1, limite: 10 }));
+    dialogMock.confirm.mockReturnValue(of(true));
+    const dependente = { id: 42, espectadorId: 7, version: 3, nomeCompleto: 'João Silva', dataNascimento: '2016-05-10', grauParentesco: 'Filho', possuiDeficiencia: false, tipoDeficienciaId: null };
+    apiMock.detalhar.mockReturnValue(of({ id: 7, email: 'maria@example.com', version: 1, pessoa: { nome: 'Maria', cpf: '52998224725', dataNascimento: '1990-05-10', telefone: '62999990000', cep: '75020010', endereco: 'Rua A', bairro: 'Centro', sexo: null } }));
+    apiMock.listarDependentes.mockReturnValue(of([dependente]));
+    apiMock.atualizarDependente.mockReturnValue(of({ ...dependente, version: 4 }));
+    apiMock.removerDependente.mockReturnValue(of(undefined));
+    const fixture = TestBed.createComponent(EspectadoresPageComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.editar({ id: 7, nome: 'Maria', email: 'maria@example.com', cpf: '52998224725', telefone: '62999990000', dataNascimento: '1990-05-10', version: 1 });
+    component.salvarDependente(0);
+    expect(apiMock.atualizarDependente).toHaveBeenCalledWith(7, 42, expect.objectContaining({ version: 3 }));
+    component.removerDependente(0);
+    expect(apiMock.removerDependente).toHaveBeenCalledWith(7, 42, 4);
   });
 });

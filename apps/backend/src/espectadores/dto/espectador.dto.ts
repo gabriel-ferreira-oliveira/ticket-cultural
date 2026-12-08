@@ -34,10 +34,6 @@ export class CriarEspectadorDto {
   @IsOptional() @IsBoolean() possuiDeficiencia?: boolean | null;
   @IsOptional() @IsInt() @Min(1) tipoDeficienciaId?: number | null;
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  idTipoDeficiencia?: number;
-  @IsOptional()
   @IsArray()
   @ArrayMaxSize(4)
   @ValidateNested({ each: true })

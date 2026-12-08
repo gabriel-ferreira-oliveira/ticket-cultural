@@ -5,7 +5,7 @@ export class AddSenhaProvisoria1796700000000 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `ALTER TABLE "Usuario" ADD "isSenhaProvisoria" boolean NOT NULL DEFAULT false`,
+      `ALTER TABLE "Usuario" ADD COLUMN IF NOT EXISTS "isSenhaProvisoria" boolean NOT NULL DEFAULT false`,
     );
   }
 

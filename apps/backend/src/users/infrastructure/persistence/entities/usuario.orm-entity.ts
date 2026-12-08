@@ -54,12 +54,4 @@ export class UsuarioOrmEntity {
   @Column({ name: 'versao_token', type: 'integer', default: 0 })
   versaoToken!: number;
 
-  @Column({ name: 'isSenhaProvisoria', type: 'boolean', default: false, select: false })
-  senhaProvisoria!: boolean;
-
-  @Column({ name: 'tentativas_falhas', type: 'integer', default: 0, select: false })
-  tentativasFalhas!: number;
-
-  @Column({ name: 'bloqueado_ate', type: 'timestamptz', nullable: true, select: false })
-  bloqueadoAte!: Date | null;
 }

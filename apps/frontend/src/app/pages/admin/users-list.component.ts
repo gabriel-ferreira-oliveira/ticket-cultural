@@ -87,7 +87,8 @@ export class UsersListComponent implements OnInit {
     bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(100)]],
     perfil: [null as PerfilUsuario | null, Validators.required],
     senha: [''],
-  });
+    confirmarSenha: [''],
+  }, { validators: senhasIguaisValidator('senha', 'confirmarSenha') });
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.temporizadorMensagem !== null) clearTimeout(this.temporizadorMensagem);
@@ -188,9 +189,9 @@ export class UsersListComponent implements OnInit {
           perfil: detalhe.perfil,
         };
         this.mensagem.set('');
-        this.form.reset({ ...detalhe, dataNascimento: this.dataParaExibicao(detalhe.dataNascimento), cpf: this.formatarCpf(detalhe.cpf), senha: '' });
         this.form.reset({
           ...detalhe,
+          dataNascimento: this.dataParaExibicao(detalhe.dataNascimento),
           cpf: this.formatarCpf(detalhe.cpf),
           senha: '',
           confirmarSenha: '',
