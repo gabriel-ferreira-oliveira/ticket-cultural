@@ -11,18 +11,31 @@ import { parseAuthError } from '../../core/utils/error-handler.util';
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-gray-950 text-white p-4">
-      <div class="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl">
-        <h2 class="text-3xl font-bold mb-2 text-center text-white">
-          Recuperar Senha
-        </h2>
+      <div
+        class="w-full max-w-md bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl"
+      >
+        <h2 class="text-3xl font-bold mb-2 text-center text-white">Recuperar Senha</h2>
         <p class="text-gray-400 text-center mb-8">Enviaremos um link para o seu e-mail</p>
 
-        <div *ngIf="successMsg()" class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-4 rounded-xl text-center mb-6">
+        <div
+          *ngIf="successMsg()"
+          class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-4 rounded-xl text-center mb-6"
+        >
           <p class="font-medium">{{ successMsg() }}</p>
-          <button routerLink="/login" class="mt-4 inline-block px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 rounded-lg transition-colors">Voltar para o Login</button>
+          <button
+            routerLink="/login"
+            class="mt-4 inline-block px-4 py-2 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 rounded-lg transition-colors"
+          >
+            Voltar para o Login
+          </button>
         </div>
 
-        <form *ngIf="!successMsg()" [formGroup]="forgotForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <form
+          *ngIf="!successMsg()"
+          [formGroup]="forgotForm"
+          (ngSubmit)="onSubmit()"
+          class="space-y-5"
+        >
           <div>
             <label class="block text-sm font-medium text-gray-300 mb-1">E-mail</label>
             <input 
