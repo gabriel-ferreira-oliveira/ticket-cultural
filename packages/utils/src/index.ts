@@ -12,4 +12,5 @@ export * from "./contracts/roles";
 export * from "./contracts/assentos";
 export * from "./contracts/ingressos";
 export * from "./contracts/tv";
+export * from "./contracts/organizadores";
 export * from "./dashboard";

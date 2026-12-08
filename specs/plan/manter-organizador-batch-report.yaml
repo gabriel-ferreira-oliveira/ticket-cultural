@@ -1,0 +1,125 @@
+batch_id: "manter-organizador"
+completed_tasks:
+  - "T001"
+  - "T002"
+  - "T003"
+  - "T004"
+  - "T005"
+  - "T006"
+  - "T007"
+  - "T008"
+  - "T009"
+  - "T010"
+  - "T011"
+  - "T012"
+  - "T013"
+  - "T014"
+  - "T015"
+  - "T016"
+  - "T017"
+  - "T018"
+  - "T019"
+  - "T020"
+  - "T021"
+  - "T022"
+  - "T023"
+  - "T024"
+  - "T025"
+  - "T026"
+  - "T027"
+  - "T028"
+  - "T029"
+  - "T030"
+  - "T031"
+  - "T032"
+  - "T033"
+  - "T034"
+  - "T035"
+  - "T036"
+  - "T037"
+  - "T038"
+  - "T039"
+  - "T040"
+  - "T041"
+  - "T042"
+  - "T043"
+blocked_tasks: []
+required_endpoints:
+  - method: "GET"
+    path: "/organizadores/opcoes"
+    source: "manter-organizador-plan.md"
+    status: "implemented"
+files_changed:
+  T001:
+    - file: "packages/utils/src/contracts/organizadores.ts"
+      change_type: "created"
+      description: "Contratos compartilhados de Organizador."
+  T004:
+    - file: "apps/backend/src/organizadores/organizador.entity.ts"
+      change_type: "created"
+      description: "Entidade TypeORM estendida de BaseEntity."
+  T005:
+    - file: "apps/backend/src/database/migrations-postgres/1796900000000-CreateOrganizadoresAndLinkEventos.ts"
+      change_type: "created"
+      description: "Tabela, índices, SECULT e vínculo com Evento."
+  T011:
+    - file: "apps/backend/src/organizadores/organizadores.service.ts"
+      change_type: "created"
+      description: "CRUD, unicidades, desabilitação, reativação e opções ativas."
+  T020:
+    - file: "apps/backend/src/evento/dto/create-evento.dto.ts"
+      change_type: "modified"
+      description: "Adiciona id_organizador ao contrato de criação."
+  T028:
+    - file: "apps/frontend/src/app/pages/organizadores/"
+      change_type: "created"
+      description: "Página, serviço e estilos administrativos."
+traceability:
+  - requirement: "REQ-001"
+    plan_item: "1.1"
+    task: "T001-T010"
+    files: ["apps/backend/src/organizadores/", "apps/frontend/src/app/pages/organizadores/"]
+    status: "completed"
+  - requirement: "REQ-002"
+    plan_item: "2.1"
+    task: "T005,T011,T012"
+    files: ["apps/backend/src/organizadores/", "migration"]
+    status: "completed"
+  - requirement: "REQ-007 a REQ-008"
+    plan_item: "4.1"
+    task: "T020-T025"
+    files: ["apps/backend/src/evento/", "apps/backend/src/database/migrations-postgres/"]
+    status: "completed"
+  - requirement: "REQ-009"
+    plan_item: "6.1"
+    task: "T035-T037"
+    files: ["apps/backend/src/perfis/domain/matriz-permissoes-rf007.ts", "apps/backend/src/organizadores/organizadores.controller.ts"]
+    status: "completed"
+  - requirement: "REQ-010 a REQ-013"
+    plan_item: "3.1,5.1"
+    task: "T015-T019,T029-T034"
+    files: ["apps/backend/src/organizadores/", "apps/frontend/src/app/pages/organizadores/"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "A validação migracional/PostgreSQL depende de banco disponível no ambiente."
+test_results:
+  backend:
+    command: "pnpm --filter backend test -- --runInBand src/evento/dto/evento.dto.spec.ts src/evento/application/use-cases/criar-evento.use-case.spec.ts src/evento/application/use-cases/editar-evento.use-case.spec.ts"
+    passed: 16
+    failed: 0
+    skipped: 0
+    failures: []
+  backend_build:
+    command: "pnpm --filter backend build"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []
+  frontend_build:
+    command: "pnpm --filter frontend build"
+    passed: 1
+    failed: 0
+    skipped: 0
+    failures: []

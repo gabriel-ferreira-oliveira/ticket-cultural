@@ -25,6 +25,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe';
 import { CepModule } from './common/cep/cep.module';
 import { EspectadoresModule } from './espectadores/espectadores.module';
+import { OrganizadoresModule } from './organizadores/organizadores.module';
 
 @Module({
   imports: [
@@ -65,6 +66,7 @@ import { EspectadoresModule } from './espectadores/espectadores.module';
     TvModule,
     DashboardModule,
     EventoModule,
+    OrganizadoresModule,
     UsersModule,
     AuthModule,
     MailerModule,

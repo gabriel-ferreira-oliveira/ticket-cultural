@@ -11,6 +11,7 @@ import { UsuarioMapper } from '../../users/infrastructure/persistence/mappers/us
 import { Pessoa } from '../../users/infrastructure/persistence/entities/pessoa.orm-entity';
 import { FuncionarioOrmEntity } from '../../users/infrastructure/persistence/entities/funcionario.orm-entity';
 import { UsuarioOrmEntity } from '../../users/infrastructure/persistence/entities/usuario.orm-entity';
+import { Organizador } from '../../organizadores/organizador.entity';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -36,6 +37,38 @@ export class SeedService implements OnApplicationBootstrap {
     await this.sincronizarCatalogoRoles.executar();
 
     await this.transactionRunner.runInTransaction(async (manager) => {
+      const organizadorRepo = manager.getRepository(Organizador);
+      const secultSigla =
+        this.configService.get<string>('SECULT_SIGLA')?.trim().toUpperCase() ||
+        'SECULT';
+      let secult = await organizadorRepo.findOne({
+        where: { sigla: secultSigla },
+        withDeleted: true,
+      });
+      if (!secult) {
+        secult = organizadorRepo.create({
+          nome:
+            this.configService.get<string>('SECULT_NOME')?.trim() ||
+            'Secretaria de Estado da Cultura',
+          sigla: secultSigla,
+          contato:
+            this.configService.get<string>('SECULT_CONTATO')?.trim() ||
+            '(62) 0000-0000',
+          email:
+            this.configService
+              .get<string>('SECULT_EMAIL')
+              ?.trim()
+              .toLowerCase() || 'contato@secult.go.gov.br',
+          ativo: true,
+          deletedAt: null,
+        });
+        secult = await organizadorRepo.save(secult);
+      } else if (secult.deletedAt) {
+        secult.ativo = true;
+        secult.deletedAt = null;
+        await organizadorRepo.save(secult);
+      }
+
       const perfilRepo = manager.getRepository(Perfil);
       const adminPerfil = await perfilRepo.findOne({
         where: { nome: ADMIN_PERFIL_NOME },

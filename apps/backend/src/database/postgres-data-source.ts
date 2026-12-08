@@ -21,6 +21,7 @@ import { EspectadorEntity } from '../espectadores/entities/espectador.entity';
 import { DependenteEntity } from '../espectadores/entities/dependente.entity';
 import { TipoDeficienciaEntity } from '../espectadores/entities/tipo-deficiencia.entity';
 import { Evento } from '../evento/entities/evento.entity';
+import { Organizador } from '../organizadores/organizador.entity';
 
 const isTest = process.env.NODE_ENV === 'test';
 
@@ -42,6 +43,7 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
     UsuarioOrmEntity,
     Assento,
     Evento,
+    Organizador,
     BloqueioAssento,
     Ingresso,
     IngressoAssento,

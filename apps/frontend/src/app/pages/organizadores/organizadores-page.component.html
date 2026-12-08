@@ -1,0 +1,5 @@
+<div class="organizador-toolbar" aria-label="Filtro de status">
+  <button type="button" (click)="selecionarMode('ativos')">Ativos</button>
+  <button type="button" (click)="selecionarMode('desabilitados')">Somente desabilitados</button>
+</div>
+<app-generic-crud-page [config]="pageConfig"></app-generic-crud-page>
