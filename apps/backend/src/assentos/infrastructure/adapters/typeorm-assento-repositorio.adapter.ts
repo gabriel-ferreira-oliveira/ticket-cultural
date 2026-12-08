@@ -68,6 +68,33 @@ export class TypeOrmAssentoRepositorioAdapter implements AssentoRepositorioPort 
     return entities.map((item) => this.paraRegistro(item));
   }
 
+  async carregarParaEmissao(
+    assentoIds: string[],
+  ): Promise<AssentoRegistro[]> {
+    if (assentoIds.length === 0) {
+      return [];
+    }
+
+    const repositorio = this.repositorioAtual();
+    const qb = repositorio
+      .createQueryBuilder('assento')
+      .where('assento.id IN (:...assentoIds)', { assentoIds })
+      .orderBy('assento.id', 'ASC');
+
+    const emTransacao = this.transacao.atual() !== undefined;
+    if (
+      emTransacao &&
+      repositorio.manager.connection.options.type === 'postgres'
+    ) {
+      // FOR SHARE: emissões simultâneas não se serializam; bloqueios
+      // concorrentes (FOR UPDATE) esperam a transação terminar.
+      qb.setLock('pessimistic_read');
+    }
+
+    const entities = await qb.getMany();
+    return entities.map((item) => this.paraRegistro(item));
+  }
+
   async buscarPorIdentificacao(
     fila: string,
     numero: number,

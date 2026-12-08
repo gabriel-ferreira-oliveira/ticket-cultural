@@ -14,6 +14,7 @@ import { AuditoriaModule as AuditoriaLogModule } from './auditoria/auditoria.mod
 import { CrudModule } from './common/crud/crud.module';
 import { PerfisModule } from './perfis/perfis.module';
 import { AssentosModule } from './assentos/assentos.module';
+import { IngressosModule } from './ingressos/ingressos.module';
 import { TvModule } from './tv/tv.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { TransactionModule } from './common/transaction/transaction.module';
@@ -55,6 +56,7 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
     CrudModule,
     PerfisModule,
     AssentosModule,
+    IngressosModule,
     TvModule,
     DashboardModule,
     UsersModule,

@@ -175,7 +175,7 @@ apps/frontend/src/app/
 - [x] **T000** Commitar a especificação e este plano no branch (`docs(ingresso): add business spec and implementation plan`), sem incluir os arquivos não rastreados pré-existentes.
 - [x] **T001** Adicionar `BaseEntityInt` em `common/crud/base.entity.ts` (SERIAL, version, timestamps, deletedAt, ultimoUsuarioId) com `CrudEntity`; teste de metadata/instanciação.
 - [x] **T002** Adicionar `PermissionsService.getPerfil(userId)` com o código do perfil no cache; teste: admin (2), funcionário (1), usuário inativo (null), cache hit.
-- [ ] **T003** Criar `PerfilUsuarioPort` + `PermissionsPerfilUsuarioAdapter` no módulo de ingressos; teste: retorna 2 para admin e 1 para funcionário.
+- [x] **T003** Criar `PerfilUsuarioPort` + `PermissionsPerfilUsuarioAdapter` no módulo de ingressos; teste: retorna 2 para admin e 1 para funcionário.
 - [x] **T004** Criar `INGRESSO_ROLES` e os tipos base em `packages/utils/src/contracts/ingressos.ts`; exportar no `index.ts`; teste dos limites/constantes.
 - [x] **T005** Adicionar `mascararCpfUltimos3(cpf)` em `packages/utils` (somente dígitos, últimos 3, prefixo `********`); teste com CPF completo, já mascarado e vazio.
 
@@ -209,17 +209,17 @@ apps/frontend/src/app/
 
 ### Fase 3 — Ports, stubs demo e integração com assentos
 
-- [ ] **T030** Criar `EventoPort` + `DemoEventoAdapter` usando a fábrica compartilhada do evento demo (hoje 20:00–22:00, antecedência 24h, tolerância 15min, id `EVENTO_DEMO_ID`).
-- [ ] **T031** Criar `DemoEventoController` (`GET /ingressos/demo/eventos`, `GET /ingressos/demo/eventos/:id`) com `INGRESSO_DEMO` (default não-produção) e `@Operation('ingressos:emitir')`.
-- [ ] **T032** Criar `DemoEspectadorStore` em memória com seed (titular Maria Souza + dependentes João e Ana, uma necessidade `CADEIRANTE`/`OBESIDADE`) e `DemoEspectadorAdapter`.
-- [ ] **T033** Criar `DemoEspectadorController` (`GET /ingressos/demo/espectadores`, `GET /:id`, `POST`, `POST /:id/dependentes`) com DTOs validados e `INGRESSO_DEMO`.
-- [ ] **T034** Criar `PerfilUsuarioPort` adapter e `RelogioPort`/`SystemRelogioAdapter`.
-- [ ] **T035** Criar `NumeracaoIngressoPort` + `PostgresNumeracaoIngressoAdapter` com `nextval('ingressos_numero_seq')` e formatação.
-- [ ] **T036** Adicionar `carregarParaEmissao` ao `AssentoRepositorioPort` e ao adapter TypeORM com `setLock('pessimistic_read')` (FOR SHARE), ordem `assento.id ASC`, apenas em transação Postgres.
-- [ ] **T037** Criar `AssentoEmissaoPort` + `AssentoEmissaoAdapter` no módulo de assentos: carrega assentos com FOR SHARE e retorna `bloqueado`/`ocupado` consultando `bloqueios` e `INGRESSO_CONSULTA_PORT`; exportar o token no `AssentosModule`.
-- [ ] **T038** Criar `IngressosConsultaModule` + `TypeOrmIngressoConsultaAdapter` (`buscarAssentosComIngresso`, `buscarAssentosComIngressoFuturo`, `buscarAssentosComIngressoValidoNoEscopo`), usando `TransacaoContext` quando ativo.
-- [ ] **T039** Substituir `FakeIngressoConsultaAdapter` pelo adapter real no `AssentosModule`; substituir `FakeEventoConsultaAdapter` por `DemoEventoConsultaAdapter`.
-- [ ] **T040** Ajustar o cenário demo da TV: quando `INGRESSO_DEMO` estiver ativo, desativar o cenário extra de ocupação ou semeá-lo como ingressos demo, para o mapa operacional e a TV concordarem.
+- [x] **T030** Criar `EventoPort` + `DemoEventoAdapter` usando a fábrica compartilhada do evento demo (hoje 20:00-22:00, antecedência 24h, tolerância 15min, id `EVENTO_DEMO_ID`).
+- [x] **T031** Criar `DemoEventoController` (`GET /ingressos/demo/eventos`, `GET /ingressos/demo/eventos/:id`) com `INGRESSO_DEMO` (default não-produção) e `@Operation('ingressos:emitir')`.
+- [x] **T032** Criar `DemoEspectadorStore` em memória com seed (titular Maria Souza + dependentes João e Ana, uma necessidade `CADEIRANTE`/`OBESIDADE`) e `DemoEspectadorAdapter`.
+- [x] **T033** Criar `DemoEspectadorController` (`GET /ingressos/demo/espectadores`, `GET /:id`, `POST`, `POST /:id/dependentes`) com DTOs validados e `INGRESSO_DEMO`.
+- [x] **T034** Criar `PerfilUsuarioPort` adapter e `RelogioPort`/`SystemRelogioAdapter`.
+- [x] **T035** Criar `NumeracaoIngressoPort` + `PostgresNumeracaoIngressoAdapter` com `nextval('ingressos_numero_seq')` e formatação.
+- [x] **T036** Adicionar `carregarParaEmissao` ao `AssentoRepositorioPort` e ao adapter TypeORM com `setLock('pessimistic_read')` (FOR SHARE), ordem `assento.id ASC`, apenas em transação Postgres.
+- [x] **T037** Criar `AssentoEmissaoPort` + `AssentoEmissaoAdapter` no módulo de assentos: carrega assentos com FOR SHARE e retorna `bloqueado`/`ocupado` consultando `bloqueios` e `INGRESSO_CONSULTA_PORT`; exportar o token no `AssentosModule`.
+- [x] **T038** Criar `IngressosConsultaModule` + `TypeOrmIngressoConsultaAdapter` (`buscarAssentosComIngresso`, `buscarAssentosComIngressoFuturo`, `buscarAssentosComIngressoValidoNoEscopo`), usando `TransacaoContext` quando ativo.
+- [x] **T039** Substituir `FakeIngressoConsultaAdapter` pelo adapter real no `AssentosModule`; substituir `FakeEventoConsultaAdapter` por `DemoEventoConsultaAdapter`.
+- [ ] **T040** Ajustar o cenário demo da TV: quando `INGRESSO_DEMO` estiver ativo, desativar o cenário extra de ocupação ou semeá-lo como ingressos demo, para o mapa operacional e a TV concordarem. **(adiado para T083, na integração de TV)**
 
 **Casos de teste (TDD):**
 
@@ -237,11 +237,11 @@ apps/frontend/src/app/
 
 ### Fase 4 — Emissão
 
-- [ ] **T050** Criar `EmitirIngressoDto` (`eventoId`, `espectadorId`, `assentos: { assentoId, dependenteId? }[]`) e `AssentoDoIngressoDto` com `class-validator` e Swagger.
-- [ ] **T051** Criar `AtualizarIngressoDto` com `createUpdateDto(EmitirIngressoDto)` (rota bloqueada, usada só para metadata).
-- [ ] **T052** Criar os ports de repositório `IngressoRepositorioPort`, `IngressoAssentoRepositorioPort`, `IngressoDependenteRepositorioPort` + adapters TypeORM usando `TransacaoContext`.
-- [ ] **T053** Criar `RegrasJanela` (domínio puro): `estaNaJanelaEmissao`, `podeCancelarOuTrocar`, `podeReimprimir`; testes com fake clock.
-- [ ] **T054** Criar `EmitirIngresso`:
+- [x] **T050** Criar `EmitirIngressoDto` (`eventoId`, `espectadorId`, `assentos: { assentoId, dependenteId? }[]`) e `AssentoDoIngressoDto` com `class-validator` e Swagger.
+- [x] **T051** Criar `AtualizarIngressoDto` com `createUpdateDto(EmitirIngressoDto)` (rota bloqueada, usada só para metadata).
+- [x] **T052** Criar os ports de repositório `IngressoRepositorioPort`, `IngressoAssentoRepositorioPort`, `IngressoDependenteRepositorioPort` + adapters TypeORM usando `TransacaoContext`.
+- [x] **T053** Criar `RegrasJanela` (domínio puro): `estaNaJanelaEmissao`, `podeCancelarOuTrocar`, `podeReimprimir`; testes com fake clock.
+- [x] **T054** Criar `EmitirIngresso`:
   - valida evento/janela/status;
   - valida espectador/dependentes/idades/limite;
   - valida 1 assento por pessoa e o vínculo dependente↔assento;
@@ -249,9 +249,9 @@ apps/frontend/src/app/
   - elegibilidade de tipo;
   - gera `numero`, snapshots, ingresso, dependentes e assentos;
   - audita e retorna o ingresso com relações.
-- [ ] **T055** Testes unitários da emissão (lista abaixo).
-- [ ] **T056** Teste de integração de concorrência: duas emissões no mesmo assento → 1 sucesso + 1 `409` + 1 linha válida; emissão × bloqueio → sem ingresso válido + bloqueio ativo.
-- [ ] **T057** Teste de rollback: assento bloqueado no meio do grupo → nenhum ingresso/dependente/assento gravado.
+- [x] **T055** Testes unitários da emissão (lista abaixo).
+- [/] **T056** Teste de integração de concorrência: duas emissões no mesmo assento → 1 sucesso + 1 `409` + 1 linha válida; emissão × bloqueio → sem ingresso válido + bloqueio ativo. **(emissão × emissão concluída; emissão × bloqueio pendente)**
+- [x] **T057** Teste de rollback: assento bloqueado no meio do grupo → nenhum ingresso/dependente/assento gravado.
 
 **Casos de teste (TDD):**
 
