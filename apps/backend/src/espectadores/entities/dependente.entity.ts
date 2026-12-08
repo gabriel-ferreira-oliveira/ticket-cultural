@@ -18,7 +18,7 @@ import { TipoDeficienciaEntity } from './tipo-deficiencia.entity';
 @Index('idx_dependente_espectador', ['espectadorId'])
 @Check(
   'ck_dependente_deficiencia',
-  '"possui_deficiencia" OR "id_tipo_deficiencia" IS NULL',
+  '"possui_deficiencia" IS TRUE OR "id_tipo_deficiencia" IS NULL',
 )
 export class DependenteEntity {
   @PrimaryGeneratedColumn({ name: 'id_dependente' })
@@ -40,8 +40,8 @@ export class DependenteEntity {
   @Column({ name: 'grau_parentesco', type: 'varchar', length: 100 })
   grauParentesco!: string;
 
-  @Column({ name: 'possui_deficiencia', type: 'boolean', select: false })
-  possuiDeficiencia!: boolean;
+  @Column({ name: 'possui_deficiencia', type: 'boolean', nullable: true, select: false })
+  possuiDeficiencia!: boolean | null;
 
   @Column({
     name: 'id_tipo_deficiencia',

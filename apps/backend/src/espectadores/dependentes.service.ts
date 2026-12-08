@@ -44,8 +44,7 @@ export class DependentesService {
     if (
       typeof dto.nomeCompleto !== 'string' ||
       typeof dto.grauParentesco !== 'string' ||
-      typeof dto.dataNascimento !== 'string' ||
-      typeof dto.possuiDeficiencia !== 'boolean'
+      typeof dto.dataNascimento !== 'string'
     ) {
       throw new BusinessException(
         'Todos os dados obrigatórios do dependente devem ser informados',
@@ -100,7 +99,7 @@ export class DependentesService {
   ) {
     if (
       Object.entries(dto).some(
-        ([chave, valor]) => valor === null && chave !== 'tipoDeficienciaId',
+        ([chave, valor]) => valor === null && chave !== 'tipoDeficienciaId' && chave !== 'possuiDeficiencia',
       )
     )
       throw new BusinessException(
@@ -151,7 +150,7 @@ export class DependentesService {
           );
         await this.validarTipo(manager, dto.tipoDeficienciaId);
       }
-      if (dto.possuiDeficiencia === false && dto.tipoDeficienciaId != null)
+      if ((dto.possuiDeficiencia === false || dto.possuiDeficiencia === null) && dto.tipoDeficienciaId != null)
         throw new BusinessException(
           'Tipo de deficiência incompatível com a informação prestada',
           'TIPO_DEFICIENCIA_INVALIDO',
@@ -167,7 +166,7 @@ export class DependentesService {
         mudancas.possuiDeficiencia = dto.possuiDeficiencia;
       if (dto.tipoDeficienciaId !== undefined)
         mudancas.tipoDeficienciaId = dto.tipoDeficienciaId;
-      if (dto.possuiDeficiencia === false) mudancas.tipoDeficienciaId = null;
+      if (dto.possuiDeficiencia === false || dto.possuiDeficiencia === null) mudancas.tipoDeficienciaId = null;
       if (Object.keys(mudancas).length === 0)
         return this.obterResposta(repo, espectadorId, id, autorizado);
       const result = await repo.update(

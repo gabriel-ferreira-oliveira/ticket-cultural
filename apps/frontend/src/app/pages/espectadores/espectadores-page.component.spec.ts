@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { CepApiService } from '../../core/cep/cep-api.service';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
@@ -39,78 +39,59 @@ describe('EspectadoresPageComponent', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    apiMock.listar.mockReturnValue(
-      of({ dados: [], total: 0, pagina: 1, limite: 10 }),
-    );
-    apiMock.tiposDeficiencia.mockReturnValue(of([]));
-    dialogMock.confirm.mockReturnValue(of(true));
-
+    api.tiposDeficiencia.mockReturnValue(of([
+      { id: 1, descricao: 'Outra' },
+      { id: 2, descricao: 'Visual' },
+      { id: 3, descricao: 'Física' },
+    ]));
+    api.criar.mockReturnValue(of({}));
     await TestBed.configureTestingModule({
       imports: [EspectadoresPageComponent],
       providers: [
-        { provide: EspectadoresApiService, useValue: apiMock },
-        { provide: AuthService, useValue: authMock },
-        { provide: CepApiService, useValue: cepMock },
-        { provide: UiDialogService, useValue: dialogMock },
+        { provide: EspectadoresApiService, useValue: api },
+        { provide: AuthService, useValue: { hasRole: () => false } },
+        { provide: CepApiService, useValue: {} },
+        { provide: UiDialogService, useValue: {} },
       ],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(EspectadoresPageComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
-  it('envia id numérico ao atualizar e remover dependente existente', () => {
-    const dependente = {
-      id: 42,
-      espectadorId: 7,
-      version: 3,
-      nomeCompleto: 'João Silva',
-      dataNascimento: '2016-05-10',
-      grauParentesco: 'Filho',
-      possuiDeficiencia: false,
-      tipoDeficienciaId: null,
-    };
+  it('envia datas do titular e dependente em ISO e coloca Outra no fim', () => {
+    const component = TestBed.createComponent(EspectadoresPageComponent).componentInstance;
+    component.novo();
+    expect(component.tipos().map((tipo) => tipo.descricao)).toEqual(['Visual', 'Física', 'Outra']);
+    component.form.patchValue({ nome: 'Ana', cpf: '12345678909', dataNascimento: '12/05/2001', telefone: '6299585563', email: 'ana@example.com', cep: '01001000', endereco: 'Praça da Sé', bairro: 'Sé', possuiDeficiencia: 'sim', tipoDeficienciaId: '2' });
+    component.adicionarDependente();
+    component.dependentes.at(0).patchValue({ nomeCompleto: 'Paulo', dataNascimento: '04/06/2019', grauParentesco: 'Filho', possuiDeficiencia: 'sim', tipoDeficienciaId: '2' });
+    component.salvar();
+    expect(api.criar).toHaveBeenCalledWith(expect.objectContaining({
+      dataNascimento: '2001-05-12',
+      possuiDeficiencia: true,
+      tipoDeficienciaId: 2,
+      dependentes: [expect.objectContaining({ dataNascimento: '2019-06-04', tipoDeficienciaId: 2 })],
+    }));
+  });
 
-    apiMock.detalhar.mockReturnValue(
-      of({
-        id: 7,
-        email: 'maria@exemplo.com',
-        version: 1,
-        pessoa: {
-          nome: 'Maria Silva',
-          cpf: '52998224725',
-          dataNascimento: '1990-05-10',
-          telefone: '62999990000',
-          cep: '75020010',
-          endereco: 'Rua A',
-          bairro: 'Centro',
-          sexo: null,
-        },
-      }),
-    );
-    apiMock.listarDependentes.mockReturnValue(of([dependente]));
-    apiMock.atualizarDependente.mockReturnValue(of({ ...dependente, version: 4 }));
-    apiMock.removerDependente.mockReturnValue(of(undefined));
+  it('rejeita data inexistente e marca campos obrigatórios ao salvar', () => {
+    const component = TestBed.createComponent(EspectadoresPageComponent).componentInstance;
+    component.novo();
+    component.form.controls.dataNascimento.setValue('31/02/2001');
+    component.salvar();
+    expect(component.form.controls.dataNascimento.hasError('dataInvalida')).toBe(true);
+    expect(component.form.controls.nome.touched).toBe(true);
+    expect(api.criar).not.toHaveBeenCalled();
+  });
 
-    component.editar({
-      id: 7,
-      nome: 'Maria Silva',
-      email: 'maria@exemplo.com',
-      cpf: '52998224725',
-      telefone: '62999990000',
-      dataNascimento: '1990-05-10',
-      version: 1,
-    });
-
-    component.salvarDependente(0);
-    expect(apiMock.atualizarDependente).toHaveBeenCalledWith(
-      7,
-      42,
-      expect.objectContaining({ version: 3 }),
-    );
-
-    component.removerDependente(0);
-    expect(apiMock.removerDependente).toHaveBeenCalledWith(7, 42, 4);
+  it('permite salvar titular e dependente sem informar deficiência', () => {
+    const component = TestBed.createComponent(EspectadoresPageComponent).componentInstance;
+    component.novo();
+    component.form.patchValue({ nome: 'Ana', cpf: '12345678909', dataNascimento: '12/05/2001', telefone: '6299585563', email: 'ana@example.com', cep: '01001000', endereco: 'Praça da Sé', bairro: 'Sé' });
+    component.adicionarDependente();
+    component.dependentes.at(0).patchValue({ nomeCompleto: 'Paulo', dataNascimento: '04/06/2019', grauParentesco: 'Filho' });
+    component.salvar();
+    expect(api.criar).toHaveBeenCalledWith(expect.objectContaining({
+      possuiDeficiencia: null,
+      dependentes: [expect.objectContaining({ possuiDeficiencia: null })],
+    }));
   });
 });

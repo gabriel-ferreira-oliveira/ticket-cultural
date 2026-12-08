@@ -17,6 +17,9 @@ export class EspectadorEntity implements CrudEntity {
   @Column({ name: 'id_tipo_deficiencia', type: 'integer', nullable: true, select: false })
   idTipoDeficiencia!: number | null;
 
+  @Column({ name: 'possui_deficiencia', type: 'boolean', nullable: true, select: false })
+  possuiDeficiencia!: boolean | null;
+
   @Column({ type: 'varchar', length: 255, unique: true })
   email!: string;
 
