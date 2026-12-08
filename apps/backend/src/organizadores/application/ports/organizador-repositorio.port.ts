@@ -36,6 +36,8 @@ export interface OrganizadorRepositorioPort extends OrganizadorAtivoPort {
     usuarioId: number | null,
   ): Promise<Organizador | null>;
   listarAtivos(): Promise<Organizador[]>;
+
+  listarDesativados(): Promise<Organizador[]>;
 }
 
 export const ORGANIZADOR_REPOSITORIO_PORT = Symbol(

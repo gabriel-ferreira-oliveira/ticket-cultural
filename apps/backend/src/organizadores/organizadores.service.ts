@@ -11,6 +11,7 @@ import {
   UpdateOrganizadorDto,
 } from './dto/organizador.dto';
 import { Organizador } from './organizador.entity';
+import { ListarOrganizadoresDesativadosUseCase } from './application/use-cases/listar-organizadores-desativados.use-case';
 
 @Injectable()
 export class OrganizadoresService implements CrudEscritaPort<
@@ -24,6 +25,7 @@ export class OrganizadoresService implements CrudEscritaPort<
     private readonly excluirOrganizador: ExcluirOrganizadorUseCase,
     private readonly reativarOrganizador: ReativarOrganizadorUseCase,
     private readonly listarOrganizadoresAtivos: ListarOrganizadoresAtivosUseCase,
+    private readonly listarOrganizadoresDesativados: ListarOrganizadoresDesativadosUseCase
   ) {}
 
   create(
@@ -51,6 +53,10 @@ export class OrganizadoresService implements CrudEscritaPort<
 
   listarAtivos(): Promise<Organizador[]> {
     return this.listarOrganizadoresAtivos.executar();
+  }
+
+  listarInativos(): Promise<Organizador[]> {
+    return this.listarOrganizadoresDesativados.executar();
   }
 
   reativar(

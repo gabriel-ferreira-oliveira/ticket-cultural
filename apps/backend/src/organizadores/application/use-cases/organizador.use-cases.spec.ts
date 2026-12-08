@@ -29,6 +29,7 @@ describe('Use cases de organizador', () => {
       excluir: jest.fn().mockResolvedValue(true),
       reativar: jest.fn().mockResolvedValue(organizador),
       listarAtivos: jest.fn().mockResolvedValue([organizador]),
+      listarDesativados: jest.fn().mockResolvedValue([]),
       estaAtivo: jest.fn().mockResolvedValue(true),
     };
     return { organizador, repositorio };

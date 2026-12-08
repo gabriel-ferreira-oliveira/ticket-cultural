@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { OrganizadorDto } from '@repo/utils';
 import { GenericCrudService, CrudQueryState } from '../../core/crud/generic-crud.service';
 import { PageResult } from '@repo/utils';
@@ -18,6 +18,57 @@ export class OrganizadoresService extends GenericCrudService<
   override findAll(
     state: Partial<CrudQueryState> = {},
   ): Observable<PageResult<OrganizadorDto>> {
+    if (this.mode() === 'desabilitados') {
+      const page = state.page ?? 1;
+      const limit = state.limit ?? 10;
+
+      return this.http
+        .get<OrganizadorDto[]>(`${this.baseUrl}/opcoes/desativados`)
+        .pipe(
+          map((organizadores) => {
+            const filtered = organizadores.filter((organizador) =>
+              (state.filters ?? []).every(({ field, operator, value }) => {
+                if (value === undefined || value === null || value === '') {
+                  return true;
+                }
+
+                const current = String(
+                  organizador[field as keyof OrganizadorDto] ?? '',
+                ).toLocaleLowerCase();
+                const expected = String(value).toLocaleLowerCase();
+
+                if (operator === 'eq') return current === expected;
+                if (operator === 'like') return current.includes(expected);
+                return true;
+              }),
+            );
+
+            const sorted = [...filtered].sort((a, b) => {
+              for (const sort of state.sorts ?? []) {
+                const left = String(a[sort.field as keyof OrganizadorDto] ?? '');
+                const right = String(b[sort.field as keyof OrganizadorDto] ?? '');
+                const comparison = left.localeCompare(right, undefined, {
+                  numeric: true,
+                  sensitivity: 'base',
+                });
+                if (comparison !== 0) {
+                  return sort.direction === 'ASC' ? comparison : -comparison;
+                }
+              }
+              return 0;
+            });
+
+            const start = (page - 1) * limit;
+            return {
+              items: sorted.slice(start, start + limit),
+              total: sorted.length,
+              page,
+              limit,
+            };
+          }),
+        );
+    }
+
     let params = new HttpParams();
     if (state.page !== undefined) params = params.set('page', String(state.page));
     if (state.limit !== undefined) params = params.set('limit', String(state.limit));
@@ -36,10 +87,7 @@ export class OrganizadoresService extends GenericCrudService<
           : String(filter.value),
       );
     }
-    params = params.set(
-      'status',
-      this.mode() === 'desabilitados' ? 'desabilitados' : 'ativos',
-    );
+    params = params.set('ativo__eq', 'true');
     return this.http.get<PageResult<OrganizadorDto>>(this.baseUrl, { params });
   }
 

@@ -97,9 +97,17 @@ export class TypeOrmOrganizadorRepositorioAdapter implements OrganizadorReposito
     return this.buscarPorId(id);
   }
 
-  listarAtivos(): Promise<Organizador[]> {
+  async listarAtivos(): Promise<Organizador[]> {
     return this.repositorio.find({
       where: { ativo: true, deletedAt: IsNull() },
+      order: { nome: 'ASC' },
+    });
+  }
+
+  async listarDesativados(): Promise<Organizador[]> {
+    return this.repositorio.find({
+      where: { ativo: false, deletedAt: Not(IsNull()) },
+      withDeleted: true,
       order: { nome: 'ASC' },
     });
   }
