@@ -47,9 +47,18 @@ import { BuscarEventoUseCase } from './application/use-cases/buscar-evento.use-c
 import { ListarEventoUseCase } from './application/use-cases/listar-evento.use-case';
 import { EventoCrudRegistroLeituraAdapter } from './infrastructure/adapters/evento-crud-registro-leitura.adapter';
 import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-crud-lista-leitura.adapter';
+import { OrganizadoresModule } from '../organizadores/organizadores.module';
+import {
+  ORGANIZADOR_ATIVO_PORT,
+  OrganizadorAtivoPort,
+} from './application/ports/organizador-ativo.port';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Evento]), AuditoriaModule],
+  imports: [
+    TypeOrmModule.forFeature([Evento]),
+    AuditoriaModule,
+    OrganizadoresModule,
+  ],
   controllers: [EventoController, EventoAtivoController],
   providers: [
     EventoRepository,
@@ -103,15 +112,19 @@ import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-
     },
     {
       provide: CriarEventoUseCase,
-      useFactory: (repositorio: EventoPort) =>
-        new CriarEventoUseCase(repositorio),
-      inject: [EventoRepository],
+      useFactory: (
+        repositorio: EventoPort,
+        organizadorAtivo: OrganizadorAtivoPort,
+      ) => new CriarEventoUseCase(repositorio, organizadorAtivo),
+      inject: [EventoRepository, ORGANIZADOR_ATIVO_PORT],
     },
     {
       provide: EditarEventoUseCase,
-      useFactory: (repositorio: EventoPort) =>
-        new EditarEventoUseCase(repositorio),
-      inject: [EventoRepository],
+      useFactory: (
+        repositorio: EventoPort,
+        organizadorAtivo: OrganizadorAtivoPort,
+      ) => new EditarEventoUseCase(repositorio, organizadorAtivo),
+      inject: [EventoRepository, ORGANIZADOR_ATIVO_PORT],
     },
     {
       provide: ExcluirEventoUseCase,

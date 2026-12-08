@@ -44,6 +44,7 @@ import {
   LOG_ACESSO_PORT,
   type LogAcessoPort,
 } from '../auditoria/application/ports/log-acesso.port';
+import { PermissionsService } from './permissions/permissions.service';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -59,7 +60,8 @@ export class AuthController {
     private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
     @Inject(LOG_ACESSO_PORT)
     private readonly logAcesso: LogAcessoPort,
-  ) {}
+    private readonly permissionsService: PermissionsService,
+  ) { }
 
   @UseGuards(JwtAuthGuard)
   @Get('me/roles')
@@ -88,8 +90,11 @@ export class AuthController {
   })
   async getMyRoles(
     @CurrentUser() user: AuthenticatedUser,
-  ): Promise<{ roles: string[] }> {
-    return this.consultarRolesUsuario.executar(user.id);
+  ): Promise<{ roles: string[]; perfil: 1 | 2 | null }> {
+    const { roles } = await this.consultarRolesUsuario.executar(user.id);
+    const perfil = await this.permissionsService.getPerfil(user.id);
+
+    return { roles, perfil };
   }
 
   @UseGuards(LocalAuthGuard)
@@ -225,8 +230,7 @@ export class AuthController {
     description: 'Código inválido, expirado ou sem tentativas.',
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    const { email, codigo, novaSenha, confirmarNovaSenha } =
-      resetPasswordDto;
+    const { email, codigo, novaSenha, confirmarNovaSenha } = resetPasswordDto;
     try {
       return await this.redefinirSenha.executar(
         email,
@@ -245,8 +249,14 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Encerrar a sessão do usuário' })
-  @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'Sessão encerrada.' })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'JWT ausente ou inválido.' })
+  @ApiResponse({
+    status: HttpStatus.NO_CONTENT,
+    description: 'Sessão encerrada.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'JWT ausente ou inválido.',
+  })
   async logout(
     @CurrentUser() user: AuthenticatedUser,
     @Request() req: express.Request,

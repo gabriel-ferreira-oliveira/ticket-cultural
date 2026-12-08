@@ -1,0 +1,116 @@
+# Spec-to-Plan Traceability Checkpoint
+metadata:
+  generated: "2026-12-08"
+  source_spec: "RF010 + decisões funcionais fornecidas"
+  target_plan: "specs/plan/manter-organizador-plan.md"
+
+summary:
+  total_requirements: 13
+  covered_requirements: 13
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: REQ-001
+    req_description: "Campos obrigatórios Nome, Sigla, Contato/telefone e E-mail"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "1.1"
+        - item_id: "2.1"
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-002
+    req_description: "Nome, Sigla e E-mail únicos"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "2.1"
+        - item_id: "3.1"
+  - req_id: REQ-003
+    req_description: "Contato/telefone e domínio de e-mail válido"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "1.1"
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-004
+    req_description: "Nome até 50 caracteres e Sigla até 5 caracteres"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "1.1"
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-005
+    req_description: "Desabilitação por soft delete e indicação de desabilitado"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "2.1"
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-006
+    req_description: "Desabilitado pode ser ativado"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-007
+    req_description: "Evento preserva vínculo existente"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "2.2"
+        - item_id: "4.1"
+  - req_id: REQ-008
+    req_description: "Desabilitado não pode ser vinculado a novo Evento"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "4.1"
+        - item_id: "5.1"
+  - req_id: REQ-009
+    req_description: "Somente Administrador mantém Organizadores"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "6.1"
+  - req_id: REQ-010
+    req_description: "Listagem ativa por padrão e alternância exclusiva para desabilitados"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-011
+    req_description: "Mensagens específicas solicitadas"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "1.1"
+        - item_id: "3.1"
+        - item_id: "5.1"
+  - req_id: REQ-012
+    req_description: "Seed da SECULT e migração dos Eventos existentes"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "2.2"
+        - item_id: "6.1"
+  - req_id: REQ-013
+    req_description: "Busca por Nome, Sigla e E-mail"
+    priority: P1
+    plan_mapping:
+      items:
+        - item_id: "3.1"
+        - item_id: "5.1"
+
+missing_requirements: []
+orphan_plan_items: []
+validation:
+  passed: true
+  errors: []
+  warnings: []

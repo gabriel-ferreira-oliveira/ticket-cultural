@@ -8,9 +8,13 @@ import { AntecedenciaEmissaoConflito } from '../../domain/errors/evento_antecede
 import { DataFimAnteriorIgualInicioError } from '../../domain/errors/evento_data-fim-anterior-igual-data-inicio';
 
 describe('CriarEventoUseCase', () => {
+  const organizadorAtivo = {
+    estaAtivo: jest.fn().mockResolvedValue(true),
+  };
   const inicio = new Date(Date.now() + 7 * 86400000);
   const fim = new Date(inicio.getTime() + 2 * 3600000);
   const dto: CreateEventoDto = {
+    id_organizador: 'organizador-ativo',
     titulo: 'Evento',
     descricao: 'Descricao',
     antecedencia_emissao_hora: 24,
@@ -28,6 +32,7 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(useCase.executar(dto)).resolves.toBe(evento);
@@ -45,6 +50,7 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(useCase.executar(dto)).rejects.toMatchObject({
@@ -62,6 +68,7 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
     const incompleto = { ...dto, titulo: '   ' };
 
@@ -79,6 +86,7 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
     const invalido = { ...dto, data_horario_fim: dto.data_horario_inicio };
 
@@ -95,6 +103,7 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
     const dtoSemAntecedencia = {
       ...dto,
@@ -118,8 +127,32 @@ describe('CriarEventoUseCase', () => {
     };
     const useCase = new CriarEventoUseCase(
       repositorio as unknown as EventoPort,
+      organizadorAtivo,
     );
 
     await expect(useCase.executar(dto)).rejects.toBe(falha);
+  });
+
+  it('rejeita organizador inativo antes de persistir', async () => {
+    const repositorio = {
+      existeEventoNaData: jest.fn().mockResolvedValue(false),
+      criar: jest.fn(),
+    };
+    const organizadorInativo = {
+      estaAtivo: jest.fn().mockResolvedValue(false),
+    };
+    const useCase = new CriarEventoUseCase(
+      repositorio as unknown as EventoPort,
+      organizadorInativo,
+    );
+
+    await expect(useCase.executar(dto)).rejects.toMatchObject({
+      code: 'ORGANIZADOR_NOT_FOUND_OR_DISABLED',
+      details: [expect.objectContaining({ field: 'id_organizador' })],
+    });
+    expect(organizadorInativo.estaAtivo).toHaveBeenCalledWith(
+      dto.id_organizador,
+    );
+    expect(repositorio.criar).not.toHaveBeenCalled();
   });
 });

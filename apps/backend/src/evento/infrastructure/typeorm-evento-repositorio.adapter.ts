@@ -13,6 +13,7 @@ import {
 import { EventoInput, UpdateEventoInput } from '../utils/evento.input.util';
 import { transfer } from '../utils/evento.transfer.util';
 import { obterIntervaloDoDia } from '../utils/evento.find.same-day.event';
+import { Organizador } from '../../organizadores/organizador.entity';
 
 const EVENTO_COLUMNS: Record<string, string> = {
   id: 'evento.id',
@@ -38,6 +39,11 @@ export class EventoRepository implements EventoPort, EventoAtivoPort {
 
   async criar(eventoInput: EventoInput) {
     const evento = await transfer(eventoInput);
+    if (eventoInput.id_organizador) {
+      evento.organizador = Object.assign(new Organizador(), {
+        id: eventoInput.id_organizador,
+      });
+    }
     return this.repositorio.save(evento);
   }
 
@@ -49,10 +55,13 @@ export class EventoRepository implements EventoPort, EventoAtivoPort {
     if (!existente) {
       return null;
     }
-    return this.repositorio.save({
-      ...existente,
-      ...eventoInput,
-    });
+    const atualizado = { ...existente, ...eventoInput };
+    if (eventoInput.id_organizador) {
+      atualizado.organizador = Object.assign(new Organizador(), {
+        id: eventoInput.id_organizador,
+      });
+    }
+    return this.repositorio.save(atualizado);
   }
 
   async buscar(id: string) {

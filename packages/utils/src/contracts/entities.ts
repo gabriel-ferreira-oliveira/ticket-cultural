@@ -28,6 +28,7 @@ export interface UserRolesResponse {
 
 export interface EventoDto {
   id: string;
+  id_organizador?: string;
   titulo: string;
   descricao: string;
   antecedencia_emissao_hora: number;
@@ -43,6 +44,7 @@ export interface EventoDto {
 }
 
 export interface EventoCriacaoDto {
+  id_organizador: string;
   titulo: string;
   descricao: string;
   antecedencia_emissao_hora: number;
@@ -55,3 +57,4 @@ export interface EventoAtualizacaoDto extends Partial<EventoCriacaoDto> {
   status?: string;
   version: number;
 }
+

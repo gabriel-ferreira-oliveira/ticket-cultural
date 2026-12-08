@@ -133,28 +133,4 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
       },
     ],
   },
-  {
-    id: 'administracao',
-    label: 'Administração',
-    section: 'Administração',
-    icon: 'settings',
-    children: [
-      {
-        id: 'users',
-        label: 'Usuários',
-        icon: 'users',
-        route: '/admin',
-        exact: true,
-        roles: ['users:read'],
-      },
-      {
-        id: 'perfis',
-        label: 'Perfis',
-        icon: 'shield',
-        route: '/perfis',
-        exact: true,
-        roles: ['perfis:read'],
-      },
-    ],
-  },
 ];

@@ -27,6 +27,11 @@ export class EventosPageComponent {
     service: this.eventosService,
     columns: [
       {
+        key: 'id_organizador',
+        label: 'Organizador',
+        type: 'text',
+      },
+      {
         key: 'titulo',
         label: 'Título',
         sortable: true,

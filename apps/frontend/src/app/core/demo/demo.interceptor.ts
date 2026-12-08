@@ -16,6 +16,20 @@ interface DemoUsuario {
   ativo: boolean;
 }
 
+interface DemoOrganizador {
+  id: string;
+  nome: string;
+  sigla: string;
+  contato: string;
+  email: string;
+  ativo: boolean;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  ultimoUsuarioId: number | null;
+}
+
 const usuarios: DemoUsuario[] = [
   {
     id: 1,
@@ -158,6 +172,22 @@ const rolesAdmin = [
   'users:activate',
   'users:reset-password',
   'perfis:read',
+  'organizadores:read',
+];
+const organizadores: DemoOrganizador[] = [
+  {
+    id: 'demo-organizador-secult',
+    nome: 'Secretaria de Estado da Cultura',
+    sigla: 'SECULT',
+    contato: '(62) 0000-0000',
+    email: 'contato@secult.go.gov.br',
+    ativo: true,
+    version: 1,
+    createdAt: '2026-01-01T12:00:00.000Z',
+    updatedAt: '2026-01-01T12:00:00.000Z',
+    deletedAt: null,
+    ultimoUsuarioId: null,
+  },
 ];
 const resumo = ({ id, nomeCompleto, email, telefone, perfil, ativo }: DemoUsuario) => ({
   id,
@@ -228,8 +258,27 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const ator = usuarios.find((u) => u.id === id && u.ativo);
   if (!ator) return erro(401, 'Sessão inválida ou expirada');
   const admin = ator.perfil === 2;
-  if (path === '/auth/me/roles' && req.method === 'GET')
-    return resposta({ roles: admin ? rolesAdmin : rolesFuncionario });
+  
+  if (path === '/auth/me/roles' && req.method === 'GET') {
+  return resposta({
+    roles: admin ? rolesAdmin : rolesFuncionario,
+    perfil: ator.perfil,
+  });
+}
+
+  if (path === '/organizadores' && req.method === 'GET') {
+    if (!admin) return erro(403, 'Acesso negado');
+    const pagina = Math.max(1, Number(req.params.get('page')) || 1);
+    const limite = Math.max(1, Math.min(5000, Number(req.params.get('limit')) || 10));
+    const ativo = req.params.get('ativo__eq') !== 'false';
+    const registros = organizadores.filter((organizador) => organizador.ativo === ativo);
+    return resposta({
+      items: registros.slice((pagina - 1) * limite, pagina * limite),
+      total: registros.length,
+      page: pagina,
+      limit: limite,
+    });
+  }
 
   if (path === '/users/verificar-duplicidade' && req.method === 'POST') {
     const campo = body['campo'];

@@ -18,10 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type {
-  DependenteResumoDto,
-  EspectadorResumoDto,
-} from '@repo/utils';
+import type { DependenteResumoDto, EspectadorResumoDto } from '@repo/utils';
 import { Operation } from '../../../auth/permissions/operation.decorator';
 import { CurrentUser } from '../../../common/crud/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../../common/crud/crud.types';
@@ -136,9 +133,7 @@ export class EspectadoresIngressoController {
     };
   }
 
-  private paraDependenteDto(
-    dependente: DependenteResumo,
-  ): DependenteResumoDto {
+  private paraDependenteDto(dependente: DependenteResumo): DependenteResumoDto {
     return {
       id: dependente.id,
       nome: dependente.nome,
