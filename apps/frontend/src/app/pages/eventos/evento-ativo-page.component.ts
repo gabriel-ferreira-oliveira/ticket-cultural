@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -25,6 +26,7 @@ import {
 } from '../../shared/components/ui/card.component';
 import { EventoAtivoService } from './evento-ativo.service';
 import type { EventoAtivoResposta } from './evento-ativo.service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-evento-ativo-page',
@@ -37,7 +39,8 @@ import type { EventoAtivoResposta } from './evento-ativo.service';
     CardHeaderComponent,
     CardTitleComponent,
     DatePipe,
-  ],
+    RouterLink
+],
   templateUrl: './evento-ativo-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,6 +51,7 @@ export class EventoAtivoPageComponent implements OnInit {
   readonly resposta = signal<EventoAtivoResposta | null>(null);
   readonly carregando = signal(true);
   readonly erroConsulta = signal(false);
+  readonly eventosSobrepostos = signal(false);
   readonly mapa = signal<MapaDoEventoDto | null>(null);
   readonly layout = signal<LayoutAssentoDto[]>([]);
   readonly carregandoMapa = signal(false);
@@ -93,6 +97,7 @@ export class EventoAtivoPageComponent implements OnInit {
   async carregar(): Promise<void> {
     this.carregando.set(true);
     this.erroConsulta.set(false);
+    this.eventosSobrepostos.set(false);
     this.resposta.set(null);
     this.mapa.set(null);
     this.erroMapa.set(false);
@@ -107,8 +112,12 @@ export class EventoAtivoPageComponent implements OnInit {
       if (eventoId) {
         await this.carregarMapa(eventoId);
       }
-    } catch {
-      this.erroConsulta.set(true);
+    } catch (erro: unknown) {
+      if (this.ehConflitoEventosSobrepostos(erro)) {
+        this.eventosSobrepostos.set(true);
+      } else {
+        this.erroConsulta.set(true);
+      }
     } finally {
       this.carregando.set(false);
     }
@@ -157,6 +166,20 @@ export class EventoAtivoPageComponent implements OnInit {
         `O mapa do evento não contém o assento ${semCorrespondencia.fila}${semCorrespondencia.numero}`,
       );
     }
+  }
+
+  private ehConflitoEventosSobrepostos(erro: unknown): boolean {
+    if (!(erro instanceof HttpErrorResponse) || erro.status !== 409) {
+      return false;
+    }
+
+    const resposta: unknown = erro.error;
+    return (
+      typeof resposta === 'object' &&
+      resposta !== null &&
+      'error' in resposta &&
+      resposta.error === 'EVENTOS_ATIVOS_SOBREPOSTOS'
+    );
   }
 
   private mapearAssento(

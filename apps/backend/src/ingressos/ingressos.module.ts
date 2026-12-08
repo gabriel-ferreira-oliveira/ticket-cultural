@@ -52,7 +52,7 @@ import { EventoModule } from '../evento/evento.module';
     AuditoriaModule,
     TransactionModule,
   ],
-  controllers: [IngressosController, EspectadoresIngressoController],
+  controllers: [EspectadoresIngressoController, IngressosController],
   providers: [
     IngressosService,
     ObterComprovante,

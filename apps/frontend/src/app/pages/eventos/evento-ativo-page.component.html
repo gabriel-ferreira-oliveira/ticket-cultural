@@ -31,6 +31,23 @@
         </p>
       </ui-card-content>
     </ui-card>
+  } @else if (eventosSobrepostos()) {
+    <ui-card data-testid="evento-ativo-eventos-sobrepostos">
+      <ui-card-content class="space-y-4 py-8">
+        <p role="alert" class="text-sm text-muted-foreground">
+          Há mais de um evento ativo para emissão de ingresso. Realize a emissão
+          a partir da área de bilheteria
+        </p>
+        <button
+          ui-button
+          type="button"
+          [routerLink]="['/ingressos/emitir']"
+          data-testid="evento-ativo-ir-para-bilheteria"
+        >
+          Ir para emissão de ingressos
+        </button>
+      </ui-card-content>
+    </ui-card>
   } @else if (erroConsulta()) {
     <ui-card>
       <ui-card-content class="space-y-4 py-8">
@@ -99,16 +116,13 @@
           <div class="flex flex-wrap items-center gap-3 border-t border-border pt-5">
             <button
               ui-button
+              [routerLink]="['/ingressos/emitir']"
               type="button"
-              disabled
               title="O fluxo de emissão de ingressos ainda não está disponível."
               data-testid="evento-ativo-emissao-indisponivel"
             >
-              Emissão de ingressos indisponível
+              Emitir ingressos
             </button>
-            <p class="text-xs text-muted-foreground">
-              A emissão será habilitada quando o fluxo CU04 estiver integrado.
-            </p>
           </div>
         </ui-card-content>
       </ui-card>
