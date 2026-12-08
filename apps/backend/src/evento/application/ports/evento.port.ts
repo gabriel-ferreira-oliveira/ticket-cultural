@@ -4,10 +4,7 @@ import {
   EventoFilters,
   ResultadoListaEvento,
 } from '../../utils/evento.filter.util';
-import {
-  EventoInput,
-  UpdateEventoInput,
-} from '../../utils/evento.input.util';
+import { EventoInput, UpdateEventoInput } from '../../utils/evento.input.util';
 
 export interface EventoPort {
   criar(eventoInput: EventoInput): Promise<Evento>;
@@ -20,3 +17,5 @@ export interface EventoPort {
   ): Promise<ResultadoListaEvento>;
   deletar(id: string, version: number): Promise<boolean | null>;
 }
+
+export const EVENTO_REPOSITORIO_PORT = Symbol('EVENTO_REPOSITORIO_PORT');

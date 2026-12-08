@@ -7,12 +7,12 @@ import { environment } from '../../../environments/environment';
 @Injectable({
   providedIn: 'root',
 })
-export class EventosDemoService {
+export class EventosDisponiveisService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/ingressos/demo/eventos`;
+  private readonly url = `${environment.apiUrl}/ingressos/eventos`;
 
   listar(): Observable<EventoResumoDto[]> {
-    return this.http.get<EventoResumoDto[]>(this.url);
+    return this.http.get<EventoResumoDto[]>(`${this.url}/disponiveis`);
   }
 
   buscar(id: string): Observable<EventoResumoDto> {

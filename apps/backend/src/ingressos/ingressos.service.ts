@@ -1,7 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import type { ComprovanteIngressoDto } from '@repo/utils';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { ComprovanteIngressoDto, EventoResumoDto } from '@repo/utils';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
+import { BusinessException } from '../common/exceptions/business.exception';
 import { CrudDeps, CrudService } from '../common/crud/crud.service';
+import { EVENTO_PORT } from './application/ports/evento.port';
+import type { EventoPort, EventoResumo } from './application/ports/evento.port';
+import { estaNaJanelaEmissao } from './application/services/regras-janela';
 import { CancelarIngresso } from './application/use-cases/cancelar-ingresso.use-case';
 import { EmitirIngresso } from './application/use-cases/emitir-ingresso.use-case';
 import { ObterComprovante } from './application/use-cases/obter-comprovante.use-case';
@@ -30,8 +34,42 @@ export class IngressosService extends CrudService<
     private readonly cancelarUseCase: CancelarIngresso,
     private readonly trocarUseCase: TrocarAssento,
     private readonly comprovanteUseCase: ObterComprovante,
+    @Inject(EVENTO_PORT)
+    private readonly eventos: EventoPort,
   ) {
     super(deps, ingressoCrudConfig);
+  }
+
+  async listarEventosDisponiveis(): Promise<EventoResumoDto[]> {
+    const agora = new Date();
+    const eventos = await this.eventos.listarDisponiveis(agora);
+    return eventos.map((evento) => this.paraEventoDto(evento, agora));
+  }
+
+  async obterEvento(eventoId: string): Promise<EventoResumoDto> {
+    const evento = await this.eventos.buscar(eventoId);
+    if (!evento) {
+      throw new BusinessException(
+        'Evento não encontrado',
+        'TICKET_EVENT_UNAVAILABLE',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    return this.paraEventoDto(evento, new Date());
+  }
+
+  private paraEventoDto(evento: EventoResumo, agora: Date): EventoResumoDto {
+    return {
+      id: evento.id,
+      titulo: evento.titulo,
+      inicio: evento.inicio.toISOString(),
+      fim: evento.fim.toISOString(),
+      antecedenciaEmissaoHoras: evento.antecedenciaEmissaoHoras,
+      toleranciaEmissaoMinutos: evento.toleranciaEmissaoMinutos,
+      status: evento.status,
+      janelaEmissaoAberta: estaNaJanelaEmissao(evento, agora),
+    };
   }
 
   emitir(

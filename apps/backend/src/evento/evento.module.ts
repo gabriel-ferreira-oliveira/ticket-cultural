@@ -31,7 +31,10 @@ import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './entities/evento.entity';
 import { EventoRepository } from './infrastructure/typeorm-evento-repositorio.adapter';
-import { EventoPort } from './application/ports/evento.port';
+import {
+  EventoPort,
+  EVENTO_REPOSITORIO_PORT,
+} from './application/ports/evento.port';
 import {
   EVENTO_ATIVO_PORT,
   EventoAtivoPort,
@@ -50,6 +53,10 @@ import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-
   controllers: [EventoController, EventoAtivoController],
   providers: [
     EventoRepository,
+    {
+      provide: EVENTO_REPOSITORIO_PORT,
+      useExisting: EventoRepository,
+    },
     EventosService,
     {
       provide: EVENTO_ATIVO_PORT,
@@ -135,6 +142,11 @@ import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-
     EventoCrudRegistroLeituraAdapter,
     EventoCrudListaLeituraAdapter,
   ],
-  exports: [EventosService, ConsultarEventoAtivoUseCase],
+  exports: [
+    EventosService,
+    ConsultarEventoAtivoUseCase,
+    EVENTO_REPOSITORIO_PORT,
+    EVENTO_ATIVO_PORT,
+  ],
 })
 export class EventoModule {}

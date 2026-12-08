@@ -123,6 +123,8 @@ export const routes: Routes = [
         (module) => module.EventosPageComponent,
       ),
     canActivate: [authGuard, roleGuard('eventos:read')],
+  },
+  {
     path: 'ingressos/emitir',
     component: EmissaoPageComponent,
     canActivate: [authGuard, roleGuard('ingressos:emitir')],

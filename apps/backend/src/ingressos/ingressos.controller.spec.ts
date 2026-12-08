@@ -2,7 +2,11 @@ import { HttpStatus } from '@nestjs/common';
 import { OPERATION_KEY } from '../auth/permissions/operation.decorator';
 import type { AuthenticatedUser } from '../common/crud/crud.types';
 import { BusinessException } from '../common/exceptions/business.exception';
-import type { ComprovanteIngressoDto, IngressoDto } from '@repo/utils';
+import type {
+  ComprovanteIngressoDto,
+  EventoResumoDto,
+  IngressoDto,
+} from '@repo/utils';
 import { IngressosController } from './ingressos.controller';
 import type { IngressosService } from './ingressos.service';
 
@@ -22,6 +26,17 @@ const comprovante = {
   viasImpressas: 2,
 } as ComprovanteIngressoDto;
 
+const evento = {
+  id: 'evento-1',
+  titulo: 'Concerto',
+  inicio: '2026-12-08T20:00:00.000Z',
+  fim: '2026-12-08T22:00:00.000Z',
+  antecedenciaEmissaoHoras: 24,
+  toleranciaEmissaoMinutos: 15,
+  status: 'NAO_INICIADO',
+  janelaEmissaoAberta: true,
+} as EventoResumoDto;
+
 describe('IngressosController', () => {
   let controller: IngressosController;
   let service: {
@@ -30,6 +45,8 @@ describe('IngressosController', () => {
     cancelar: jest.Mock;
     trocar: jest.Mock;
     obterComprovante: jest.Mock;
+    listarEventosDisponiveis: jest.Mock;
+    obterEvento: jest.Mock;
   };
 
   beforeEach(() => {
@@ -39,6 +56,8 @@ describe('IngressosController', () => {
       cancelar: jest.fn().mockResolvedValue(ingresso),
       trocar: jest.fn().mockResolvedValue(ingresso),
       obterComprovante: jest.fn().mockResolvedValue(comprovante),
+      listarEventosDisponiveis: jest.fn().mockResolvedValue([evento]),
+      obterEvento: jest.fn().mockResolvedValue(evento),
     };
     controller = new IngressosController(
       service as unknown as IngressosService,
@@ -59,6 +78,8 @@ describe('IngressosController', () => {
     expect(metadata('cancelar')).toBe('ingressos:cancelar');
     expect(metadata('trocarAssento')).toBe('ingressos:trocar-assento');
     expect(metadata('comprovante')).toBe('ingressos:read');
+    expect(metadata('eventosDisponiveis')).toBe('ingressos:emitir');
+    expect(metadata('evento')).toBe('ingressos:read');
     expect(metadata('findAll')).toBe('ingressos:read');
   });
 
@@ -89,6 +110,12 @@ describe('IngressosController', () => {
 
     await controller.comprovante(1);
     expect(service.obterComprovante).toHaveBeenCalledWith(1);
+
+    await controller.eventosDisponiveis();
+    expect(service.listarEventosDisponiveis).toHaveBeenCalled();
+
+    await controller.evento('evento-1');
+    expect(service.obterEvento).toHaveBeenCalledWith('evento-1');
   });
 
   it('responde 405 para PATCH e DELETE genéricos', () => {

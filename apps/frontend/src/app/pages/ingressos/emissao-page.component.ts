@@ -38,7 +38,7 @@ import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EspectadoresDemoService } from './espectadores-demo.service';
-import { EventosDemoService } from './eventos-demo.service';
+import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
 const NECESSIDADE_LABEL: Record<string, string> = {
@@ -55,7 +55,7 @@ const NECESSIDADE_LABEL: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmissaoPageComponent implements OnInit {
-  private readonly eventosService = inject(EventosDemoService);
+  private readonly eventosService = inject(EventosDisponiveisService);
   private readonly espectadoresService = inject(EspectadoresDemoService);
   private readonly ingressosService = inject(IngressosService);
   private readonly assentosService = inject(AssentosService);

@@ -7,19 +7,20 @@ Aceito em 08/12/2026. Complementa o RF004/CU04 e o ADR-011.
 ## Contexto
 
 A bilheteria precisa emitir, reimprimir, cancelar e trocar assentos de um
-ingresso com segurança concorrente, sem depender ainda do módulo real de
-Eventos nem do módulo de Espectadores (ambos de outros times). O DER da base
-de conhecimento define `evento_id` como string e as tabelas de ingresso com
-chaves estrangeiras; o restante do sistema usa PK UUID.
+ingresso com segurança concorrente. Na época da decisão, o módulo real de
+Eventos ainda não estava disponível; hoje ele está integrado e o de Espectador
+continua de outro time. O DER da base de conhecimento define `evento_id` como
+string e as tabelas de ingresso com chaves estrangeiras; o restante do sistema
+usa PK UUID.
 
 ## Decisão
 
 - **Chaves primárias:** as tabelas `ingressos`, `ingressos_dependentes` e
   `ingressos_assentos` usam `SERIAL`/inteiro (`BaseEntityInt`). O contrato
   externo expõe `id` como string, convertido no `toJSON`.
-- **Contrato temporário de evento:** `evento_id` é `varchar(64)`; o título,
-  início e fim são gravados como snapshots no ingresso para que a listagem, a
-  troca e o comprovante não dependam do módulo de Eventos.
+- **Contrato de evento:** `evento_id` é `varchar(64)` e o título, início e fim
+  continuam gravados como snapshots no ingresso para que a listagem, a troca e
+  o comprovante não dependam de consultas ao evento em tempo real.
 - **Snapshots:** titular (nome/CPF), evento (título/início/fim), assento
   (identificação/tipo) e dependente (nome/parentesco) são copiados no momento
   da emissão. Dados clínicos nunca são persistidos no ingresso.
@@ -39,10 +40,10 @@ chaves estrangeiras; o restante do sistema usa PK UUID.
 - **Permissões:** `ingressos:read` é alias de `ingressos:emitir` no
   `role-rf007.mapper`; as demais operações usam as roles próprias de
   reimpressão, cancelamento e troca.
-- **Demonstração:** enquanto os módulos reais não chegam, `Evento` e
-  `Espectador` são ports com adaptadores demo em memória, controlados por
-  `INGRESSO_DEMO`. O cenário extra de ocupação da TV é desativado quando a
-  bilheteria demo está ativa, para que TV e mapa operacional concordem.
+- **Demonstração:** o módulo real de Eventos é a fonte única de evento. O
+  Espectador ainda é um port com adaptador demo em memória, controlado por
+  `INGRESSO_DEMO`, até o módulo real entrar. O cenário extra de ocupação da TV
+  fica atrás de `TV_DEMO` e não substitui a ocupação real dos ingressos.
 
 ## Alternativas consideradas
 
@@ -57,9 +58,10 @@ chaves estrangeiras; o restante do sistema usa PK UUID.
 
 ## Consequências
 
-- O módulo real de Eventos deve fornecer o `EventoPort` e manter o contrato
-  `evento_id` string; o demo permanece como fallback de desenvolvimento.
+- O módulo real de Eventos fornece o `EventoPort` e mantém o contrato
+  `evento_id` string; o módulo de Espectador ainda deve fornecer o
+  `EspectadorPort` real.
 - A base de conhecimento (DER/especificação) registra a divergência de PK
   inteira e os snapshots até a integração definitiva.
-- O `P-066` continua aberto: a bilheteria está pronta, mas a operação real
-  aguarda o evento e os cadastros de outros times.
+- O `P-066` foi encerrado para evento/TV; a bilheteria ainda aguarda o
+  Espectador real e o CEP automático de outro time.

@@ -18,7 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { ComprovanteIngressoDto } from '@repo/utils';
+import type { ComprovanteIngressoDto, EventoResumoDto } from '@repo/utils';
 import { Operation } from '../auth/permissions/operation.decorator';
 import { createCrudController } from '../common/crud/create-crud-controller';
 import { CurrentUser } from '../common/crud/decorators/current-user.decorator';
@@ -41,6 +41,23 @@ const BaseCrudController = createCrudController(ingressoCrudConfig);
 export class IngressosController extends BaseCrudController {
   constructor(private readonly ingressosService: IngressosService) {
     super(ingressosService, ingressosService);
+  }
+
+  @Get('eventos/disponiveis')
+  @Operation('ingressos:emitir')
+  @ApiOperation({ summary: 'Lista os eventos disponíveis para emissão' })
+  @ApiResponse({ status: HttpStatus.OK })
+  async eventosDisponiveis(): Promise<EventoResumoDto[]> {
+    return this.ingressosService.listarEventosDisponiveis();
+  }
+
+  @Get('eventos/:id')
+  @Operation('ingressos:read')
+  @ApiOperation({ summary: 'Obtém os dados do evento de um ingresso' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK })
+  async evento(@Param('id') id: string): Promise<EventoResumoDto> {
+    return this.ingressosService.obterEvento(id);
   }
 
   @Post()

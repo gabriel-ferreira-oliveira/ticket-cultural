@@ -17,7 +17,7 @@ import { AssentosService } from '../assentos/assentos.service';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EmissaoPageComponent } from './emissao-page.component';
 import { EspectadoresDemoService } from './espectadores-demo.service';
-import { EventosDemoService } from './eventos-demo.service';
+import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
 const EVENTO_ID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
@@ -175,7 +175,7 @@ describe('EmissaoPageComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: EventosDemoService, useValue: mocks.eventos },
+        { provide: EventosDisponiveisService, useValue: mocks.eventos },
         { provide: EspectadoresDemoService, useValue: mocks.espectadores },
         { provide: IngressosService, useValue: mocks.ingressos },
         { provide: AssentosService, useValue: mocks.assentos },

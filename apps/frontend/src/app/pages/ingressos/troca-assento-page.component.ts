@@ -32,7 +32,7 @@ import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EspectadoresDemoService } from './espectadores-demo.service';
-import { EventosDemoService } from './eventos-demo.service';
+import { EventosDisponiveisService } from './eventos-disponiveis.service';
 import { IngressosService } from './ingressos.service';
 
 @Component({
@@ -47,7 +47,7 @@ export class TrocaAssentoPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly ingressosService = inject(IngressosService);
-  private readonly eventosService = inject(EventosDemoService);
+  private readonly eventosService = inject(EventosDisponiveisService);
   private readonly espectadoresService = inject(EspectadoresDemoService);
   private readonly assentosService = inject(AssentosService);
   private readonly destaque = inject(DestaqueTvService);

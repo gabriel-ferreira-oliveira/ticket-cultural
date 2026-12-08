@@ -55,7 +55,8 @@ O módulo **Ingresso** cobre o ciclo de vida do ingresso da bilheteria do Teatro
 
 - Tabelas e módulos de Evento, Espectador, Dependente e Necessidade — são de outras pessoas.
 - `RU08` (Manter Espectador), `RF006` (Manter Evento), `RF010` (Organizador) e `RF011` (Categoria).
-- Evento ativo real da TV (`P-066`); o evento demo continua sendo usado.
+- Evento ativo real da TV (`P-066`) — resolvido com o módulo de Eventos; o cenário extra de ocupação continua apenas como demo explícito.
+- Espectador, Dependente e Necessidade reais enquanto o módulo de Espectador não entra; o cadastro rápido usa o stub demo e o CEP automático fica para a integração desse caso de uso.
 - Indicadores reais do dashboard (`RF003`); o dashboard permanece demo.
 - Catraca/leitor de QR code (o produto não possui leitura na portaria).
 - Exclusão física ou lógica de ingresso; o ingresso só muda de status.
@@ -305,7 +306,7 @@ CANCELADO → ∅ (final; sem reativação)
 
 Fluxo em uma página com o mapa à esquerda e o resumo à direita, no padrão visual da tela de assentos:
 
-1. **Evento:** carrega os eventos disponíveis (demo) e mostra título, data/hora e se a janela está aberta. O evento demo é selecionado por padrão.
+1. **Evento:** carrega os eventos disponíveis no módulo real de Eventos e mostra título, data/hora e se a janela está aberta. O primeiro evento com janela aberta é selecionado por padrão.
 2. **Espectador:** busca por CPF ou nome; lista resultados; seleciona o titular. Se não encontrar, abre o **cadastro rápido** (nome, CPF, data de nascimento, telefone, e-mail opcional, CEP, endereço, bairro, sexo, necessidade).
 3. **Dependentes:** lista os dependentes do titular com seleção (0 a 4); permite adicionar dependente no fluxo (nome, data de nascimento, grau de parentesco, necessidade). O total `N = 1 + dependentes selecionados`.
 4. **Assentos:** contador `− N +` (1 a 5); sugestão automática determinística; mapa com os assentos; seleção manual; prévia de grupo; ajuste por arraste, hover, teclado e toque; anúncio em `aria-live`.

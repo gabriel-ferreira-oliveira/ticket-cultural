@@ -43,7 +43,7 @@ import { PrevisualizarSequencia } from './application/use-cases/previsualizar-se
 import { Assento } from './entities/assento.entity';
 import { BloqueioAssento } from './entities/bloqueio-assento.entity';
 import { AssentoEmissaoAdapter } from './infrastructure/adapters/assento-emissao.adapter';
-import { DemoEventoConsultaAdapter } from './infrastructure/adapters/demo-evento-consulta.adapter';
+import { EventoConsultaAdapter } from './infrastructure/adapters/evento-consulta.adapter';
 import { SystemRelogioAdapter } from './infrastructure/adapters/system-relogio.adapter';
 import { ASSENTO_EMISSAO_PORT } from './application/ports/assento-emissao.port';
 import { IngressosConsultaModule } from '../ingressos/ingressos-consulta.module';
@@ -86,12 +86,11 @@ import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service
       useClass: SystemRelogioAdapter,
     },
     /*
-     * Adaptadores temporários. Serão substituídos quando os módulos de
-     * Evento e Emissão forem implementados pelos outros times.
+     * Adaptadores de integração com o módulo de Eventos.
      */
     {
       provide: EVENTO_CONSULTA_PORT,
-      useClass: DemoEventoConsultaAdapter,
+      useClass: EventoConsultaAdapter,
     },
     {
       provide: ASSENTO_EMISSAO_PORT,

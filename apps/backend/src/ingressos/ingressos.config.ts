@@ -34,7 +34,7 @@ export const ingressoCrudConfig: CrudConfig<
       type: 'string',
       label: 'Evento',
       controlType: 'select',
-      optionsEndpoint: '/ingressos/demo/eventos',
+      optionsEndpoint: '/ingressos/eventos/disponiveis',
       optionsValueKey: 'id',
       optionsLabelKey: 'titulo',
       defaultOperator: 'eq',
