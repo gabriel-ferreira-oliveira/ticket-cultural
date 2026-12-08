@@ -1,0 +1,275 @@
+<section class="usuarios">
+  <nav aria-label="Caminho da página" class="trilha">
+    @if (aberto()) {
+      <a href="/espectadores" (click)="$event.preventDefault(); aberto.set(false)">Espectadores</a>
+      ›
+      <span>{{ editando() === null ? 'Cadastrar espectador' : 'Editar espectador' }}</span>
+    } @else {
+      <span>Espectadores</span>
+    }
+  </nav>
+  <div class="cabecalho">
+    <h1>Espectadores</h1>
+    @if (!aberto() && auth.hasRole('espectadores:cadastrar')) {
+      <button type="button" class="principal" (click)="novo()">Cadastrar espectador</button>
+    }
+  </div>
+  <app-mensagem-erro [mensagem]="erro()" />
+  @if (mensagem()) {
+    @for (versao of [versaoMensagem()]; track versao) {
+      <div class="aviso" role="status" style="--duracao-aviso: 3000ms">
+        <p>{{ mensagem() }}</p>
+        <div class="aviso-progresso" aria-hidden="true">
+          <div class="aviso-progresso-barra"></div>
+        </div>
+      </div>
+    }
+  }
+  @if (aberto()) {
+    <h2>{{ editando() === null ? 'Cadastro de espectador' : 'Editar espectador' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <fieldset>
+        <legend>Dados do titular</legend>
+        <div class="grade">
+          <label
+            >Nome completo <input formControlName="nome" required /><app-mensagem-erro
+              [controle]="form.controls.nome"
+              nome="Nome"
+          /></label>
+          <label
+            >CPF
+            <input
+              formControlName="cpf"
+              inputmode="numeric"
+              maxlength="14"
+              (input)="aoDigitarCpf($event)"
+              [readOnly]="editando() !== null && !podeDadosSensiveis"
+              required /><app-mensagem-erro [controle]="form.controls.cpf" nome="CPF"
+          /></label>
+          <label
+            >Data de nascimento
+            <input type="date" formControlName="dataNascimento" required /><app-mensagem-erro
+              [controle]="form.controls.dataNascimento"
+              nome="Data de nascimento"
+          /></label>
+          <label
+            >Telefone <input formControlName="telefone" required /><app-mensagem-erro
+              [controle]="form.controls.telefone"
+              nome="Telefone"
+          /></label>
+          <label
+            >E-mail <input type="email" formControlName="email" required /><app-mensagem-erro
+              [controle]="form.controls.email"
+              nome="E-mail"
+          /></label>
+          <label
+            >Sexo (opcional)
+            <select formControlName="sexo">
+              <option value="">Não informado</option>
+              <option value="Feminino">Feminino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Outro">Outro</option>
+              <option value="Prefiro não informar">Prefiro não informar</option>
+            </select></label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Endereço</legend>
+        <div class="grade">
+          <label
+            >CEP
+            <span class="cep-campo"
+              ><input
+                formControlName="cep"
+                inputmode="numeric"
+                (blur)="consultarCep()"
+                required
+              /><button type="button" (click)="consultarCep()" [disabled]="consultandoCep()">
+                {{ consultandoCep() ? 'Consultando...' : 'Consultar CEP' }}
+              </button></span
+            ><app-mensagem-erro [controle]="form.controls.cep" nome="CEP"
+          /></label>
+          <label
+            >Endereço <input formControlName="endereco" required /><app-mensagem-erro
+              [controle]="form.controls.endereco"
+              nome="Endereço"
+          /></label>
+          <label
+            >Bairro <input formControlName="bairro" required /><app-mensagem-erro
+              [controle]="form.controls.bairro"
+              nome="Bairro"
+          /></label>
+        </div>
+      </fieldset>
+      <fieldset formArrayName="dependentes">
+        <legend>Dependentes ({{ dependentes.length }} de 4)</legend>
+        <div class="dependentes-cabecalho">
+          <p>
+            Cadastre até quatro menores de 18 anos, sem CPF. Acompanhantes adultos precisam de
+            cadastro próprio.
+          </p>
+          <button
+            type="button"
+            (click)="adicionarDependente()"
+            [disabled]="dependentes.length >= 4 || carregando()"
+          >
+            Adicionar dependente
+          </button>
+        </div>
+        @if (editando() !== null && dependentes.length) {
+          <p class="ajuda">Salve cada dependente separadamente antes de salvar o titular.</p>
+        }
+        @for (dependente of dependentes.controls; track dependente; let i = $index) {
+          <div class="dependente" [formGroupName]="i">
+            <div class="dependente-titulo">
+              <strong>Dependente {{ i + 1 }}</strong
+              ><button type="button" (click)="removerDependente(i)" [disabled]="carregando()">
+                Remover
+              </button>
+            </div>
+            <div class="grade">
+              <label
+                >Nome completo <input formControlName="nomeCompleto" required /><app-mensagem-erro
+                  [controle]="dependente.controls.nomeCompleto"
+                  nome="Nome"
+              /></label>
+              <label
+                >Data de nascimento <input type="date" formControlName="dataNascimento" required />
+                @if (
+                  dependente.controls.dataNascimento.touched &&
+                  dependente.controls.dataNascimento.hasError('menorInvalido')
+                ) {
+                  <app-mensagem-erro mensagem="O dependente deve ser menor de 18 anos." />
+                } @else {
+                  <app-mensagem-erro
+                    [controle]="dependente.controls.dataNascimento"
+                    nome="Data de nascimento"
+                  />
+                }
+              </label>
+              <label
+                >Grau de parentesco
+                <input formControlName="grauParentesco" required /><app-mensagem-erro
+                  [controle]="dependente.controls.grauParentesco"
+                  nome="Parentesco"
+              /></label>
+              @if (!dependente.controls.id.value || podeDadosSensiveis) {
+                <label
+                  >Possui deficiência
+                  <select formControlName="possuiDeficiencia" required>
+                    <option value="">Selecione</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option></select
+                  ><app-mensagem-erro
+                    [controle]="dependente.controls.possuiDeficiencia"
+                    nome="Possui deficiência"
+                /></label>
+                @if (dependente.controls.possuiDeficiencia.value === 'sim') {
+                  <label
+                    >Tipo de deficiência (opcional)
+                    <select formControlName="tipoDeficienciaId">
+                      <option value="">Não informado</option>
+                      @for (tipo of tipos(); track tipo.id) {
+                        <option [value]="tipo.id">{{ tipo.descricao }}</option>
+                      }
+                    </select></label
+                  >
+                }
+              }
+            </div>
+            @if (editando() !== null) {
+              <div class="dependente-acoes">
+                <button type="button" (click)="salvarDependente(i)" [disabled]="carregando()">
+                  Salvar dependente
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </fieldset>
+      <div class="acoes">
+        <button type="button" (click)="aberto.set(false)">Cancelar</button
+        ><button class="principal" type="submit" [disabled]="carregando() || consultandoCep()">
+          Salvar espectador
+        </button>
+      </div>
+    </form>
+  } @else {
+    <form class="busca" (submit)="$event.preventDefault(); pesquisar()">
+      <label for="busca-espectador">Pesquise por CPF, nome ou e-mail</label>
+      <div>
+        <input id="busca-espectador" [formControl]="busca" /><button type="submit">Pesquisar</button
+        ><button type="button" (click)="limparBusca()">Limpar</button>
+      </div>
+    </form>
+    @if (carregando()) {
+      <p role="status">Carregando espectadores...</p>
+    } @else if (!espectadores().length) {
+      <p>
+        {{
+          !pesquisou() && !auth.hasRole('espectadores:listar')
+            ? 'Informe um CPF, nome ou e-mail para pesquisar.'
+            : 'Nenhum espectador encontrado.'
+        }}
+      </p>
+    } @else {
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>CPF</th>
+              <th>E-mail</th>
+              <th>Telefone</th>
+              <th>Data de nascimento</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of espectadores(); track item.id) {
+              <tr>
+                <td>{{ item.nome }}</td>
+                <td>{{ item.cpf }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.telefone }}</td>
+                <td>{{ item.dataNascimento | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td>
+                  <div class="acoes-linha">
+                    @if (auth.hasRole('espectadores:editar')) {
+                      <button type="button" (click)="editar(item)">Editar</button>
+                    }
+                    @if (auth.hasRole('espectadores:desabilitar')) {
+                      <button type="button" (click)="desabilitar(item)">Desabilitar</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (pesquisou() || auth.hasRole('espectadores:listar')) {
+      <div class="acoes">
+        <button type="button" (click)="mudarPagina(-1)" [disabled]="pagina() <= 1 || carregando()">
+          Anterior</button
+        ><span>Página {{ pagina() }} — {{ total() }} espectadores</span>
+        <div class="paginacao-direita">
+          <label for="itens-espectador">Espectadores por página</label
+          ><select id="itens-espectador" [value]="limite()" (change)="alterarLimite($event)">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option></select
+          ><button
+            type="button"
+            (click)="mudarPagina(1)"
+            [disabled]="pagina() * limite() >= total() || carregando()"
+          >
+            Próxima
+          </button>
+        </div>
+      </div>
+    }
+  }
+</section>

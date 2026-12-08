@@ -1,0 +1,502 @@
+import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
+import { CepApiService } from '../../core/cep/cep-api.service';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
+import {
+  cepValido,
+  cpfValido,
+  nascimentoValido,
+  telefoneValido,
+  textoObrigatorio,
+} from '../admin/usuario-form.validators';
+import {
+  Dependente,
+  DependenteDados,
+  EspectadorDados,
+  EspectadorResumo,
+  EspectadoresApiService,
+  TipoDeficiencia,
+} from './espectadores-api.service';
+
+function menorDeIdade(controle: AbstractControl): ValidationErrors | null {
+  const valor = String(controle.value ?? '');
+  if (!valor) return null;
+  const data = new Date(`${valor}T00:00:00`);
+  if (Number.isNaN(data.getTime())) return { menorInvalido: true };
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  let idade = hoje.getFullYear() - data.getFullYear();
+  if (
+    hoje.getMonth() < data.getMonth() ||
+    (hoje.getMonth() === data.getMonth() && hoje.getDate() < data.getDate())
+  )
+    idade--;
+  return data > hoje || idade >= 18 ? { menorInvalido: true } : null;
+}
+
+@Component({
+  selector: 'app-espectadores-page',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, MensagemErroComponent],
+  templateUrl: './espectadores-page.component.html',
+  styleUrls: ['../admin/users-list.component.scss', './espectadores-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EspectadoresPageComponent implements OnInit {
+  readonly auth = inject(AuthService);
+  private readonly fb = inject(FormBuilder);
+  private readonly api = inject(EspectadoresApiService);
+  private readonly cepApi = inject(CepApiService);
+  private readonly dialog = inject(UiDialogService);
+  private readonly destroyRef = inject(DestroyRef);
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private versaoAtual = 0;
+  private cepOriginal = '';
+  private pesquisaAtiva = '';
+  private sessaoFormulario = 0;
+  private consultaCepAtual = 0;
+  private cepEmConsulta = '';
+  readonly busca = this.fb.nonNullable.control('');
+  readonly espectadores = signal<EspectadorResumo[]>([]);
+  readonly tipos = signal<TipoDeficiencia[]>([]);
+  readonly aberto = signal(false);
+  readonly editando = signal<string | null>(null);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
+  readonly mensagem = signal('');
+  readonly versaoMensagem = signal(0);
+  readonly pagina = signal(1);
+  readonly limite = signal(10);
+  readonly total = signal(0);
+  readonly pesquisou = signal(false);
+  readonly consultandoCep = signal(false);
+  readonly form = this.fb.nonNullable.group({
+    nome: ['', [Validators.required, textoObrigatorio, Validators.maxLength(150)]],
+    cpf: ['', [Validators.required, cpfValido]],
+    dataNascimento: ['', [Validators.required, nascimentoValido]],
+    telefone: ['', [Validators.required, telefoneValido]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    sexo: [''],
+    cep: ['', [Validators.required, cepValido]],
+    endereco: ['', [Validators.required, textoObrigatorio, Validators.maxLength(200)]],
+    bairro: ['', [Validators.required, textoObrigatorio, Validators.maxLength(200)]],
+    dependentes: this.fb.array<ReturnType<EspectadoresPageComponent['criarGrupoDependente']>>([]),
+  });
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.timer !== null) clearTimeout(this.timer);
+    });
+  }
+  get dependentes(): FormArray<ReturnType<EspectadoresPageComponent['criarGrupoDependente']>> {
+    return this.form.controls.dependentes;
+  }
+  get podeDadosSensiveis(): boolean {
+    return this.auth.hasRole('global:dados-sensiveis');
+  }
+  ngOnInit(): void {
+    if (this.auth.hasRole('espectadores:listar')) this.carregar();
+  }
+  private criarGrupoDependente(dep?: Dependente) {
+    const sensivelVisivel = !dep || this.podeDadosSensiveis;
+    return this.fb.nonNullable.group({
+      id: [dep?.id ?? ''],
+      version: [dep?.version ?? 0],
+      nomeCompleto: [
+        dep?.nomeCompleto ?? '',
+        [Validators.required, textoObrigatorio, Validators.maxLength(150)],
+      ],
+      dataNascimento: [
+        dep?.dataNascimento?.slice(0, 10) ?? '',
+        [Validators.required, menorDeIdade],
+      ],
+      grauParentesco: [
+        dep?.grauParentesco ?? '',
+        [Validators.required, textoObrigatorio, Validators.maxLength(100)],
+      ],
+      possuiDeficiencia: [
+        dep?.possuiDeficiencia === undefined ? '' : dep.possuiDeficiencia ? 'sim' : 'nao',
+        sensivelVisivel ? [Validators.required] : [],
+      ],
+      tipoDeficienciaId: [dep?.tipoDeficienciaId ? String(dep.tipoDeficienciaId) : ''],
+    });
+  }
+  carregar(): void {
+    if (!this.pesquisaAtiva && !this.auth.hasRole('espectadores:listar')) {
+      this.espectadores.set([]);
+      this.total.set(0);
+      return;
+    }
+    this.carregando.set(true);
+    this.erro.set('');
+    const req = this.pesquisaAtiva
+      ? this.api.buscar(this.pesquisaAtiva, this.pagina(), this.limite())
+      : this.api.listar(this.pagina(), this.limite());
+    req.subscribe({
+      next: (res) => {
+        this.espectadores.set(res.dados);
+        this.total.set(res.total);
+        this.carregando.set(false);
+      },
+      error: (e: unknown) => {
+        this.carregando.set(false);
+        this.exibirErro(e);
+      },
+    });
+  }
+  pesquisar(): void {
+    this.pesquisaAtiva = this.busca.value.trim();
+    this.pesquisou.set(!!this.pesquisaAtiva);
+    this.pagina.set(1);
+    this.carregar();
+  }
+  limparBusca(): void {
+    this.busca.setValue('');
+    this.pesquisar();
+  }
+  mudarPagina(delta: number): void {
+    this.pagina.update((p) => p + delta);
+    this.carregar();
+  }
+  alterarLimite(evento: Event): void {
+    const n = Number((evento.target as HTMLSelectElement).value);
+    if (![10, 20, 50].includes(n)) return;
+    this.limite.set(n);
+    this.pagina.set(1);
+    this.carregar();
+  }
+  novo(): void {
+    this.sessaoFormulario++;
+    this.consultaCepAtual++;
+    this.consultandoCep.set(false);
+    this.editando.set(null);
+    this.versaoAtual = 0;
+    this.cepOriginal = '';
+    this.form.reset();
+    this.dependentes.clear();
+    this.erro.set('');
+    this.mensagem.set('');
+    this.aberto.set(true);
+    this.carregarTipos();
+  }
+  editar(item: EspectadorResumo): void {
+    this.carregando.set(true);
+    this.erro.set('');
+    forkJoin({
+      detalhe: this.api.detalhar(item.id),
+      dependentes: this.api.listarDependentes(item.id),
+    }).subscribe({
+      next: ({ detalhe, dependentes }) => {
+        this.sessaoFormulario++;
+        this.consultaCepAtual++;
+        this.consultandoCep.set(false);
+        const p = detalhe.pessoa;
+        this.editando.set(item.id);
+        this.versaoAtual = detalhe.version;
+        this.cepOriginal = p.cep.replace(/\D/g, '');
+        this.form.reset({
+          nome: p.nome,
+          cpf: this.formatarCpf(p.cpf),
+          email: detalhe.email,
+          dataNascimento: p.dataNascimento.slice(0, 10),
+          telefone: p.telefone,
+          cep: p.cep,
+          endereco: p.endereco,
+          bairro: p.bairro,
+          sexo: p.sexo ?? '',
+        });
+        this.dependentes.clear();
+        dependentes.forEach((dep) => this.dependentes.push(this.criarGrupoDependente(dep)));
+        this.aberto.set(true);
+        this.carregando.set(false);
+        this.carregarTipos();
+      },
+      error: (e: unknown) => {
+        this.carregando.set(false);
+        this.exibirErro(e);
+      },
+    });
+  }
+  private carregarTipos(): void {
+    this.api.tiposDeficiencia().subscribe({
+      next: (tipos) => this.tipos.set(tipos),
+      error: () => {
+        this.tipos.set([]);
+        this.erro.set('Não foi possível carregar os tipos de deficiência. Tente novamente.');
+      },
+    });
+  }
+  adicionarDependente(): void {
+    if (this.dependentes.length < 4) this.dependentes.push(this.criarGrupoDependente());
+  }
+  private dadosDependente(index: number): DependenteDados {
+    const d = this.dependentes.at(index).getRawValue();
+    return {
+      nomeCompleto: d.nomeCompleto.trim(),
+      dataNascimento: d.dataNascimento,
+      grauParentesco: d.grauParentesco.trim(),
+      possuiDeficiencia: d.possuiDeficiencia === 'sim',
+      ...(d.possuiDeficiencia === 'sim' && d.tipoDeficienciaId
+        ? { tipoDeficienciaId: Number(d.tipoDeficienciaId) }
+        : {}),
+    };
+  }
+  salvarDependente(index: number): void {
+    const titular = this.editando();
+    const grupo = this.dependentes.at(index);
+    if (!titular) return;
+    if (grupo.invalid) {
+      grupo.markAllAsTouched();
+      return;
+    }
+    const dados = this.dadosDependente(index);
+    const atual = grupo.getRawValue();
+    const alteracao: Partial<DependenteDados> & { version: number } = {
+      ...dados,
+      version: atual.version,
+    };
+    if (!this.podeDadosSensiveis && atual.id) {
+      delete alteracao.possuiDeficiencia;
+      delete alteracao.tipoDeficienciaId;
+    }
+    if (this.podeDadosSensiveis && atual.id && dados.possuiDeficiencia && !dados.tipoDeficienciaId)
+      alteracao.tipoDeficienciaId = null;
+    this.carregando.set(true);
+    const req = atual.id
+      ? this.api.atualizarDependente(titular, atual.id, alteracao)
+      : this.api.criarDependente(titular, dados);
+    req.subscribe({
+      next: (salvo) => {
+        this.dependentes.setControl(index, this.criarGrupoDependente(salvo));
+        this.carregando.set(false);
+        this.exibirMensagem('Dependente salvo com sucesso.');
+      },
+      error: (e: unknown) => {
+        this.carregando.set(false);
+        this.exibirErro(e);
+      },
+    });
+  }
+  removerDependente(index: number): void {
+    const titular = this.editando();
+    const dados = this.dependentes.at(index).getRawValue();
+    if (!titular || !dados.id) {
+      this.dependentes.removeAt(index);
+      return;
+    }
+    this.dialog
+      .confirm({
+        title: 'Desabilitar dependente',
+        message: `Deseja desabilitar ${dados.nomeCompleto}?`,
+        confirmText: 'Desabilitar',
+        variant: 'destructive',
+      })
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
+        this.carregando.set(true);
+        this.api.removerDependente(titular, dados.id, dados.version).subscribe({
+          next: () => {
+            this.dependentes.removeAt(index);
+            this.carregando.set(false);
+            this.exibirMensagem('Dependente desabilitado com sucesso.');
+          },
+          error: (e: unknown) => {
+            this.carregando.set(false);
+            this.exibirErro(e);
+          },
+        });
+      });
+  }
+  consultarCep(): void {
+    const c = this.form.controls.cep;
+    c.updateValueAndValidity();
+    if (c.invalid) return;
+    const cep = c.value;
+    if (this.cepOriginal === cep.replace(/\D/g, '')) return;
+    if (this.consultandoCep() && this.cepEmConsulta === cep) return;
+    const endereco = this.form.controls.endereco.value;
+    const bairro = this.form.controls.bairro.value;
+    const sessao = this.sessaoFormulario;
+    const consulta = ++this.consultaCepAtual;
+    this.cepEmConsulta = cep;
+    this.consultandoCep.set(true);
+    this.cepApi.consultar(cep).subscribe({
+      next: (dados) => {
+        if (consulta !== this.consultaCepAtual || sessao !== this.sessaoFormulario) return;
+        this.consultandoCep.set(false);
+        if (c.value !== cep || !this.aberto()) return;
+        if (dados.endereco && this.form.controls.endereco.value === endereco)
+          this.form.controls.endereco.setValue(dados.endereco);
+        if (dados.bairro && this.form.controls.bairro.value === bairro)
+          this.form.controls.bairro.setValue(dados.bairro);
+      },
+      error: () => {
+        if (consulta !== this.consultaCepAtual || sessao !== this.sessaoFormulario) return;
+        this.consultandoCep.set(false);
+        if (c.value === cep && this.aberto()) {
+          c.setErrors({ ...c.errors, serverError: 'Não foi possível consultar o CEP.' });
+          c.markAsTouched();
+        }
+      },
+    });
+  }
+  salvar(): void {
+    const campos = this.form.controls;
+    const titularInvalido = [
+      campos.nome,
+      campos.cpf,
+      campos.dataNascimento,
+      campos.telefone,
+      campos.email,
+      campos.cep,
+      campos.endereco,
+      campos.bairro,
+    ].some((campo) => campo.invalid);
+    if (titularInvalido || (this.editando() === null && this.dependentes.invalid)) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (
+      this.editando() !== null &&
+      this.dependentes.controls.some((dep) => !dep.controls.id.value || dep.dirty)
+    ) {
+      this.dialog
+        .confirm({
+          title: 'Atenção!',
+          message: 'Salve ou remova as alterações dos dependentes antes de salvar o espectador.',
+          confirmText: 'Voltar',
+          hideCancel: true,
+        })
+        .subscribe();
+      return;
+    }
+    const f = this.form.getRawValue();
+    const dados: EspectadorDados = {
+      nome: f.nome.trim(),
+      cpf: f.cpf.replace(/\D/g, ''),
+      email: f.email.trim().toLowerCase(),
+      dataNascimento: f.dataNascimento,
+      telefone: f.telefone.replace(/[\s()-]/g, ''),
+      cep: f.cep.replace('-', ''),
+      endereco: f.endereco.trim(),
+      bairro: f.bairro.trim(),
+      ...(f.sexo.trim() ? { sexo: f.sexo.trim() } : {}),
+    };
+    const id = this.editando();
+    if (id === null)
+      dados.dependentes = this.dependentes.controls.map((_, i) => this.dadosDependente(i));
+    if (id !== null && !this.podeDadosSensiveis) delete (dados as Partial<EspectadorDados>).cpf;
+    this.carregando.set(true);
+    this.erro.set('');
+    const req =
+      id === null
+        ? this.api.criar(dados)
+        : this.api.atualizar(id, { ...dados, version: this.versaoAtual });
+    req.subscribe({
+      next: () => {
+        this.aberto.set(false);
+        this.carregando.set(false);
+        this.exibirMensagem(
+          id === null ? 'Espectador cadastrado com sucesso.' : 'Espectador atualizado com sucesso.',
+        );
+        this.carregar();
+      },
+      error: (e: unknown) => {
+        this.carregando.set(false);
+        this.exibirErro(e);
+      },
+    });
+  }
+  desabilitar(item: EspectadorResumo): void {
+    this.dialog
+      .confirm({
+        title: 'Desabilitar espectador',
+        message: `Deseja desabilitar ${item.nome}?`,
+        confirmText: 'Desabilitar',
+        variant: 'destructive',
+      })
+      .subscribe((ok) => {
+        if (!ok) return;
+        this.carregando.set(true);
+        this.api.desabilitar(item.id, item.version).subscribe({
+          next: () => {
+            this.carregando.set(false);
+            this.exibirMensagem('Espectador desabilitado com sucesso.');
+            this.carregar();
+          },
+          error: (e: unknown) => {
+            this.carregando.set(false);
+            this.exibirErro(e);
+          },
+        });
+      });
+  }
+  formatarCpf(valor: string): string {
+    const d = valor.replace(/\D/g, '').slice(0, 11);
+    return d
+      .replace(/^(\d{3})(\d)/, '$1.$2')
+      .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  aoDigitarCpf(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const valor = this.formatarCpf(campo.value);
+    this.form.controls.cpf.setValue(valor);
+    campo.value = valor;
+  }
+  private exibirErro(erro: unknown): void {
+    const body: unknown = erro instanceof HttpErrorResponse ? erro.error : null;
+    const res =
+      typeof body === 'object' && body !== null
+        ? (body as { error?: unknown; message?: unknown; details?: unknown })
+        : {};
+    const texto =
+      typeof res.message === 'string'
+        ? res.message
+        : 'Não foi possível concluir a operação. Tente novamente.';
+    const campo =
+      res.error === 'CPF_DUPLICADO' || res.error === 'CPF_INVALIDO'
+        ? 'cpf'
+        : res.error === 'EMAIL_DUPLICADO' || res.error === 'EMAIL_INVALIDO'
+          ? 'email'
+          : '';
+    if (campo && this.aberto()) {
+      const controle = this.form.controls[campo];
+      controle.setErrors({ ...controle.errors, serverError: texto });
+      controle.markAsTouched();
+      return;
+    }
+    this.erro.set(texto);
+    this.dialog
+      .confirm({ title: 'Atenção!', message: texto, confirmText: 'Voltar', hideCancel: true })
+      .subscribe();
+  }
+  private exibirMensagem(texto: string): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.versaoMensagem.update((v) => v + 1);
+    this.mensagem.set(texto);
+    this.timer = setTimeout(() => {
+      this.mensagem.set('');
+      this.timer = null;
+    }, 3000);
+  }
+}

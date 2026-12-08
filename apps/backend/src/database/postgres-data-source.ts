@@ -17,6 +17,9 @@ import { LogAcesso } from '../auditoria/infrastructure/entities/log-acesso.entit
 import { RecuperacaoSenha } from '../auth/infrastructure/entities/recuperacao-senha.entity';
 import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
 import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
+import { EspectadorEntity } from '../espectadores/entities/espectador.entity';
+import { DependenteEntity } from '../espectadores/entities/dependente.entity';
+import { TipoDeficienciaEntity } from '../espectadores/entities/tipo-deficiencia.entity';
 import { Evento } from '../evento/entities/evento.entity';
 
 const isTest = process.env.NODE_ENV === 'test';
@@ -48,6 +51,9 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
     RecuperacaoSenha,
     DashboardSettings,
     DashboardAccessLog,
+    EspectadorEntity,
+    DependenteEntity,
+    TipoDeficienciaEntity,
   ],
   migrations: [join(__dirname, 'migrations-postgres', '*{.ts,.js}')],
   synchronize: isTest,

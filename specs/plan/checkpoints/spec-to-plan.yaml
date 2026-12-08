@@ -1,0 +1,84 @@
+metadata:
+  generated: "2026-12-07"
+  source_spec: "specs/rf008-espectador-investigacao.md"
+  target_plan: "specs/plan/rf008-espectador-backend-plan.md"
+
+summary:
+  total_requirements: 9
+  covered_requirements: 9
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-RF008-01"
+    req_description: "Cadastro titular com dados obrigatorios/opcionais e indicadores"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "1.1"
+        - item_id: "2.1"
+        - item_id: "3.1"
+        - item_id: "4.1"
+        - item_id: "9.1"
+  - req_id: "REQ-RF008-02"
+    req_description: "Edicao com restricao de CPF e concorrencia"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "4.1"
+        - item_id: "5.1"
+  - req_id: "REQ-RF008-03"
+    req_description: "Desabilitacao logica preservando historico"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "2.1"
+        - item_id: "3.1"
+        - item_id: "6.1"
+  - req_id: "REQ-RF008-04"
+    req_description: "Busca por CPF, nome e e-mail"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "8.1"
+  - req_id: "REQ-RF008-05"
+    req_description: "Listagem paginada exclusiva ao Administrador"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "5.1"
+        - item_id: "8.1"
+  - req_id: "REQ-RNF08"
+    req_description: "Auditoria das operacoes"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "7.1"
+  - req_id: "REQ-RNF11"
+    req_description: "Rastreabilidade de alteracoes"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "7.1"
+  - req_id: "REQ-LGPD"
+    req_description: "Protecao backend de dados sensiveis"
+    priority: "P1"
+    plan_mapping:
+      items:
+        - item_id: "5.1"
+        - item_id: "7.1"
+  - req_id: "REQ-RF005-02"
+    req_description: "Preparacao operacional para emissao de ingressos"
+    priority: "P2"
+    plan_mapping:
+      items:
+        - item_id: "10.1"
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Provedor de CEP e criterios de cadeirante permanecem pendentes."

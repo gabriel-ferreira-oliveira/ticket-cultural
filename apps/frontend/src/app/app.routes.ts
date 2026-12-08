@@ -9,6 +9,7 @@ import { ResetPasswordComponent } from './pages/reset-password/reset-password.co
 import { ChangePasswordFirstAccessComponent } from './pages/change-pssword-first-access/change-password-first-access.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
+import { EspectadoresPageComponent } from './pages/espectadores/espectadores-page.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
 import {
   authGuard,
@@ -97,6 +98,11 @@ export const routes: Routes = [
     path: 'users',
     component: UsersListComponent,
     canActivate: [authGuard, roleGuard('users:read')],
+  },
+  {
+    path: 'espectadores',
+    component: EspectadoresPageComponent,
+    canActivate: [authGuard, roleGuard('espectadores:buscar')],
   },
   {
     path: 'perfis',

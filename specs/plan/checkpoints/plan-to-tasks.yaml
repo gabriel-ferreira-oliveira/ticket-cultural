@@ -1,0 +1,75 @@
+metadata:
+  generated: "2026-12-07"
+  source_plan: "specs/plan/rf008-espectador-backend-plan.md"
+  target_tasks: "embedded in source_plan"
+
+summary:
+  total_plan_items: 11
+  covered_plan_items: 11
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 43
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Setup e contratos"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001", "T002", "T003", "T004", "T005"]
+  - phase_id: "Phase-2"
+    phase_name: "Dominio e ports"
+    items:
+      - item_id: "1.1"
+        tasks: ["T006", "T007", "T008"]
+      - item_id: "9.1"
+        tasks: ["T009", "T010"]
+  - phase_id: "Phase-3"
+    phase_name: "Persistencia"
+    items:
+      - item_id: "2.1"
+        tasks: ["T011", "T012", "T013", "T014"]
+      - item_id: "3.1"
+        tasks: ["T015", "T016", "T017", "T018"]
+  - phase_id: "Phase-4"
+    phase_name: "CRUD"
+    items:
+      - item_id: "4.1"
+        tasks: ["T019", "T020", "T021", "T022", "T023", "T024", "T025", "T026"]
+  - phase_id: "Phase-5"
+    phase_name: "Autorizacao"
+    items:
+      - item_id: "5.1"
+        tasks: ["T027", "T028", "T029", "T030", "T031"]
+  - phase_id: "Phase-6"
+    phase_name: "Desabilitacao auditoria busca"
+    items:
+      - item_id: "6.1"
+        tasks: ["T032", "T033"]
+      - item_id: "7.1"
+        tasks: ["T034"]
+      - item_id: "8.1"
+        tasks: ["T035", "T036", "T037"]
+  - phase_id: "Phase-7"
+    phase_name: "Integracao e validacao"
+    items:
+      - item_id: "10.1"
+        tasks: ["T038", "T039"]
+      - item_id: "11.1"
+        tasks: ["T040", "T041", "T043"]
+      - item_id: "9.1"
+        tasks: ["T042"]
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-RF008-01", "REQ-RF008-02", "REQ-RF008-04", "REQ-RF008-05"]
+    tasks: ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008"]
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "T042 [!] permanece bloqueada por pendencias externas."

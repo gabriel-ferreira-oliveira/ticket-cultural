@@ -1,0 +1,39 @@
+.cep-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cep-campo input {
+  min-width: 0;
+}
+.cep-campo button {
+  white-space: nowrap;
+}
+.dependentes-cabecalho,
+.dependente-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.dependentes-cabecalho p,
+.ajuda {
+  color: #526172;
+  font-size: 0.9rem;
+}
+.dependente {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  padding: 1rem;
+  margin-top: 0.8rem;
+  background: white;
+}
+.dependente-titulo {
+  margin-bottom: 0.75rem;
+}
+.dependente-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
