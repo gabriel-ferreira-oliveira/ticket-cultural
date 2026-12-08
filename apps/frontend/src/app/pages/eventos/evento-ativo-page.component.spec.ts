@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { HttpErrorResponse } from '@angular/common/http';
+import { provideRouter, RouterLink } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LayoutAssentoDto, MapaAssentoDto } from '@repo/utils';
@@ -78,6 +81,7 @@ describe('EventoAtivoPageComponent', () => {
       providers: [
         { provide: EventoAtivoService, useValue: eventoService },
         { provide: AssentosService, useValue: assentosService },
+        provideRouter([]),
       ],
     }).compileComponents();
 
@@ -169,5 +173,37 @@ describe('EventoAtivoPageComponent', () => {
         '[data-testid="evento-ativo-tentar-novamente"]',
       ),
     ).not.toBeNull();
+  });
+
+  it('direciona para a bilheteria quando há vários eventos com emissão aberta', async () => {
+    eventoService.consultar.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: {
+              statusCode: 409,
+              error: 'EVENTOS_ATIVOS_SOBREPOSTOS',
+              message:
+                'Há mais de um evento com janela de emissão aberta. A operação precisa de revisão.',
+            },
+          }),
+      ),
+    );
+    await fixture.componentInstance.carregar();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      host.querySelector('[data-testid="evento-ativo-eventos-sobrepostos"]')
+        ?.textContent,
+    ).toContain(
+      'Há mais de um evento ativo para emissão de ingresso. Realize a emissão a partir da área de bilheteria',
+    );
+
+    const link = fixture.debugElement
+      .query(By.css('[data-testid="evento-ativo-ir-para-bilheteria"]'))
+      .injector.get(RouterLink);
+    expect(link.urlTree?.toString()).toBe('/ingressos/emitir');
   });
 });
