@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, IsNull } from 'typeorm';
 import {
   UsuarioRecuperacaoComSenha,
   UsuarioRecuperacaoPort,
@@ -15,7 +15,10 @@ export class TypeOrmUsuarioRecuperacaoAdapter implements UsuarioRecuperacaoPort 
     const usuario = await this.dataSource
       .getRepository(UsuarioOrmEntity)
       .findOne({
-        where: { email: email.trim().toLowerCase() },
+        where: {
+          email: email.trim().toLowerCase(),
+          deletedAt: IsNull(),
+        },
       });
     return usuario ? { id: usuario.id, email: usuario.email } : null;
   }

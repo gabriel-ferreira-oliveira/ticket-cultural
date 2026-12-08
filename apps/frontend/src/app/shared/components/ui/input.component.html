@@ -8,15 +8,26 @@
   <div class="relative">
     <input
       [id]="id()"
-      [type]="type()"
+      [type]="tipoEfetivo()"
       [placeholder]="placeholder()"
       [disabled]="disabled()"
       [value]="value()"
       (input)="onInputChange($event)"
       (blur)="handleBlur()"
       [class]="inputClasses()"
+      [class.pr-10]="showPasswordToggle() && type() === 'password'"
       [attr.aria-invalid]="!!displayError()"
     />
+    @if (showPasswordToggle() && type() === 'password') {
+      <button
+        type="button"
+        class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+        [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+        (click)="alternarSenha()"
+      >
+        {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}
+      </button>
+    }
   </div>
   
   @if (displayError()) {

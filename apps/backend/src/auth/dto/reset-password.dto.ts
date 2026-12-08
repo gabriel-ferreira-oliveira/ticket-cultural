@@ -1,15 +1,26 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { SenhaForte } from '../../common/validators/senha-forte.validator';
 
 export class ResetPasswordDto {
   @ApiProperty({
-    example: 'd84b2c8a-1c32-45c1-8409-51a43ffb90a1',
-    description: 'Token de recuperação enviado por e-mail',
+    example: 'usuario@ueg.br',
+    description: 'E-mail cadastrado que recebeu o código',
   })
-  @IsString({ message: 'O token deve ser uma string válida' })
-  @IsNotEmpty({ message: 'O token é obrigatório' })
-  token!: string;
+  @IsEmail({}, { message: 'O e-mail deve ser válido' })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  email!: string;
+
+  @ApiProperty({
+    example: '123456',
+    description: 'Código de recuperação de 6 dígitos',
+  })
+  @IsString({ message: 'O código deve ser uma string válida' })
+  @Length(6, 6, { message: 'O código deve ter 6 dígitos' })
+  codigo!: string;
 
   @ApiProperty({
     example: 'NovaSenha@456',
@@ -19,7 +30,7 @@ export class ResetPasswordDto {
   @IsString({ message: 'A nova senha deve ser uma string válida' })
   @IsNotEmpty({ message: 'A nova senha é obrigatória' })
   @SenhaForte()
-  newPassword!: string;
+  novaSenha!: string;
 
   @ApiProperty({
     example: 'NovaSenha@456',

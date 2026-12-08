@@ -27,7 +27,27 @@ describe('parseAuthError', () => {
   it('should return custom message for AUTH_INVALID_TOKEN', () => {
     const error = { error: { error: 'AUTH_INVALID_TOKEN' } };
     expect(parseAuthError(error)).toBe(
-      'O token de recuperação é inválido ou expirou.',
+      'O código de recuperação é inválido ou expirou.',
+    );
+  });
+
+  it('should return messages for recovery code errors', () => {
+    expect(
+      parseAuthError({
+        error: { error: 'AUTH_RECOVERY_CODE_INVALID' },
+      }),
+    ).toBe('Código de recuperação incorreto.');
+    expect(
+      parseAuthError({
+        error: { error: 'AUTH_RECOVERY_CODE_EXPIRED' },
+      }),
+    ).toBe('Código de recuperação expirado! Solicite novo código.');
+    expect(
+      parseAuthError({
+        error: { error: 'AUTH_RECOVERY_CODE_ATTEMPTS_EXCEEDED' },
+      }),
+    ).toBe(
+      'Código de recuperação incorreto! Não há mais tentativas restantes. Por favor, solicite um novo código.',
     );
   });
 

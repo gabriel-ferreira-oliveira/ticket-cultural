@@ -154,19 +154,6 @@ describe('AuthService', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/login']);
   });
 
-  it('should register a new user', () => {
-    const mockUserData = { email: 'user@ueg.br', nome: 'New User', senha: 'password' };
-
-    service.register(mockUserData).subscribe(res => {
-      expect(res).toBeTruthy();
-    });
-
-    const req = httpMock.expectOne(`${environment.apiUrl}/auth/register`);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual(mockUserData);
-    req.flush({ success: true });
-  });
-
   it('should retrieve users list for admins', () => {
     const mockUsers: User[] = [
       { id: '1', email: 'admin@ueg.br', nome: 'Admin', ativo: true, perfis: [{ id: 'p1', nome: 'Administrador' }] },
@@ -202,6 +189,40 @@ describe('AuthService', () => {
     const req = httpMock.expectOne(`${environment.apiUrl}/users/3/reset-password`);
     expect(req.request.method).toBe('POST');
     req.flush({ message: 'E-mail enviado' });
+  });
+
+  it('should verify the recovery code', () => {
+    service.verifyRecoveryCode('usuario@ueg.br', '123456').subscribe((res) => {
+      expect(res.valido).toBe(true);
+    });
+
+    const req = httpMock.expectOne(
+      `${environment.apiUrl}/auth/verify-recovery-code`,
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'usuario@ueg.br',
+      codigo: '123456',
+    });
+    req.flush({ valido: true, expiraEm: new Date().toISOString() });
+  });
+
+  it('should reset the password with e-mail and code', () => {
+    const dados = {
+      email: 'usuario@ueg.br',
+      codigo: '123456',
+      novaSenha: 'NovaSenha@123',
+      confirmarNovaSenha: 'NovaSenha@123',
+    };
+
+    service.resetPassword(dados).subscribe((res) => {
+      expect(res.message).toBe('Senha redefinida com sucesso.');
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/auth/reset-password`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dados);
+    req.flush({ message: 'Senha redefinida com sucesso.' });
   });
 
   it('should send first-access password changes to the auth endpoint', () => {

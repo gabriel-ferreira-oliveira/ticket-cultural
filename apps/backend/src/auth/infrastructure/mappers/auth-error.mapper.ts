@@ -1,5 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 import { BusinessException } from '../../../common/exceptions/business.exception';
+import { CodigoRecuperacaoExpiradoError } from '../../domain/errors/codigo-recuperacao-expirado.error';
+import { CodigoRecuperacaoInvalidoError } from '../../domain/errors/codigo-recuperacao-invalido.error';
+import { CodigoRecuperacaoTentativasExcedidasError } from '../../domain/errors/codigo-recuperacao-tentativas-excedidas.error';
 import { ContaBloqueadaError } from '../../domain/errors/conta-bloqueada.error';
 import { CredenciaisInvalidasError } from '../../domain/errors/credenciais-invalidas.error';
 import { NovaSenhaIgualSenhaAnteriorError } from '../../domain/errors/nova-senha-igual-senha-anterior.error';
@@ -40,6 +43,27 @@ export function mapearErroDeAutenticacao(erro: unknown): Error {
       'SENHAS_NAO_COINCIDEM',
       400,
       'confirmarNovaSenha',
+    );
+  }
+
+  if (erro instanceof CodigoRecuperacaoInvalidoError) {
+    return new BusinessException(
+      erro.message,
+      'AUTH_RECOVERY_CODE_INVALID',
+    );
+  }
+
+  if (erro instanceof CodigoRecuperacaoExpiradoError) {
+    return new BusinessException(
+      erro.message,
+      'AUTH_RECOVERY_CODE_EXPIRED',
+    );
+  }
+
+  if (erro instanceof CodigoRecuperacaoTentativasExcedidasError) {
+    return new BusinessException(
+      erro.message,
+      'AUTH_RECOVERY_CODE_ATTEMPTS_EXCEEDED',
     );
   }
 

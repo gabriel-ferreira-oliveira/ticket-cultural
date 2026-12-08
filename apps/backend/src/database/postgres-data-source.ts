@@ -11,6 +11,7 @@ import { Assento } from '../assentos/entities/assento.entity';
 import { BloqueioAssento } from '../assentos/entities/bloqueio-assento.entity';
 import { LogAuditoria } from '../common/audit/entities/log-auditoria.entity';
 import { LogAcesso } from '../auditoria/infrastructure/entities/log-acesso.entity';
+import { RecuperacaoSenha } from '../auth/infrastructure/entities/recuperacao-senha.entity';
 import { DashboardSettings } from '../dashboard/infrastructure/entities/dashboard-settings.entity';
 import { DashboardAccessLog } from '../dashboard/infrastructure/entities/dashboard-access-log.entity';
 
@@ -36,6 +37,7 @@ export const postgresDataSourceOptions: PostgresConnectionOptions = {
     BloqueioAssento,
     LogAuditoria,
     LogAcesso,
+    RecuperacaoSenha,
     DashboardSettings,
     DashboardAccessLog,
   ],

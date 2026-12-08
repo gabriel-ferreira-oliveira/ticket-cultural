@@ -27,7 +27,13 @@ describe('TypeOrmUsuarioRecuperacaoAdapter', () => {
     });
     expect(getRepository.mock.calls).toEqual([[UsuarioOrmEntity]]);
     expect(findOne.mock.calls).toEqual([
-      [{ where: { email: 'ana@exemplo.com' } }],
+      [
+        {
+          where: expect.objectContaining({
+            email: 'ana@exemplo.com',
+          }),
+        },
+      ],
     ]);
   });
 

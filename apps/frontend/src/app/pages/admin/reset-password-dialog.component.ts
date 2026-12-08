@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
@@ -30,6 +30,8 @@ export class ResetPasswordDialogComponent {
     DialogRef<ResetPasswordDialogResult | null>,
   );
   readonly data = inject<ResetPasswordDialogData>(DIALOG_DATA);
+  readonly mostrarNovaSenha = signal(false);
+  readonly mostrarConfirmacao = signal(false);
 
   readonly resetForm = this.fb.nonNullable.group(
     {

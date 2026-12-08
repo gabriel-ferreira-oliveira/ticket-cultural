@@ -45,6 +45,7 @@ describe('PostgreSQL migrations', () => {
       'bloqueios_assento',
       'log_auditoria',
       'log_acesso',
+      'recuperacao_senha',
       'dashboard_settings',
       'dashboard_access_log',
       'Pessoa',

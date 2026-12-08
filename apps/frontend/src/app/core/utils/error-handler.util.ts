@@ -16,7 +16,16 @@ export function parseAuthError(error: unknown): string {
     return 'Este e-mail já está em uso.';
   }
   if (errObj?.error?.error === 'AUTH_INVALID_TOKEN') {
-    return 'O token de recuperação é inválido ou expirou.';
+    return 'O código de recuperação é inválido ou expirou.';
+  }
+  if (errObj?.error?.error === 'AUTH_RECOVERY_CODE_INVALID') {
+    return 'Código de recuperação incorreto.';
+  }
+  if (errObj?.error?.error === 'AUTH_RECOVERY_CODE_EXPIRED') {
+    return 'Código de recuperação expirado! Solicite novo código.';
+  }
+  if (errObj?.error?.error === 'AUTH_RECOVERY_CODE_ATTEMPTS_EXCEEDED') {
+    return 'Código de recuperação incorreto! Não há mais tentativas restantes. Por favor, solicite um novo código.';
   }
   if (errObj?.error?.message) {
     if (Array.isArray(errObj.error.message)) {

@@ -118,16 +118,30 @@ export class AuthService {
     );
   }
 
-  register(userData: unknown): Observable<unknown> {
-    return this.http.post(`${this.apiUrl}/register`, userData);
-  }
-
   forgotPassword(email: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.apiUrl}/forgot-password`, { email });
   }
 
-  resetPassword(data: unknown): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.apiUrl}/reset-password`, data);
+  verifyRecoveryCode(
+    email: string,
+    codigo: string,
+  ): Observable<{ valido: true; expiraEm: string }> {
+    return this.http.post<{ valido: true; expiraEm: string }>(
+      `${this.apiUrl}/verify-recovery-code`,
+      { email, codigo },
+    );
+  }
+
+  resetPassword(data: {
+    email: string;
+    codigo: string;
+    novaSenha: string;
+    confirmarNovaSenha: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/reset-password`,
+      data,
+    );
   }
 
   logout(): void {

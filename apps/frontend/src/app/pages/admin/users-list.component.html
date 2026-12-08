@@ -122,6 +122,35 @@
           ><small
             >Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial.</small
           >
+          <label
+            >Confirmação da senha
+            <div class="senha-campo">
+              <input
+                [type]="mostrarConfirmarSenha() ? 'text' : 'password'"
+                formControlName="confirmarSenha"
+                autocomplete="new-password"
+                required
+              /><button
+                type="button"
+                (click)="mostrarConfirmarSenha.set(!mostrarConfirmarSenha())"
+                [attr.aria-label]="mostrarConfirmarSenha() ? 'Ocultar confirmação' : 'Mostrar confirmação'"
+              >
+                {{ mostrarConfirmarSenha() ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+            <app-mensagem-erro
+              [controle]="form.controls.confirmarSenha"
+              nome="Confirmação"
+            />
+            @if (
+              form.controls.confirmarSenha.touched &&
+              form.hasError('senhasDiferentes')
+            ) {
+              <p class="text-sm text-destructive mt-1">
+                As senhas informadas não coincidem.
+              </p>
+            }
+          </label>
         </fieldset>
       }
       @if (editando() !== null) {

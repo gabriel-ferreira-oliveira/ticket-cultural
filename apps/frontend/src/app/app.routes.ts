@@ -4,6 +4,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { LoginComponent } from './pages/login/login.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
+import { VerifyRecoveryCodeComponent } from './pages/verify-recovery-code/verify-recovery-code.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { ChangePasswordFirstAccessComponent } from './pages/change-pssword-first-access/change-password-first-access.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
@@ -56,6 +57,10 @@ function landingRedirect(): Promise<string> {
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent },
+  {
+    path: 'verify-recovery-code',
+    component: VerifyRecoveryCodeComponent,
+  },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
   { path: 'tv', component: TvPageComponent, pathMatch: 'full' },

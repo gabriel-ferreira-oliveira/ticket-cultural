@@ -26,6 +26,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         }
         void router.navigate(['/login']);
       }
+
+      if (
+        error.status === 403 &&
+        error.error?.error === 'AUTH_PASSWORD_CHANGE_REQUIRED'
+      ) {
+        void router.navigate(['/change-password-first-access']);
+      }
+
       return throwError(() => error);
     }),
   );

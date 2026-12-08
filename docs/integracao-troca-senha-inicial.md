@@ -1,24 +1,43 @@
 # Integração: troca de senha inicial
 
-## Estado preparado
+## Estado atual
 
-O cadastro administrativo cria todos os novos usuários com `exigeTrocaSenha: true`. O seed também usa essa condição no administrador inicial. O `UsuarioMapper` grava o valor inverso na propriedade `senhaTrocada` da entidade `UsuarioOrmEntity`, mapeada atualmente para a coluna `isSenhaTrocada`:
+O cadastro administrativo cria Funcionários com `exigeTrocaSenha: true` e Administradores com `exigeTrocaSenha: false`. O seed segue a mesma regra para o Administrador inicial. O `UsuarioMapper` grava o valor inverso em `senhaTrocada`:
 
 | Domínio: `exigeTrocaSenha` | Persistência: `senhaTrocada` | Significado |
 | --- | --- | --- |
 | `true` | `false` | A troca inicial ainda é necessária. |
 | `false` | `true` | A troca inicial foi concluída. |
 
-O adapter de recuperação grava o novo hash e define `senhaTrocada: true` quando `atualizarSenha` é chamado. Os nomes e tipos finais de colunas devem ser alinhados com o schema do grupo antes de criar migrations.
+Além disso, `senhaProvisoria` representa uma senha temporária definida pelo Administrador. Ela força a troca no próximo login, inclusive quando o alvo é outro Administrador.
 
-## Trabalho para integrar ao login
+## Regra de login
 
-O login atual **ainda não lê nem impõe** essa condição. O colega responsável pelo login deverá:
+O login calcula a pendência no servidor:
 
-1. Após validar credenciais, obter o estado atual de `senhaTrocada` no servidor e convertê-lo para `exigeTrocaSenha` no contrato de aplicação. Não enviar senha ou hash ao cliente.
-2. Se a troca for necessária, restringir o acesso às demais operações no servidor e permitir apenas o fluxo adequado para trocar a senha e encerrar a sessão. Definir com a equipe como será representada essa sessão restrita, inclusive expiração e proteção dos endpoints.
-3. Encaminhar o usuário à tela de troca e validar a nova senha conforme a política do sistema. Após a troca bem-sucedida, persistir o hash e `senhaTrocada: true` de forma consistente e somente então liberar o acesso normal.
-4. Integrar a recuperação por e-mail com o fluxo do colega e verificar o comportamento em falha, expiração e uso repetido do código. A implementação atual de recuperação usa token; os requisitos finais de código e tempo precisam ser conciliados com o trabalho do colega.
-5. Testar novos usuários de ambos os perfis e o administrador inicial: senha provisória, acesso restrito, troca bem-sucedida, falha na troca e login posterior. Validar também a persistência no PostgreSQL após a definição das tabelas.
+```text
+exigeAlteracaoSenha = senhaProvisoria || (!senhaTrocada && perfil !== Administrador)
+```
 
-O modo de demonstração atual não aplica essa regra. A configuração do indicador não substitui a restrição de acesso no backend.
+O `JwtAuthGuard` bloqueia todas as rotas autenticadas com pendência, exceto `POST /auth/change-password-first-access` e `POST /auth/logout`. A troca bem-sucedida:
+
+1. persiste o novo hash;
+2. define `senhaTrocada: true` e `senhaProvisoria: false`;
+3. devolve um novo JWT com `exigeAlteracaoSenha: false`;
+4. libera a navegação para a tela inicial.
+
+## Recuperação de senha
+
+A recuperação usa código de 6 dígitos, com validade de 5 minutos e até 5 tentativas. O código é armazenado como hash em `recuperacao_senha`, e o fluxo é:
+
+1. `POST /auth/forgot-password` — resposta neutra e envio do código quando o e-mail existe;
+2. `POST /auth/verify-recovery-code` — validação do código;
+3. `POST /auth/reset-password` — `{ email, codigo, novaSenha, confirmarNovaSenha }`.
+
+O reset administrativo não envia link: o Administrador define uma senha temporária em `POST /users/:id/reset-password` e o usuário troca no próximo login.
+
+## Observações
+
+- O modo de demonstração não substitui a restrição de acesso no backend.
+- A sessão continua com JWT stateless de 60 minutos; a troca devolve um token novo, e a sessão antiga expira no prazo do ADR-005.
+- O `LogAcesso` registra sucesso, falha, bloqueio, conta inativa, logout e expiração de sessão.

@@ -37,7 +37,9 @@ import {
 } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
 import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { VerificarCodigoRecuperacao } from './application/use-cases/verificar-codigo-recuperacao.use-case';
 import { FirstAccessResetPasswordDto } from './dto/first-access-reset-password.dto';
+import { VerifyRecoveryCodeDto } from './dto/verify-recovery-code.dto';
 import {
   LOG_ACESSO_PORT,
   type LogAcessoPort,
@@ -53,6 +55,7 @@ export class AuthController {
     private readonly consultarRolesUsuario: ConsultarRolesUsuario,
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
+    private readonly verificarCodigoRecuperacao: VerificarCodigoRecuperacao,
     private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
     @Inject(LOG_ACESSO_PORT)
     private readonly logAcesso: LogAcessoPort,
@@ -165,11 +168,44 @@ export class AuthController {
     }
   }
 
+  @Post('verify-recovery-code')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Validar código de recuperação de senha',
+    description:
+      'Valida o código de 6 dígitos enviado por e-mail antes de permitir a redefinição.',
+  })
+  @ApiBody({ type: VerifyRecoveryCodeDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Código válido.',
+    schema: {
+      properties: {
+        valido: { type: 'boolean', example: true },
+        expiraEm: { type: 'string', format: 'date-time' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Código inválido, expirado ou sem tentativas.',
+  })
+  async verifyRecoveryCode(@Body() dto: VerifyRecoveryCodeDto) {
+    try {
+      return await this.verificarCodigoRecuperacao.executar(
+        dto.email,
+        dto.codigo,
+      );
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
+  }
+
   @Post('reset-password')
   @ApiOperation({
-    summary: 'Redefinição de senha com token',
+    summary: 'Redefinição de senha com código',
     description:
-      'Atualiza a senha do usuário utilizando o token recebido por e-mail.',
+      'Atualiza a senha do usuário utilizando o código de recuperação enviado por e-mail.',
   })
   @ApiBody({ type: ResetPasswordDto })
   @ApiResponse({
@@ -186,14 +222,16 @@ export class AuthController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'Token inválido ou expirado (AUTH_INVALID_TOKEN).',
+    description: 'Código inválido, expirado ou sem tentativas.',
   })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    const { token, newPassword, confirmarNovaSenha } = resetPasswordDto;
+    const { email, codigo, novaSenha, confirmarNovaSenha } =
+      resetPasswordDto;
     try {
       return await this.redefinirSenha.executar(
-        token,
-        newPassword,
+        email,
+        codigo,
+        novaSenha,
         confirmarNovaSenha,
       );
     } catch (erro) {

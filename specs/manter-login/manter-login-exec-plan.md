@@ -1,39 +1,41 @@
 # Manter Login — plano de execução
 
-- [ ] **Fatia 0 — Documentos e ADR**
-  - [ ] Atualizar RF001.06, RF002.01, CU01, CU02, RF007, DER e rastreabilidade.
-  - [ ] Criar ADR-013 sobre isenção de Administradores e senha temporária.
-- [ ] **Fatia 1 — Política de senha compartilhada**
-  - [ ] Validator único no backend + DTOs + use cases.
-  - [ ] Validação equivalente no frontend (troca inicial e reset).
-  - [ ] Confirmação e “nova senha diferente da anterior”.
-- [ ] **Fatia 2 — Primeiro acesso**
-  - [ ] Flag `isSenhaProvisoria` e regra de pendência por perfil.
-  - [ ] Seed/cadastro: admin sem pendência; funcionário com pendência.
-  - [ ] Novo JWT após a troca e navegação para a tela inicial.
-  - [ ] Correção de refresh/landing/guards no frontend.
-- [ ] **Fatia 2b — Reset administrativo com senha temporária**
-  - [ ] Endpoint com `{ novaSenha }`, política e auditoria.
-  - [ ] Modal no frontend para o Administrador definir a senha temporária.
-- [ ] **Fatia 3 — Enforcement do primeiro acesso**
-  - [ ] Guard server-side bloqueando APIs com pendência.
-  - [ ] Redirecionamentos e tratamento de 403 no frontend.
-- [ ] **Fatia 4 — LogAcesso**
-  - [ ] Entidade, migration, porta e adapter.
-  - [ ] Eventos de login, falha, bloqueio, inativo, logout e expiração.
-- [ ] **Fatia 5 — Bloqueio por tentativas**
-  - [ ] Contador, bloqueio de 10 minutos e reset no sucesso.
-  - [ ] Mensagens no frontend.
-- [ ] **Fatia 6 — Logout**
-  - [ ] Endpoint, confirmação no frontend e registro.
-- [ ] **Fatia 7 — Sessão expirada / 401**
-  - [ ] Limpeza de estado e redirecionamento para `/login`.
-- [ ] **Fatia 8 — Recuperação por código**
-  - [ ] Persistência, geração, expiração e tentativas.
-  - [ ] Endpoints e telas do fluxo por código.
-  - [ ] Remoção do fluxo antigo por link.
-- [ ] **Fatia 9 — UX e limpeza**
-  - [ ] Toggle de senha em todos os formulários.
-  - [ ] Mensagem de campos vazios e remoção do autocadastro.
+- [x] **Fatia 0 — Documentos e ADR**
+  - [x] Atualizar RF001.06, RF002.01, CU01, CU02, RF007, DER e rastreabilidade.
+  - [x] Criar ADR-013 sobre isenção de Administradores e senha temporária.
+- [x] **Fatia 1 — Política de senha compartilhada**
+  - [x] Validator único no backend + DTOs + use cases.
+  - [x] Validação equivalente no frontend (troca inicial e reset).
+  - [x] Confirmação e “nova senha diferente da anterior”.
+- [x] **Fatia 2 — Primeiro acesso**
+  - [x] Flag `isSenhaProvisoria` e regra de pendência por perfil.
+  - [x] Seed/cadastro: admin sem pendência; funcionário com pendência.
+  - [x] Novo JWT após a troca e navegação para a tela inicial.
+  - [x] Correção de refresh/landing/guards no frontend.
+- [x] **Fatia 2b — Reset administrativo com senha temporária**
+  - [x] Endpoint com `{ novaSenha }`, política e auditoria.
+  - [x] Modal no frontend para o Administrador definir a senha temporária.
+- [x] **Fatia 3 — Enforcement do primeiro acesso**
+  - [x] Guard server-side bloqueando APIs com pendência.
+  - [x] Redirecionamentos e tratamento de 403 no frontend.
+- [x] **Fatia 4 — LogAcesso**
+  - [x] Entidade, migration, porta e adapter.
+  - [x] Eventos de login, falha, bloqueio, inativo, logout e expiração.
+  - [ ] Consulta administrativa/UI do `LogAcesso` (RNF08) — pendente.
+- [x] **Fatia 5 — Bloqueio por tentativas**
+  - [x] Contador, bloqueio de 10 minutos e reset no sucesso.
+  - [x] Mensagens no frontend.
+- [x] **Fatia 6 — Logout**
+  - [x] Endpoint, confirmação no frontend e registro.
+- [x] **Fatia 7 — Sessão expirada / 401**
+  - [x] Limpeza de estado e redirecionamento para `/login`.
+- [x] **Fatia 8 — Recuperação por código**
+  - [x] Persistência, geração, expiração e tentativas.
+  - [x] Endpoints e telas do fluxo por código.
+  - [x] Remoção do fluxo antigo por link.
+- [x] **Fatia 9 — UX e limpeza**
+  - [x] Toggle de senha em todos os formulários.
+  - [x] Mensagem de campos vazios e remoção do autocadastro.
 - [ ] **Fatia 10 — Fechamento**
-  - [ ] Suíte completa, build, lint, typecheck e revisão final.
+  - [ ] Suíte completa de integração com PostgreSQL.
+  - [ ] Build/lint/typecheck finais e revisão de código.

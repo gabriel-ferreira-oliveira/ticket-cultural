@@ -1,4 +1,5 @@
 import { BusinessException } from '../../../common/exceptions/business.exception';
+import { CodigoRecuperacaoInvalidoError } from '../../domain/errors/codigo-recuperacao-invalido.error';
 import { ContaBloqueadaError } from '../../domain/errors/conta-bloqueada.error';
 import { CredenciaisInvalidasError } from '../../domain/errors/credenciais-invalidas.error';
 import { NovaSenhaIgualSenhaAnteriorError } from '../../domain/errors/nova-senha-igual-senha-anterior.error';
@@ -37,6 +38,18 @@ describe('mapearErroDeAutenticacao', () => {
       message: 'Limite de tentativas excedido. Tente novamente em 10 minutos.',
       code: 'AUTH_ACCOUNT_LOCKED',
       status: 423,
+    });
+  });
+
+  it('mapeia CodigoRecuperacaoInvalidoError para AUTH_RECOVERY_CODE_INVALID', () => {
+    const erro = mapearErroDeAutenticacao(
+      new CodigoRecuperacaoInvalidoError(),
+    );
+
+    expect(erro).toBeInstanceOf(BusinessException);
+    expect(erro).toMatchObject({
+      message: 'Código de recuperação inválido.',
+      code: 'AUTH_RECOVERY_CODE_INVALID',
     });
   });
 

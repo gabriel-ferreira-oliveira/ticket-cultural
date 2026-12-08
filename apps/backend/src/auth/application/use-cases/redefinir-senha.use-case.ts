@@ -2,22 +2,24 @@ import { avaliarSenhaForte } from '../../../common/domain/validators/senha.valid
 import { NovaSenhaIgualSenhaAnteriorError } from '../../domain/errors/nova-senha-igual-senha-anterior.error';
 import { SenhaFracaError } from '../../domain/errors/senha-fraca.error';
 import { SenhasNaoCoincidemError } from '../../domain/errors/senhas-nao-coincidem.error';
-import { TokenRecuperacaoInvalidoError } from '../../domain/errors/token-recuperacao-invalido.error';
 import { GeradorHashSenhaPort } from '../ports/gerador-hash-senha.port';
-import { TokenRecuperacaoPort } from '../ports/token-recuperacao.port';
+import { RecuperacaoSenhaPort } from '../ports/recuperacao-senha.port';
 import { UsuarioRecuperacaoPort } from '../ports/usuario-recuperacao.port';
+import { ValidarCodigoRecuperacao } from './validar-codigo-recuperacao.use-case';
 
 export const MENSAGEM_SENHA_REDEFINIDA = 'Senha redefinida com sucesso.';
 
 export class RedefinirSenha {
   constructor(
-    private readonly tokens: TokenRecuperacaoPort,
+    private readonly recuperacao: RecuperacaoSenhaPort,
     private readonly usuarios: UsuarioRecuperacaoPort,
+    private readonly validarCodigo: ValidarCodigoRecuperacao,
     private readonly geradorHash: GeradorHashSenhaPort,
   ) {}
 
   async executar(
-    token: string,
+    email: string,
+    codigo: string,
     novaSenha: string,
     confirmarNovaSenha?: string,
   ): Promise<{ message: string }> {
@@ -33,25 +35,19 @@ export class RedefinirSenha {
       throw new SenhaFracaError(avaliacao.faltantes);
     }
 
-    const email = this.tokens.validateToken(token);
-    if (!email) {
-      throw new TokenRecuperacaoInvalidoError();
+    const { usuario, codigo: registro } = await this.validarCodigo.executar(
+      email,
+      codigo,
+    );
+
+    if (await this.geradorHash.comparar(novaSenha, usuario.senhaHash)) {
+      throw new NovaSenhaIgualSenhaAnteriorError();
     }
 
-    const usuario = await this.usuarios.buscarPorEmailComSenha(email);
-
-    if (usuario) {
-      if (
-        usuario.senhaHash &&
-        (await this.geradorHash.comparar(novaSenha, usuario.senhaHash))
-      ) {
-        throw new NovaSenhaIgualSenhaAnteriorError();
-      }
-
-      const senhaHash = await this.geradorHash.gerar(novaSenha);
-      await this.usuarios.atualizarSenha(usuario.id, senhaHash);
-      this.tokens.deleteToken(token);
-    }
+    const senhaHash = await this.geradorHash.gerar(novaSenha);
+    await this.usuarios.atualizarSenha(usuario.id, senhaHash);
+    await this.recuperacao.marcarUsado(registro.id);
+    await this.recuperacao.invalidarAtivos(usuario.id);
 
     return { message: MENSAGEM_SENHA_REDEFINIDA };
   }

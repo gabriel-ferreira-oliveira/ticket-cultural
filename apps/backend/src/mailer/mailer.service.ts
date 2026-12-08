@@ -32,24 +32,18 @@ export class MailerService {
     });
   }
 
-  async sendPasswordResetEmail(to: string, token: string): Promise<void> {
-    const frontendUrl = (
-      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:4200'
-    )
-      .trim()
-      .replace(/\/+$/, '');
-    const resetLink = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  async sendPasswordResetCode(to: string, codigo: string): Promise<void> {
     const from = '"Monorepo UEG" <noreply@ueg.br>';
     const subject = 'Recuperação de Senha';
-    const text = `Para redefinir sua senha, clique no link: ${resetLink}`;
-    const html = `<p>Para redefinir sua senha, clique no link: <a href="${resetLink}">${resetLink}</a></p>`;
+    const text = `Seu código de recuperação é ${codigo}. Ele expira em 5 minutos.`;
+    const html = `<p>Seu código de recuperação é <strong>${codigo}</strong>.</p><p>Ele expira em 5 minutos.</p>`;
 
     const isEmailDisabled =
       this.configService.get<string>('EMAIL_DISABLED') === 'true';
 
     try {
       if (isEmailDisabled) {
-        await this.simulateEmail(to, from, subject, text, html, resetLink);
+        await this.simulateEmail(to, from, subject, text, html, codigo);
       } else {
         await this.sendRealEmail(to, from, subject, text, html);
       }
@@ -74,7 +68,7 @@ export class MailerService {
     subject: string,
     text: string,
     html: string,
-    resetLink: string,
+    codigo: string,
   ): Promise<void> {
     const simulationFile =
       this.configService.get<string>('EMAIL_SIMULATION_FILE') ||
@@ -101,7 +95,7 @@ ${html}
 
     await fs.promises.appendFile(simulationFile, simulatedContent, 'utf8');
 
-    this.logger.log(`[SIMULAÇÃO] Link de recuperação: ${resetLink}`);
+    this.logger.log(`[SIMULAÇÃO] Código de recuperação: ${codigo}`);
   }
 
   private async sendRealEmail(

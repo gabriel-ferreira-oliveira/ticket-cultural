@@ -25,6 +25,8 @@ export class ChangePasswordFirstAccessComponent {
 
   readonly isLoading = signal(false);
   readonly errorMsg = signal('');
+  readonly mostrarNovaSenha = signal(false);
+  readonly mostrarConfirmacao = signal(false);
 
   readonly changePasswordForm = this.fb.nonNullable.group(
     {

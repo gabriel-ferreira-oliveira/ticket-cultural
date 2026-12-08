@@ -2,10 +2,10 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../app.module';
-import { RecoveryService } from './infrastructure/recovery.service';
-import { DataSource } from 'typeorm';
+import { DataSource, IsNull } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
+import { RecuperacaoSenha } from './infrastructure/entities/recuperacao-senha.entity';
 
 interface ErrorResponse {
   statusCode: number;
@@ -138,54 +138,83 @@ describe('Auth HTTP characterization (Fase 1)', () => {
       .expect(201);
 
     expect(res.body).toEqual({
-      message: 'Se o e-mail existir, um link de recuperação será enviado.',
+      message: 'Código enviado para o e-mail caso seja cadastrado.',
     });
   });
 
-  it('POST /auth/reset-password com token válido e sem nova senha retorna 400 VALIDATION_ERROR', async () => {
-    const recoveryService = app.get(RecoveryService);
-    const token = recoveryService.generateToken('admin@ueg.br');
+  async function criarCodigoConhecido(
+    email: string,
+    codigo = '123456',
+  ): Promise<number> {
+    const dataSource = app.get(DataSource);
+    const usuario = await dataSource
+      .getRepository(UsuarioOrmEntity)
+      .findOneOrFail({ where: { email } });
+    const repositorio = dataSource.getRepository(RecuperacaoSenha);
 
+    await repositorio.update(
+      { usuarioId: usuario.id, usadoEm: IsNull() },
+      { usadoEm: new Date() },
+    );
+    await repositorio.save(
+      repositorio.create({
+        usuarioId: usuario.id,
+        codigoHash: await bcrypt.hash(codigo, 10),
+        expiraEm: new Date(Date.now() + 5 * 60 * 1000),
+        tentativas: 0,
+        usadoEm: null,
+      }),
+    );
+
+    return usuario.id;
+  }
+
+  it('POST /auth/reset-password sem nova senha retorna 400 VALIDATION_ERROR', async () => {
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token })
+      .send({ email: 'admin@ueg.br', codigo: '123456' })
       .expect(400);
 
     const body = res.body as ErrorResponse;
     expect(body.error).toBe('VALIDATION_ERROR');
     expect(body.stack).toBeUndefined();
     expect(body.details?.map((detail) => detail.field)).toContain(
-      'newPassword',
+      'novaSenha',
     );
   });
 
   it('POST /auth/reset-password com nova senha curta retorna 400 VALIDATION_ERROR', async () => {
-    const recoveryService = app.get(RecoveryService);
-    const token = recoveryService.generateToken('admin@ueg.br');
-
     const res = await request(server)
       .post('/auth/reset-password')
-      .send({ token, newPassword: '123', confirmarNovaSenha: '123' })
+      .send({
+        email: 'admin@ueg.br',
+        codigo: '123456',
+        novaSenha: '123',
+        confirmarNovaSenha: '123',
+      })
       .expect(400);
 
     const body = res.body as ErrorResponse;
     expect(body.error).toBe('VALIDATION_ERROR');
     expect(body.details?.map((detail) => detail.field)).toContain(
-      'newPassword',
+      'novaSenha',
     );
   });
 
-  it('POST /auth/reset-password com token inválido retorna 400 AUTH_INVALID_TOKEN', async () => {
+  it('POST /auth/reset-password com código inválido retorna 400 AUTH_RECOVERY_CODE_INVALID', async () => {
     const res = await request(server)
       .post('/auth/reset-password')
       .send({
-        token: 'token-invalido',
-        newPassword: 'NovaSenha@123',
+        email: 'admin@ueg.br',
+        codigo: '000000',
+        novaSenha: 'NovaSenha@123',
         confirmarNovaSenha: 'NovaSenha@123',
       })
       .expect(400);
 
-    expect((res.body as ErrorResponse).error).toBe('AUTH_INVALID_TOKEN');
+    expect((res.body as ErrorResponse).error).toBe(
+      'AUTH_RECOVERY_CODE_INVALID',
+    );
   });
 
   it('POST /users/:id/reset-password define senha temporária e força a troca', async () => {
@@ -256,15 +285,28 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     expect((res.body as ErrorResponse).error).toBe('RESOURCE_NOT_FOUND');
   });
 
-  it('POST /auth/reset-password com token válido redefine a senha e consome o token', async () => {
-    const recoveryService = app.get(RecoveryService);
-    const token = recoveryService.generateToken('admin@ueg.br');
+  it('POST /auth/verify-recovery-code valida o código conhecido', async () => {
+    await criarCodigoConhecido('admin@ueg.br', '654321');
+
+    const res = await request(server)
+      .post('/auth/verify-recovery-code')
+      .send({ email: 'admin@ueg.br', codigo: '654321' })
+      .expect(200);
+
+    expect(res.body).toEqual(
+      expect.objectContaining({ valido: true }),
+    );
+  });
+
+  it('POST /auth/reset-password com código válido redefine a senha e consome o código', async () => {
+    await criarCodigoConhecido('admin@ueg.br', '123456');
 
     const res = await request(server)
       .post('/auth/reset-password')
       .send({
-        token,
-        newPassword: 'NovaSenhaAdmin@123',
+        email: 'admin@ueg.br',
+        codigo: '123456',
+        novaSenha: 'NovaSenhaAdmin@123',
         confirmarNovaSenha: 'NovaSenhaAdmin@123',
       })
       .expect(201);
@@ -283,14 +325,15 @@ describe('Auth HTTP characterization (Fase 1)', () => {
     const reutilizacao = await request(server)
       .post('/auth/reset-password')
       .send({
-        token,
-        newPassword: 'OutraSenha@123',
+        email: 'admin@ueg.br',
+        codigo: '123456',
+        novaSenha: 'OutraSenha@123',
         confirmarNovaSenha: 'OutraSenha@123',
       })
       .expect(400);
 
     expect((reutilizacao.body as ErrorResponse).error).toBe(
-      'AUTH_INVALID_TOKEN',
+      'AUTH_RECOVERY_CODE_INVALID',
     );
   });
 

@@ -25,10 +25,14 @@ export class UsersService extends GenericCrudService<UserDto> {
     return this.http.patch<UserDto>(`${this.baseUrl}/${id}/activate`, {});
   }
 
-  resetPassword(id: string): Observable<{ message: string }> {
+  resetPassword(
+    id: string,
+    novaSenha: string,
+    confirmarNovaSenha: string,
+  ): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       `${this.baseUrl}/${id}/reset-password`,
-      {},
+      { novaSenha, confirmarNovaSenha },
     );
   }
 }
