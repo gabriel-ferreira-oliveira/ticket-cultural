@@ -67,6 +67,7 @@ describe('Swagger / OpenAPI Configuration', () => {
     expect(paths).toContain('/users/{id}');
     expect(paths).toContain('/users/{id}/activate');
     expect(paths).toContain('/users/{id}/reset-password');
+    expect(paths).toContain('/auditoria/logs-acesso');
 
     const perfisGet = document.paths['/perfis']?.get;
     expect(perfisGet).toBeDefined();

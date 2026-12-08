@@ -21,7 +21,7 @@
 - [x] **Fatia 4 — LogAcesso**
   - [x] Entidade, migration, porta e adapter.
   - [x] Eventos de login, falha, bloqueio, inativo, logout e expiração.
-  - [ ] Consulta administrativa/UI do `LogAcesso` (RNF08) — pendente.
+  - [x] Consulta administrativa via `GET /auditoria/logs-acesso` (RNF08); tela dedicada permanece opcional.
 - [x] **Fatia 5 — Bloqueio por tentativas**
   - [x] Contador, bloqueio de 10 minutos e reset no sucesso.
   - [x] Mensagens no frontend.

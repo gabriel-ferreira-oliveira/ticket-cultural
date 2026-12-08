@@ -1,4 +1,4 @@
-import type { EventoAcesso } from '../../infrastructure/entities/log-acesso.entity';
+import type { EventoAcesso } from '../../domain/evento-acesso';
 
 export interface RegistroAcessoNegado {
   usuarioId: string | number;

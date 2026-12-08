@@ -198,7 +198,11 @@ export class UsersListComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const { senha, ...campos } = this.form.getRawValue();
+    const {
+      senha,
+      confirmarSenha: _confirmarSenha,
+      ...campos
+    } = this.form.getRawValue();
     const dados: DadosUsuario = {
       ...campos,
       cpf: campos.cpf.replace(/\D/g, ''),

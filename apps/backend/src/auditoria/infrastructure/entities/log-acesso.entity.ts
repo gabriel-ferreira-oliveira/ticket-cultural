@@ -5,15 +5,7 @@ import {
   Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-
-export type EventoAcesso =
-  | 'LOGIN_SUCESSO'
-  | 'LOGIN_FALHA'
-  | 'LOGIN_BLOQUEADO'
-  | 'LOGIN_INATIVO'
-  | 'LOGOUT'
-  | 'SESSAO_EXPIRADA'
-  | 'ACESSO_NEGADO';
+import type { EventoAcesso } from '../../domain/evento-acesso';
 
 @Entity('log_acesso')
 export class LogAcesso {

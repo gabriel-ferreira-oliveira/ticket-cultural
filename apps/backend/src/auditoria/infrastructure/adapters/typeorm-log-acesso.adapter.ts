@@ -6,10 +6,17 @@ import type {
   RegistroAcesso,
   RegistroAcessoNegado,
 } from '../../application/ports/log-acesso.port';
+import type {
+  ConsultaLogsAcesso,
+  ListaLogsAcesso,
+  LogAcessoConsultaPort,
+} from '../../application/ports/log-acesso-consulta.port';
 import { LogAcesso } from '../entities/log-acesso.entity';
 
 @Injectable()
-export class TypeOrmLogAcessoAdapter implements LogAcessoPort {
+export class TypeOrmLogAcessoAdapter
+  implements LogAcessoPort, LogAcessoConsultaPort
+{
   constructor(
     @InjectRepository(LogAcesso)
     private readonly repositorio: Repository<LogAcesso>,
@@ -26,6 +33,32 @@ export class TypeOrmLogAcessoAdapter implements LogAcessoPort {
         detalhe: registro.detalhe ?? null,
       }),
     );
+  }
+
+  async listar(input: ConsultaLogsAcesso): Promise<ListaLogsAcesso> {
+    const pagina = Math.max(1, input.pagina);
+    const limite = Math.min(100, Math.max(1, input.limite));
+    const [dados, total] = await this.repositorio.findAndCount({
+      order: { createdAt: 'DESC' },
+      skip: (pagina - 1) * limite,
+      take: limite,
+    });
+
+    return {
+      dados: dados.map((item) => ({
+        id: item.id,
+        usuarioId: item.usuarioId,
+        email: item.email,
+        evento: item.evento,
+        origem: item.origem,
+        userAgent: item.userAgent,
+        detalhe: item.detalhe,
+        createdAt: item.createdAt,
+      })),
+      total,
+      pagina,
+      limite,
+    };
   }
 
   async registrarAcessoNegado(registro: RegistroAcessoNegado): Promise<void> {
