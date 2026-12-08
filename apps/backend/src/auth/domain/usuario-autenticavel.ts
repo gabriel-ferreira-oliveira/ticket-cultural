@@ -4,6 +4,7 @@ export interface UsuarioComSenha {
   nome: string;
   ativo: boolean;
   senha: string;
+  exigeAlteracaoSenha: boolean;
 }
 
 export type UsuarioAutenticado = Omit<UsuarioComSenha, 'senha'>;

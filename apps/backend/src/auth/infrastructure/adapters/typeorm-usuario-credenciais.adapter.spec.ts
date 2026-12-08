@@ -32,6 +32,7 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
       id: 42,
       email: 'ana@exemplo.com',
       senhaHash: 'hash-interno',
+      senhaTrocada: true,
       funcionario: { pessoa: { nome: 'Ana' } },
     });
 
@@ -43,6 +44,7 @@ describe('TypeOrmUsuarioCredenciaisAdapter', () => {
       nome: 'Ana',
       ativo: true,
       senha: 'hash-interno',
+      exigeAlteracaoSenha: false,
     });
     expect(getRepository.mock.calls).toEqual([[UsuarioOrmEntity]]);
     expect(createQueryBuilder.mock.calls).toEqual([['usuario']]);

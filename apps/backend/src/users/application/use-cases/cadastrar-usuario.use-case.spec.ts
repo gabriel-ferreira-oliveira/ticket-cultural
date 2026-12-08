@@ -37,6 +37,7 @@ describe('CadastrarUsuarioUseCase', () => {
     };
     geradorHash = {
       gerar: jest.fn<Promise<string>, [string]>(),
+      comparar: jest.fn<Promise<boolean>, [string, string]>(),
     };
     logAuditoria = {
       registrar: jest.fn<Promise<void>, [RegistroDeAuditoria]>(),

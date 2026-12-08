@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 import { PageResult } from '@repo/utils';
 import { environment } from '../../../environments/environment';
@@ -10,6 +10,7 @@ export interface User {
   id: string;
   email: string;
   nome: string;
+  exigeAlteracaoSenha?: boolean;
   ativo?: boolean;
   perfis?: { id: string; nome: string }[];
 }
@@ -60,7 +61,8 @@ export class AuthService {
         this.currentUserSignal.set({
           id: payload.sub,
           email: payload.email,
-          nome: payload.nome
+          nome: payload.nome,
+          exigeAlteracaoSenha: payload.exigeAlteracaoSenha === true,
         });
         return true;
       }
@@ -74,24 +76,35 @@ export class AuthService {
     const token = localStorage.getItem('access_token');
     if (token) {
       if (this.extractUserFromToken(token)) {
+        if(this.currentUserSignal()?.exigeAlteracaoSenha) {
+          return;
+        }
         this.loadRoles().subscribe({
-          error: () => {
-            this.logout();
-          }
-        });
+          error: () => this.logout()
+        })
       } else {
         this.logout();
       }
     }
   }
 
-  login(credentials: { email?: string | null; senha?: string | null } | Record<string, unknown>): Observable<string[]> {
-    return this.http.post<{ access_token: string }>(`${this.apiUrl}/login`, credentials).pipe(
+  login(credentials: { email?: string | null; senha?: string | null } | Record<string, unknown>): Observable<{ exigeAlteracaoSenha: boolean }> {
+    return this.http.post<{ access_token: string, exigeAlteracaoSenha: boolean }>(`${this.apiUrl}/login`, credentials).pipe(
       tap(res => {
         localStorage.setItem('access_token', res.access_token);
         this.extractUserFromToken(res.access_token);
       }),
-      switchMap(() => this.loadRoles())
+      switchMap((res) => {
+        if (res.exigeAlteracaoSenha) {
+          this.rolesSignal.set([]);
+          this.rolesLoadedSignal.set(true);
+          return of({ exigeAlteracaoSenha: true });
+        }
+
+        return this.loadRoles().pipe(
+          map(() => ({ exigeAlteracaoSenha: false }))
+        );
+      })
     );
   }
 
@@ -124,6 +137,13 @@ export class AuthService {
 
   activateUser(id: string): Observable<User> {
     return this.http.patch<User>(`${this.usersApiUrl}/${id}/activate`, {});
+  }
+
+  changePasswordFirstAccess(novaSenha: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/change-password-first-access`,
+      { novaSenha },
+    );
   }
 
   resetUserPassword(id: string): Observable<{ message: string }> {

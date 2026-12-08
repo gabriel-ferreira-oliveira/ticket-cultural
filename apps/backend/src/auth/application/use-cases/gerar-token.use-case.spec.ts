@@ -14,6 +14,7 @@ describe('GerarToken', () => {
       email: 'test@test.com',
       nome: 'Test',
       ativo: true,
+      exigeAlteracaoSenha: false,
     };
 
     await expect(useCase.executar(usuario)).resolves.toEqual({

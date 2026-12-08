@@ -1,5 +1,6 @@
 import { BusinessException } from '../../../common/exceptions/business.exception';
 import { CredenciaisInvalidasError } from '../../domain/errors/credenciais-invalidas.error';
+import { NovaSenhaIgualSenhaAnteriorError } from '../../domain/errors/nova-senha-igual-senha-anterior.error';
 import { TokenRecuperacaoInvalidoError } from '../../domain/errors/token-recuperacao-invalido.error';
 import { UsuarioInativoError } from '../../domain/errors/usuario-inativo.error';
 import { mapearErroDeAutenticacao } from './auth-error.mapper';
@@ -40,4 +41,16 @@ describe('mapearErroDeAutenticacao', () => {
 
     expect(mapearErroDeAutenticacao(original)).toBe(original);
   });
+
+  it('mapeia senha repetida para AUTH_NEW_PASSWORD_SAME_AS_OLD', () => {
+  const erro = mapearErroDeAutenticacao(
+    new NovaSenhaIgualSenhaAnteriorError(),
+  );
+
+  expect(erro).toBeInstanceOf(BusinessException);
+  expect(erro).toMatchObject({
+    message: 'A nova senha não pode ser igual à senha atual.',
+    code: 'AUTH_NEW_PASSWORD_SAME_AS_OLD',
+  });
+});
 });

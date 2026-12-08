@@ -5,6 +5,7 @@ import { filter, firstValueFrom, take } from 'rxjs';
 import { LoginComponent } from './pages/login/login.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
+import { ChangePasswordFirstAccessComponent } from './pages/change-pssword-first-access/change-password-first-access.component';
 import { AccessDeniedComponent } from './pages/access-denied/access-denied.component';
 import { UsersListComponent } from './pages/admin/users-list.component';
 import { PerfisPageComponent } from './pages/perfis/perfis-page.component';
@@ -118,6 +119,11 @@ export const routes: Routes = [
           ).then((module) => module.DashboardReportPage),
       },
     ],
+  },
+  {
+    path: 'change-password-first-access',
+    component: ChangePasswordFirstAccessComponent,
+    canActivate: [authGuard],
   },
   {
     path: '',

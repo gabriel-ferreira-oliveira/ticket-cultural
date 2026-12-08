@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { resolve } from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { MailerModule } from './mailer/mailer.module';
@@ -25,9 +26,30 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: [
+        resolve(process.cwd(), '.env'),
+        resolve(process.cwd(), '../../.env'),
+      ],
     }),
-    TypeOrmModule.forRoot(dataSourceOptions),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const isTest = configService.get<string>('NODE_ENV') === 'test';
+
+        return {
+          ...dataSourceOptions,
+          host: configService.get<string>('DB_HOST') ?? '127.0.0.1',
+          port: Number(configService.get<string>('DB_PORT') ?? 5432),
+          username: configService.get<string>('DB_USER') ?? 'postgres',
+          password: configService.get<string>('DB_PASSWORD') ?? '',
+          database: isTest
+            ? (configService.get<string>('DB_NAME_TEST') ??
+              'ticket_cultural_test')
+            : (configService.get<string>('DB_NAME') ?? 'ticket_cultural'),
+        };
+      },
+    }),
     AuditoriaLogModule,
     PermissionsModule,
     CrudModule,

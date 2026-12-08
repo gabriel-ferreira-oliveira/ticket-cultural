@@ -32,6 +32,7 @@ export class TypeOrmUsuarioCredenciaisAdapter implements UsuarioCredenciaisPort 
       nome: usuario.funcionario.pessoa.nome,
       ativo: true,
       senha: usuario.senhaHash,
+      exigeAlteracaoSenha: !usuario.senhaTrocada,
     };
   }
 }

@@ -7,6 +7,7 @@ import {
   Body,
   HttpStatus,
   Logger,
+  HttpCode,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -33,6 +34,8 @@ import {
   SolicitarRecuperacaoSenha,
 } from './application/use-cases/solicitar-recuperacao-senha.use-case';
 import { mapearErroDeAutenticacao } from './infrastructure/mappers/auth-error.mapper';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { FirstAccessResetPasswordDto } from './dto/first-access-reset-password.dto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -44,6 +47,7 @@ export class AuthController {
     private readonly consultarRolesUsuario: ConsultarRolesUsuario,
     private readonly solicitarRecuperacaoSenha: SolicitarRecuperacaoSenha,
     private readonly redefinirSenha: RedefinirSenha,
+    private readonly trocarSenhaPrimeiroAcesso: TrocarSenhaPrimeiroAcesso,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -109,7 +113,11 @@ export class AuthController {
         'AUTH_UNAUTHORIZED',
       );
     }
-    return this.gerarToken.executar(req.user as UsuarioAutenticado);
+    const usuario = req.user as UsuarioAutenticado;
+    return {
+      ...(await this.gerarToken.executar(usuario)),
+      exigeAlteracaoSenha: usuario.exigeAlteracaoSenha,
+    }
   }
 
   @Post('forgot-password')
@@ -176,6 +184,38 @@ export class AuthController {
     const { token, newPassword } = resetPasswordDto;
     try {
       return await this.redefinirSenha.executar(token, newPassword);
+    } catch (erro) {
+      throw mapearErroDeAutenticacao(erro);
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @Post('change-password-first-access')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Troca de senha no primeiro acesso',
+    description:
+      'Atualiza a senha do usuário no primeiro acesso, utilizando o token recebido por e-mail.',
+  })
+  @ApiBody({ type: FirstAccessResetPasswordDto })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Senha atualizada com sucesso.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'JWT ausente, inválido ou expirado.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Troca não pendente ou nova senha igual à senha atual.',
+  })
+  async changePasswordFirstAccess(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: FirstAccessResetPasswordDto) {
+    try {
+      return await this.trocarSenhaPrimeiroAcesso.executar(user.id, dto.novaSenha);
     } catch (erro) {
       throw mapearErroDeAutenticacao(erro);
     }

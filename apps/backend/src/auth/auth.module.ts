@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { PassportModule } from '@nestjs/passport';
@@ -56,9 +56,18 @@ import { TypeOrmUsuarioRecuperacaoAdapter } from './infrastructure/adapters/type
 import { TypeOrmUsuarioAdministrativoAdapter } from './infrastructure/adapters/typeorm-usuario-administrativo.adapter';
 import { MailerEmailRecuperacaoAdapter } from './infrastructure/adapters/mailer-email-recuperacao.adapter';
 import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-gerador-hash-senha.adapter';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
+import { TROCA_SENHA_PRIMEIRO_ACESSO_PORT, TrocaSenhaPrimeiroAcessoPort } from './application/ports/troca-senha-primeiro-acesso.port';
+import { TrocaSenhaPrimeiroAcessoAdapter } from './infrastructure/adapters/troca-senha-primeiro-acesso.adapter';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersModule } from '../users/users.module';
+import { UsuarioOrmEntity } from '../users/infrastructure/persistence/entities/usuario.orm-entity';
+
 
 @Module({
   imports: [
+    forwardRef(() => UsersModule),
+    TypeOrmModule.forFeature([UsuarioOrmEntity]),
     PassportModule,
     MailerModule,
     JwtModule.registerAsync({
@@ -166,6 +175,18 @@ import { BcryptGeradorHashSenhaAdapter } from './infrastructure/adapters/bcrypt-
         EMAIL_RECUPERACAO_PORT,
       ],
     },
+    {
+      provide: TROCA_SENHA_PRIMEIRO_ACESSO_PORT,
+      useClass: TrocaSenhaPrimeiroAcessoAdapter,
+    },
+    {
+      provide: TrocarSenhaPrimeiroAcesso,
+      useFactory: (
+        usuarios: TrocaSenhaPrimeiroAcessoPort,
+        geradorHash: GeradorHashSenhaPort,
+      ) => new TrocarSenhaPrimeiroAcesso(usuarios, geradorHash),
+      inject: [TROCA_SENHA_PRIMEIRO_ACESSO_PORT, GERADOR_HASH_SENHA_PORT],
+    }
   ],
   exports: [RecoveryService, SolicitarRecuperacaoSenhaAdministrativa],
 })

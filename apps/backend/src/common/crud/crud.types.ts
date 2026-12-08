@@ -19,6 +19,7 @@ export interface AuthenticatedUser {
   id: number;
   email: string;
   nome: string;
+  exigeAlteracaoSenha?: boolean;
 }
 
 export type CrudId = string | number;

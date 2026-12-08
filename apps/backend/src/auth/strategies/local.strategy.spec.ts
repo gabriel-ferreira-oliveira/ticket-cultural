@@ -17,6 +17,7 @@ describe('LocalStrategy', () => {
     email: 'user@ueg.br',
     nome: 'Usuario',
     ativo: true,
+    exigeAlteracaoSenha: false,
   };
 
   beforeEach(() => {

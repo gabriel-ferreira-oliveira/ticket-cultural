@@ -65,4 +65,23 @@ describe('MailerService', () => {
     expect(businessError.code).toBe('EMAIL_SEND_FAILED');
     expect(businessError.getStatus()).toBe(HttpStatus.SERVICE_UNAVAILABLE);
   });
+
+  it('gera link para a rota de redefinição do frontend e normaliza a URL', async () => {
+    const service = new MailerService(
+      createConfigService({
+        EMAIL_DISABLED: 'true',
+        EMAIL_SIMULATION_FILE: 'simulated_emails.log',
+        FRONTEND_URL: 'http://localhost:4200///',
+      }),
+    );
+    const appendFile = jest
+      .spyOn(fs.promises, 'appendFile')
+      .mockResolvedValue(undefined);
+
+    await service.sendPasswordResetEmail('usuario@ueg.br', 'token com /');
+
+    expect(appendFile.mock.calls[0][1]).toContain(
+      'http://localhost:4200/reset-password?token=token%20com%20%2F',
+    );
+  });
 });

@@ -15,6 +15,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { AppValidationPipe } from '../common/pipes/app-validation.pipe';
 import { BusinessException } from '../common/exceptions/business.exception';
+import { TrocarSenhaPrimeiroAcesso } from './application/use-cases/trocar-senha-primeiro-acesso.use-case';
 
 describe('AuthController (integration)', () => {
   let app: INestApplication;
@@ -24,6 +25,7 @@ describe('AuthController (integration)', () => {
   let solicitarRecuperacaoSenhaMock: { executar: jest.Mock };
   let redefinirSenhaMock: { executar: jest.Mock };
   let validarCredenciaisMock: { executar: jest.Mock };
+  let trocarSenhaPrimeiroAcessoMock: { executar: jest.Mock };
 
   const JWT_SECRET = 'test_jwt_secret_12345';
 
@@ -49,6 +51,11 @@ describe('AuthController (integration)', () => {
     validarCredenciaisMock = {
       executar: jest.fn(),
     };
+    trocarSenhaPrimeiroAcessoMock = {
+      executar: jest.fn().mockResolvedValue({
+        message: 'Senha atualizada com sucesso.',
+      }),
+    };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
@@ -71,6 +78,10 @@ describe('AuthController (integration)', () => {
         },
         { provide: RedefinirSenha, useValue: redefinirSenhaMock },
         { provide: ValidarCredenciais, useValue: validarCredenciaisMock },
+        {
+          provide: TrocarSenhaPrimeiroAcesso,
+          useValue: trocarSenhaPrimeiroAcessoMock,
+        },
         {
           provide: ConfigService,
           useValue: {
@@ -126,6 +137,7 @@ describe('AuthController (integration)', () => {
       email: 'user@ueg.br',
       nome: 'Usuario',
       ativo: true,
+      exigeAlteracaoSenha: true,
     };
     validarCredenciaisMock.executar.mockResolvedValue(usuario);
 
@@ -140,7 +152,10 @@ describe('AuthController (integration)', () => {
       'password123',
     );
     expect(gerarTokenMock.executar).toHaveBeenCalledWith(usuario);
-    expect(res.body).toEqual({ access_token: 'token_xyz' });
+    expect(res.body).toEqual({
+      access_token: 'token_xyz',
+      exigeAlteracaoSenha: true,
+    });
   });
 
   it('forgot-password should reject a missing email with 400 VALIDATION_ERROR', async () => {
@@ -296,4 +311,26 @@ describe('AuthController (integration)', () => {
       roles: ['perfis:read', 'users:read'],
     });
   });
+
+  it('troca a senha usando o usuário do JWT, não um ID do corpo', async () => {
+  const userId = 22222222;
+  const token = jwtService.sign({
+    sub: userId,
+    email: 'user@ueg.br',
+    nome: 'Usuario',
+  });
+
+  const server = app.getHttpServer() as Parameters<typeof request>[0];
+
+  await request(server)
+    .post('/auth/change-password-first-access')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ novaSenha: 'NovaSenha123' })
+    .expect(200);
+
+  expect(trocarSenhaPrimeiroAcessoMock.executar).toHaveBeenCalledWith(
+    userId,
+    'NovaSenha123',
+  );
+});
 });
