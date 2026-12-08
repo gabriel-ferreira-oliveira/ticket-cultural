@@ -13,6 +13,7 @@ export type MotivoReimpressao = (typeof MOTIVOS_REIMPRESSAO)[number];
 export const NECESSIDADES_OPERACIONAIS = [
   "CADEIRANTE",
   "OBESIDADE",
+  "FISICA",
 ] as const;
 export type NecessidadeOperacional =
   (typeof NECESSIDADES_OPERACIONAIS)[number];
@@ -79,7 +80,7 @@ export interface CriarEspectadorRapidoDto {
   /** ISO 8601 (data). */
   dataNascimento: string;
   telefone: string;
-  email?: string | null;
+  email: string;
   cep: string;
   endereco: string;
   bairro: string;
