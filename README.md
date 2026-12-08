@@ -477,7 +477,7 @@ Depois do merge do módulo de Eventos, a emissão não usa mais evento demo. Par
 
 1. Entre como administrador.
 2. Abra **Eventos → Novo evento**.
-3. Cadastre um evento com início futuro e uma antecedência de emissão compatível. A janela de emissão abre `antecedencia_emissao_hora` horas antes do início.
+3. Cadastre um evento com início futuro e uma antecedência de emissão compatível. A janela de emissão abre `antecedencia_emissao_hora` horas antes do início. Para testar imediatamente, use uma antecedência igual ou ligeiramente menor que as horas até o início (por exemplo, início em 48h e antecedência 48); a janela abre na hora.
 4. Abra **Bilheteria → Emitir ingresso**. O evento com janela aberta aparece no seletor.
 5. Para a TV, abra `/tv`; o evento ativo vem do módulo real.
 
