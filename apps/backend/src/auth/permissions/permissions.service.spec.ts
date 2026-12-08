@@ -66,6 +66,48 @@ describe('PermissionsService', () => {
     expect(roles).toEqual(new Set(['users:read', 'users:create']));
   });
 
+  it('concede evento ativo ao Funcionário sem conceder leitura da gestão geral', async () => {
+    RolesCatalog.register('eventos:ver-ativo');
+    RolesCatalog.register('eventos:read');
+    findOne.mockResolvedValue(criarUsuario(28, 1));
+
+    const roles = await service.getEffectiveRoles(28);
+
+    expect(roles.has('eventos:ver-ativo')).toBe(true);
+    expect(roles.has('eventos:read')).toBe(false);
+  });
+
+  it('concede a consulta operacional ao Administrador junto da leitura genérica', async () => {
+    RolesCatalog.register('eventos:ver-ativo');
+    RolesCatalog.register('eventos:read');
+    findOne.mockResolvedValue(criarUsuario(29, 2));
+
+    const roles = await service.getEffectiveRoles(29);
+
+    expect(roles.has('eventos:ver-ativo')).toBe(true);
+    expect(roles.has('eventos:read')).toBe(true);
+  });
+
+  it('concede somente a consulta de mapa e layout ao Funcionário', async () => {
+    RolesCatalog.register('assentos:consultar-mapa');
+    RolesCatalog.register('assentos:read');
+    findOne.mockResolvedValue(criarUsuario(30, 1));
+
+    const roles = await service.getEffectiveRoles(30);
+
+    expect(roles.has('assentos:consultar-mapa')).toBe(true);
+    expect(roles.has('assentos:read')).toBe(false);
+  });
+
+  it('mantém a consulta de mapa para o Administrador', async () => {
+    RolesCatalog.register('assentos:consultar-mapa');
+    findOne.mockResolvedValue(criarUsuario(31, 2));
+
+    const roles = await service.getEffectiveRoles(31);
+
+    expect(roles.has('assentos:consultar-mapa')).toBe(true);
+  });
+
   it('nega permissões para usuário excluído, perfil inativo ou usuário ausente', async () => {
     findOne.mockResolvedValueOnce(
       criarUsuario(23, 2, { usuarioExcluido: true }),
