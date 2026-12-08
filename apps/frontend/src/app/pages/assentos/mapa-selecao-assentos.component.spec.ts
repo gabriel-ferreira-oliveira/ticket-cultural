@@ -57,7 +57,7 @@ describe('MapaSelecaoAssentosComponent', () => {
     expect(component.selecionados().size).toBe(0);
   });
 
-  it('respeita o limite e emite limiteAtingido', () => {
+  it('substitui a seleção quando o limite está cheio', () => {
     const limite = vi.fn();
     const fixture = TestBed.createComponent(MapaSelecaoAssentosComponent);
     fixture.componentRef.setInput('assentos', component.assentos());
@@ -68,7 +68,21 @@ describe('MapaSelecaoAssentosComponent', () => {
     limitado.aoClicarAssento({ assento: limitado.assentos()[0], shift: false });
     limitado.aoClicarAssento({ assento: limitado.assentos()[1], shift: false });
 
-    expect(limitado.selecionados()).toEqual(new Set(['a1']));
+    expect(limitado.selecionados()).toEqual(new Set(['a2']));
+    expect(limite).not.toHaveBeenCalled();
+  });
+
+  it('emite limiteAtingido ao tentar selecionar a fileira acima do limite', () => {
+    const limite = vi.fn();
+    const fixture = TestBed.createComponent(MapaSelecaoAssentosComponent);
+    fixture.componentRef.setInput('assentos', component.assentos());
+    fixture.componentRef.setInput('limiteSelecao', 1);
+    const limitado = fixture.componentInstance;
+    limitado.limiteAtingido.subscribe(limite);
+
+    limitado.aoSelecionarFileira('A');
+
+    expect(limitado.selecionados().size).toBe(0);
     expect(limite).toHaveBeenCalledTimes(1);
   });
 

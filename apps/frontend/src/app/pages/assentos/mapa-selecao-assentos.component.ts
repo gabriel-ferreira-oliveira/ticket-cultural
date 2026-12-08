@@ -84,19 +84,27 @@ export class MapaSelecaoAssentosComponent {
       return;
     }
 
+    const selecaoAtual = this.selecionados();
+    const limite = this.limiteSelecao();
+    const substituir =
+      limite !== null && selecaoAtual.size >= limite
+        ? this.assentoParaSubstituir(selecaoAtual)
+        : null;
+
     const resultado =
       event.shift && this.permitirIntervalo()
         ? selecionarIntervalo(
             this.assentos(),
-            this.selecionados(),
+            selecaoAtual,
             this.ultimoSelecionado(),
             assento.assentoId,
-            this.limiteSelecao(),
+            limite,
           )
         : alternarSelecao(
-            this.selecionados(),
+            selecaoAtual,
             assento.assentoId,
-            this.limiteSelecao(),
+            limite,
+            substituir,
           );
 
     this.aplicarSelecao(resultado, assento.assentoId);
@@ -182,6 +190,17 @@ export class MapaSelecaoAssentosComponent {
     this.ultimoSelecionado.set(assentoId);
     this.selecionados.set(resultado);
     this.selecaoChange.emit(resultado);
+  }
+
+  private assentoParaSubstituir(
+    selecao: ReadonlySet<string>,
+  ): string | null {
+    const ultimo = this.ultimoSelecionado();
+    if (ultimo && selecao.has(ultimo)) {
+      return ultimo;
+    }
+
+    return selecao.values().next().value ?? null;
   }
 
   private digitando(event: KeyboardEvent): boolean {

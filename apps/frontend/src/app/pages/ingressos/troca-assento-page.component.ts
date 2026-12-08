@@ -66,6 +66,9 @@ export class TrocaAssentoPageComponent implements OnInit {
   readonly confirmando = signal(false);
   readonly erro = signal<string | null>(null);
 
+  private sugestaoAplicadaPara: readonly AssentoSugestao[] | null = null;
+  private sugestaoAplicadaN = 0;
+
   readonly n = computed(() => this.ingresso()?.assentos.length ?? 1);
 
   readonly catalogoPorChave = computed(
@@ -157,6 +160,15 @@ export class TrocaAssentoPageComponent implements OnInit {
       const n = this.n();
       const assentos = this.assentosSugestao();
       if (assentos.length === 0) return;
+      if (
+        this.sugestaoAplicadaPara === assentos &&
+        this.sugestaoAplicadaN === n
+      ) {
+        return;
+      }
+
+      this.sugestaoAplicadaPara = assentos;
+      this.sugestaoAplicadaN = n;
       this.sugerir(n, assentos);
     });
 
@@ -219,6 +231,15 @@ export class TrocaAssentoPageComponent implements OnInit {
     this.layout.set(layout);
     this.catalogo.set(catalogo);
     this.mapa.set(mapa.assentos);
+  }
+
+  sugerirNovamente(): void {
+    const assentos = this.assentosSugestao();
+    if (assentos.length === 0) {
+      return;
+    }
+
+    this.sugerir(this.n(), assentos);
   }
 
   onSelecaoChange(selecao: ReadonlySet<string>): void {

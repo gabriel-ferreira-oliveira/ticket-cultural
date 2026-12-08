@@ -38,6 +38,16 @@ describe('selecao-assentos', () => {
     expect(alternarSelecao(new Set(['a1']), 'a2', 1)).toBeNull();
   });
 
+  it('substitui o assento indicado quando o limite está cheio', () => {
+    expect(alternarSelecao(new Set(['a1']), 'a2', 1, 'a1')).toEqual(
+      new Set(['a2']),
+    );
+    expect(
+      alternarSelecao(new Set(['a1', 'a2']), 'a3', 2, 'a2'),
+    ).toEqual(new Set(['a1', 'a3']));
+    expect(alternarSelecao(new Set(['a1']), 'a2', 1, 'a9')).toBeNull();
+  });
+
   it('seleciona o intervalo entre o último assento e o atual', () => {
     const assentos = [
       assento('a1', 'A', 1),

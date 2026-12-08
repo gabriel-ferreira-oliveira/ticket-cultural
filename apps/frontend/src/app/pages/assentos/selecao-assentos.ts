@@ -6,6 +6,7 @@ export function alternarSelecao(
   atuais: ReadonlySet<string>,
   assentoId: string,
   limite: number | null = null,
+  substituir: string | null = null,
 ): ResultadoSelecao {
   const proximos = new Set(atuais);
   if (proximos.has(assentoId)) {
@@ -14,7 +15,10 @@ export function alternarSelecao(
   }
 
   if (limite !== null && proximos.size >= limite) {
-    return null;
+    if (!substituir || !proximos.has(substituir)) {
+      return null;
+    }
+    proximos.delete(substituir);
   }
 
   proximos.add(assentoId);

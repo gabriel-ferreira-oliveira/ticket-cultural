@@ -88,6 +88,9 @@ export class EmissaoPageComponent implements OnInit {
   readonly erro = signal<string | null>(null);
   readonly confirmando = signal(false);
 
+  private sugestaoAplicadaPara: readonly AssentoSugestao[] | null = null;
+  private sugestaoAplicadaN = 0;
+
   readonly espFormAberto = signal(false);
   readonly espErro = signal<string | null>(null);
   readonly espSalvando = signal(false);
@@ -213,6 +216,15 @@ export class EmissaoPageComponent implements OnInit {
       const n = this.n();
       const assentos = this.assentosSugestao();
       if (assentos.length === 0) return;
+      if (
+        this.sugestaoAplicadaPara === assentos &&
+        this.sugestaoAplicadaN === n
+      ) {
+        return;
+      }
+
+      this.sugestaoAplicadaPara = assentos;
+      this.sugestaoAplicadaN = n;
       this.sugerir(n, assentos);
     });
 
@@ -354,6 +366,15 @@ export class EmissaoPageComponent implements OnInit {
     this.selecionados.set(new Set());
     this.selecaoValida.set(true);
     this.erro.set(null);
+  }
+
+  sugerirNovamente(): void {
+    const assentos = this.assentosSugestao();
+    if (assentos.length === 0) {
+      return;
+    }
+
+    this.sugerir(this.n(), assentos);
   }
 
   onSelecaoChange(selecao: ReadonlySet<string>): void {
