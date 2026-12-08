@@ -33,10 +33,16 @@ describe('PostgreSQL migrations', () => {
         migration.name.includes('AddUsuarioPessoaFuncionario'),
       ),
     ).toBe(true);
+    expect(
+      executed.some((migration) =>
+        migration.name.includes('FixEventosUuidPrimaryKey'),
+      ),
+    ).toBe(true);
 
     const queryRunner = dataSource.createQueryRunner();
     const tables = [
       'users',
+      'eventos',
       'perfis',
       'funcionalidades',
       'funcionalidades_acoes',
@@ -56,6 +62,22 @@ describe('PostgreSQL migrations', () => {
     for (const table of tables) {
       await expect(queryRunner.hasTable(table)).resolves.toBe(true);
     }
+
+    const eventos = await queryRunner.getTable('eventos');
+    const eventoId = eventos?.findColumnByName('id');
+    expect(eventoId?.type).toBe('uuid');
+
+    const [evento] = await queryRunner.query(
+      `INSERT INTO "eventos" (
+        "version", "titulo", "descricao", "antecedencia_emissao_hora",
+        "tempo_tolerancia", "status", "data_horario_inicio",
+        "data_horario_fim"
+      ) VALUES (1, '', '', 0, 0, '', now(), now())
+      RETURNING "id"`,
+    );
+    expect(evento.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
 
     const usuario = await queryRunner.getTable('Usuario');
     expect(usuario?.findColumnByName('id_usuario')).toBeDefined();
