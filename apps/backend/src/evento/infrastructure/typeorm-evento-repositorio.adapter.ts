@@ -4,6 +4,7 @@ import { FilterOperator } from '@repo/utils';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { BusinessException } from '../../common/exceptions/business.exception';
 import { EventoPort } from '../application/ports/evento.port';
+import { EventoAtivoPort } from '../application/ports/evento-ativo.port';
 import { Evento } from '../entities/evento.entity';
 import {
   EventoConsultaPaginada,
@@ -26,8 +27,10 @@ const EVENTO_COLUMNS: Record<string, string> = {
   updatedAt: 'evento.updatedAt',
 };
 
+const STATUS_INDISPONIVEIS_PARA_EMISSAO = ['Cancelado', 'Desabilitado'];
+
 @Injectable()
-export class EventoRepository implements EventoPort {
+export class EventoRepository implements EventoPort, EventoAtivoPort {
   constructor(
     @InjectRepository(Evento)
     private readonly repositorio: Repository<Evento>,
@@ -72,6 +75,51 @@ export class EventoRepository implements EventoPort {
 
   async listar(filters: EventoFilters = {}) {
     return this.repositorio.find({ where: filters });
+  }
+
+  async listarEventosComJanelaAberta(instante: Date): Promise<Evento[]> {
+    return this.repositorio
+      .createQueryBuilder('evento')
+      .where('evento.deletedAt IS NULL')
+      .andWhere('evento.status NOT IN (:...statusIndisponiveis)', {
+        statusIndisponiveis: STATUS_INDISPONIVEIS_PARA_EMISSAO,
+      })
+      .andWhere(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour') <= :instante",
+        { instante },
+      )
+      .andWhere(
+        "LEAST(evento.data_horario_inicio + (evento.tempo_tolerancia * INTERVAL '1 minute'), evento.data_horario_fim) >= :instante",
+        { instante },
+      )
+      .take(2)
+      .getMany();
+  }
+
+  async listarEventosDoDia(
+    inicioDoDia: Date,
+    fimDoDia: Date,
+    instante: Date,
+  ): Promise<Evento[]> {
+    return this.repositorio
+      .createQueryBuilder('evento')
+      .where('evento.deletedAt IS NULL')
+      .andWhere('evento.status NOT IN (:...statusIndisponiveis)', {
+        statusIndisponiveis: STATUS_INDISPONIVEIS_PARA_EMISSAO,
+      })
+      .andWhere('evento.data_horario_inicio >= :inicioDoDia', {
+        inicioDoDia,
+      })
+      .andWhere('evento.data_horario_inicio < :fimDoDia', { fimDoDia })
+      .andWhere(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour') > :instante",
+        { instante },
+      )
+      .orderBy(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour')",
+        'ASC',
+      )
+      .getMany();
   }
 
   async listarPaginado(consulta: EventoConsultaPaginada) {

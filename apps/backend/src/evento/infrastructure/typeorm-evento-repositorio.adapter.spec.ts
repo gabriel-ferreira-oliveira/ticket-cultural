@@ -87,4 +87,76 @@ describe('EventoRepository.listarPaginado', () => {
       );
     });
   });
+
+  describe('EventoRepository de consulta operacional', () => {
+    it('filtra exclusão lógica e aplica a janela de emissão inclusiva no PostgreSQL', async () => {
+      const builder = {
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        take: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([{ id: 'evento-ativo' }]),
+      } as unknown as jest.Mocked<SelectQueryBuilder<Evento>>;
+      const typeormRepository = {
+        createQueryBuilder: jest.fn().mockReturnValue(builder),
+      } as unknown as Repository<Evento>;
+      const repository = new EventoRepository(typeormRepository);
+      const instante = new Date('2026-12-08T12:00:00.000Z');
+
+      await expect(repository.listarEventosComJanelaAberta(instante)).resolves.toEqual([
+        { id: 'evento-ativo' },
+      ]);
+
+      expect(typeormRepository.createQueryBuilder).toHaveBeenCalledWith('evento');
+      expect(builder.where).toHaveBeenCalledWith('evento.deletedAt IS NULL');
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        'evento.status NOT IN (:...statusIndisponiveis)',
+        { statusIndisponiveis: ['Cancelado', 'Desabilitado'] },
+      );
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour') <= :instante",
+        { instante },
+      );
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        "LEAST(evento.data_horario_inicio + (evento.tempo_tolerancia * INTERVAL '1 minute'), evento.data_horario_fim) >= :instante",
+        { instante },
+      );
+      expect(builder.take).toHaveBeenCalledWith(2);
+    });
+
+    it('consulta próximos eventos do dia pela abertura mais próxima', async () => {
+      const builder = {
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([]),
+      } as unknown as jest.Mocked<SelectQueryBuilder<Evento>>;
+      const typeormRepository = {
+        createQueryBuilder: jest.fn().mockReturnValue(builder),
+      } as unknown as Repository<Evento>;
+      const repository = new EventoRepository(typeormRepository);
+      const inicioDoDia = new Date('2026-12-08T00:00:00.000Z');
+      const fimDoDia = new Date('2026-12-09T00:00:00.000Z');
+      const instante = new Date('2026-12-08T10:00:00.000Z');
+
+      await repository.listarEventosDoDia(inicioDoDia, fimDoDia, instante);
+
+      expect(builder.where).toHaveBeenCalledWith('evento.deletedAt IS NULL');
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        'evento.data_horario_inicio >= :inicioDoDia',
+        { inicioDoDia },
+      );
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        'evento.data_horario_inicio < :fimDoDia',
+        { fimDoDia },
+      );
+      expect(builder.andWhere).toHaveBeenCalledWith(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour') > :instante",
+        { instante },
+      );
+      expect(builder.orderBy).toHaveBeenCalledWith(
+        "evento.data_horario_inicio - (evento.antecedencia_emissao_hora * INTERVAL '1 hour')",
+        'ASC',
+      );
+    });
+  });
 });

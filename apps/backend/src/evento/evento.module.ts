@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuditoriaModule } from '../auditoria/auditoria.module';
 import { ConsultarCrud } from '../common/crud/application/use-cases/consultar-crud.use-case';
 import { ExecutarEscritaCrud } from '../common/crud/application/use-cases/executar-escrita-crud.use-case';
 import {
@@ -24,12 +25,18 @@ import {
 } from '../common/crud/application/ports/mascara-crud.port';
 import { eventoCrudConfig } from './evento.config';
 import { EventoController } from './evento.controller';
+import { EventoAtivoController } from './evento-ativo.controller';
 import { EventosService } from './eventos.service';
 import { CreateEventoDto } from './dto/create-evento.dto';
 import { UpdateEventoDto } from './dto/update-evento.dto';
 import { Evento } from './entities/evento.entity';
 import { EventoRepository } from './infrastructure/typeorm-evento-repositorio.adapter';
 import { EventoPort } from './application/ports/evento.port';
+import {
+  EVENTO_ATIVO_PORT,
+  EventoAtivoPort,
+} from './application/ports/evento-ativo.port';
+import { ConsultarEventoAtivoUseCase } from './application/use-cases/consultar-evento-ativo.use-case';
 import { CriarEventoUseCase } from './application/use-cases/criar-evento.use-case';
 import { EditarEventoUseCase } from './application/use-cases/editar-evento.use-case';
 import { ExcluirEventoUseCase } from './application/use-cases/excluir-evento.use-case';
@@ -39,11 +46,21 @@ import { EventoCrudRegistroLeituraAdapter } from './infrastructure/adapters/even
 import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-crud-lista-leitura.adapter';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Evento])],
-  controllers: [EventoController],
+  imports: [TypeOrmModule.forFeature([Evento]), AuditoriaModule],
+  controllers: [EventoController, EventoAtivoController],
   providers: [
     EventoRepository,
     EventosService,
+    {
+      provide: EVENTO_ATIVO_PORT,
+      useExisting: EventoRepository,
+    },
+    {
+      provide: ConsultarEventoAtivoUseCase,
+      useFactory: (eventoAtivo: EventoAtivoPort) =>
+        new ConsultarEventoAtivoUseCase(eventoAtivo),
+      inject: [EVENTO_ATIVO_PORT],
+    },
     {
       provide: CRUD_ESCRITA_PORT,
       useExisting: EventosService,
@@ -118,6 +135,6 @@ import { EventoCrudListaLeituraAdapter } from './infrastructure/adapters/evento-
     EventoCrudRegistroLeituraAdapter,
     EventoCrudListaLeituraAdapter,
   ],
-  exports: [EventosService],
+  exports: [EventosService, ConsultarEventoAtivoUseCase],
 })
 export class EventoModule {}

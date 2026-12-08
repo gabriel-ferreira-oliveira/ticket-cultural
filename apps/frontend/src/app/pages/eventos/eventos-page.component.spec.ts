@@ -110,6 +110,20 @@ describe('EventosPageComponent', () => {
     expect(route?.loadComponent).toBeTypeOf('function');
   });
 
+  it('should register event-day access for the operational permission', () => {
+    const route = routes.find((candidate) => candidate.path === 'evento-do-dia');
+    const menuItem = SIDEBAR_MENU_ITEMS.flatMap((item) => item.children ?? [])
+      .find((item) => item.id === 'evento-ativo');
+
+    expect(route?.canActivate).toHaveLength(2);
+    expect(route?.canActivate?.[1]).toBeTypeOf('function');
+    expect(route?.loadComponent).toBeTypeOf('function');
+    expect(menuItem).toMatchObject({
+      route: '/evento-do-dia',
+      roles: ['eventos:ver-ativo'],
+    });
+  });
+
   it('should expose the events route in the menu only to users with events:read', () => {
     const menuItem = SIDEBAR_MENU_ITEMS.flatMap((item) => item.children ?? [])
       .find((item) => item.id === 'eventos');
