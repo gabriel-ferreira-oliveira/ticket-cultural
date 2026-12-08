@@ -111,7 +111,7 @@ export class AssentosController {
   }
 
   @Get('layout')
-  @Operation(ASSENTO_ROLES.read)
+  @Operation(ASSENTO_ROLES.mapRead)
   @ApiOperation({ summary: 'Consultar o layout fixo do teatro' })
   layout(): LayoutAssentoDto[] {
     return this.layoutTeatro.listarAssentos();

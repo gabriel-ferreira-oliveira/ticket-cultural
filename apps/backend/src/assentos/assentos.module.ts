@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditoriaModule } from '../common/audit/auditoria.module';
+import { EventoModule } from '../evento/evento.module';
 import {
   AUDITORIA_PORT,
   AuditoriaPort,
@@ -50,15 +51,22 @@ import { LayoutTeatroService } from './infrastructure/layout/layout-teatro.servi
 import { AssentosController } from './infrastructure/http/controllers/assentos.controller';
 import { BloqueiosController } from './infrastructure/http/controllers/bloqueios.controller';
 import { MapaController } from './infrastructure/http/controllers/mapa.controller';
+import { EventoAtivoMapaController } from './infrastructure/http/controllers/evento-ativo-mapa.controller';
 import { SeedAssentosService } from './infrastructure/seed/seed-assentos.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Assento, BloqueioAssento]),
     AuditoriaModule,
+    EventoModule,
     TransactionModule,
   ],
-  controllers: [AssentosController, BloqueiosController, MapaController],
+  controllers: [
+    AssentosController,
+    BloqueiosController,
+    MapaController,
+    EventoAtivoMapaController,
+  ],
   providers: [
     SeedAssentosService,
     LayoutTeatroService,
