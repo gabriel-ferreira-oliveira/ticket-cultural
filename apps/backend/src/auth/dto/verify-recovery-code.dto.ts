@@ -1,6 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+﻿import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  Length,
+  Matches,
+} from 'class-validator';
 
 export class VerifyRecoveryCodeDto {
   @ApiProperty({
@@ -19,5 +24,6 @@ export class VerifyRecoveryCodeDto {
   })
   @IsString({ message: 'O código deve ser uma string válida' })
   @Length(6, 6, { message: 'O código deve ter 6 dígitos' })
+  @Matches(/^\d{6}$/, { message: 'O código deve conter apenas 6 dígitos' })
   codigo!: string;
 }

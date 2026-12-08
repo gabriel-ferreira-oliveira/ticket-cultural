@@ -1,5 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, Length } from 'class-validator';
+﻿import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Length,
+  Matches,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 import { SenhaForte } from '../../common/validators/senha-forte.validator';
 
@@ -20,6 +26,7 @@ export class ResetPasswordDto {
   })
   @IsString({ message: 'O código deve ser uma string válida' })
   @Length(6, 6, { message: 'O código deve ter 6 dígitos' })
+  @Matches(/^\d{6}$/, { message: 'O código deve conter apenas 6 dígitos' })
   codigo!: string;
 
   @ApiProperty({
