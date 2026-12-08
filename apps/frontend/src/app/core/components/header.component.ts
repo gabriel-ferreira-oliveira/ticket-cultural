@@ -60,7 +60,9 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
       </nav>
     </ui-header>
   `,
-  styles: [`.ticket-title { color: white; font-size: 1.65rem; font-weight: 400; text-decoration: none; white-space: nowrap; }`],
+  styles: [
+    `.ticket-title { color: var(--color-foreground); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }`,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {

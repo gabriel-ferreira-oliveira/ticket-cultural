@@ -5,38 +5,38 @@
 @import '@angular/cdk/overlay-prebuilt.css';
 
 @theme {
-  /* === MARCA TICKET CULTURAL / SECULT === */
-  --color-brand-50: #e4f1ee;
-  --color-brand-100: #c9e4df;
-  --color-brand-200: #9acfc7;
-  --color-brand-300: #6bb8ad;
-  --color-brand-400: #3e9e92;
-  --color-brand-500: #1c857a;
-  --color-brand-600: #117871;
-  --color-brand-700: #0e655f;
-  --color-brand-800: #0a4f4a;
-  --color-brand-900: #083d39;
-  --color-brand-950: #052a27;
+  /* === TIPOGRAFIA TICKET CULTURAL === */
+  --font-sans: 'Figtree', 'Segoe UI', system-ui, sans-serif;
 
-  /* === TOKENS SEMÂNTICOS (Light) === */
-  --color-primary:            #3262a5;
-  --color-primary-foreground:  oklch(98% 0 0);
-  --color-primary-hover:       #254d87;
+  /* === MARCA TICKET CULTURAL (Azuis) === */
+  --color-brand-50: #eaf1ff;
+  --color-brand-100: #d5e4ff;
+  --color-brand-200: #adc9ff;
+  --color-brand-300: #7db4ff;
+  --color-brand-400: #4c8df0;
+  --color-brand-500: #2563c9;
+  --color-brand-600: #1c55c9;
+  --color-brand-700: #1543a3;
+  --color-brand-800: #0f3380;
+  --color-brand-900: #0b2a6b;
+  --color-brand-950: #0a1020;
 
-  --color-background:          #f1f1f3;
-  --color-foreground:          oklch(20% 0.02 264);
+  /* === TOKENS SEMÂNTICOS (Light — Neutros Frios + Azul) === */
+  --color-primary: #1c55c9;
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: #0f3a91;
 
-  --color-surface: #fffcf6;
-  --color-surface-foreground: #1f2a2a;
+  --color-background: #f4f7fc;
+  --color-foreground: #0b1f44;
 
-  --color-muted: #efe8da;
-  --color-muted-foreground: #5c6b67;
+  --color-surface: #ffffff;
+  --color-surface-foreground: #0b1f44;
 
-  --color-border:              oklch(90% 0.01 264);
-  --color-ring:                #3262a5;
-  
-  --color-card:                var(--color-surface);
-  --color-card-foreground:     var(--color-surface-foreground);
+  --color-muted: #eef2f9;
+  --color-muted-foreground: #475c82;
+
+  --color-border: #d5dfee;
+  --color-ring: #1c55c9;
 
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-surface-foreground);
@@ -141,7 +141,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary transition-colors duration-200;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200;
   }
 
   .assentos-dialog {
