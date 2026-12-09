@@ -25,7 +25,7 @@ import {
   type DashboardSettingsPort,
   type ReportGeneratorPort,
 } from './application/ports';
-import { DemoDashboardDataAdapter } from './infrastructure/adapters/demo-dashboard-data.adapter';
+import { TypeOrmDashboardDataAdapter } from './infrastructure/adapters/typeorm-dashboard-data.adapter';
 import { SystemClockAdapter } from './infrastructure/adapters/system-clock.adapter';
 import { TemplateReportGeneratorAdapter } from './infrastructure/adapters/template-report-generator.adapter';
 import { TypeOrmAccessLogAdapter } from './infrastructure/adapters/typeorm-access-log.adapter';
@@ -47,18 +47,7 @@ import { DashboardController } from './infrastructure/http/dashboard.controller'
     },
     {
       provide: DASHBOARD_DATA_PORT,
-      useFactory: (clock: ClockPort): DashboardDataPort => {
-        if (
-          process.env.NODE_ENV === 'production' &&
-          process.env.DASHBOARD_ALLOW_DEMO_DATA !== 'true'
-        ) {
-          throw new Error(
-            'O painel está com dados de demonstração. Defina DASHBOARD_ALLOW_DEMO_DATA=true ou implemente o adapter SQL.',
-          );
-        }
-        return new DemoDashboardDataAdapter(clock);
-      },
-      inject: [CLOCK_PORT],
+      useClass: TypeOrmDashboardDataAdapter,
     },
     {
       provide: DASHBOARD_SETTINGS_PORT,
