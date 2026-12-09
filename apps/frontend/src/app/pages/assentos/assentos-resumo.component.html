@@ -1,46 +1,49 @@
 <aside
   [class]="
-    'flex flex-col self-start rounded-xl bg-surface p-5 ' + (temSelecao() ? '' : 'xl:min-h-[560px]')
+    'flex flex-col self-start rounded-xl border border-border bg-surface p-5 shadow-card ' +
+    (temSelecao() ? '' : 'xl:min-h-[560px]')
   "
 >
   <div>
-    <h2 class="text-xl font-semibold leading-[1.22] text-[#0b1f44]">Resumo</h2>
+    <h2 class="text-lg font-semibold leading-tight text-foreground">Resumo</h2>
     @if (evento(); as eventoAtual) {
-      <p class="mt-1 text-[12.5px] font-semibold leading-[1.22] text-[#0b1f44]">
+      <p class="mt-1 text-xs font-semibold leading-snug text-foreground">
         {{ eventoAtual.nome }}
       </p>
-      <p class="text-xs text-[#4d6185]">{{ eventoAtual.inicio | date: 'dd/MM/yyyy · HH:mm' }}</p>
+      <p class="text-xs text-muted-foreground tabular-nums">
+        {{ eventoAtual.inicio | date: 'dd/MM/yyyy · HH:mm' }}
+      </p>
     } @else {
-      <p class="mt-1 text-xs text-[#4d6185]">Nenhum evento selecionado</p>
+      <p class="mt-1 text-xs text-muted-foreground">Nenhum evento selecionado</p>
     }
   </div>
 
-  <div class="mt-3 border-t border-[#e2e9f4] pt-3">
-    <h3 class="text-xs font-semibold text-[#4d6185]">Totais por tipo</h3>
+  <div class="mt-4 border-t border-border pt-4">
+    <h3 class="text-xs font-semibold text-muted-foreground">Totais por tipo</h3>
     <dl class="mt-2 flex flex-col gap-1.5 text-xs">
       <div class="flex justify-between">
-        <dt class="text-[#3d5173]">Simples</dt>
-        <dd class="font-semibold text-[#0b1f44]">{{ totalSimples() }}</dd>
+        <dt class="text-muted-foreground">Simples</dt>
+        <dd class="font-semibold text-foreground tabular-nums">{{ totalSimples() }}</dd>
       </div>
       <div class="flex justify-between">
-        <dt class="text-[#3d5173]">Cadeirante</dt>
-        <dd class="font-semibold text-[#0b1f44]">{{ totalCadeirantes() }}</dd>
+        <dt class="text-muted-foreground">Cadeirante</dt>
+        <dd class="font-semibold text-foreground tabular-nums">{{ totalCadeirantes() }}</dd>
       </div>
       <div class="flex justify-between">
-        <dt class="text-[#3d5173]">Duplo</dt>
-        <dd class="font-semibold text-[#0b1f44]">{{ totalDuplos() }}</dd>
+        <dt class="text-muted-foreground">Duplo</dt>
+        <dd class="font-semibold text-foreground tabular-nums">{{ totalDuplos() }}</dd>
       </div>
-      <div class="mt-1 flex justify-between border-t border-[#e2e9f4] pt-2">
-        <dt class="font-semibold text-[#0b1f44]">Total de lugares</dt>
-        <dd class="font-semibold text-[#0b1f44]">{{ total() }}</dd>
+      <div class="mt-1 flex justify-between border-t border-border pt-2">
+        <dt class="font-semibold text-foreground">Total de lugares</dt>
+        <dd class="font-semibold text-foreground tabular-nums">{{ total() }}</dd>
       </div>
     </dl>
   </div>
 
-  <div class="mt-3 border-t border-[#e2e9f4] pt-3">
+  <div class="mt-4 border-t border-border pt-4">
     <div class="flex items-center justify-between gap-2">
-      <h3 class="text-xs font-semibold text-[#4d6185]">Seleção</h3>
-      <span class="text-xs text-[#4d6185]">
+      <h3 class="text-xs font-semibold text-muted-foreground">Seleção</h3>
+      <span class="text-xs text-muted-foreground tabular-nums">
         @if (temSelecao()) {
           {{ selecionados().length }} {{ selecionados().length === 1 ? 'assento' : 'assentos' }}
         } @else {
@@ -50,12 +53,12 @@
     </div>
 
     @if (!temSelecao()) {
-      <p class="mt-1 text-xs text-[#4d6185]">Selecione um assento no mapa.</p>
+      <p class="mt-1 text-xs text-muted-foreground">Selecione um assento no mapa.</p>
     } @else {
       <div class="mt-2 flex max-h-[178px] flex-col gap-1 overflow-y-auto">
         @for (assento of selecionados(); track assento.id) {
           <span
-            class="flex h-[30px] items-center rounded-md bg-[#eaf1ff] px-2.5 text-xs font-semibold text-[#1c55c9]"
+            class="flex h-8 items-center rounded-md bg-brand-50 px-2.5 text-xs font-semibold text-primary tabular-nums"
           >
             {{ assento.identificacao }}
           </span>
@@ -67,7 +70,7 @@
           <button
             ui-button
             type="button"
-            class="h-10 w-full bg-[#1c55c9] text-[13.5px] text-[#ffffff] shadow-none hover:bg-[#0f3a91]"
+            class="h-10 w-full"
             (click)="bloquear.emit()"
           >
             Bloquear assentos
@@ -77,7 +80,7 @@
           ui-button
           type="button"
           variant="outline"
-          class="h-10 w-full text-[13.5px]"
+          class="h-10 w-full"
           (click)="limpar.emit()"
         >
           Limpar seleção
@@ -87,11 +90,11 @@
   </div>
 
   @if (podeCriar() && !temSelecao()) {
-    <div class="mt-auto flex flex-col gap-2 border-t border-[#e2e9f4] pt-3">
+    <div class="mt-auto flex flex-col gap-2 border-t border-border pt-4">
       <button
         ui-button
         type="button"
-        class="h-10 w-full bg-[#1c55c9] text-[13.5px] text-[#ffffff] shadow-none hover:bg-[#0f3a91]"
+        class="h-10 w-full"
         (click)="novo.emit()"
       >
         + Novo assento
@@ -100,7 +103,7 @@
         ui-button
         type="button"
         variant="outline"
-        class="h-10 w-full border-[#c5d4ea] bg-surface text-[13.5px] text-[#1c55c9] hover:bg-[#eef2f9]"
+        class="h-10 w-full"
         (click)="sequencia.emit()"
       >
         Cadastrar em sequência
