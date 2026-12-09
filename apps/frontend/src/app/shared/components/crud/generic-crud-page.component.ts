@@ -1,9 +1,12 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  TemplateRef,
   Type,
   computed,
+  contentChild,
   inject,
   input,
   signal,
@@ -16,6 +19,7 @@ import {
 } from '../../../core/crud/generic-crud.service';
 import { FormErrorHandlerService } from '../../../core/errors/form-error-handler.service';
 import { ButtonComponent } from '../ui/button.component';
+import type { CardMenuItem } from '../ui/card-menu/ui-card-menu.component';
 import { UiDialogService } from '../ui/dialog/ui-dialog.service';
 import { ToastService } from '../ui/toast.service';
 import {
@@ -39,6 +43,15 @@ export interface CrudPageHeaderAction {
   handler: () => void;
 }
 
+export interface CrudCardContext<E> {
+  $implicit: E;
+  menuItems: CardMenuItem[];
+  canEdit: boolean;
+  canDelete: boolean;
+  edit: () => void;
+  remove: () => void;
+}
+
 export interface CrudPageConfig<
   E extends { id: string; version?: number } = { id: string; version?: number },
 > {
@@ -54,6 +67,8 @@ export interface CrudPageConfig<
   headerActions?: CrudPageHeaderAction[];
   /** Oculta o botão padrão de criação (ex.: quando a criação tem uma rota própria). */
   showCreateButton?: boolean;
+  /** Classes Tailwind da grade quando um #cardTemplate é projetado. */
+  cardGridClass?: string;
   customModalComponent?: Type<unknown>;
   isRowReadOnly?: (row: E) => boolean;
   canEditRow?: (row: E) => boolean;
@@ -65,6 +80,7 @@ export interface CrudPageConfig<
   selector: 'app-generic-crud-page',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     ButtonComponent,
     SmartFilterBarComponent,
     UiDataTableComponent,
@@ -83,6 +99,8 @@ export class GenericCrudPageComponent<
   private readonly errorHandler = inject(FormErrorHandlerService);
 
   readonly config = input.required<CrudPageConfig<E>>();
+  readonly cardTemplate =
+    contentChild<TemplateRef<CrudCardContext<E>>>('cardTemplate');
   readonly meta = signal<CrudResourceMetaDto | null>(null);
   readonly dataSource = signal<CrudTableDataSource<E>>(
     null as unknown as CrudTableDataSource<E>,
@@ -177,6 +195,53 @@ export class GenericCrudPageComponent<
         // Error handled by interceptor
       },
     });
+  }
+
+  readonly cardGridClass = computed(
+    () =>
+      this.config().cardGridClass ??
+      'grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch',
+  );
+
+  getCardContext(row: E): CrudCardContext<E> {
+    const actions = this.dataSource().actions();
+    const visibleActions = actions.filter((action) => {
+      if (action.permission && !this.authService.hasRole(action.permission)) {
+        return false;
+      }
+      if (action.visible && !action.visible(row)) {
+        return false;
+      }
+      return true;
+    });
+
+    const menuItems: CardMenuItem[] = visibleActions.map((action) => {
+      const disabled = action.disabled ? action.disabled(row) : false;
+      const label =
+        typeof action.label === 'function' ? action.label(row) : action.label;
+      return {
+        id: action.id,
+        label,
+        variant: action.variant === 'destructive' ? 'destructive' : 'default',
+        disabled,
+        disabledTooltip: action.disabledTooltip,
+        handler: () => action.handler(row),
+      };
+    });
+
+    const editAction = visibleActions.find((a) => a.id === 'edit');
+    const deleteAction = visibleActions.find((a) => a.id === 'delete');
+
+    return {
+      $implicit: row,
+      menuItems,
+      canEdit: Boolean(editAction && !(editAction.disabled?.(row) ?? false)),
+      canDelete: Boolean(
+        deleteAction && !(deleteAction.disabled?.(row) ?? false),
+      ),
+      edit: () => this.openEditModal(row),
+      remove: () => this.confirmDelete(row),
+    };
   }
 
   refreshTable(): void {

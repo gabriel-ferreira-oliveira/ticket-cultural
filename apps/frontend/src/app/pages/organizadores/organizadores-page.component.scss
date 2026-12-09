@@ -1,13 +1,10 @@
-.organizador-toolbar {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+:host {
+  display: block;
+}
 
-  button {
-    border: 1px solid #d8d0bf;
-    border-radius: 0.5rem;
-    background: #fff;
-    color: #0a4f4a;
-    padding: 0.55rem 0.75rem;
-  }
+.organizador-card__titulo {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
