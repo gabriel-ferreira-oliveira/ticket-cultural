@@ -86,8 +86,8 @@ export class EventoRepository implements EventoPort, EventoAtivoPort {
     return this.repositorio.find({ where: filters });
   }
 
-  async listarEventosComJanelaAberta(instante: Date): Promise<Evento[]> {
-    return this.repositorio
+  async listarEventosComJanelaAberta(instante: Date, limite: number | null = 2): Promise<Evento[]> {
+    const consulta = this.repositorio
       .createQueryBuilder('evento')
       .where('evento.deletedAt IS NULL')
       .andWhere('evento.status NOT IN (:...statusIndisponiveis)', {
@@ -101,8 +101,11 @@ export class EventoRepository implements EventoPort, EventoAtivoPort {
         "LEAST(evento.data_horario_inicio + (evento.tempo_tolerancia * INTERVAL '1 minute'), evento.data_horario_fim) >= :instante",
         { instante },
       )
-      .take(2)
-      .getMany();
+      .orderBy('evento.data_horario_inicio', 'ASC')
+      .addOrderBy('evento.id', 'ASC');
+
+    if (limite !== null) consulta.take(limite);
+    return consulta.getMany();
   }
 
   async listarEventosDoDia(

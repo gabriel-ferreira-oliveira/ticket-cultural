@@ -50,9 +50,11 @@ describe('EventoIngressoAdapter', () => {
       status: 'NAO_INICIADO',
     });
 
-    await expect(adapter.listarDisponiveis(new Date())).resolves.toHaveLength(
+    const agora = new Date();
+    await expect(adapter.listarDisponiveis(agora)).resolves.toHaveLength(
       1,
     );
+    expect(ativos.listarEventosComJanelaAberta).toHaveBeenCalledWith(agora, null);
   });
 
   it('retorna null quando o evento não existe', async () => {
