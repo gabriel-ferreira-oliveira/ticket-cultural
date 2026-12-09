@@ -1,3 +1,29 @@
 :host {
   display: block;
 }
+
+.ticket-card__divider {
+  position: relative;
+  border-top: 1.5px dashed var(--color-border);
+  margin: 0;
+}
+
+.ticket-card__divider::before,
+.ticket-card__divider::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.ticket-card__divider::before {
+  left: -9px;
+}
+
+.ticket-card__divider::after {
+  right: -9px;
+}

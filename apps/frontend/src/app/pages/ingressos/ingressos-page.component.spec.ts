@@ -184,4 +184,17 @@ describe('IngressosPageComponent', () => {
     expect(component.cancelarIngresso()).toBeNull();
     expect(component.erro()).toBeNull();
   });
+
+  it('renderiza os ingressos como ticket cards com número, evento, titular e assento', () => {
+    const fixture = TestBed.createComponent(IngressosPageComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const card = host.querySelector('[data-testid="ingresso-card"]');
+    expect(card).not.toBeNull();
+    expect(card?.textContent).toContain('2026-000001');
+    expect(card?.textContent).toContain('Concerto de Inverno');
+    expect(card?.textContent).toContain('Maria Souza');
+    expect(card?.textContent).toContain('A1');
+  });
 });
