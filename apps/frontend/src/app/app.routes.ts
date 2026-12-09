@@ -16,6 +16,7 @@ import {
   roleGuard,
 } from './core/auth/auth.guard';
 import { AuthService } from './core/auth/auth.service';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { OrganizadoresPageComponent } from './pages/organizadores/organizadores-page.component';
 
 export function defaultLanding(authService: AuthService): string {
@@ -89,17 +90,20 @@ export const routes: Routes = [
     path: 'perfil',
     component: UsersListComponent,
     canActivate: [authGuard, roleGuard('users:read')],
+    canDeactivate: [unsavedChangesGuard],
     data: { perfilProprio: true },
   },
   {
     path: 'admin',
     component: UsersListComponent,
     canActivate: [authGuard, roleGuard('users:read')],
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'users',
     component: UsersListComponent,
     canActivate: [authGuard, roleGuard('users:read')],
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'espectadores',
@@ -108,6 +112,7 @@ export const routes: Routes = [
         (module) => module.EspectadoresPageComponent,
       ),
     canActivate: [authGuard, roleGuard('espectadores:buscar')],
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'perfis',

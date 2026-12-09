@@ -112,5 +112,84 @@ describe('UiDialogService', () => {
     const cancelledResult = await cancelPromise;
     expect(cancelledResult).toBe(false);
   });
+
+  it('closes immediately on backdrop click when modal has no unsaved changes', () => {
+    const backdropClick = new Subject<MouseEvent>();
+    const keydownEvents = new Subject<KeyboardEvent>();
+    const closeSpy = vi.fn().mockImplementation((result?: unknown) => {
+      closedSubject.next(result);
+      closedSubject.complete();
+    });
+
+    cdkDialogMock.open.mockReturnValueOnce({
+      closed: closedSubject.asObservable(),
+      close: closeSpy,
+      backdropClick: backdropClick.asObservable(),
+      keydownEvents: keydownEvents.asObservable(),
+      componentInstance: { form: { dirty: false } },
+    });
+
+    service.open(DummyModalComponent);
+    backdropClick.next(new MouseEvent('click'));
+
+    expect(closeSpy).toHaveBeenCalledWith(undefined);
+    expect(cdkDialogMock.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for confirmation on backdrop click or Escape when modal has unsaved changes', () => {
+    const backdropClick = new Subject<MouseEvent>();
+    const keydownEvents = new Subject<KeyboardEvent>();
+    const confirmClosed = new Subject<unknown>();
+    const closeSpy = vi.fn().mockImplementation((result?: unknown) => {
+      closedSubject.next(result);
+      closedSubject.complete();
+    });
+
+    cdkDialogMock.open
+      .mockReturnValueOnce({
+        closed: closedSubject.asObservable(),
+        close: closeSpy,
+        backdropClick: backdropClick.asObservable(),
+        keydownEvents: keydownEvents.asObservable(),
+        componentInstance: { hasUnsavedChanges: () => true },
+      })
+      .mockReturnValueOnce({
+        closed: confirmClosed.asObservable(),
+        close: vi.fn(),
+      });
+
+    service.open(DummyModalComponent);
+    backdropClick.next(new MouseEvent('click'));
+
+    expect(closeSpy).not.toHaveBeenCalled();
+    expect(cdkDialogMock.open).toHaveBeenCalledTimes(2);
+    expect(cdkDialogMock.open).toHaveBeenLastCalledWith(
+      UiConfirmDialogComponent,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          message:
+            'Você tem dados preenchidos que não foram salvos. Deseja realmente sair?',
+        }),
+      }),
+    );
+
+    // Cancel confirmation -> modal stays open
+    confirmClosed.next(false);
+    confirmClosed.complete();
+    expect(closeSpy).not.toHaveBeenCalled();
+
+    // Press Escape -> confirm again -> user confirms -> modal closes
+    const secondConfirmClosed = new Subject<unknown>();
+    cdkDialogMock.open.mockReturnValueOnce({
+      closed: secondConfirmClosed.asObservable(),
+      close: vi.fn(),
+    });
+
+    keydownEvents.next(new KeyboardEvent('keydown', { key: 'Escape' }));
+    secondConfirmClosed.next(true);
+    secondConfirmClosed.complete();
+
+    expect(closeSpy).toHaveBeenCalledWith(undefined);
+  });
 });
 

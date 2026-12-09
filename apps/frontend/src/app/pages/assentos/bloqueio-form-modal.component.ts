@@ -28,6 +28,8 @@ import {
   UI_DIALOG_DATA,
   UiCdkDialogRef,
 } from '../../shared/components/ui/dialog/ui-dialog.types';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
 import { ToastService } from '../../shared/components/ui/toast.service';
@@ -69,9 +71,10 @@ function escopoValido(group: AbstractControl): ValidationErrors | null {
   styleUrl: './bloqueio-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BloqueioFormModalComponent {
+export class BloqueioFormModalComponent implements UnsavedChangesAware {
   readonly data = inject<BloqueioFormModalData>(UI_DIALOG_DATA);
   private readonly dialogRef = inject<UiCdkDialogRef<boolean>>(UiCdkDialogRef);
+  private readonly dialogService = inject(UiDialogService);
   private readonly assentosService = inject(AssentosService);
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(FormErrorHandlerService);
@@ -219,8 +222,20 @@ export class BloqueioFormModalComponent {
       });
   }
 
+  hasUnsavedChanges(): boolean {
+    return !this.submitting() && this.form.dirty;
+  }
+
   onClose(): void {
-    this.dialogRef.close(false);
+    if (!this.hasUnsavedChanges()) {
+      this.dialogRef.close(false);
+      return;
+    }
+    this.dialogService.confirmDiscardChanges().subscribe((confirmed) => {
+      if (confirmed) {
+        this.dialogRef.close(false);
+      }
+    });
   }
 
   private falhar(error: unknown): void {
