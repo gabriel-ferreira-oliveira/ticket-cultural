@@ -46,6 +46,7 @@ describe('App', () => {
           { path: 'evento-do-dia', component: DummyForgotRouteComponent },
           { path: 'ingressos/emitir', component: DummyForgotRouteComponent },
           { path: 'assentos', component: DummyForgotRouteComponent },
+          { path: 'dashboard', component: DummyForgotRouteComponent },
         ]),
         { provide: AuthService, useValue: mockAuthService },
       ],
@@ -120,6 +121,23 @@ describe('App', () => {
     await router.navigateByUrl('/assentos');
     fixture.detectChanges();
     expect(app.sidebarCollapsed()).toBe(true);
+
+    mockAuthService.isAuth.set(false);
+  });
+
+  it('should render /dashboard inside the unified ui-shell with header and sidebar', async () => {
+    mockAuthService.isAuth.set(true);
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/dashboard');
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('ui-shell')).toBeTruthy();
+    expect(host.querySelector('app-header')).toBeTruthy();
+    expect(host.querySelector('app-sidebar')).toBeTruthy();
+    expect(host.querySelector('app-dashboard-rail')).toBeNull();
 
     mockAuthService.isAuth.set(false);
   });

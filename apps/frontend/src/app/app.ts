@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { HeaderComponent } from './core/components/header.component';
-import { DashboardRailComponent } from './core/components/dashboard-rail/dashboard-rail.component';
 import { AppSidebarComponent } from './core/components/sidebar/app-sidebar.component';
 import { AuthService } from './core/auth/auth.service';
 import { ShellComponent } from './shared/components/layout/shell.component';
@@ -18,7 +17,6 @@ const DESKTOP_BREAKPOINT_PX = 768;
   imports: [
     RouterOutlet,
     HeaderComponent,
-    DashboardRailComponent,
     AppSidebarComponent,
     ShellComponent,
     ToastComponent,
@@ -41,19 +39,16 @@ export class App {
       map(
         (event) =>
           event.urlAfterRedirects.startsWith('/assentos') ||
-          event.urlAfterRedirects.startsWith('/dashboard') ||
           event.urlAfterRedirects.startsWith('/tv/guiche'),
       ),
       startWith(
         this.router.url.startsWith('/assentos') ||
-          this.router.url.startsWith('/dashboard') ||
           this.router.url.startsWith('/tv/guiche'),
       ),
     ),
     {
       initialValue:
         this.router.url.startsWith('/assentos') ||
-        this.router.url.startsWith('/dashboard') ||
         this.router.url.startsWith('/tv/guiche'),
     },
   );
@@ -74,15 +69,6 @@ export class App {
       startWith(this.router.url.split('?')[0] === '/login'),
     ),
     { initialValue: this.router.url.split('?')[0] === '/login' },
-  );
-
-  readonly rotaDashboard = toSignal(
-    this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event) => event.urlAfterRedirects.startsWith('/dashboard')),
-      startWith(this.router.url.startsWith('/dashboard')),
-    ),
-    { initialValue: this.router.url.startsWith('/dashboard') },
   );
 
   constructor() {
