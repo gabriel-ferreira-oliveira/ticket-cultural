@@ -7,6 +7,57 @@
   color: var(--color-foreground);
 }
 
+.usuarios-filtros-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+button.usuarios-pill {
+  height: auto;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.usuarios-pill:hover {
+  color: var(--color-foreground);
+}
+
+button.usuarios-pill--ativa {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+button.usuarios-pill--ativa:hover {
+  color: var(--color-primary-foreground);
+}
+
+button.usuarios-link-acao {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.usuarios-link-acao:hover {
+  text-decoration: underline;
+}
+
 .trilha {
   font-size: 0.75rem;
   color: var(--color-muted-foreground);

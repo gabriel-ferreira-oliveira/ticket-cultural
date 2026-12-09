@@ -267,4 +267,24 @@ describe('UsersListComponent', () => {
     expect(api.atualizar).not.toHaveBeenCalled();
     expect(fixture.componentInstance.mensagem()).toBe('');
   });
+
+  it('renderiza usuários em cards de perfil com filtros ativos/inativos', () => {
+    auth.hasRole.mockReturnValue(true);
+    const fixture = TestBed.createComponent(UsersListComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const card = host.querySelector('[data-testid="user-card"]');
+    expect(card).not.toBeNull();
+    expect(card?.textContent).toContain('Ana');
+    expect(card?.textContent).toContain('ana@exemplo.com');
+
+    const inativosBtn = host.querySelector(
+      '[data-testid="users-filter-inativos"]',
+    ) as HTMLButtonElement;
+    inativosBtn.click();
+    fixture.detectChanges();
+
+    expect(api.listar).toHaveBeenLastCalledWith(1, '', false, 10);
+  });
 });

@@ -4,6 +4,11 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { HttpErrorResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { BadgeComponent } from '../../shared/components/ui/badge.component';
+import {
+  type CardMenuItem,
+  UiCardMenuComponent,
+} from '../../shared/components/ui/card-menu/ui-card-menu.component';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
@@ -33,7 +38,14 @@ import {
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MensagemErroComponent, RouterLink],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MensagemErroComponent,
+    RouterLink,
+    BadgeComponent,
+    UiCardMenuComponent,
+  ],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,6 +147,67 @@ export class UsersListComponent implements OnInit, UnsavedChangesAware {
   alternarInativos(): void {
     this.mostrarInativos.update((v) => !v);
     this.pesquisar();
+  }
+
+  selecionarInativos(mostrar: boolean): void {
+    if (this.mostrarInativos() === mostrar) {
+      return;
+    }
+    this.mostrarInativos.set(mostrar);
+    this.pesquisar();
+  }
+
+  obterIniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) {
+      return '?';
+    }
+    if (partes.length === 1) {
+      return partes[0].slice(0, 2).toUpperCase();
+    }
+    return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+  }
+
+  podeEditarUsuario(usuario: UsuarioResumo): boolean {
+    return (
+      usuario.ativo &&
+      (this.auth.hasRole('users:create') ||
+        usuario.id === Number(this.auth.currentUser()?.id))
+    );
+  }
+
+  podeAlterarStatus(usuario: UsuarioResumo): boolean {
+    return (
+      this.auth.hasRole('users:delete') &&
+      usuario.id !== Number(this.auth.currentUser()?.id)
+    );
+  }
+
+  obterMenuUsuario(usuario: UsuarioResumo): CardMenuItem[] {
+    const acoes: CardMenuItem[] = [];
+    if (this.podeEditarUsuario(usuario)) {
+      acoes.push({
+        id: 'editar',
+        label: 'Editar usuário',
+        handler: () => this.editar(usuario),
+      });
+    }
+    if (this.auth.hasRole('users:reset-password') && usuario.ativo) {
+      acoes.push({
+        id: 'redefinir-senha',
+        label: 'Redefinir senha',
+        handler: () => this.redefinirSenha(usuario),
+      });
+    }
+    if (this.podeAlterarStatus(usuario)) {
+      acoes.push({
+        id: 'status',
+        label: usuario.ativo ? 'Desativar usuário' : 'Reativar usuário',
+        variant: usuario.ativo ? 'destructive' : 'default',
+        handler: () => this.confirmarStatus(usuario),
+      });
+    }
+    return acoes;
   }
   mudarPagina(delta: number): void {
     this.pagina.update((p) => p + delta);
