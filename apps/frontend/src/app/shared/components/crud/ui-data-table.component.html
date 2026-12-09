@@ -1,7 +1,7 @@
 <!-- Visão Desktop: Tabela -->
-<div class="hidden md:block w-full overflow-x-auto bg-card border border-border rounded-xl shadow-xs">
+<div class="hidden md:block w-full overflow-x-auto bg-card border border-border rounded-xl shadow-card">
   <table class="w-full text-sm text-left text-foreground border-collapse">
-    <thead class="bg-muted/60 text-muted-foreground border-b border-border text-xs uppercase tracking-wider">
+    <thead class="bg-muted text-muted-foreground border-b border-border text-xs">
       <tr>
         @for (col of dataSource().columns(); track col.key) {
           <th
@@ -95,7 +95,7 @@
 
     <tbody class="divide-y divide-border">
       @for (row of dataSource().items(); track row.id) {
-        <tr class="odd:bg-background even:bg-muted/30 hover:bg-primary/5 transition-colors">
+        <tr class="odd:bg-surface even:bg-muted/35 hover:bg-primary/5 transition-colors">
           @for (col of dataSource().columns(); track col.key) {
             <td
               class="px-4 py-3.5 whitespace-nowrap"
@@ -148,12 +148,12 @@
   @for (row of dataSource().items(); track row.id) {
     <div
       data-testid="mobile-card-row"
-      class="bg-card border border-border rounded-xl p-3.5 shadow-xs flex flex-col gap-2.5"
+      class="bg-card border border-border rounded-xl p-4 shadow-card flex flex-col gap-2.5"
     >
       <div class="flex flex-col gap-2">
         @for (col of dataSource().columns(); track col.key) {
           <div class="flex items-start justify-between gap-3 text-sm">
-            <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0 pt-0.5">
+            <span class="text-xs font-medium text-muted-foreground shrink-0 pt-0.5">
               {{ col.label }}
             </span>
             <div class="text-right text-foreground break-words min-w-0">
@@ -234,7 +234,7 @@
           }
         </div>
       } @else {
-        <span class="text-xs text-muted-foreground italic">Nenhum</span>
+        <span class="text-xs text-muted-foreground">Nenhum</span>
       }
     }
     @default {
