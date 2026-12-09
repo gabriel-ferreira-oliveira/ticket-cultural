@@ -42,6 +42,7 @@ export class AppSidebarComponent {
   readonly mobileOpen = input<boolean>(false);
 
   readonly closeMobile = output<void>();
+  readonly itemSelected = output<void>();
 
   readonly expandedGroupIds = signal<Set<string>>(new Set());
   readonly hoveredCollapsedItemId = signal<string | null>(null);
@@ -151,6 +152,7 @@ export class AppSidebarComponent {
     this.clearCloseHoverTimer();
     this.hoveredCollapsedItemId.set(null);
     this.closeMobile.emit();
+    this.itemSelected.emit();
   }
 
   private clearCloseHoverTimer(): void {

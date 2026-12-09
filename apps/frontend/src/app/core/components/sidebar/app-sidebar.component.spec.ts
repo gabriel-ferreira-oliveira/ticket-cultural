@@ -212,4 +212,26 @@ describe('AppSidebarComponent', () => {
     fixture.detectChanges();
     expect(host.querySelector('[data-testid="sidebar-flyout-catalogo"]')).toBeNull();
   });
+
+  it('should emit itemSelected and closeMobile when a leaf menu link is clicked', () => {
+    fixture.componentRef.setInput('menuItems', sampleMenu);
+    fixture.componentRef.setInput('collapsed', false);
+    fixture.detectChanges();
+
+    let selectedCount = 0;
+    let closeMobileCount = 0;
+    fixture.componentInstance.itemSelected.subscribe(() => {
+      selectedCount += 1;
+    });
+    fixture.componentInstance.closeMobile.subscribe(() => {
+      closeMobileCount += 1;
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    const leafLink = host.querySelector('a') as HTMLAnchorElement;
+    leafLink.click();
+
+    expect(selectedCount).toBe(1);
+    expect(closeMobileCount).toBe(1);
+  });
 });

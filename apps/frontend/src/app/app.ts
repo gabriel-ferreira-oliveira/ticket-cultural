@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { HeaderComponent } from './core/components/header.component';
@@ -33,6 +33,8 @@ export class App {
   readonly mobileSidebarOpen = signal<boolean>(false);
 
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private lastAuthenticatedRoute: string | null = null;
   readonly rotaLarga = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -83,6 +85,29 @@ export class App {
     { initialValue: this.router.url.startsWith('/dashboard') },
   );
 
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((event) => {
+        const currentPath = event.urlAfterRedirects.split('?')[0] ?? '';
+        if (!this.authService.isAuth() || currentPath === '/login') {
+          this.lastAuthenticatedRoute = null;
+          return;
+        }
+
+        if (
+          this.lastAuthenticatedRoute !== null &&
+          this.lastAuthenticatedRoute !== currentPath
+        ) {
+          this.collapseSidebar();
+        }
+        this.lastAuthenticatedRoute = currentPath;
+      });
+  }
+
   toggleSidebar(): void {
     if (typeof window !== 'undefined' && window.innerWidth < DESKTOP_BREAKPOINT_PX) {
       this.mobileSidebarOpen.update((v) => !v);
@@ -94,6 +119,14 @@ export class App {
       this.persistCollapsedState(next);
       return next;
     });
+  }
+
+  collapseSidebar(): void {
+    this.mobileSidebarOpen.set(false);
+    if (!this.sidebarCollapsed()) {
+      this.sidebarCollapsed.set(true);
+      this.persistCollapsedState(true);
+    }
   }
 
   closeMobileSidebar(): void {
