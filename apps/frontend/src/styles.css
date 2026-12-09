@@ -148,6 +148,36 @@
     border: 0 !important;
     box-shadow: none !important;
   }
+
+  @keyframes form-field-attention-shake {
+    0% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-4px);
+    }
+    45% {
+      transform: translateX(4px);
+    }
+    70% {
+      transform: translateX(-2px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  .form-field-attention {
+    border-radius: var(--radius-lg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-destructive) 28%, transparent);
+    animation: form-field-attention-shake 280ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form-field-attention {
+      animation: none;
+    }
+  }
 }
 
 @media print {

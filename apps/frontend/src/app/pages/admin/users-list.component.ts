@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -7,6 +7,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
+import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import {
   cpfValido,
   telefoneValido,
@@ -45,6 +46,7 @@ export class UsersListComponent implements OnInit, UnsavedChangesAware {
   private readonly fb = inject(FormBuilder);
   private readonly dialog = inject(UiDialogService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private temporizadorMensagem: ReturnType<typeof setTimeout> | null = null;
   readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute, { optional: true });
@@ -212,6 +214,7 @@ export class UsersListComponent implements OnInit, UnsavedChangesAware {
   salvar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      focusFirstInvalidControl(this.elementRef.nativeElement);
       return;
     }
     const {

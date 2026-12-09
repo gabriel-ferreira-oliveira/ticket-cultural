@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
   inject,
   signal,
@@ -22,6 +23,7 @@ import { CepApiService } from '../../core/cep/cep-api.service';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
+import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import {
   cepValido,
   cpfValido,
@@ -90,6 +92,7 @@ export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
   private readonly cepApi = inject(CepApiService);
   private readonly dialog = inject(UiDialogService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private timer: ReturnType<typeof setTimeout> | null = null;
   private versaoAtual = 0;
   private cepOriginal = '';
@@ -310,6 +313,7 @@ export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
     if (!titular) return;
     if (grupo.invalid) {
       grupo.markAllAsTouched();
+      focusFirstInvalidControl(this.elementRef.nativeElement);
       return;
     }
     const dados = this.dadosDependente(index);
@@ -419,6 +423,7 @@ export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
     ].some((campo) => campo.invalid);
     if (titularInvalido || (this.editando() === null && this.dependentes.invalid)) {
       this.form.markAllAsTouched();
+      focusFirstInvalidControl(this.elementRef.nativeElement);
       return;
     }
     if (

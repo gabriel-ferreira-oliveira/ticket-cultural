@@ -177,4 +177,27 @@ describe('EventoFormModalComponent', () => {
     component.onClose();
     expect(dialogRefMock.close).toHaveBeenCalledWith(undefined);
   });
+
+  it('rola, foca o primeiro campo obrigatório e exibe resumo clicável ao tentar salvar inválido', () => {
+    const tituloInput = fixture.nativeElement.querySelector(
+      '[data-testid="input-titulo"]',
+    ) as HTMLInputElement;
+    const scrollSpy = vi.fn();
+    const focusSpy = vi.fn();
+    tituloInput.scrollIntoView = scrollSpy;
+    tituloInput.focus = focusSpy;
+
+    component.onSubmit();
+    fixture.detectChanges();
+
+    expect(scrollSpy).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'center',
+    });
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="evento-form-invalid-summary"]'),
+    ).toBeTruthy();
+    expect(eventosServiceMock.create).not.toHaveBeenCalled();
+  });
 });

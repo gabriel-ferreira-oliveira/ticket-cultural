@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -32,6 +33,7 @@ import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.ser
 import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
+import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import { ToastService } from '../../shared/components/ui/toast.service';
 import { AssentosService } from './assentos.service';
 import type { EventoResumo } from './eventos.service';
@@ -79,6 +81,7 @@ export class BloqueioFormModalComponent implements UnsavedChangesAware {
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(FormErrorHandlerService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly motivos = MOTIVOS_BLOQUEIO;
   readonly abrangencias = ABRANGENCIAS_BLOQUEIO;
@@ -176,6 +179,10 @@ export class BloqueioFormModalComponent implements UnsavedChangesAware {
   salvar(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
+      const preferred = this.form.hasError('eventoObrigatorio')
+        ? 'select[formControlName="eventoId"]'
+        : undefined;
+      focusFirstInvalidControl(this.elementRef.nativeElement, preferred);
       return;
     }
 

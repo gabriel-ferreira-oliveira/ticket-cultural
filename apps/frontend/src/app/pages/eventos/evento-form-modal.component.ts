@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
   computed,
   inject,
@@ -20,6 +21,10 @@ import {
 import type { EventoDto, OrganizadorDto } from '@repo/utils';
 import { environment } from '../../../environments/environment';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
+import {
+  focusElementWithAttention,
+  focusFirstInvalidControl,
+} from '../../shared/utils/form-focus.util';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import {
@@ -134,6 +139,7 @@ export class EventoFormModalComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly errorHandler = inject(FormErrorHandlerService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly initialStart = splitLocalDateTime(
     this.data.initialData?.data_horario_inicio,
@@ -148,6 +154,8 @@ export class EventoFormModalComponent implements OnInit {
   readonly organizadoresError = signal<string | null>(null);
   readonly submitting = signal<boolean>(false);
   readonly bannerError = signal<string | null>(null);
+  readonly submitAttempted = signal<boolean>(false);
+  private readonly validationTick = signal<number>(0);
 
   readonly form = new FormGroup(
     {
@@ -274,6 +282,29 @@ export class EventoFormModalComponent implements OnInit {
       : null;
   });
 
+  readonly invalidFieldSummaries = computed(() => {
+    this.formValue();
+    this.validationTick();
+    if (!this.submitAttempted()) {
+      return [];
+    }
+    const labels: ReadonlyArray<{
+      key: keyof EventoFormModalComponent['form']['controls'];
+      label: string;
+    }> = [
+      { key: 'id_organizador', label: 'Organizador' },
+      { key: 'titulo', label: 'Título' },
+      { key: 'descricao', label: 'Descrição' },
+      { key: 'dataInicio', label: 'Data de início' },
+      { key: 'horaInicio', label: 'Hora de início' },
+      { key: 'dataFim', label: 'Data de término' },
+      { key: 'horaFim', label: 'Hora de término' },
+      { key: 'antecedencia_emissao_hora', label: 'Antecedência' },
+      { key: 'tempo_tolerancia', label: 'Tolerância' },
+    ];
+    return labels.filter(({ key }) => this.form.controls[key].invalid);
+  });
+
   constructor() {
     if (this.data.readOnly) {
       this.form.disable();
@@ -376,6 +407,19 @@ export class EventoFormModalComponent implements OnInit {
     return null;
   }
 
+  focusField(controlName: string): void {
+    const host = this.elementRef.nativeElement;
+    const target = host.querySelector<HTMLElement>(
+      `[data-testid="input-${controlName}"]`,
+    );
+    if (!target) {
+      return;
+    }
+    const container =
+      target.closest<HTMLElement>('[data-field-group], fieldset') ?? target;
+    focusElementWithAttention(target, container);
+  }
+
   onSubmit(): void {
     if (this.data.readOnly || this.submitting()) {
       return;
@@ -383,8 +427,19 @@ export class EventoFormModalComponent implements OnInit {
     this.bannerError.set(null);
     this.form.markAllAsTouched();
     if (this.form.invalid) {
+      this.submitAttempted.set(true);
+      this.validationTick.update((n) => n + 1);
+      const firstSummary = this.invalidFieldSummaries()[0];
+      if (firstSummary) {
+        this.focusField(firstSummary.key);
+      } else if (this.form.hasError('terminoAnteriorInicio')) {
+        this.focusField('horaFim');
+      } else {
+        focusFirstInvalidControl(this.elementRef.nativeElement);
+      }
       return;
     }
+    this.submitAttempted.set(false);
 
     const raw = this.form.getRawValue();
     const inicio = combineLocalDateTime(raw.dataInicio, raw.horaInicio);
@@ -422,8 +477,12 @@ export class EventoFormModalComponent implements OnInit {
       error: (err: unknown) => {
         this.submitting.set(false);
         const result = this.errorHandler.applyToForm(this.form, err);
+        this.validationTick.update((n) => n + 1);
         if (result.bannerMessage) {
           this.bannerError.set(result.bannerMessage);
+        }
+        if (result.level === 'field') {
+          focusFirstInvalidControl(this.elementRef.nativeElement);
         }
       },
     });

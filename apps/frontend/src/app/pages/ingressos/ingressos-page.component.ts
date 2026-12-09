@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   inject,
   signal,
   viewChild,
@@ -25,6 +26,7 @@ import type {
 import type { GenericCrudService } from '../../core/crud/generic-crud.service';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { focusElementWithAttention } from '../../shared/utils/form-focus.util';
 import { IngressosService } from './ingressos.service';
 
 const MOTIVO_LABEL: Record<MotivoReimpressao, string> = {
@@ -45,6 +47,7 @@ export class IngressosPageComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly ingressosService = inject(IngressosService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly crudPage = viewChild(GenericCrudPageComponent);
 
   readonly motivos = MOTIVOS_REIMPRESSAO.map((motivo) => ({
@@ -226,6 +229,12 @@ export class IngressosPageComponent {
     if (!ingresso) return;
     if (!motivo) {
       this.erro.set('Informe o motivo do cancelamento');
+      const textarea = this.elementRef.nativeElement.querySelector<HTMLElement>(
+        '[data-testid="cancelar-motivo-input"]',
+      );
+      if (textarea) {
+        focusElementWithAttention(textarea, textarea);
+      }
       return;
     }
 
