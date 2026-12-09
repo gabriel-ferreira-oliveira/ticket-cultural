@@ -16,6 +16,7 @@ describe('EventoRepository.listarPaginado', () => {
 
   it('applies case-insensitive partial filters, paging and sorting before counting', async () => {
     const builder = {
+      leftJoinAndSelect: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       addOrderBy: jest.fn().mockReturnThis(),
       skip: jest.fn().mockReturnThis(),
@@ -38,6 +39,10 @@ describe('EventoRepository.listarPaginado', () => {
     const result = await listarPaginado(query);
 
     expect(typeormRepository.createQueryBuilder).toHaveBeenCalledWith('evento');
+    expect(builder.leftJoinAndSelect).toHaveBeenCalledWith(
+      'evento.organizador',
+      'organizador',
+    );
     expect(builder.andWhere).toHaveBeenCalledWith('evento.deletedAt IS NULL');
     expect(builder.andWhere).toHaveBeenCalledWith(
       'LOWER(evento.titulo) LIKE LOWER(:evento_filter_0)',

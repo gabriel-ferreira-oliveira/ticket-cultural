@@ -6,6 +6,7 @@ import { BusinessException } from '../common/exceptions/business.exception';
 import { ViaCepService } from '../common/cep/viacep.service';
 import { DependentesService } from './dependentes.service';
 import { Pessoa } from '../users/infrastructure/persistence/entities/pessoa.orm-entity';
+import { DependenteEntity } from './entities/dependente.entity';
 import { EspectadorEntity } from './entities/espectador.entity';
 import { TipoDeficienciaEntity } from './entities/tipo-deficiencia.entity';
 import { AuthenticatedUser, CrudId } from '../common/crud/crud.types';
@@ -21,6 +22,13 @@ import {
   normalizarEmail,
   normalizarTelefone,
 } from './domain/validators/espectador.validators';
+
+export interface DependenteResumo {
+  id: number;
+  nomeCompleto: string;
+  grauParentesco: string;
+  dataNascimento: string;
+}
 
 @Injectable()
 export class EspectadoresService extends CrudService<
@@ -276,8 +284,13 @@ export class EspectadoresService extends CrudService<
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
+    const dependentesPorEspectador = await this.carregarDependentesPorEspectador(
+      items.map((item) => item.id),
+    );
     return {
-      dados: items.map((item) => this.resumo(item)),
+      dados: items.map((item) =>
+        this.resumo(item, dependentesPorEspectador.get(item.id) ?? []),
+      ),
       total,
       pagina: page,
       limite: limit,
@@ -295,15 +308,58 @@ export class EspectadoresService extends CrudService<
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
+    const dependentesPorEspectador = await this.carregarDependentesPorEspectador(
+      items.map((item) => item.id),
+    );
     return {
-      dados: items.map((item) => this.resumo(item)),
+      dados: items.map((item) =>
+        this.resumo(item, dependentesPorEspectador.get(item.id) ?? []),
+      ),
       total,
       pagina: page,
       limite: limit,
     };
   }
 
-  private resumo(item: EspectadorEntity) {
+  private async carregarDependentesPorEspectador(
+    espectadorIds: number[],
+  ): Promise<Map<number, DependenteResumo[]>> {
+    const mapa = new Map<number, DependenteResumo[]>();
+    if (espectadorIds.length === 0) {
+      return mapa;
+    }
+
+    const dependentes = await this.deps.runner
+      .getManager()
+      .getRepository(DependenteEntity)
+      .createQueryBuilder('dependente')
+      .select([
+        'dependente.id',
+        'dependente.espectadorId',
+        'dependente.nomeCompleto',
+        'dependente.grauParentesco',
+        'dependente.dataNascimento',
+      ])
+      .where('dependente.espectadorId IN (:...ids)', { ids: espectadorIds })
+      .andWhere('dependente.deletedAt IS NULL')
+      .orderBy('dependente.nomeCompleto', 'ASC')
+      .getMany();
+
+    for (const dep of dependentes) {
+      const lista = mapa.get(dep.espectadorId) ?? [];
+      lista.push({
+        id: dep.id,
+        nomeCompleto: dep.nomeCompleto,
+        grauParentesco: dep.grauParentesco,
+        dataNascimento: dep.dataNascimento,
+      });
+      mapa.set(dep.espectadorId, lista);
+    }
+
+    return mapa;
+  }
+
+  private resumo(item: EspectadorEntity, dependentes: DependenteResumo[]) {
     const cpf = item.pessoa.cpf.replace(/\D/g, '');
     return {
       id: item.id,
@@ -312,7 +368,9 @@ export class EspectadoresService extends CrudService<
       cpf: `***.***.***-${cpf.slice(-2)}`,
       telefone: item.pessoa.telefone,
       dataNascimento: item.pessoa.dataNascimento,
+      bairro: item.pessoa.bairro,
       version: item.version,
+      dependentes,
     };
   }
 }

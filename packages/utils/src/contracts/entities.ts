@@ -26,9 +26,16 @@ export interface UserRolesResponse {
   roles: string[];
 }
 
+export interface EventoOrganizadorResumoDto {
+  id: string;
+  nome: string;
+  sigla?: string | null;
+}
+
 export interface EventoDto {
   id: string;
   id_organizador?: string;
+  organizador?: EventoOrganizadorResumoDto | null;
   titulo: string;
   descricao: string;
   antecedencia_emissao_hora: number;

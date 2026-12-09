@@ -28,6 +28,7 @@ import {
 import { environment } from '../../../../environments/environment';
 import { FormErrorHandlerService } from '../../../core/errors/form-error-handler.service';
 import { withSkipGlobalLoading } from '../../../core/loading/loading.service';
+import { focusElementWithAttention } from '../../utils/form-focus.util';
 import { ButtonComponent } from '../ui/button.component';
 import { InputComponent } from '../ui/input.component';
 import { UiRichTextEditorComponent } from '../ui/rich-text-editor.component';
@@ -72,6 +73,7 @@ export class GenericCrudFormComponent {
 
   form: FormGroup = new FormGroup({});
   readonly bannerError = signal<string | null>(null);
+  readonly submitAttempted = signal<boolean>(false);
   private readonly dynamicOptionsMeta = signal<
     Record<string, FieldOptionsState>
   >({});
@@ -85,6 +87,21 @@ export class GenericCrudFormComponent {
       return [];
     }
     return [...currentSchema.fields].sort((a, b) => a.order - b.order);
+  });
+
+  readonly invalidFieldSummaries = computed(() => {
+    this.formStateTick();
+    if (!this.submitAttempted()) {
+      return [];
+    }
+    return this.orderedFields()
+      .filter(
+        (field) =>
+          !field.hidden &&
+          field.inputType !== 'hidden' &&
+          Boolean(this.form.get(field.name)?.invalid),
+      )
+      .map((field) => ({ name: field.name, label: field.label }));
   });
 
   constructor() {
@@ -104,6 +121,7 @@ export class GenericCrudFormComponent {
     initialData: Record<string, unknown> | null,
   ): void {
     this.bannerError.set(null);
+    this.submitAttempted.set(false);
     this.dynamicOptionsMeta.set({});
     this.initialSelectedByField = {};
     this.relationFallbackByField = {};
@@ -712,11 +730,13 @@ export class GenericCrudFormComponent {
   onSubmit(): void {
     this.bannerError.set(null);
     if (this.form.invalid) {
+      this.submitAttempted.set(true);
       this.form.markAllAsTouched();
       this.formStateTick.update((n) => n + 1);
       this.scrollToFirstInvalidField();
       return;
     }
+    this.submitAttempted.set(false);
 
     const rawValues = this.form.getRawValue() as Record<string, unknown>;
     const payload: Record<string, unknown> = {};
@@ -757,6 +777,17 @@ export class GenericCrudFormComponent {
     this.formCancel.emit();
   }
 
+  focusFieldByName(fieldName: string): void {
+    const host = this.elementRef.nativeElement;
+    const fieldEl = host.querySelector<HTMLElement>(
+      `[data-testid="form-field-${fieldName}"]`,
+    );
+    if (!fieldEl) {
+      return;
+    }
+    focusElementWithAttention(fieldEl, fieldEl);
+  }
+
   private scrollToFirstInvalidField(): void {
     const firstInvalid = this.orderedFields().find((field) => {
       if (field.hidden || field.inputType === 'hidden') {
@@ -769,19 +800,7 @@ export class GenericCrudFormComponent {
       return;
     }
 
-    const host = this.elementRef.nativeElement;
-    const fieldEl = host.querySelector<HTMLElement>(
-      `[data-testid="form-field-${firstInvalid.name}"]`,
-    );
-    if (!fieldEl) {
-      return;
-    }
-
-    fieldEl.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-    const focusTarget = fieldEl.querySelector<HTMLElement>(
-      'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"]',
-    );
-    focusTarget?.focus?.({ preventScroll: true });
+    this.focusFieldByName(firstInvalid.name);
   }
 }
 

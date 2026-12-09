@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   inject,
   signal,
   viewChild,
@@ -22,10 +23,36 @@ import type {
   TableColumnDef,
   TableRowAction,
 } from '../../shared/components/crud/crud-table-data-source';
+import { AuthService } from '../../core/auth/auth.service';
 import type { GenericCrudService } from '../../core/crud/generic-crud.service';
+import { BadgeComponent } from '../../shared/components/ui/badge.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
+import {
+  type CardMenuItem,
+  UiCardMenuComponent,
+} from '../../shared/components/ui/card-menu/ui-card-menu.component';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { focusElementWithAttention } from '../../shared/utils/form-focus.util';
 import { IngressosService } from './ingressos.service';
+
+const MESES_CURTOS = [
+  'JAN',
+  'FEV',
+  'MAR',
+  'ABR',
+  'MAI',
+  'JUN',
+  'JUL',
+  'AGO',
+  'SET',
+  'OUT',
+  'NOV',
+  'DEZ',
+];
+
+function pad2(valor: number): string {
+  return String(valor).padStart(2, '0');
+}
 
 const MOTIVO_LABEL: Record<MotivoReimpressao, string> = {
   PERDA_DANO: 'Perda ou dano',
@@ -36,15 +63,22 @@ const MOTIVO_LABEL: Record<MotivoReimpressao, string> = {
 @Component({
   selector: 'app-ingressos-page',
   standalone: true,
-  imports: [GenericCrudPageComponent, ButtonComponent],
+  imports: [
+    GenericCrudPageComponent,
+    BadgeComponent,
+    ButtonComponent,
+    UiCardMenuComponent,
+  ],
   templateUrl: './ingressos-page.component.html',
   styleUrl: './ingressos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IngressosPageComponent {
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly ingressosService = inject(IngressosService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly crudPage = viewChild(GenericCrudPageComponent);
 
   readonly motivos = MOTIVOS_REIMPRESSAO.map((motivo) => ({
@@ -65,6 +99,7 @@ export class IngressosPageComponent {
       'Reservas emitidas, reimpressões, cancelamentos e troca de assento.',
     entityLabel: 'Ingresso',
     resource: 'ingressos',
+    cardGridClass: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch',
     service: this.ingressosService as unknown as GenericCrudService<IngressoDto>,
     showCreateButton: false,
     canEditRow: () => false,
@@ -160,6 +195,40 @@ export class IngressosPageComponent {
     ] satisfies TableRowAction<IngressoDto>[],
   };
 
+  readonly roleReprint = INGRESSO_ROLES.reprint;
+
+  obterMenuSecundario(menuItems: CardMenuItem[]): CardMenuItem[] {
+    return menuItems.filter(
+      (item) =>
+        item.id !== 'reimprimir' &&
+        item.id !== 'edit' &&
+        item.id !== 'delete',
+    );
+  }
+
+  mascararCpf(ingresso: IngressoDto): string {
+    return mascararCpfUltimos3(ingresso.titularCpf);
+  }
+
+  formatarDataHoraEvento(iso: string): { diaMes: string; hora: string } {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) {
+      return { diaMes: '--', hora: '--:--' };
+    }
+    return {
+      diaMes: `${pad2(data.getDate())} ${MESES_CURTOS[data.getMonth()] ?? '---'}`,
+      hora: `${pad2(data.getHours())}:${pad2(data.getMinutes())}`,
+    };
+  }
+
+  formatarEmitidoEm(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) {
+      return '—';
+    }
+    return `${pad2(data.getDate())}/${pad2(data.getMonth() + 1)} · ${pad2(data.getHours())}:${pad2(data.getMinutes())}`;
+  }
+
   abrirReimprimir(ingresso: IngressoDto): void {
     this.erro.set(null);
     this.reimprimirMotivo.set('PERDA_DANO');
@@ -226,6 +295,12 @@ export class IngressosPageComponent {
     if (!ingresso) return;
     if (!motivo) {
       this.erro.set('Informe o motivo do cancelamento');
+      const textarea = this.elementRef.nativeElement.querySelector<HTMLElement>(
+        '[data-testid="cancelar-motivo-input"]',
+      );
+      if (textarea) {
+        focusElementWithAttention(textarea, textarea);
+      }
       return;
     }
 

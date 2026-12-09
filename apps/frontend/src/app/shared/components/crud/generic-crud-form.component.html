@@ -26,6 +26,29 @@
     </div>
   }
 
+  @if (invalidFieldSummaries().length > 1) {
+    <div
+      data-testid="form-invalid-summary"
+      role="alert"
+      class="bg-destructive/10 border border-destructive/30 text-destructive rounded-xl p-3.5 flex flex-col gap-2 text-xs"
+    >
+      <p class="font-semibold">
+        Revise {{ invalidFieldSummaries().length }} campos obrigatórios ou inválidos:
+      </p>
+      <div class="flex flex-wrap gap-1.5">
+        @for (item of invalidFieldSummaries(); track item.name) {
+          <button
+            type="button"
+            (click)="focusFieldByName(item.name)"
+            class="px-2 py-0.5 rounded-md bg-surface border border-destructive/35 text-destructive font-medium hover:bg-destructive/10 transition-colors cursor-pointer"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
   @for (field of orderedFields(); track field.name) {
     @if (!field.hidden && field.inputType !== 'hidden') {
       <div class="flex flex-col gap-1.5" [attr.data-testid]="'form-field-' + field.name">

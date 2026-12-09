@@ -111,4 +111,62 @@ describe('EspectadoresPageComponent', () => {
     component.removerDependente(0);
     expect(apiMock.removerDependente).toHaveBeenCalledWith(7, 42, 4);
   });
+
+  it('renderiza espectadores como cards de perfil com mini-cards de dependentes e filtro rápido', () => {
+    authMock.hasRole.mockReturnValue(true);
+    apiMock.listar.mockReturnValue(
+      of({
+        dados: [
+          {
+            id: 1,
+            nome: 'Maria Silva',
+            email: 'maria@example.com',
+            cpf: '***.***.***-42',
+            telefone: '(62) 99999-1111',
+            dataNascimento: '1988-05-12',
+            bairro: 'Setor Bueno',
+            version: 1,
+            dependentes: [
+              {
+                id: 101,
+                nomeCompleto: 'Lucas Silva',
+                grauParentesco: 'Filho',
+                dataNascimento: '2016-04-10',
+              },
+            ],
+          },
+          {
+            id: 2,
+            nome: 'Fernanda Costa',
+            email: 'fernanda@example.com',
+            cpf: '***.***.***-87',
+            telefone: '(62) 98888-2222',
+            dataNascimento: '1995-08-24',
+            bairro: 'Centro',
+            version: 1,
+            dependentes: [],
+          },
+        ],
+        total: 2,
+        pagina: 1,
+        limite: 10,
+      }),
+    );
+
+    const fixture = TestBed.createComponent(EspectadoresPageComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelectorAll('[data-testid="espectador-card"]').length).toBe(2);
+    expect(host.querySelectorAll('[data-testid="dependente-mini-card"]').length).toBe(1);
+    expect(host.textContent).toContain('Lucas Silva');
+
+    const filterBtn = host.querySelector(
+      '[data-testid="espectadores-filter-dependentes"]',
+    ) as HTMLButtonElement;
+    filterBtn.click();
+    fixture.detectChanges();
+
+    expect(host.querySelectorAll('[data-testid="espectador-card"]').length).toBe(1);
+  });
 });

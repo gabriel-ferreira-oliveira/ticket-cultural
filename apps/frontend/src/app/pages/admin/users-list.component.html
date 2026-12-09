@@ -177,67 +177,128 @@
     <form class="busca" (submit)="$event.preventDefault(); pesquisar()">
       <label for="busca">Pesquise por nome ou CPF</label>
       <div>
-        <input id="busca" [formControl]="busca" /><button type="submit">Pesquisar</button
-        ><button type="button" (click)="alternarInativos()">
-          {{ mostrarInativos() ? 'Ver ativos' : 'Ver inativos' }}
+        <input id="busca" [formControl]="busca" placeholder="Digite nome ou CPF..." /><button type="submit">Pesquisar</button>
+      </div>
+      <div class="usuarios-filtros-rapidos" role="group" aria-label="Filtro de status">
+        <button
+          type="button"
+          data-testid="users-filter-ativos"
+          (click)="selecionarInativos(false)"
+          class="usuarios-pill"
+          [class.usuarios-pill--ativa]="!mostrarInativos()"
+        >
+          Ativos
+        </button>
+        <button
+          type="button"
+          data-testid="users-filter-inativos"
+          (click)="selecionarInativos(true)"
+          class="usuarios-pill"
+          [class.usuarios-pill--ativa]="mostrarInativos()"
+        >
+          Inativos
         </button>
       </div>
     </form>
     @if (carregando()) {
-      <p role="status">Carregando usuários...</p>
+      <p role="status" class="text-sm text-muted-foreground">Carregando usuários...</p>
     } @else if (!usuarios().length) {
-      <p>Nenhum usuário encontrado.</p>
+      <div class="rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-card">
+        <p class="text-sm text-muted-foreground">Nenhum usuário encontrado.</p>
+      </div>
     } @else {
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>E-mail</th>
-              @if (auth.hasRole('users:create')) {
-                <th>CPF</th>
-              }
-              <th>Telefone</th>
-              <th>Perfil</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (usuario of usuarios(); track usuario.id) {
-              <tr>
-                <td>{{ usuario.nomeCompleto }}</td>
-                <td>{{ usuario.email }}</td>
-                @if (auth.hasRole('users:create')) {
-                  <td>{{ usuario.cpf ? formatarCpf(usuario.cpf) : '—' }}</td>
-                }
-                <td>{{ usuario.telefone }}</td>
-                <td>{{ usuario.perfil === 2 ? 'Administrador' : 'Funcionário' }}</td>
-                <td>{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</td>
-                <td>
-                  <div class="acoes-linha">
-                    @if (
-                      usuario.ativo &&
-                      (auth.hasRole('users:create') || usuario.id === +auth.currentUser()?.id!)
-                    ) {
-                      <button type="button" (click)="editar(usuario)">Editar</button>
-                    }
-                    @if (auth.hasRole('users:reset-password') && usuario.ativo) {
-                      <button type="button" (click)="redefinirSenha(usuario)">
-                        Redefinir senha
-                      </button>
-                    }
-                    @if (auth.hasRole('users:delete') && usuario.id !== +auth.currentUser()?.id!) {
-                      <button type="button" (click)="confirmarStatus(usuario)">
-                        {{ usuario.ativo ? 'Desativar' : 'Reativar' }}
-                      </button>
-                    }
+      <div
+        data-testid="users-card-grid"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 items-stretch"
+      >
+        @for (usuario of usuarios(); track usuario.id) {
+          <article
+            data-testid="user-card"
+            class="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-colors hover:border-primary/45"
+          >
+            <div class="space-y-4">
+              <!-- Cabeçalho do Card de Perfil -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-sm font-semibold text-primary"
+                    aria-hidden="true"
+                  >
+                    {{ obterIniciais(usuario.nomeCompleto) }}
                   </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+                  <div class="min-w-0">
+                    <h2 class="m-0 truncate text-sm font-semibold text-foreground">
+                      {{ usuario.nomeCompleto }}
+                    </h2>
+                    <p class="mt-0.5 truncate text-xs text-muted-foreground">
+                      {{ usuario.perfil === 2 ? 'Administrador' : 'Funcionário' }}
+                    </p>
+                    <div class="mt-1.5">
+                      <ui-badge [variant]="usuario.ativo ? 'success' : 'secondary'">
+                        {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+                      </ui-badge>
+                    </div>
+                  </div>
+                </div>
+
+                <ui-card-menu
+                  [items]="obterMenuUsuario(usuario)"
+                  ariaLabel="Opções do usuário"
+                />
+              </div>
+
+              <!-- Metadados guiados por ícones -->
+              <div class="space-y-2 text-xs text-muted-foreground">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="h-4 w-4 shrink-0 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span class="truncate">{{ usuario.email }}</span>
+                </div>
+
+                @if (auth.hasRole('users:create')) {
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <svg class="h-4 w-4 shrink-0 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M15 11h3m-3 4h2" />
+                    </svg>
+                    <span class="truncate font-mono">
+                      {{ usuario.cpf ? formatarCpf(usuario.cpf) : '—' }}
+                    </span>
+                  </div>
+                }
+
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="h-4 w-4 shrink-0 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  <span class="truncate">{{ usuario.telefone }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end border-t border-border pt-3 text-xs">
+              @if (podeEditarUsuario(usuario)) {
+                <button
+                  type="button"
+                  data-testid="user-card-edit"
+                  (click)="editar(usuario)"
+                  class="usuarios-link-acao"
+                >
+                  Editar cadastro →
+                </button>
+              } @else if (!usuario.ativo && podeAlterarStatus(usuario)) {
+                <button
+                  type="button"
+                  data-testid="user-card-reactivate"
+                  (click)="confirmarStatus(usuario)"
+                  class="usuarios-link-acao"
+                >
+                  Reativar acesso →
+                </button>
+              }
+            </div>
+          </article>
+        }
       </div>
     }
     <div class="acoes">

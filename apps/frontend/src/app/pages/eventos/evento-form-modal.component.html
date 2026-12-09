@@ -51,6 +51,29 @@
         </div>
       }
 
+      @if (invalidFieldSummaries().length > 1) {
+        <div
+          role="alert"
+          data-testid="evento-form-invalid-summary"
+          class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive space-y-2"
+        >
+          <p class="font-semibold">
+            Preencha {{ invalidFieldSummaries().length }} campos obrigatórios pendentes:
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            @for (item of invalidFieldSummaries(); track item.key) {
+              <button
+                type="button"
+                (click)="focusField(item.key)"
+                class="rounded-md border border-destructive/35 bg-surface px-2 py-0.5 font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+              >
+                {{ item.label }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
       <!-- Bloco 1: Identificação -->
       <section class="evento-section space-y-4" aria-labelledby="evento-sec-identificacao">
         <div class="flex items-center justify-between gap-2">

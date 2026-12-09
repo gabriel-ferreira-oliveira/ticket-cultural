@@ -16,6 +16,12 @@ import { EventosService } from './eventos.service';
 describe('EventosPageComponent', () => {
   const evento: EventoDto = {
     id: 'event-1',
+    id_organizador: 'org-uuid-1',
+    organizador: {
+      id: 'org-uuid-1',
+      nome: 'Secretaria de Estado da Cultura',
+      sigla: 'SECULT',
+    },
     titulo: 'Concerto',
     descricao: 'Orquestra ao vivo',
     antecedencia_emissao_hora: 24,
@@ -98,6 +104,10 @@ describe('EventosPageComponent', () => {
     expect(host.querySelector('[data-testid="quick-filter-titulo"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="quick-filter-descricao"]')).not.toBeNull();
     expect(host.textContent).toContain('Concerto');
+    expect(host.textContent).toContain('SECULT');
+    expect(host.textContent).toContain('Secretaria de Estado da Cultura');
+    expect(host.textContent).not.toContain('org-uuid-1');
+    expect(host.querySelector('[data-testid="evento-card"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="quick-filter-organizadorId"]')).toBeNull();
     expect(host.querySelector('[data-testid="quick-filter-categoriaId"]')).toBeNull();
   });

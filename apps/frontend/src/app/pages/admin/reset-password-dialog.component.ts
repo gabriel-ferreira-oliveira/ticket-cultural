@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import {
   senhaForteValidator,
   senhasIguaisValidator,
 } from '../../core/validators/senha.validator';
+import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import type { UsuarioResumo } from './usuarios-api.service';
 
 export interface ResetPasswordDialogData {
@@ -26,6 +27,7 @@ export interface ResetPasswordDialogResult {
 })
 export class ResetPasswordDialogComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly dialogRef = inject(
     DialogRef<ResetPasswordDialogResult | null>,
   );
@@ -44,6 +46,12 @@ export class ResetPasswordDialogComponent {
   enviar(): void {
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
+      const preferred =
+        this.resetForm.controls.novaSenha.valid &&
+        this.resetForm.hasError('senhasDiferentes')
+          ? 'input[formControlName="confirmarNovaSenha"]'
+          : undefined;
+      focusFirstInvalidControl(this.elementRef.nativeElement, preferred);
       return;
     }
 

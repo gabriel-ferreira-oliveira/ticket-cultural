@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -26,6 +27,7 @@ import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsa
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { InputComponent } from '../../shared/components/ui/input.component';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
+import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import { ToastService } from '../../shared/components/ui/toast.service';
 import { AssentosService } from './assentos.service';
 
@@ -59,6 +61,7 @@ export class AssentoFormModalComponent implements UnsavedChangesAware {
   private readonly assentosService = inject(AssentosService);
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(FormErrorHandlerService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly tipos = TIPOS_ASSENTO;
   readonly form = new FormGroup({
@@ -139,6 +142,7 @@ export class AssentoFormModalComponent implements UnsavedChangesAware {
   salvar(continuar = false): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
+      focusFirstInvalidControl(this.elementRef.nativeElement);
       return;
     }
 
