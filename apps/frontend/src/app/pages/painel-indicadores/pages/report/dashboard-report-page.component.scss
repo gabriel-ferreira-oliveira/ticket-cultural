@@ -44,7 +44,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  padding: 22px 28px 6px;
+  padding: 0 0 4px;
 }
 
 .report-header__eyebrow {
@@ -72,13 +72,14 @@
   display: grid;
   grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
   gap: 16px;
-  padding: 16px 28px 24px;
+  padding: 16px 0 8px;
 }
 
 .report-card {
+  border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
   background: var(--dash-card);
-  padding: 18px 20px;
+  padding: 20px;
   box-shadow: var(--dash-shadow-card);
 }
 
@@ -314,15 +315,15 @@
 
 @media (max-width: 760px) {
   .report-header {
-    padding: 20px 20px 6px;
+    padding: 0 0 4px;
   }
 
   .report-header h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .report-grid {
-    padding: 14px 20px 20px;
+    padding: 14px 0 8px;
   }
 }
 

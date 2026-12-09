@@ -44,10 +44,11 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
-  margin: 16px 28px 0;
+  margin: 0;
+  border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
   background: var(--dash-card);
-  padding: 18px 20px;
+  padding: 20px;
   box-shadow: var(--dash-shadow-card);
 }
 
@@ -95,8 +96,8 @@
 
 .detail-loading,
 .detail-notice {
-  margin: 14px 28px 0;
-  border-radius: 14px;
+  margin: 14px 0 0;
+  border-radius: 12px;
   background: var(--dash-info-bg);
   padding: 10px 12px;
   color: var(--dash-info-text);
@@ -112,18 +113,20 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin: 16px 28px 0;
+  margin: 16px 0 0;
+  border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
   background: var(--dash-card);
-  padding: 18px 20px;
+  padding: 20px;
   box-shadow: var(--dash-shadow-card);
 }
 
 .detail-card {
-  margin: 16px 28px 0;
+  margin: 16px 0 0;
+  border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
   background: var(--dash-card);
-  padding: 18px 20px;
+  padding: 20px;
   box-shadow: var(--dash-shadow-card);
 }
 
@@ -211,7 +214,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
   gap: 16px;
-  margin: 16px 28px 0;
+  margin: 16px 0 0;
 }
 
 .detail-grid .detail-card {
@@ -232,7 +235,7 @@
 }
 
 .detail-footer {
-  margin: 16px 28px 24px;
+  margin: 16px 0 8px;
   color: var(--dash-text-muted);
   font-size: 12.5px;
 }
@@ -254,17 +257,17 @@
   .detail-loading,
   .detail-notice,
   .detail-grid {
-    margin-right: 20px;
-    margin-left: 20px;
+    margin-right: 0;
+    margin-left: 0;
   }
 
   .detail-header h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .detail-footer {
-    margin-right: 20px;
-    margin-left: 20px;
+    margin-right: 0;
+    margin-left: 0;
   }
 }
 
