@@ -21,6 +21,8 @@ import {
   UI_DIALOG_DATA,
   UiCdkDialogRef,
 } from '../../shared/components/ui/dialog/ui-dialog.types';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { InputComponent } from '../../shared/components/ui/input.component';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
@@ -49,10 +51,11 @@ const IDENTIFICACAO_REGEX = /^([A-K]|IMP)0*[1-9]\d*$/i;
   styleUrl: './assento-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssentoFormModalComponent {
+export class AssentoFormModalComponent implements UnsavedChangesAware {
   readonly data = inject<AssentoFormModalData>(UI_DIALOG_DATA);
   private readonly dialogRef =
     inject<UiCdkDialogRef<AssentoFormModalResult>>(UiCdkDialogRef);
+  private readonly dialogService = inject(UiDialogService);
   private readonly assentosService = inject(AssentosService);
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(FormErrorHandlerService);
@@ -179,7 +182,19 @@ export class AssentoFormModalComponent {
       .subscribe({ next: finalizar, error: falhar });
   }
 
+  hasUnsavedChanges(): boolean {
+    return !this.submitting() && this.form.dirty;
+  }
+
   onClose(): void {
-    this.dialogRef.close({ saved: false });
+    if (!this.hasUnsavedChanges()) {
+      this.dialogRef.close({ saved: false });
+      return;
+    }
+    this.dialogService.confirmDiscardChanges().subscribe((confirmed) => {
+      if (confirmed) {
+        this.dialogRef.close({ saved: false });
+      }
+    });
   }
 }

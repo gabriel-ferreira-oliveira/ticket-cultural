@@ -6,6 +6,7 @@ import { map } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import {
   cpfValido,
   telefoneValido,
@@ -36,7 +37,7 @@ import {
   styleUrl: './users-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UsersListComponent implements OnInit {
+export class UsersListComponent implements OnInit, UnsavedChangesAware {
   private readonly api = inject(UsuariosApiService);
   private readonly cepApi = inject(CepApiService);
   private consultaCep = 0;
@@ -434,7 +435,24 @@ export class UsersListComponent implements OnInit {
       },
     });
   }
+  hasUnsavedChanges(): boolean {
+    return this.formularioAberto() && this.form.dirty;
+  }
+
   cancelarEdicao(): void {
+    if (!this.hasUnsavedChanges()) {
+      this.fecharFormulario();
+      return;
+    }
+    this.dialog.confirmDiscardChanges().subscribe((confirmado) => {
+      if (confirmado) {
+        this.form.markAsPristine();
+        this.fecharFormulario();
+      }
+    });
+  }
+
+  private fecharFormulario(): void {
     this.cancelarConsultaCep();
     this.formularioAberto.set(false);
     if (this.route?.snapshot.data['perfilProprio']) void this.router?.navigate(['/users']);

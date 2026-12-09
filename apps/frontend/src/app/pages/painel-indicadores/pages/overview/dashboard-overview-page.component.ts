@@ -28,6 +28,8 @@ import type {
 } from '@repo/utils';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ButtonComponent } from '../../../../shared/components/ui/button.component';
+import { UiDialogService } from '../../../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../../../shared/components/ui/dialog/unsaved-changes';
 import {
   AGE_BAND_LABELS,
   DISABILITY_LABELS,
@@ -64,7 +66,8 @@ import { ViewTabsComponent } from '../../components/view-tabs/view-tabs.componen
   styleUrl: './dashboard-overview-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardOverviewPage implements OnInit {
+export class DashboardOverviewPage implements OnInit, UnsavedChangesAware {
+  private readonly dialog = inject(UiDialogService);
   private readonly formBuilder = inject(FormBuilder);
   readonly store = inject(DashboardStore);
   readonly auth = inject(AuthService);
@@ -301,9 +304,23 @@ export class DashboardOverviewPage implements OnInit {
     this.settingsOpen.set(true);
   }
 
+  hasUnsavedChanges(): boolean {
+    return this.settingsOpen() && this.settingsForm.dirty;
+  }
+
   closeSettings(): void {
-    this.settingsOpen.set(false);
-    this.restoreAfterClose();
+    if (!this.hasUnsavedChanges()) {
+      this.settingsOpen.set(false);
+      this.restoreAfterClose();
+      return;
+    }
+    this.dialog.confirmDiscardChanges().subscribe((confirmed) => {
+      if (confirmed) {
+        this.settingsForm.markAsPristine();
+        this.settingsOpen.set(false);
+        this.restoreAfterClose();
+      }
+    });
   }
 
   saveSettings(): void {

@@ -8,6 +8,8 @@ export interface UiDialogConfig<TData = unknown> {
   width?: string;
   maxWidth?: string;
   disableClose?: boolean;
+  /** Quando false, desativa a confirmação automática ao fechar modal com dados não salvos. Padrão: true. */
+  guardUnsavedChanges?: boolean;
   panelClass?: string | string[];
 }
 
