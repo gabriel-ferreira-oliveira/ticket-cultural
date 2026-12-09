@@ -94,6 +94,8 @@ describe('EventoRepository.listarPaginado', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockReturnThis(),
+        addOrderBy: jest.fn().mockReturnThis(),
         getMany: jest.fn().mockResolvedValue([{ id: 'evento-ativo' }]),
       } as unknown as jest.Mocked<SelectQueryBuilder<Evento>>;
       const typeormRepository = {
@@ -121,6 +123,9 @@ describe('EventoRepository.listarPaginado', () => {
         { instante },
       );
       expect(builder.take).toHaveBeenCalledWith(2);
+      jest.mocked(builder.take).mockClear();
+      await repository.listarEventosComJanelaAberta(instante, null);
+      expect(builder.take).not.toHaveBeenCalled();
     });
 
     it('consulta próximos eventos do dia pela abertura mais próxima', async () => {

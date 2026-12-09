@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
-import type { EventoDto } from '@repo/utils';
+import { Observable, EMPTY, expand, map, reduce } from 'rxjs';
+import type { EventoDto, PageResult } from '@repo/utils';
 import { environment } from '../../../environments/environment';
 
 export interface EventoResumo {
@@ -10,35 +10,27 @@ export interface EventoResumo {
   inicio: string;
 }
 
-interface EventoAtivoResposta {
-  eventoAtivo: { evento: EventoDto } | null;
-  proximoEvento: { evento: EventoDto } | null;
-}
-
 @Injectable({
   providedIn: 'root',
 })
 export class EventosService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.apiUrl}/evento-ativo`;
+  private readonly url = `${environment.apiUrl}/eventos`;
 
   listarFuturos(): Observable<EventoResumo[]> {
-    return this.http.get<EventoAtivoResposta>(this.url).pipe(
-      map((resposta) => {
-        const eventos = [
-          resposta.eventoAtivo?.evento ?? null,
-          resposta.proximoEvento?.evento ?? null,
-        ].filter((evento): evento is EventoDto => evento !== null);
+    const buscarPagina = (page: number): Observable<PageResult<EventoDto>> =>
+      this.http.get<PageResult<EventoDto>>(this.url, { params: { page, limit: 100 } });
 
-        const vistos = new Set<string>();
+    return buscarPagina(1).pipe(
+      expand((pagina) => pagina.page * pagina.limit < pagina.total
+        ? buscarPagina(pagina.page + 1)
+        : EMPTY),
+      reduce((eventos: EventoDto[], pagina) => [...eventos, ...pagina.items], []),
+      map((eventos) => {
+        const agora = Date.now();
         return eventos
-          .filter((evento) => {
-            if (vistos.has(evento.id)) {
-              return false;
-            }
-            vistos.add(evento.id);
-            return true;
-          })
+          .filter((evento) => new Date(evento.data_horario_fim).getTime() >= agora)
+          .filter((evento) => !['Cancelado', 'Desabilitado'].includes(evento.status))
           .map((evento) => ({
             id: evento.id,
             nome: evento.titulo,

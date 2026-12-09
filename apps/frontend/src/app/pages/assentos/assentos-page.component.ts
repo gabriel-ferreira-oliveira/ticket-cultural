@@ -82,6 +82,7 @@ export class AssentosPageComponent implements OnInit {
   readonly bloqueios = signal<BloqueioDto[]>([]);
   readonly carregandoBloqueios = signal(false);
   readonly erroBloqueios = signal<string | null>(null);
+  readonly erroEventos = signal<string | null>(null);
 
   readonly mapa = signal<MapaAssentoDto[] | null>(null);
   readonly carregandoMapa = signal(false);
@@ -131,7 +132,7 @@ export class AssentosPageComponent implements OnInit {
   });
   readonly totalSelecionados = computed(() => this.selecionados().size);
   readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
-  readonly mensagemErro = computed(() => this.erro() ?? this.erroBloqueios());
+  readonly mensagemErro = computed(() => this.erro() ?? this.erroBloqueios() ?? this.erroEventos());
 
   readonly eventoAtual = computed(
     () => this.eventos().find((evento) => evento.id === this.eventoId()) ?? null,
@@ -230,10 +231,12 @@ export class AssentosPageComponent implements OnInit {
   }
 
   async carregarEventos(): Promise<void> {
+    this.erroEventos.set(null);
     try {
       this.eventos.set(await firstValueFrom(this.eventosService.listarFuturos()));
-    } catch {
+    } catch (error) {
       this.eventos.set([]);
+      this.erroEventos.set(this.errorHandler.classifyError(error).message);
     }
   }
 

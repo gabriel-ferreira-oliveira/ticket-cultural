@@ -38,7 +38,7 @@ export class EventoIngressoAdapter implements EventoPort {
 
   async listarDisponiveis(agora: Date): Promise<EventoResumo[]> {
     const eventos =
-      await this.eventosAtivos.listarEventosComJanelaAberta(agora);
+      await this.eventosAtivos.listarEventosComJanelaAberta(agora, null);
     return eventos.map((evento) => this.paraResumo(evento));
   }
 

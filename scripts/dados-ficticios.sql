@@ -2,6 +2,7 @@
 -- Pré-requisitos: migrations aplicadas e backend iniciado uma vez para criar
 -- os perfis e assentos. A senha dos usuários de teste é SenhaTeste@2026.
 -- A carga não apaga dados. Se for executada novamente, interrompe com erro.
+SET client_encoding TO 'UTF8';
 BEGIN;
 
 CREATE OR REPLACE FUNCTION pg_temp.cpf_ficticio(numero integer) RETURNS text
@@ -31,6 +32,7 @@ DECLARE
   marcador constant text := '[CARGA FICTICIA TICKET CULTURAL V1]';
   assentos_livres uuid[];
   assento record;
+  organizador_id uuid;
   evento_id uuid;
   evento_titulo text;
   evento_inicio timestamp;
@@ -61,6 +63,14 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM perfis p WHERE p.id = 1 AND p.nome = 'Funcionário' AND p.ativo AND p."deletedAt" IS NULL)
      OR NOT EXISTS (SELECT 1 FROM perfis p WHERE p.id = 2 AND p.nome = 'Administrador' AND p.ativo AND p."deletedAt" IS NULL) THEN
     RAISE EXCEPTION 'Perfis padrão não encontrados. Inicie o backend para criar os perfis antes da carga.';
+  END IF;
+  SELECT o.id INTO organizador_id
+  FROM organizadores o
+  WHERE o.ativo AND o."deletedAt" IS NULL
+  ORDER BY (lower(o.sigla) = 'secult') DESC, o."createdAt", o.id
+  LIMIT 1;
+  IF organizador_id IS NULL THEN
+    RAISE EXCEPTION 'Nenhum organizador ativo encontrado. Cadastre ou ative um organizador antes da carga.';
   END IF;
   SELECT array_agg(a.id ORDER BY a.fila, a.numero) INTO assentos_livres
   FROM assentos a
@@ -107,8 +117,8 @@ BEGIN
     total_espectadores := CASE evento WHEN 1 THEN 200 WHEN 2 THEN 280 ELSE 90 END;
     total_dependentes := CASE evento WHEN 1 THEN 50 WHEN 2 THEN 0 ELSE 20 END;
     indice_assento := 0;
-    INSERT INTO eventos (id, version, titulo, descricao, antecedencia_emissao_hora, tempo_tolerancia, status, data_horario_inicio, data_horario_fim)
-    VALUES (evento_id, 1, evento_titulo, marcador, 400, 30, 'Não Iniciado', evento_inicio, evento_fim);
+    INSERT INTO eventos (id, version, titulo, descricao, antecedencia_emissao_hora, tempo_tolerancia, status, data_horario_inicio, data_horario_fim, id_organizador)
+    VALUES (evento_id, 1, evento_titulo, marcador, 400, 30, 'Não Iniciado', evento_inicio, evento_fim, organizador_id);
 
     FOR i IN 1..total_espectadores LOOP
       indice_global := indice_global + 1;
