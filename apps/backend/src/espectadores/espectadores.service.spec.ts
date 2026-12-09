@@ -189,4 +189,99 @@ describe('EspectadoresService', () => {
     ).rejects.toMatchObject({ code: 'CPF_RESTRITO' });
     expect(salvarPessoa).not.toHaveBeenCalled();
   });
+
+  it('retorna dependentes agrupados por espectador na listagem em lote único', async () => {
+    const espectadorQb = {
+      innerJoinAndSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      take: jest.fn().mockReturnThis(),
+      getManyAndCount: jest.fn().mockResolvedValue([
+        [
+          {
+            id: 10,
+            email: 'maria@example.com',
+            version: 1,
+            pessoa: {
+              nome: 'Maria Silva',
+              cpf: '52998224725',
+              telefone: '(62) 99999-1111',
+              dataNascimento: '1988-05-12',
+              bairro: 'Setor Bueno',
+            },
+          },
+          {
+            id: 20,
+            email: 'joao@example.com',
+            version: 1,
+            pessoa: {
+              nome: 'João Souza',
+              cpf: '11144477735',
+              telefone: '(62) 98888-2222',
+              dataNascimento: '1992-03-01',
+              bairro: 'Centro',
+            },
+          },
+        ],
+        2,
+      ]),
+    };
+
+    const dependenteQb = {
+      select: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      getMany: jest.fn().mockResolvedValue([
+        {
+          id: 101,
+          espectadorId: 10,
+          nomeCompleto: 'Lucas Silva',
+          grauParentesco: 'Filho',
+          dataNascimento: '2016-04-10',
+        },
+      ]),
+    };
+
+    const getRepository = jest.fn().mockImplementation((entity: { name?: string }) => ({
+      createQueryBuilder: () =>
+        entity?.name === 'DependenteEntity' ? dependenteQb : espectadorQb,
+    }));
+
+    const deps = {
+      runner: {
+        getManager: () => ({ getRepository }),
+        runInTransaction: jest.fn(),
+      },
+      permissions: { getEffectiveRoles: async () => new Set<string>() },
+      mask: { apply: (value: unknown) => value },
+    } as unknown as CrudDeps;
+
+    const service = new EspectadoresService(
+      deps,
+      { consultar: jest.fn() } as unknown as ViaCepService,
+      { criarNaTransacao: jest.fn() } as unknown as DependentesService,
+    );
+
+    const resultado = await service.listar(1, 10);
+
+    expect(dependenteQb.where).toHaveBeenCalledWith(
+      'dependente.espectadorId IN (:...ids)',
+      { ids: [10, 20] },
+    );
+    expect(resultado.dados[0]).toMatchObject({
+      id: 10,
+      bairro: 'Setor Bueno',
+      dependentes: [
+        {
+          id: 101,
+          nomeCompleto: 'Lucas Silva',
+          grauParentesco: 'Filho',
+          dataNascimento: '2016-04-10',
+        },
+      ],
+    });
+    expect(resultado.dados[1].dependentes).toEqual([]);
+  });
 });

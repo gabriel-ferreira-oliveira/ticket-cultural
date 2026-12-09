@@ -135,7 +135,9 @@ export class EventoRepository implements EventoPort, EventoAtivoPort {
   }
 
   async listarPaginado(consulta: EventoConsultaPaginada) {
-    const queryBuilder = this.repositorio.createQueryBuilder('evento');
+    const queryBuilder = this.repositorio
+      .createQueryBuilder('evento')
+      .leftJoinAndSelect('evento.organizador', 'organizador');
     queryBuilder.andWhere('evento.deletedAt IS NULL');
 
     consulta.filters.forEach((filtro, index) => {
