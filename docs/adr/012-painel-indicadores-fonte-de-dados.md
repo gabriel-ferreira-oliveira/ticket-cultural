@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito em 05/12/2026.
+Aceito em 05/12/2026. Substituído pela [ADR-015](./015-painel-indicadores-adapter-sql.md) em 09/12/2026.
 
 ## Contexto
 
