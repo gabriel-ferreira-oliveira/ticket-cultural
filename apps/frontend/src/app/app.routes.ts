@@ -18,7 +18,10 @@ import {
 import { AuthService } from './core/auth/auth.service';
 import { OrganizadoresPageComponent } from './pages/organizadores/organizadores-page.component';
 
-function defaultLanding(authService: AuthService): string {
+export function defaultLanding(authService: AuthService): string {
+  if (authService.hasRole('eventos:ver-ativo')) {
+    return '/evento-do-dia';
+  }
   if (authService.hasRole('users:read')) {
     return '/admin';
   }
@@ -30,9 +33,6 @@ function defaultLanding(authService: AuthService): string {
   }
   if (authService.hasRole('dashboard:read')) {
     return '/dashboard';
-  }
-  if (authService.hasRole('eventos:ver-ativo')) {
-    return '/evento-do-dia';
   }
   if (authService.hasRole('eventos:read')) {
     return '/eventos';

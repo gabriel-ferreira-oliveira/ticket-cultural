@@ -21,6 +21,7 @@
         [collapsed]="sidebarCollapsed()"
         [mobileOpen]="mobileSidebarOpen()"
         (closeMobile)="closeMobileSidebar()"
+        (itemSelected)="collapseSidebar()"
       ></app-sidebar>
 
       <router-outlet></router-outlet>
