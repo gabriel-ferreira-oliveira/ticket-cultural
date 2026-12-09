@@ -312,4 +312,10 @@ describe('EmissaoPageComponent', () => {
     expect(component.espectador()?.id).toBe(1);
     expect(component.espFormAberto()).toBe(false);
   });
+
+  it('limpa o destaque da TV ao sair da tela', () => {
+    fixture.destroy();
+
+    expect(mocks.destaque.limpar).toHaveBeenCalledTimes(1);
+  });
 });

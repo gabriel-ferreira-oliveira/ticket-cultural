@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   effect,
@@ -43,7 +44,7 @@ import { IngressosService } from './ingressos.service';
   styleUrl: './troca-assento-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TrocaAssentoPageComponent implements OnInit {
+export class TrocaAssentoPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly ingressosService = inject(IngressosService);
@@ -220,6 +221,10 @@ export class TrocaAssentoPageComponent implements OnInit {
     } finally {
       this.carregando.set(false);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destaque.limpar();
   }
 
   private async carregarMapa(eventoId: string): Promise<void> {

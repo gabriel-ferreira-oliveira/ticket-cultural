@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   WritableSignal,
   computed,
@@ -56,7 +57,7 @@ const NECESSIDADE_LABEL: Record<string, string> = {
   styleUrl: './emissao-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EmissaoPageComponent implements OnInit {
+export class EmissaoPageComponent implements OnInit, OnDestroy {
   private readonly eventosService = inject(EventosDisponiveisService);
   private readonly espectadoresService = inject(EspectadoresIngressoService);
   private readonly ingressosService = inject(IngressosService);
@@ -270,6 +271,10 @@ export class EmissaoPageComponent implements OnInit {
       },
       error: (erro: unknown) => this.erro.set(this.mensagemErro(erro)),
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destaque.limpar();
   }
 
   selecionarEvento(event: Event): void {
