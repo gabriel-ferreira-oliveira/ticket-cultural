@@ -170,6 +170,18 @@ export class TypeOrmDashboardDataAdapter implements DashboardDataPort {
       INNER JOIN assentos a
         ON a.id = b."assentoId"
         AND a."deletedAt" IS NULL
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM ingressos_assentos ia
+        INNER JOIN ingressos i
+          ON i.id = ia.ingresso_id
+          AND i."deletedAt" IS NULL
+        WHERE ia."deletedAt" IS NULL
+          AND ia.evento_id = evt.evento_id
+          AND ia.assento_id = a.id
+          AND ia.status = 'VALIDO'
+          AND i.status = 'VALIDO'
+      )
       GROUP BY evt.evento_id, a.tipo`,
       [eventIds],
     )) as RawEventSeatCountRow[];

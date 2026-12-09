@@ -121,6 +121,7 @@ describe('TypeOrmDashboardDataAdapter (PostgreSQL integration)', () => {
     ]);
 
     // Bloqueio global em a3 + bloqueio específico do evento1 também em a3 (não deve duplicar)
+    // + bloqueio global posterior em a1 (já ocupado no evento1; não deve subtrair da capacidade líquida do evento1)
     await bloqueioRepo.save([
       bloqueioRepo.create({
         assentoId: a3.id,
@@ -141,6 +142,17 @@ describe('TypeOrmDashboardDataAdapter (PostgreSQL integration)', () => {
         observacao: 'Reserva',
         usuarioId: 1,
         bloqueadoEm: new Date('2026-10-02T10:00:00Z'),
+        desbloqueadoEm: null,
+        usuarioDesbloqueioId: null,
+      }),
+      bloqueioRepo.create({
+        assentoId: a1.id,
+        eventoId: null,
+        motivo: 'MANUTENCAO',
+        abrangencia: 'TODOS',
+        observacao: 'Bloqueio criado após o evento 1',
+        usuarioId: 1,
+        bloqueadoEm: new Date('2026-10-20T10:00:00Z'),
         desbloqueadoEm: null,
         usuarioDesbloqueioId: null,
       }),

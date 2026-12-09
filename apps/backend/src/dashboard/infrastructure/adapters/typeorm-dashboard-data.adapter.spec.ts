@@ -214,6 +214,12 @@ describe('TypeOrmDashboardDataAdapter', () => {
       FALLBACK_CATEGORY_ID,
     ]);
 
+    const queryCalls = queryRunner.query.mock.calls as [string, unknown[]?][];
+    const blockedSeatsQuery = queryCalls.find(([sql]) =>
+      sql.includes('INNER JOIN bloqueios_assento'),
+    );
+    expect(blockedSeatsQuery?.[0]).toContain('WHERE NOT EXISTS');
+
     expect(snapshot.events).toHaveLength(1);
     expect(snapshot.events[0]).toMatchObject({
       id: 'evt-dentro',
