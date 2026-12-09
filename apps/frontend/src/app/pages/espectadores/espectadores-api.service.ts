@@ -19,6 +19,12 @@ export interface TipoDeficiencia {
   id: number;
   descricao: string;
 }
+export interface DependenteResumo {
+  id: number;
+  nomeCompleto: string;
+  grauParentesco: string;
+  dataNascimento: string;
+}
 export interface EspectadorResumo {
   id: number;
   nome: string;
@@ -26,7 +32,9 @@ export interface EspectadorResumo {
   cpf: string;
   telefone: string;
   dataNascimento: string;
+  bairro?: string;
   version: number;
+  dependentes?: DependenteResumo[];
 }
 export interface EspectadorDetalhe {
   id: number;

@@ -6,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -20,6 +21,11 @@ import {
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { CepApiService } from '../../core/cep/cep-api.service';
+import { BadgeComponent } from '../../shared/components/ui/badge.component';
+import {
+  type CardMenuItem,
+  UiCardMenuComponent,
+} from '../../shared/components/ui/card-menu/ui-card-menu.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
@@ -80,7 +86,13 @@ function menorDeIdade(controle: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-espectadores-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MensagemErroComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MensagemErroComponent,
+    BadgeComponent,
+    UiCardMenuComponent,
+  ],
   templateUrl: './espectadores-page.component.html',
   styleUrls: ['../admin/users-list.component.scss', './espectadores-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,6 +126,22 @@ export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
   readonly total = signal(0);
   readonly pesquisou = signal(false);
   readonly consultandoCep = signal(false);
+  readonly filtroRapido = signal<'todos' | 'com-dependentes'>('todos');
+  readonly exibirMiniCards = signal(true);
+
+  readonly totalComDependentes = computed(
+    () =>
+      this.espectadores().filter((item) => (item.dependentes?.length ?? 0) > 0)
+        .length,
+  );
+
+  readonly espectadoresVisiveis = computed(() => {
+    const lista = this.espectadores();
+    if (this.filtroRapido() === 'com-dependentes') {
+      return lista.filter((item) => (item.dependentes?.length ?? 0) > 0);
+    }
+    return lista;
+  });
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, textoObrigatorio, Validators.maxLength(150)]],
     cpf: ['', [Validators.required, cpfValido]],
@@ -196,7 +224,72 @@ export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
   }
   limparBusca(): void {
     this.busca.setValue('');
+    this.filtroRapido.set('todos');
     this.pesquisar();
+  }
+
+  obterIniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) {
+      return '?';
+    }
+    if (partes.length === 1) {
+      return partes[0].slice(0, 2).toUpperCase();
+    }
+    return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+  }
+
+  calcularIdade(dataIso: string): string {
+    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(dataIso);
+    if (!partes) {
+      return '';
+    }
+    const nascimento = new Date(
+      Number(partes[1]),
+      Number(partes[2]) - 1,
+      Number(partes[3]),
+    );
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - nascimento.getFullYear();
+    if (
+      hoje.getMonth() < nascimento.getMonth() ||
+      (hoje.getMonth() === nascimento.getMonth() &&
+        hoje.getDate() < nascimento.getDate())
+    ) {
+      idade--;
+    }
+    if (idade < 1) {
+      return 'Menor de 1 ano';
+    }
+    return idade === 1 ? '1 ano' : `${idade} anos`;
+  }
+
+  resumirNomesDependentes(item: EspectadorResumo): string {
+    const deps = item.dependentes ?? [];
+    if (deps.length === 0) {
+      return 'Sem dependentes';
+    }
+    return deps.map((dep) => dep.nomeCompleto.split(/\s+/)[0]).join(', ');
+  }
+
+  obterMenuEspectador(item: EspectadorResumo): CardMenuItem[] {
+    const acoes: CardMenuItem[] = [];
+    if (this.auth.hasRole('espectadores:editar')) {
+      acoes.push({
+        id: 'editar',
+        label: 'Editar espectador',
+        handler: () => this.editar(item),
+      });
+    }
+    if (this.auth.hasRole('espectadores:desabilitar')) {
+      acoes.push({
+        id: 'desabilitar',
+        label: 'Desabilitar cadastro',
+        variant: 'destructive',
+        handler: () => this.desabilitar(item),
+      });
+    }
+    return acoes;
   }
   mudarPagina(delta: number): void {
     this.pagina.update((p) => p + delta);
