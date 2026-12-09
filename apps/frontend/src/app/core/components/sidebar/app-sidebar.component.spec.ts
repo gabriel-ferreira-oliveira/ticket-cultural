@@ -117,6 +117,21 @@ describe('AppSidebarComponent', () => {
     expect(host.textContent).toContain('Eventos');
   });
 
+  it('should expose dashboard sub-routes inside the unified sidebar menu', () => {
+    grantedRoles = new Set(['dashboard:read']);
+    fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-dashboard"]')
+      ?.click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Visão geral');
+    expect(host.textContent).toContain('Filtrar e comparar');
+    expect(host.textContent).toContain('Gerar relatório');
+  });
+
   it('should expand and collapse nested parent group when clicked in expanded mode', () => {
     fixture.componentRef.setInput('menuItems', sampleMenu);
     fixture.componentRef.setInput('collapsed', false);
@@ -211,5 +226,27 @@ describe('AppSidebarComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 180));
     fixture.detectChanges();
     expect(host.querySelector('[data-testid="sidebar-flyout-catalogo"]')).toBeNull();
+  });
+
+  it('should emit itemSelected and closeMobile when a leaf menu link is clicked', () => {
+    fixture.componentRef.setInput('menuItems', sampleMenu);
+    fixture.componentRef.setInput('collapsed', false);
+    fixture.detectChanges();
+
+    let selectedCount = 0;
+    let closeMobileCount = 0;
+    fixture.componentInstance.itemSelected.subscribe(() => {
+      selectedCount += 1;
+    });
+    fixture.componentInstance.closeMobile.subscribe(() => {
+      closeMobileCount += 1;
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    const leafLink = host.querySelector('a') as HTMLAnchorElement;
+    leafLink.click();
+
+    expect(selectedCount).toBe(1);
+    expect(closeMobileCount).toBe(1);
   });
 });

@@ -206,15 +206,15 @@ export class TvPageComponent implements OnInit, OnDestroy {
       this.cancelarAnimacao();
       this.vistaAtual.set('mapa_2d');
       this.opacidade.set(1);
+      if (this.timerPlaylist !== null) {
+        this.iniciarTimerPlaylist();
+      }
     });
   }
 
   ngOnInit(): void {
     this.servico.conectar();
-    this.timerPlaylist = setInterval(
-      () => this.avancarVista(),
-      TV_INTERVALO_VISTA_MS,
-    );
+    this.iniciarTimerPlaylist();
     this.timerDemo = setInterval(
       () => this.avancarDemo(),
       INTERVALO_DEMO_MS,
@@ -249,9 +249,19 @@ export class TvPageComponent implements OnInit, OnDestroy {
     this.transicionar(proxima);
   }
 
+  private iniciarTimerPlaylist(): void {
+    if (this.timerPlaylist !== null) {
+      clearInterval(this.timerPlaylist);
+    }
+    this.timerPlaylist = setInterval(
+      () => this.avancarVista(),
+      TV_INTERVALO_VISTA_MS,
+    );
+  }
+
   private transicionar(proxima: TvVista): void {
-    this.animando = true;
     this.cancelarAnimacao(false);
+    this.animando = true;
 
     if (this.reduzirMovimento) {
       this.vistaAtual.set(proxima);

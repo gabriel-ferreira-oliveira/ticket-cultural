@@ -1,16 +1,15 @@
 /*
- * Sistema visual do Painel de Indicadores.
- * Fonte da verdade: docs/painel-indicadores-docs/painel-indicadores/prototipos/fonte/design-system.css
- * Nenhum hexadecimal deve ser usado fora deste arquivo no painel.
+ * Aliases visuais do Painel de Indicadores ancorados nos tokens globais
+ * definidos em src/styles.css para manter identidade única em todo o app.
  */
 :root {
   /* Marca e acento */
-  --dash-navy: #0b2f6b;
-  --dash-navy-hi: #1b4393;
-  --dash-blue: #2563c9;
-  --dash-blue-light: #4c8df0;
-  --dash-blue-soft: #eaf0ff;
-  --dash-blue-ink: #2a3f9e;
+  --dash-navy: var(--color-brand-900);
+  --dash-navy-hi: var(--color-brand-700);
+  --dash-blue: var(--color-primary);
+  --dash-blue-light: var(--color-brand-400);
+  --dash-blue-soft: var(--color-brand-50);
+  --dash-blue-ink: var(--color-brand-800);
 
   /* Acessibilidade */
   --dash-green: #1e7a3c;
@@ -19,36 +18,31 @@
   --dash-green-4: #c5e4cf;
 
   /* Superfícies */
-  --dash-canvas: radial-gradient(
-    circle at 0 0,
-    #ffffff 0,
-    #e9eef7 42%,
-    #dde5f2 100%
-  );
-  --dash-panel: rgb(255 255 255 / 50%);
-  --dash-card: rgb(255 255 255 / 82%);
-  --dash-tile: #eef2f9;
-  --dash-surface: #ffffff;
-  --dash-control: #f1f4fa;
-  --dash-control-inset: #e1e7f1;
-  --dash-control-border: #d5dce9;
-  --dash-divider: #e6ebf3;
-  --dash-border: #e6ebf3;
+  --dash-canvas: var(--color-background);
+  --dash-panel: transparent;
+  --dash-card: var(--color-surface);
+  --dash-tile: var(--color-muted);
+  --dash-surface: var(--color-surface);
+  --dash-control: var(--color-surface);
+  --dash-control-inset: var(--color-border);
+  --dash-control-border: var(--color-border);
+  --dash-divider: #e4ebf6;
+  --dash-border: var(--color-border);
   --dash-track: #e3e8f2;
   --dash-track-ticks: #dae0ec;
   --dash-neutral-50: #f7f9fc;
-  --dash-neutral-100: #eef2f9;
+  --dash-neutral-100: var(--color-muted);
   --dash-neutral-150: #e9eef7;
-  --dash-neutral-200: #e6ebf3;
-  --dash-neutral-250: #e1e7f1;
-  --dash-hover: #f1f4fa;
+  --dash-neutral-200: #e4ebf6;
+  --dash-neutral-250: #dce5f2;
+  --dash-hover: #f1f5fb;
   --dash-skeleton: #e9eef7;
 
   /* Texto */
-  --dash-text: #4a5568;
-  --dash-text-strong: #0b1f44;
-  --dash-text-muted: #5e6877;
-  --dash-text-on-dark: #ffffff;
+  --dash-text: #334669;
+  --dash-text-strong: var(--color-foreground);
+  --dash-text-muted: var(--color-muted-foreground);
+  --dash-text-on-dark: var(--color-primary-foreground);
   --dash-text-on-dark-muted: #c7d4ec;
 
   /* Estados e feedback */
@@ -58,11 +52,11 @@
   --dash-warn-bg: #fff8e1;
   --dash-warn-border: #f2dfa3;
   --dash-warn-text: #6b4400;
-  --dash-info-bg: #eaf0ff;
-  --dash-info-border: #c9d8f2;
-  --dash-info-text: #2a3f9e;
-  --dash-focus-soft: rgb(37 99 201 / 18%);
-  --dash-accent-border: #c9d8f2;
+  --dash-info-bg: var(--color-brand-50);
+  --dash-info-border: var(--color-brand-200);
+  --dash-info-text: var(--color-brand-800);
+  --dash-focus-soft: rgb(28 85 201 / 16%);
+  --dash-accent-border: var(--color-brand-200);
 
   /* Gráficos */
   --dash-chart-muted: #8a97b1;
@@ -71,33 +65,27 @@
   --dash-partial-stripe: #e3ecfa;
 
   /* Sobreposição */
-  --dash-overlay: rgb(11 31 68 / 35%);
+  --dash-overlay: rgb(11 31 68 / 40%);
 
   /* Sombras */
-  --dash-shadow-card:
-    inset 0 1px 0 #ffffff,
-    0 12px 28px -18px rgb(25 45 90 / 30%);
-  --dash-shadow-panel:
-    inset 0 1px 0 #ffffff,
-    0 24px 60px -34px rgb(25 45 90 / 40%);
-  --dash-shadow-button:
-    inset 0 1px 0 rgb(255 255 255 / 25%),
-    0 8px 16px -8px rgb(11 47 107 / 70%);
-  --dash-shadow-bar: 0 12px 20px -10px rgb(37 99 201 / 65%);
-  --dash-shadow-pill: 0 18px 30px -14px rgb(11 47 107 / 70%);
-  --dash-shadow-modal: 0 30px 60px -20px rgb(11 31 68 / 35%);
-  --dash-shadow-ring: drop-shadow(0 6px 8px rgb(37 99 201 / 35%));
+  --dash-shadow-card: var(--shadow-card);
+  --dash-shadow-panel: none;
+  --dash-shadow-button: 0 1px 2px rgb(11 31 68 / 0.08);
+  --dash-shadow-bar: 0 4px 10px -6px rgb(28 85 201 / 45%);
+  --dash-shadow-pill: 0 4px 12px -6px rgb(11 31 68 / 25%);
+  --dash-shadow-modal: var(--shadow-elevated);
+  --dash-shadow-ring: none;
 
-  /* Forma */
-  --dash-radius-panel: 28px;
-  --dash-radius-card: 20px;
-  --dash-radius-tile: 16px;
-  --dash-radius-control: 12px;
+  /* Forma (nested radius consistente com o design system) */
+  --dash-radius-panel: 16px;
+  --dash-radius-card: 12px;
+  --dash-radius-tile: 10px;
+  --dash-radius-control: 8px;
   --dash-radius-pill: 999px;
 
   /* Tipografia */
-  --dash-font: 'Figtree', 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --dash-font-display: var(--dash-font);
+  --dash-font: var(--font-sans);
+  --dash-font-display: var(--font-sans);
 
   /* Compatibilidade com aliases anteriores */
   --dash-brand: var(--dash-blue);

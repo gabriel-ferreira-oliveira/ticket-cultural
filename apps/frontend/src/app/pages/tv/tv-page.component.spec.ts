@@ -6,6 +6,10 @@ import { TvPageComponent } from './tv-page.component';
 import { TvCanvasComponent } from './tv-canvas.component';
 import type { TvQuadro } from '../../core/tv/tv-projecao';
 import { TvService } from '../../core/tv/tv.service';
+import {
+  TV_FADE_MS,
+  TV_INTERVALO_VISTA_MS,
+} from '../../core/tv/tv-playlist';
 import { signal } from '@angular/core';
 
 @Component({
@@ -165,5 +169,44 @@ describe('TvPageComponent', () => {
     expect(componente.demoHabilitado()).toBe(true);
     expect(componente.selecaoAtual()).toEqual(['D6']);
     fixture.destroy();
+  });
+
+  it('mantém o ciclo de vistas do assento selecionado por múltiplos ciclos', async () => {
+    vi.useFakeTimers();
+    try {
+      const servico = criarServico();
+      const fixture = await criarPagina(servico);
+      servico.estado.set(
+        snapshot({
+          evento: { ...evento, demo: false },
+          destaques: {
+            assentos: ['D6'],
+            selecaoAtual: ['D6'],
+            atualizadoEm: '2026-12-07T12:01:00.000Z',
+          },
+        }),
+      );
+      fixture.detectChanges();
+      const componente = fixture.componentInstance;
+
+      expect(componente.vistaEfetiva()).toBe('mapa_2d');
+
+      vi.advanceTimersByTime(TV_INTERVALO_VISTA_MS + TV_FADE_MS + 50);
+      expect(componente.vistaEfetiva()).toBe('da_poltrona');
+
+      vi.advanceTimersByTime(TV_INTERVALO_VISTA_MS + TV_FADE_MS + 50);
+      expect(componente.vistaEfetiva()).toBe('de_tras');
+
+      vi.advanceTimersByTime(TV_INTERVALO_VISTA_MS + TV_FADE_MS + 50);
+      expect(componente.vistaEfetiva()).toBe('mapa_2d');
+
+      vi.advanceTimersByTime(TV_INTERVALO_VISTA_MS + TV_FADE_MS + 50);
+      expect(componente.vistaEfetiva()).toBe('da_poltrona');
+      expect(componente.selecionados().has('D6')).toBe(true);
+
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -17,8 +17,8 @@ import { CommonModule } from '@angular/common';
         <ng-content select="ui-sidebar, app-sidebar, [shell-sidebar]"></ng-content>
 
         <!-- Main Content Area -->
-        <main class="flex-1 overflow-y-auto p-2 sm:p-4 md:p-5 focus:outline-none">
-          <div [class]="wide() ? 'w-full animate-fade-in' : 'mx-auto max-w-7xl animate-fade-in'">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 focus:outline-none">
+          <div [class]="wide() ? 'w-full' : 'mx-auto max-w-7xl'">
             <ng-content></ng-content>
           </div>
         </main>

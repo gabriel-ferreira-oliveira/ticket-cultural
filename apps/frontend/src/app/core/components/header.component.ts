@@ -18,29 +18,37 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
       [toggleTitle]="sidebarCollapsed() ? 'Expandir menu lateral' : 'Recolher menu lateral'"
       (menuToggle)="menuToggle.emit()"
     >
-      <a logo routerLink="/" class="ticket-title">
-        <span>Ticket Cultural</span>
+      <a logo routerLink="/" class="ticket-brand">
+        <span class="ticket-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V7Z" />
+            <path d="M11.5 5v10" stroke-dasharray="2 2" />
+          </svg>
+        </span>
+        <span class="ticket-brand__name">Ticket Cultural</span>
+        <span class="ticket-brand__divider hidden sm:inline" aria-hidden="true">/</span>
+        <span class="ticket-brand__context hidden sm:inline">Teatro Municipal</span>
       </a>
 
-      <nav actions class="flex items-center gap-4">
+      <nav actions class="flex items-center gap-3">
         @if (authService.isAuth()) {
           <div class="flex items-center gap-3">
-            <div class="hidden sm:flex flex-col items-end">
+            <div class="hidden sm:flex items-center gap-2">
               <span class="text-sm font-medium text-foreground leading-tight">{{
                 authService.currentUser()?.nome
               }}</span>
               @if (authService.rolesLoaded()) {
                 @if (authService.perfil() === 2) {
-                  <ui-badge variant="outline">ADMIN</ui-badge>
+                  <ui-badge variant="secondary">Administrador</ui-badge>
                 } @else if (authService.perfil() === 1) {
-                  <ui-badge variant="outline">FUNCIONÁRIO</ui-badge>
+                  <ui-badge variant="secondary">Funcionário</ui-badge>
                 }
               }
             </div>
 
-            <button ui-button variant="outline" size="sm" (click)="logout()" class="gap-1.5">
+            <button ui-button variant="outline" size="sm" (click)="logout()" class="h-8 gap-1.5 px-3 text-xs">
               <svg
-                class="w-4 h-4"
+                class="h-4 w-4"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -49,7 +57,7 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  stroke-width="2"
+                  stroke-width="1.75"
                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                 ></path>
               </svg>
@@ -58,14 +66,51 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
           </div>
         } @else {
           <div class="flex items-center gap-2">
-            <a routerLink="/login" ui-button variant="outline">Entrar</a>
+            <a routerLink="/login" ui-button variant="outline" size="sm">Entrar</a>
           </div>
         }
       </nav>
     </ui-header>
   `,
   styles: [
-    `.ticket-title { color: var(--color-foreground); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }`,
+    `
+      .ticket-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--color-foreground);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .ticket-brand__mark {
+        display: inline-flex;
+        height: 28px;
+        width: 28px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: var(--color-brand-50);
+        color: var(--color-primary);
+      }
+      .ticket-brand__mark svg {
+        height: 16px;
+        width: 16px;
+      }
+      .ticket-brand__name {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .ticket-brand__divider {
+        color: var(--color-border);
+        font-size: 13px;
+      }
+      .ticket-brand__context {
+        color: var(--color-muted-foreground);
+        font-size: 13px;
+        font-weight: 400;
+      }
+    `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

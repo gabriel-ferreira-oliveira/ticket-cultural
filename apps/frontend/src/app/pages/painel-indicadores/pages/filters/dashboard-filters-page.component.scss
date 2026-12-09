@@ -44,7 +44,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  padding: 22px 28px 6px;
+  padding: 0 0 4px;
 }
 
 .filters-header__eyebrow {
@@ -69,15 +69,16 @@
 }
 
 .filters-card {
-  margin: 16px 28px 0;
+  margin: 16px 0 0;
+  border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-card);
   background: var(--dash-card);
-  padding: 18px 20px;
+  padding: 20px;
   box-shadow: var(--dash-shadow-card);
 }
 
 .filters-card:last-child {
-  margin-bottom: 24px;
+  margin-bottom: 8px;
 }
 
 .filters-card__header {
@@ -430,20 +431,20 @@
 
 @media (max-width: 760px) {
   .filters-header {
-    padding: 20px 20px 6px;
+    padding: 0 0 4px;
   }
 
   .filters-header h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .filters-card {
-    margin: 14px 20px 0;
+    margin: 14px 0 0;
     padding: 16px;
   }
 
   .filters-card:last-child {
-    margin-bottom: 20px;
+    margin-bottom: 8px;
   }
 }
 

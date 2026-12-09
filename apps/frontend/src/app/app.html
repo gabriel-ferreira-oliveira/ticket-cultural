@@ -1,31 +1,22 @@
 @if (rotaTv() || rotaLogin()) {
   <router-outlet></router-outlet>
 } @else if (authService.isAuth()) {
-  @if (rotaDashboard()) {
-    <div class="dashboard-shell">
-      <a class="dashboard-skip" href="#dashboard-main">Pular para o conteúdo</a>
-      <app-dashboard-rail></app-dashboard-rail>
-      <main id="dashboard-main" class="dashboard-app" tabindex="-1">
-        <router-outlet></router-outlet>
-      </main>
-    </div>
-  } @else {
-    <ui-shell [wide]="rotaLarga()">
-      <app-header
-        [showSidebarToggle]="true"
-        [sidebarCollapsed]="sidebarCollapsed()"
-        (menuToggle)="toggleSidebar()"
-      ></app-header>
+  <ui-shell [wide]="rotaLarga()">
+    <app-header
+      [showSidebarToggle]="true"
+      [sidebarCollapsed]="sidebarCollapsed()"
+      (menuToggle)="toggleSidebar()"
+    ></app-header>
 
-      <app-sidebar
-        [collapsed]="sidebarCollapsed()"
-        [mobileOpen]="mobileSidebarOpen()"
-        (closeMobile)="closeMobileSidebar()"
-      ></app-sidebar>
+    <app-sidebar
+      [collapsed]="sidebarCollapsed()"
+      [mobileOpen]="mobileSidebarOpen()"
+      (closeMobile)="closeMobileSidebar()"
+      (itemSelected)="collapseSidebar()"
+    ></app-sidebar>
 
-      <router-outlet></router-outlet>
-    </ui-shell>
-  }
+    <router-outlet></router-outlet>
+  </ui-shell>
 } @else {
   <div class="flex flex-col min-h-screen bg-background transition-colors duration-200">
     <app-header [showSidebarToggle]="false"></app-header>

@@ -1,5 +1,5 @@
 @if (config(); as cfg) {
-  <div class="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-xs flex flex-col gap-3 sm:gap-4">
+  <div class="bg-card border border-border rounded-xl p-4 shadow-card flex flex-col gap-3 sm:gap-4">
     <!-- Barra Principal (Filtros Rápidos) -->
     <div class="flex flex-wrap items-end gap-3">
       @for (field of quickFields(); track field.field) {
@@ -21,7 +21,7 @@
                   [attr.data-testid]="'quick-filter-' + field.field"
                   (input)="onQuickInputChange(field.field, $event)"
                   (keydown.enter)="onSearch()"
-                  class="flex h-10 w-full rounded-md border border-border bg-background pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="flex h-10 w-full rounded-lg border border-border bg-surface pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <svg
                   class="w-4 h-4 text-muted-foreground absolute left-3 top-3 pointer-events-none"
@@ -54,7 +54,7 @@
                 [value]="getQuickValue(field.field)"
                 [attr.data-testid]="'quick-filter-' + field.field"
                 (change)="onQuickSelectChange(field.field, $event)"
-                class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                class="flex h-10 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">Todos</option>
                 @for (opt of getFieldOptions(field); track opt.value) {
@@ -79,7 +79,7 @@
                 [value]="getQuickValue(field.field)"
                 [attr.data-testid]="'quick-filter-' + field.field"
                 (change)="onQuickSelectChange(field.field, $event)"
-                class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                class="flex h-10 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">Todos</option>
                 @for (opt of getFieldOptions(field); track opt.value) {
@@ -106,7 +106,7 @@
                   [value]="getMasterValue(field.field)"
                   [attr.data-testid]="'quick-filter-master-' + field.field"
                   (change)="onMasterSelectChange(field, $event)"
-                  class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="flex h-10 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="">Todos</option>
                   @for (opt of getMasterOptions(field.field); track opt.value) {
@@ -131,7 +131,7 @@
                   [disabled]="!getMasterValue(field.field)"
                   [attr.data-testid]="'quick-filter-detail-' + field.field"
                   (change)="onQuickSelectChange(field.field, $event)"
-                  class="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="flex h-10 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="">Todos</option>
                   @for (opt of getChildOptions(field.field); track opt.value) {
@@ -225,8 +225,8 @@
         data-testid="advanced-filters-panel"
       >
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Condições de Busca Avançada
+          <h3 class="text-xs font-semibold text-muted-foreground">
+            Condições de busca avançada
           </h3>
           <button
             type="button"

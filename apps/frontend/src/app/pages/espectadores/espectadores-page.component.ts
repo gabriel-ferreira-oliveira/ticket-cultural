@@ -20,6 +20,7 @@ import { forkJoin } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { CepApiService } from '../../core/cep/cep-api.service';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { MensagemErroComponent } from '../../shared/components/ui/mensagem-erro.component';
 import {
   cepValido,
@@ -82,7 +83,7 @@ function menorDeIdade(controle: AbstractControl): ValidationErrors | null {
   styleUrls: ['../admin/users-list.component.scss', './espectadores-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EspectadoresPageComponent implements OnInit {
+export class EspectadoresPageComponent implements OnInit, UnsavedChangesAware {
   readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(EspectadoresApiService);
@@ -205,6 +206,23 @@ export class EspectadoresPageComponent implements OnInit {
     this.pagina.set(1);
     this.carregar();
   }
+  hasUnsavedChanges(): boolean {
+    return this.aberto() && this.form.dirty;
+  }
+
+  cancelarFormulario(): void {
+    if (!this.hasUnsavedChanges()) {
+      this.aberto.set(false);
+      return;
+    }
+    this.dialog.confirmDiscardChanges().subscribe((confirmado) => {
+      if (confirmado) {
+        this.form.markAsPristine();
+        this.aberto.set(false);
+      }
+    });
+  }
+
   novo(): void {
     this.sessaoFormulario++;
     this.consultaCepAtual++;

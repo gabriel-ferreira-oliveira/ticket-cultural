@@ -1,6 +1,5 @@
 @import 'tailwindcss' source('./app');
 @import './styles/dashboard-tokens.css';
-@import './styles/dashboard-shell.css';
 @import './styles/ticket-cultural-logo.css';
 @import '@angular/cdk/overlay-prebuilt.css';
 
@@ -61,8 +60,8 @@
   --radius-full: 9999px;
 
   /* === SOMBRAS === */
-  --shadow-card: 0 1px 3px oklch(0% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.04);
-  --shadow-elevated: 0 4px 12px oklch(0% 0 0 / 0.1), 0 2px 4px oklch(0% 0 0 / 0.06);
+  --shadow-card: 0 1px 2px rgb(11 31 68 / 0.05);
+  --shadow-elevated: 0 8px 24px -8px rgb(11 31 68 / 0.12), 0 2px 6px -2px rgb(11 31 68 / 0.06);
 
   /* === ANIMAÇÕES === */
   --animate-fade-in: fade-in 0.2s ease-out;

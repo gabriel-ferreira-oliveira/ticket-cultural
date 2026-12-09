@@ -11,6 +11,8 @@ import {
   UI_DIALOG_DATA,
   UiCdkDialogRef,
 } from '../../shared/components/ui/dialog/ui-dialog.types';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../../shared/components/ui/dialog/unsaved-changes';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { PerfisService, PerfilDto } from './perfis.service';
 
@@ -30,18 +32,21 @@ export interface PerfilFormModalData {
   styleUrl: './perfil-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PerfilFormModalComponent implements OnInit {
+export class PerfilFormModalComponent implements OnInit, UnsavedChangesAware {
   readonly data = inject<PerfilFormModalData>(UI_DIALOG_DATA);
   private readonly dialogRef = inject<UiCdkDialogRef<unknown>>(UiCdkDialogRef);
+  private readonly dialogService = inject(UiDialogService);
 
-  readonly nome = signal<string>(this.data.initialData?.nome ?? '');
-  readonly ativo = signal<boolean>(this.data.initialData?.ativo ?? true);
-  readonly selectedAcaoIds = signal<Set<string>>(
-    new Set<string>(
-      this.data.initialData?.acaoIds ??
-        (this.data.initialData?.acoes ?? []).map((a: { id: string }) => a.id),
-    ),
+  private readonly initialNome = this.data.initialData?.nome ?? '';
+  private readonly initialAtivo = this.data.initialData?.ativo ?? true;
+  private readonly initialAcaoIds = new Set<string>(
+    this.data.initialData?.acaoIds ??
+      (this.data.initialData?.acoes ?? []).map((a: { id: string }) => a.id),
   );
+
+  readonly nome = signal<string>(this.initialNome);
+  readonly ativo = signal<boolean>(this.initialAtivo);
+  readonly selectedAcaoIds = signal<Set<string>>(new Set(this.initialAcaoIds));
 
   readonly funcionalidades = signal<FuncionalidadeGroupDto[]>([]);
   readonly loading = signal<boolean>(true);
@@ -161,8 +166,35 @@ export class PerfilFormModalComponent implements OnInit {
     });
   }
 
+  hasUnsavedChanges(): boolean {
+    if (this.data.readOnly || this.submitting()) {
+      return false;
+    }
+    if (this.nome() !== this.initialNome || this.ativo() !== this.initialAtivo) {
+      return true;
+    }
+    const current = this.selectedAcaoIds();
+    if (current.size !== this.initialAcaoIds.size) {
+      return true;
+    }
+    for (const id of current) {
+      if (!this.initialAcaoIds.has(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   onClose(): void {
-    this.dialogRef.close(undefined);
+    if (!this.hasUnsavedChanges()) {
+      this.dialogRef.close(undefined);
+      return;
+    }
+    this.dialogService.confirmDiscardChanges().subscribe((confirmed) => {
+      if (confirmed) {
+        this.dialogRef.close(undefined);
+      }
+    });
   }
 }
 

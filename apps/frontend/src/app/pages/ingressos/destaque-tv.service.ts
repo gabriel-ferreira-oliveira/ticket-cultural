@@ -1,12 +1,20 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TV_DESTAQUE_RENOVACAO_MS } from '@repo/utils';
 import {
   EMPTY,
   Subject,
   Subscription,
-  debounceTime,
+  catchError,
+  debounce,
+  exhaustMap,
+  interval,
+  of,
+  startWith,
   switchMap,
+  throwError,
+  timer,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -14,6 +22,8 @@ interface DestaquePayload {
   eventoId: string;
   assentoIds: string[];
 }
+
+const DEBOUNCE_DESTAQUE_MS = 200;
 
 @Injectable({
   providedIn: 'root',
@@ -30,18 +40,33 @@ export class DestaqueTvService {
   constructor() {
     this.assinatura = this.atualizacoes
       .pipe(
-        debounceTime(200),
-        switchMap((payload) =>
-          payload
-            ? this.http.put<void>(
-                `${environment.apiUrl}/eventos/${payload.eventoId}/destaque`,
-                { assentoIds: payload.assentoIds },
-              )
-            : EMPTY,
-        ),
+        debounce((payload) => (payload ? timer(DEBOUNCE_DESTAQUE_MS) : of(0))),
+        switchMap((payload) => {
+          if (!payload || payload.assentoIds.length === 0) {
+            return EMPTY;
+          }
+          return interval(TV_DESTAQUE_RENOVACAO_MS).pipe(
+            startWith(0),
+            exhaustMap(() =>
+              this.http
+                .put<void>(
+                  `${environment.apiUrl}/eventos/${payload.eventoId}/destaque`,
+                  { assentoIds: payload.assentoIds },
+                )
+                .pipe(
+                  catchError((erro: unknown) =>
+                    this.deveInterromperRenovacao(erro)
+                      ? throwError(() => erro)
+                      : EMPTY,
+                  ),
+                ),
+            ),
+            catchError(() => EMPTY),
+          );
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({ error: () => undefined });
+      .subscribe();
   }
 
   atualizar(eventoId: string, assentoIds: string[]): void {
@@ -78,6 +103,16 @@ export class DestaqueTvService {
 
   descartar(): void {
     this.assinatura.unsubscribe();
+  }
+
+  private deveInterromperRenovacao(erro: unknown): boolean {
+    return (
+      erro instanceof HttpErrorResponse &&
+      (erro.status === 400 ||
+        erro.status === 401 ||
+        erro.status === 403 ||
+        erro.status === 409)
+    );
   }
 
   private mesmaSelecao(atual: readonly string[], novo: readonly string[]): boolean {

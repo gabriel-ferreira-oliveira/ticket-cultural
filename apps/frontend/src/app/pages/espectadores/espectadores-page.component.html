@@ -1,7 +1,7 @@
 <section class="usuarios">
   <nav aria-label="Caminho da página" class="trilha">
     @if (aberto()) {
-      <a href="/espectadores" (click)="$event.preventDefault(); aberto.set(false)">Espectadores</a>
+      <a href="/espectadores" (click)="$event.preventDefault(); cancelarFormulario()">Espectadores</a>
       ›
       <span>{{ editando() === null ? 'Cadastrar espectador' : 'Editar espectador' }}</span>
     } @else {
@@ -209,7 +209,7 @@
         }
       </fieldset>
       <div class="acoes">
-        <button type="button" (click)="aberto.set(false)">Cancelar</button
+        <button type="button" (click)="cancelarFormulario()">Cancelar</button
         ><button class="principal" type="submit" [disabled]="carregando() || consultandoCep()">
           Salvar espectador
         </button>

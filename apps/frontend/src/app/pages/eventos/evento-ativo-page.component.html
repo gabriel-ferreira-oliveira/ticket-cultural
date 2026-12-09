@@ -1,13 +1,13 @@
-<main class="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+<main class="mx-auto w-full max-w-6xl space-y-6">
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <p class="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+      <p class="text-xs font-medium text-primary">
         Bilheteria
       </p>
-      <h1 class="mt-1 text-3xl font-semibold tracking-tight text-foreground">
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-foreground">
         Evento do Dia
       </h1>
-      <p class="mt-2 max-w-2xl text-sm text-muted-foreground">
+      <p class="mt-1 max-w-2xl text-sm text-muted-foreground">
         Consulte o evento cuja janela de emissão está aberta neste momento.
       </p>
     </div>
@@ -92,20 +92,20 @@
           </div>
 
           <dl class="grid gap-4 sm:grid-cols-2">
-            <div class="rounded-lg bg-muted/50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div class="rounded-lg bg-muted/60 p-4">
+              <dt class="text-xs font-medium text-muted-foreground">
                 Início do evento
               </dt>
-              <dd class="mt-1 text-sm font-semibold text-foreground">
+              <dd class="mt-1 text-sm font-semibold text-foreground tabular-nums">
                 {{ ativo.evento.data_horario_inicio | date: 'dd/MM/yyyy HH:mm' }}
               </dd>
             </div>
-            <div class="rounded-lg bg-muted/50 p-4">
-              <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div class="rounded-lg bg-muted/60 p-4">
+              <dt class="text-xs font-medium text-muted-foreground">
                 Encerramento da emissão
               </dt>
               <dd
-                class="mt-1 text-sm font-semibold text-foreground"
+                class="mt-1 text-sm font-semibold text-foreground tabular-nums"
                 data-testid="evento-ativo-encerra-em"
               >
                 {{ ativo.encerraEm | date: 'dd/MM/yyyy HH:mm' }}

@@ -11,6 +11,8 @@ import {
   UI_DIALOG_DATA,
   UiCdkDialogRef,
 } from '../ui/dialog/ui-dialog.types';
+import { UiDialogService } from '../ui/dialog/ui-dialog.service';
+import type { UnsavedChangesAware } from '../ui/dialog/unsaved-changes';
 import { GenericCrudFormComponent } from './generic-crud-form.component';
 
 export interface GenericCrudFormModalData {
@@ -29,12 +31,17 @@ export interface GenericCrudFormModalData {
   styleUrl: './generic-crud-form-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GenericCrudFormModalComponent {
+export class GenericCrudFormModalComponent implements UnsavedChangesAware {
   readonly data = inject<GenericCrudFormModalData>(UI_DIALOG_DATA);
   private readonly dialogRef = inject<UiCdkDialogRef<unknown>>(UiCdkDialogRef);
+  private readonly dialogService = inject(UiDialogService);
   readonly formComp = viewChild(GenericCrudFormComponent);
 
   readonly submitting = signal<boolean>(false);
+
+  hasUnsavedChanges(): boolean {
+    return !this.submitting() && Boolean(this.formComp()?.form.dirty);
+  }
 
   onSave(payload: Record<string, unknown>): void {
     this.submitting.set(true);
@@ -51,7 +58,15 @@ export class GenericCrudFormModalComponent {
   }
 
   onCancel(): void {
-    this.dialogRef.close(undefined);
+    if (!this.hasUnsavedChanges()) {
+      this.dialogRef.close(undefined);
+      return;
+    }
+    this.dialogService.confirmDiscardChanges().subscribe((confirmed) => {
+      if (confirmed) {
+        this.dialogRef.close(undefined);
+      }
+    });
   }
 }
 

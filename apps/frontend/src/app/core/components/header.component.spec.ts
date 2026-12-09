@@ -14,6 +14,8 @@ describe('HeaderComponent', () => {
   const mockAuthService = {
     isAuth: signal(true),
     currentUser: signal({ id: 'u-1', nome: 'Maria Silva', email: 'm@ueg.br' }),
+    rolesLoaded: signal(true),
+    perfil: signal(2),
     hasRole: (role: string) => role === 'users:read',
     logout: vi.fn(),
   };
