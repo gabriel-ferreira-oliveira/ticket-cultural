@@ -4,6 +4,7 @@ import {
   CrudPageConfig,
   GenericCrudPageComponent,
 } from '../../shared/components/crud/generic-crud-page.component';
+import { EventoFormModalComponent } from './evento-form-modal.component';
 import { EventosService } from './eventos.service';
 
 @Component({
@@ -25,6 +26,7 @@ export class EventosPageComponent {
     displayField: 'titulo',
     deleteMode: 'soft',
     service: this.eventosService,
+    customModalComponent: EventoFormModalComponent,
     columns: [
       {
         key: 'id_organizador',
