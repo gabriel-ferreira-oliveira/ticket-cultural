@@ -355,6 +355,13 @@ pnpm --filter backend dev
 pnpm --filter frontend dev
 ```
 
+Se alguma tela não abrir ou houver comportamento inconsistente por cache antigo (Angular, Turborepo ou builds em `dist`), limpe os caches e suba novamente:
+
+```bash
+pnpm clean        # remove .turbo, apps/frontend/.angular e diretórios dist
+pnpm dev:clean    # limpa caches, recompila @repo/utils e sobe backend + frontend
+```
+
 ## Início rápido (passo a passo)
 
 ### 1. Pré-requisitos
@@ -574,6 +581,9 @@ O runtime e os testes automatizados usam PostgreSQL. O banco de teste é configu
 
 | Comando | Descrição |
 |---|---|
+| `pnpm db:seed:demo` | Popula o banco local com `scripts/dados-ficticios.sql` (apenas desenvolvimento) |
+| `pnpm clean` | Remove caches locais (`.turbo`, `apps/frontend/.angular` e pastas `dist`) |
+| `pnpm dev:clean` | Limpa caches, recompila `@repo/utils` e inicia backend e frontend |
 | `pnpm --filter backend migration:run:postgres` | Executa migrations PostgreSQL |
 | `pnpm --filter backend migration:revert:postgres` | Reverte a última migration PostgreSQL |
 | `pnpm --filter backend test` | Executa a suíte completa contra PostgreSQL |

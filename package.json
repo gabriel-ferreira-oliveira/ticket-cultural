@@ -4,7 +4,10 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
+    "clean": "node scripts/clean-cache.mjs",
+    "db:seed:demo": "node scripts/seed-demo.mjs",
     "dev": "turbo run dev",
+    "dev:clean": "pnpm run clean && pnpm --filter @repo/utils build && pnpm run dev",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
