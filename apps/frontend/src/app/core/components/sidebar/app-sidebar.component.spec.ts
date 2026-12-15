@@ -95,31 +95,44 @@ describe('AppSidebarComponent', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Operação');
     expect(host.textContent).toContain('Evento do Dia');
     expect(host.textContent).not.toContain('Eventos');
     expect(host.textContent).not.toContain('Estrutura do Teatro');
   });
 
-  it('should expose Bilheteria, Eventos and Estrutura do Teatro based on roles', () => {
+  it('should expose Operação before Análise and Conta e acesso and show Teatro directly', () => {
     grantedRoles = new Set([
       'ingressos:emitir',
       'eventos:read',
       'ingressos:read',
       'assentos:create',
+      'dashboard:read',
+      'users:read',
     ]);
     fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Bilheteria');
-    expect(host.textContent).toContain('Eventos');
-    expect(host.textContent).toContain('Ingressos');
+    const text = host.textContent ?? '';
+    expect(text).toContain('Bilheteria');
+    expect(text).toContain('Eventos');
+    expect(text).toContain('Ingressos');
+    expect(text).toContain('Estrutura do Teatro');
 
-    host
-      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
-      ?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain('Estrutura do Teatro');
+    const opIdx = text.indexOf('Operação');
+    const teatroIdx = text.indexOf('Teatro');
+    const analiseIdx = text.indexOf('Análise');
+    const contaIdx = text.indexOf('Conta e acesso');
+    expect(opIdx).toBeGreaterThanOrEqual(0);
+    expect(opIdx).toBeLessThan(teatroIdx);
+    expect(teatroIdx).toBeLessThan(analiseIdx);
+    expect(analiseIdx).toBeLessThan(contaIdx);
+
+    const sections = Array.from(host.querySelectorAll('.sidebar-section')).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(sections).toEqual(['Operação', 'Teatro', 'Análise', 'Conta e acesso']);
   });
 
   it('should expose dashboard sub-routes inside the unified sidebar menu', () => {

@@ -189,25 +189,65 @@
                 <label for="evento-data-inicio" class="text-xs font-medium text-foreground">
                   Data <span class="text-destructive">*</span>
                 </label>
-                <input
-                  id="evento-data-inicio"
-                  type="date"
-                  formControlName="dataInicio"
-                  data-testid="input-dataInicio"
-                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  [class.border-destructive]="!!getFieldError('dataInicio')"
-                />
+                <div class="relative">
+                  <input
+                    id="evento-data-inicio"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="dd/mm/aaaa"
+                    autocomplete="off"
+                    data-testid="input-dataInicio"
+                    [value]="dataInicioTexto()"
+                    [disabled]="form.controls.dataInicio.disabled"
+                    (input)="onDataTextoInput('dataInicio', $event)"
+                    (blur)="onCampoBlur('dataInicio')"
+                    class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    [class.pr-9]="!data.readOnly"
+                    [class.border-destructive]="!!getFieldError('dataInicio')"
+                  />
+                  @if (!data.readOnly) {
+                    <button
+                      type="button"
+                      aria-label="Abrir calendário"
+                      data-testid="picker-trigger-dataInicio"
+                      (click)="abrirCalendarioNativo(pickerInicio)"
+                      class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+                    >
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                    <input
+                      #pickerInicio
+                      type="date"
+                      tabindex="-1"
+                      aria-hidden="true"
+                      data-testid="native-picker-dataInicio"
+                      class="sr-only"
+                      [value]="form.controls.dataInicio.valid ? form.controls.dataInicio.value : ''"
+                      (change)="onPickerDateChange('dataInicio', $event)"
+                    />
+                  }
+                </div>
               </div>
               <div class="flex flex-col gap-1">
                 <label for="evento-hora-inicio" class="text-xs font-medium text-foreground">
-                  Hora <span class="text-destructive">*</span>
+                  Hora (24h) <span class="text-destructive">*</span>
                 </label>
                 <input
                   id="evento-hora-inicio"
-                  type="time"
-                  formControlName="horaInicio"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="5"
+                  placeholder="HH:mm"
+                  autocomplete="off"
                   data-testid="input-horaInicio"
-                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                  [value]="horaInicioTexto()"
+                  [disabled]="form.controls.horaInicio.disabled"
+                  (input)="onHoraTextoInput('horaInicio', $event)"
+                  (blur)="onCampoBlur('horaInicio')"
+                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   [class.border-destructive]="!!getFieldError('horaInicio')"
                 />
               </div>
@@ -243,26 +283,65 @@
                 <label for="evento-data-fim" class="text-xs font-medium text-foreground">
                   Data <span class="text-destructive">*</span>
                 </label>
-                <input
-                  id="evento-data-fim"
-                  type="date"
-                  formControlName="dataFim"
-                  data-testid="input-dataFim"
-                  (input)="onEndDateUserInput()"
-                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                  [class.border-destructive]="!!getFieldError('dataFim') || !!erroPeriodo()"
-                />
+                <div class="relative">
+                  <input
+                    id="evento-data-fim"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="dd/mm/aaaa"
+                    autocomplete="off"
+                    data-testid="input-dataFim"
+                    [value]="dataFimTexto()"
+                    [disabled]="form.controls.dataFim.disabled"
+                    (input)="onDataTextoInput('dataFim', $event)"
+                    (blur)="onCampoBlur('dataFim')"
+                    class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    [class.pr-9]="!data.readOnly"
+                    [class.border-destructive]="!!getFieldError('dataFim') || !!erroPeriodo()"
+                  />
+                  @if (!data.readOnly) {
+                    <button
+                      type="button"
+                      aria-label="Abrir calendário"
+                      data-testid="picker-trigger-dataFim"
+                      (click)="abrirCalendarioNativo(pickerFim)"
+                      class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
+                    >
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                    <input
+                      #pickerFim
+                      type="date"
+                      tabindex="-1"
+                      aria-hidden="true"
+                      data-testid="native-picker-dataFim"
+                      class="sr-only"
+                      [value]="form.controls.dataFim.valid ? form.controls.dataFim.value : ''"
+                      (change)="onPickerDateChange('dataFim', $event)"
+                    />
+                  }
+                </div>
               </div>
               <div class="flex flex-col gap-1">
                 <label for="evento-hora-fim" class="text-xs font-medium text-foreground">
-                  Hora <span class="text-destructive">*</span>
+                  Hora (24h) <span class="text-destructive">*</span>
                 </label>
                 <input
                   id="evento-hora-fim"
-                  type="time"
-                  formControlName="horaFim"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="5"
+                  placeholder="HH:mm"
+                  autocomplete="off"
                   data-testid="input-horaFim"
-                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                  [value]="horaFimTexto()"
+                  [disabled]="form.controls.horaFim.disabled"
+                  (input)="onHoraTextoInput('horaFim', $event)"
+                  (blur)="onCampoBlur('horaFim')"
+                  class="flex h-10 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                   [class.border-destructive]="!!getFieldError('horaFim') || !!erroPeriodo()"
                 />
               </div>
