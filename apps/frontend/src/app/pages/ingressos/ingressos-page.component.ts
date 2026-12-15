@@ -3,11 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   INGRESSO_ROLES,
   MOTIVOS_REIMPRESSAO,
@@ -76,10 +79,44 @@ const MOTIVO_LABEL: Record<MotivoReimpressao, string> = {
 export class IngressosPageComponent {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly toast = inject(ToastService);
   private readonly ingressosService = inject(IngressosService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly crudPage = viewChild(GenericCrudPageComponent);
+
+  private readonly queryParams = this.route
+    ? toSignal(this.route.queryParamMap, {
+        initialValue: this.route.snapshot.queryParamMap,
+      })
+    : signal(null);
+
+  readonly eventoIdFiltro = computed(
+    () => this.queryParams()?.get('eventoId')?.trim() || null,
+  );
+  readonly voltarParaBilheteria = computed(
+    () =>
+      this.queryParams()?.get('voltar') === 'bilheteria' ||
+      Boolean(this.eventoIdFiltro()),
+  );
+  private ultimoEventoFiltrado: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const ds = this.crudPage()?.dataSource();
+      const eventoId = this.eventoIdFiltro();
+      if (!ds) {
+        return;
+      }
+      if (eventoId && this.ultimoEventoFiltrado !== eventoId) {
+        this.ultimoEventoFiltrado = eventoId;
+        ds.setFilters([{ field: 'eventoId', operator: 'eq', value: eventoId }]);
+      } else if (!eventoId && this.ultimoEventoFiltrado !== null) {
+        this.ultimoEventoFiltrado = null;
+        ds.setFilters([]);
+      }
+    });
+  }
 
   readonly motivos = MOTIVOS_REIMPRESSAO.map((motivo) => ({
     value: motivo,
@@ -110,7 +147,7 @@ export class IngressosPageComponent {
         label: 'Nova reserva',
         variant: 'default',
         permission: INGRESSO_ROLES.emit,
-        handler: () => void this.router.navigate(['/ingressos/emitir']),
+        handler: () => this.voltarBilheteria(),
       },
     ],
     columns: [
@@ -196,6 +233,21 @@ export class IngressosPageComponent {
   };
 
   readonly roleReprint = INGRESSO_ROLES.reprint;
+
+  voltarBilheteria(): void {
+    const eventoId = this.eventoIdFiltro();
+    if (eventoId) {
+      void this.router.navigate(['/ingressos/emitir'], {
+        queryParams: { eventoId },
+      });
+      return;
+    }
+    void this.router.navigate(['/ingressos/emitir']);
+  }
+
+  limparFiltroEvento(): void {
+    void this.router.navigate(['/ingressos']);
+  }
 
   obterMenuSecundario(menuItems: CardMenuItem[]): CardMenuItem[] {
     return menuItems.filter(

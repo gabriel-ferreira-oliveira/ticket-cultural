@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import type { CrudResourceMetaDto, IngressoDto } from '@repo/utils';
 import { AuthService } from '../../core/auth/auth.service';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
@@ -196,5 +196,65 @@ describe('IngressosPageComponent', () => {
     expect(card?.textContent).toContain('Concerto de Inverno');
     expect(card?.textContent).toContain('Maria Souza');
     expect(card?.textContent).toContain('A1');
+  });
+
+  it('filtra por eventoId quando recebido via query param e permite voltar para a bilheteria', async () => {
+    const query$ = new BehaviorSubject(
+      convertToParamMap({
+        eventoId: ingresso.eventoId,
+        voltar: 'bilheteria',
+      }),
+    );
+
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [IngressosPageComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: IngressosService, useValue: mocks.ingressos },
+        { provide: Router, useValue: mocks.router },
+        { provide: ToastService, useValue: mocks.toast },
+        {
+          provide: AuthService,
+          useValue: {
+            hasRole: vi.fn().mockReturnValue(true),
+            isAuth: vi.fn().mockReturnValue(true),
+          },
+        },
+        {
+          provide: UiDialogService,
+          useValue: { open: vi.fn(), confirm: vi.fn() },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: query$.value },
+            queryParamMap: query$.asObservable(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(IngressosPageComponent);
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    expect(mocks.ingressos.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: [{ field: 'eventoId', operator: 'eq', value: ingresso.eventoId }],
+      }),
+    );
+
+    const btnVoltar = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="btn-voltar-bilheteria"]',
+    ) as HTMLButtonElement | null;
+    expect(btnVoltar).not.toBeNull();
+    btnVoltar?.click();
+
+    expect(mocks.router.navigate).toHaveBeenCalledWith(['/ingressos/emitir'], {
+      queryParams: { eventoId: ingresso.eventoId },
+    });
   });
 });
