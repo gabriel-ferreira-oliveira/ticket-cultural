@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "clean": "node scripts/clean-cache.mjs",
     "db:seed:demo": "node scripts/seed-demo.mjs",
+    "db:seed:demo:reset": "node scripts/seed-demo.mjs --reset",
     "dev": "turbo run dev",
     "dev:clean": "pnpm run clean && pnpm --filter @repo/utils build && pnpm run dev",
     "lint": "turbo run lint",
