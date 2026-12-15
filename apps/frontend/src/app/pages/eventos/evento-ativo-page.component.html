@@ -114,15 +114,27 @@
           </dl>
 
           <div class="flex flex-wrap items-center gap-3 border-t border-border pt-5">
-            <button
-              ui-button
-              [routerLink]="['/ingressos/emitir']"
-              type="button"
-              title="O fluxo de emissão de ingressos ainda não está disponível."
-              data-testid="evento-ativo-emissao-indisponivel"
-            >
-              Emitir ingressos
-            </button>
+            @if (podeEmitir()) {
+              <button
+                ui-button
+                [routerLink]="['/ingressos/emitir']"
+                [queryParams]="{ eventoId: ativo.evento.id }"
+                type="button"
+                data-testid="evento-ativo-ir-emissao"
+              >
+                Emitir ingressos
+              </button>
+            } @else {
+              <button
+                ui-button
+                type="button"
+                disabled
+                title="Você não possui permissão para emitir ingressos."
+                data-testid="evento-ativo-emissao-indisponivel"
+              >
+                Emitir ingressos
+              </button>
+            }
           </div>
         </ui-card-content>
       </ui-card>
@@ -191,6 +203,33 @@
         <p class="mt-4 text-sm text-muted-foreground">
           A emissão permanecerá indisponível até a abertura da janela.
         </p>
+        @if (podeVerEventos() || podeGerenciarAssentos()) {
+          <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            @if (podeVerEventos()) {
+              <button
+                ui-button
+                type="button"
+                [routerLink]="['/eventos']"
+                [queryParams]="{ voltar: 'evento-do-dia' }"
+                data-testid="evento-ativo-ver-programacao"
+              >
+                Ver programação de eventos
+              </button>
+            }
+            @if (podeGerenciarAssentos()) {
+              <button
+                ui-button
+                type="button"
+                variant="outline"
+                [routerLink]="['/eventos', proximo.evento.id, 'assentos']"
+                [queryParams]="{ voltar: 'evento-do-dia' }"
+                data-testid="evento-ativo-assentos-proximo"
+              >
+                Assentos e bloqueios deste evento →
+              </button>
+            }
+          </div>
+        }
       </ui-card-content>
     </ui-card>
   } @else {
@@ -202,6 +241,19 @@
         <p class="mt-2 text-sm text-muted-foreground" data-testid="evento-ativo-vazio">
           Não há evento ativo para emissão de ingressos no momento.
         </p>
+        @if (podeVerEventos()) {
+          <div class="mt-5 flex justify-center">
+            <button
+              ui-button
+              type="button"
+              [routerLink]="['/eventos']"
+              [queryParams]="{ voltar: 'evento-do-dia' }"
+              data-testid="evento-ativo-ver-programacao-vazio"
+            >
+              Ver programação de eventos
+            </button>
+          </div>
+        }
       </ui-card-content>
     </ui-card>
   }

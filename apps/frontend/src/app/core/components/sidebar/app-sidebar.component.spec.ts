@@ -95,26 +95,31 @@ describe('AppSidebarComponent', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    host
-      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
-      ?.click();
-    fixture.detectChanges();
     expect(host.textContent).toContain('Evento do Dia');
-    expect(host.querySelector('[data-testid="sidebar-item-eventos"]')).toBeNull();
+    expect(host.textContent).not.toContain('Eventos');
+    expect(host.textContent).not.toContain('Estrutura do Teatro');
   });
 
-  it('should expose event-day and event management entries to an administrator', () => {
-    grantedRoles = new Set(['eventos:ver-ativo', 'eventos:read']);
+  it('should expose Bilheteria, Eventos and Estrutura do Teatro based on roles', () => {
+    grantedRoles = new Set([
+      'ingressos:emitir',
+      'eventos:read',
+      'ingressos:read',
+      'assentos:create',
+    ]);
     fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Bilheteria');
+    expect(host.textContent).toContain('Eventos');
+    expect(host.textContent).toContain('Ingressos');
+
     host
       .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
       ?.click();
     fixture.detectChanges();
-    expect(host.textContent).toContain('Evento do Dia');
-    expect(host.textContent).toContain('Eventos');
+    expect(host.textContent).toContain('Estrutura do Teatro');
   });
 
   it('should expose dashboard sub-routes inside the unified sidebar menu', () => {

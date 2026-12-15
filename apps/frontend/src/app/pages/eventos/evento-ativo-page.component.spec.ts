@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HttpErrorResponse } from '@angular/common/http';
-import { provideRouter, RouterLink } from '@angular/router';
+import { provideRouter, Router, RouterLink } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LayoutAssentoDto, MapaAssentoDto } from '@repo/utils';
+import { AuthService } from '../../core/auth/auth.service';
 import { AssentosService } from '../assentos/assentos.service';
 import { EventoAtivoPageComponent } from './evento-ativo-page.component';
 import { EventoAtivoService } from './evento-ativo.service';
@@ -66,8 +67,10 @@ describe('EventoAtivoPageComponent', () => {
     consultarMapaDoEventoAtivo: ReturnType<typeof vi.fn>;
     consultarLayout: ReturnType<typeof vi.fn>;
   };
+  let grantedRoles: Set<string>;
 
   beforeEach(async () => {
+    grantedRoles = new Set(['eventos:ver-ativo', 'eventos:read', 'assentos:read']);
     eventoService = { consultar: vi.fn().mockReturnValue(of(eventoAtivo)) };
     assentosService = {
       consultarMapaDoEventoAtivo: vi.fn().mockReturnValue(
@@ -81,6 +84,10 @@ describe('EventoAtivoPageComponent', () => {
       providers: [
         { provide: EventoAtivoService, useValue: eventoService },
         { provide: AssentosService, useValue: assentosService },
+        {
+          provide: AuthService,
+          useValue: { hasRole: (role: string) => grantedRoles.has(role) },
+        },
         provideRouter([]),
       ],
     }).compileComponents();
@@ -205,5 +212,44 @@ describe('EventoAtivoPageComponent', () => {
       .query(By.css('[data-testid="evento-ativo-ir-para-bilheteria"]'))
       .injector.get(RouterLink);
     expect(link.urlTree?.toString()).toBe('/ingressos/emitir');
+  });
+
+  it('redireciona direto para emissão em horário hábil quando possui permissão de emitir', async () => {
+    grantedRoles.add('ingressos:emitir');
+    const router = TestBed.inject(Router);
+    const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    await fixture.componentInstance.carregar();
+
+    expect(navSpy).toHaveBeenCalledWith(['/ingressos/emitir'], {
+      queryParams: { eventoId: 'evento-ativo' },
+      replaceUrl: true,
+    });
+  });
+
+  it('oferece atalhos para programação e assentos do próximo evento quando janela está fechada', async () => {
+    eventoService.consultar.mockReturnValue(
+      of({
+        eventoAtivo: null,
+        proximoEvento: {
+          evento: eventoAtivo.eventoAtivo!.evento,
+          aberturaEm: '2026-12-08T13:00:00.000Z',
+        },
+      }),
+    );
+    await fixture.componentInstance.carregar();
+    fixture.detectChanges();
+
+    const progLink = fixture.debugElement
+      .query(By.css('[data-testid="evento-ativo-ver-programacao"]'))
+      .injector.get(RouterLink);
+    expect(progLink.urlTree?.toString()).toBe('/eventos?voltar=evento-do-dia');
+
+    const assentosLink = fixture.debugElement
+      .query(By.css('[data-testid="evento-ativo-assentos-proximo"]'))
+      .injector.get(RouterLink);
+    expect(assentosLink.urlTree?.toString()).toBe(
+      '/eventos/evento-ativo/assentos?voltar=evento-do-dia',
+    );
   });
 });
