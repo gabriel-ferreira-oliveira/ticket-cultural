@@ -249,7 +249,7 @@ export class TrocaAssentoPageComponent implements OnInit, OnDestroy {
 
   onSelecaoChange(selecao: ReadonlySet<string>): void {
     this.selecionados.set(selecao);
-    if (selecao.size === 0 || this.n() === 1) {
+    if (selecao.size === 0) {
       this.selecaoValida.set(true);
       this.erro.set(null);
       return;
@@ -270,14 +270,9 @@ export class TrocaAssentoPageComponent implements OnInit, OnDestroy {
 
   private validarSelecaoManual(): void {
     const n = this.n();
-    if (n === 1) {
-      this.selecaoValida.set(true);
-      this.erro.set(null);
-      return;
-    }
-
-    const selecionados = this.assentosSugestao().filter((assento) =>
-      this.selecionados().has(assento.id),
+    const selecionados = this.assentosView().filter(
+      (assento) =>
+        assento.assentoId !== null && this.selecionados().has(assento.assentoId),
     );
     if (selecionados.length !== n) {
       this.selecaoValida.set(false);
@@ -285,35 +280,20 @@ export class TrocaAssentoPageComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const linhas = new Set(
-      selecionados.map((assento) => `${assento.fileira}|${assento.bloco}`),
+    const todosDisponiveis = selecionados.every(
+      (assento) => assento.situacao === 'DISPONIVEL',
     );
-    const simples = selecionados.every(
-      (assento) =>
-        assento.tipo === 'SIMPLES' &&
-        !assento.preferencial &&
-        assento.situacao === 'DISPONIVEL',
-    );
-    const numeros = selecionados
-      .map((assento) => assento.numero)
-      .sort((a, b) => a - b);
-    const consecutivos = numeros.every(
-      (numero, indice) =>
-        indice === 0 || numero === numeros[indice - 1] + 1,
-    );
-    const ok = linhas.size === 1 && simples && consecutivos;
-
-    this.selecaoValida.set(ok);
-    this.erro.set(
-      ok
-        ? null
-        : 'Selecione assentos livres, simples, não preferenciais, consecutivos e na mesma fileira/bloco.',
-    );
-    if (ok) {
-      this.sugestaoMensagem.set(
-        `Seleção: fileira ${selecionados[0].fileira}, assentos ${numeros[0]} a ${numeros[numeros.length - 1]}`,
-      );
+    this.selecaoValida.set(todosDisponiveis);
+    if (!todosDisponiveis) {
+      this.erro.set('Selecione apenas assentos disponíveis.');
+      return;
     }
+
+    this.erro.set(null);
+    const rotulos = selecionados.map(
+      (assento) => `${assento.layout.fila}${assento.layout.numero}`,
+    );
+    this.sugestaoMensagem.set(`Seleção manual: ${rotulos.join(', ')}`);
   }
 
   private sugerir(n: number, assentos: readonly AssentoSugestao[]): void {
@@ -324,7 +304,7 @@ export class TrocaAssentoPageComponent implements OnInit, OnDestroy {
       }
       this.selecaoValida.set(false);
       this.sugestaoMensagem.set(
-        `Não há ${n} lugares livres juntos nesta sessão`,
+        `Não há ${n} lugares livres juntos; selecione ${n} assentos disponíveis no mapa.`,
       );
       return;
     }

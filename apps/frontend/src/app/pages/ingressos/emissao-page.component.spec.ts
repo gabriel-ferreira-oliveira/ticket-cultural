@@ -573,4 +573,29 @@ describe('EmissaoPageComponent', () => {
     component.sugerirNovamente();
     expect(component.selecaoDivergeDaSugestao()).toBe(false);
   });
+
+  it('permite selecionar assentos não consecutivos para titular e dependente na seleção manual', async () => {
+    fixture.detectChanges();
+    await aguardar();
+    fixture.detectChanges();
+
+    component.selecionarEspectador(espectador);
+    component.toggleDependente(1);
+    component.onSelecaoChange(new Set(['assento-a1', 'assento-a4']));
+
+    expect(component.selecaoValida()).toBe(true);
+    expect(component.erro()).toBeNull();
+    expect(component.podeConfirmar()).toBe(true);
+
+    component.confirmar();
+
+    expect(mocks.ingressos.emitir).toHaveBeenCalledWith({
+      eventoId: EVENTO_ID,
+      espectadorId: 1,
+      assentos: [
+        { assentoId: 'assento-a1', dependenteId: null },
+        { assentoId: 'assento-a4', dependenteId: 1 },
+      ],
+    });
+  });
 });
