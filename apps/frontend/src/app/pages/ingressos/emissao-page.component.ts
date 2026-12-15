@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   OnDestroy,
   OnInit,
@@ -62,6 +63,7 @@ import {
 import type { EventoResumo } from '../assentos/eventos.service';
 import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.component';
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
+import { EventoAtivoService } from '../eventos/evento-ativo.service';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EspectadoresIngressoService } from './espectadores-ingresso.service';
 import { EventosDisponiveisService } from './eventos-disponiveis.service';
@@ -97,6 +99,10 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly auth = inject(AuthService, { optional: true });
   private readonly dialogService = inject(UiDialogService, { optional: true });
+  private readonly eventoAtivoService = inject(EventoAtivoService, {
+    optional: true,
+  });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
 
   readonly necessidades = NECESSIDADES_OPERACIONAIS.map((value) => ({
@@ -109,6 +115,13 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   readonly eventos = signal<EventoResumoDto[]>([]);
   readonly eventosDesempate = signal<EventoResumoDto[]>([]);
   readonly bilheteriaFechada = signal(false);
+  readonly carregandoEventos = signal(false);
+  readonly proximoEventoHoje = signal<{
+    id: string;
+    titulo: string;
+    inicio: string;
+    aberturaEm: string;
+  } | null>(null);
   readonly evento = signal<EventoResumoDto | null>(null);
   readonly busca = signal('');
   readonly resultados = signal<EspectadorResumoDto[]>([]);
@@ -388,12 +401,39 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
       this.agoraMs.set(Date.now());
     }, 1000);
 
-    const eventoIdParam = this.route?.snapshot.queryParamMap.get('eventoId');
+    if (this.route?.queryParamMap) {
+      this.route.queryParamMap
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((params) => {
+          this.carregarSessoes(params.get('eventoId'));
+        });
+      return;
+    }
+
+    this.carregarSessoes(
+      this.route?.snapshot.queryParamMap.get('eventoId') ?? null,
+    );
+  }
+
+  carregarSessoes(
+    eventoIdParam: string | null =
+      this.route?.snapshot.queryParamMap.get('eventoId') ?? null,
+  ): void {
+    this.carregandoEventos.set(true);
+    this.erro.set(null);
+    this.proximoEventoHoje.set(null);
+    this.eventosDesempate.set([]);
+
     this.eventosService.listar().subscribe({
       next: (eventos) => {
+        this.carregandoEventos.set(false);
         this.eventos.set(eventos);
         if (eventoIdParam) {
-          const alvo = eventos.find((item) => item.id === eventoIdParam) ?? null;
+          const alvo =
+            eventos.find(
+              (item) =>
+                item.id === eventoIdParam && item.janelaEmissaoAberta === true,
+            ) ?? null;
           if (alvo) {
             this.ativarEvento(alvo);
             return;
@@ -415,8 +455,40 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
 
         this.evento.set(null);
         this.bilheteriaFechada.set(true);
+        this.consultarProximoEventoHoje();
       },
-      error: (erro: unknown) => this.erro.set(this.mensagemErro(erro)),
+      error: (erro: unknown) => {
+        this.carregandoEventos.set(false);
+        this.erro.set(this.mensagemErro(erro));
+      },
+    });
+  }
+
+  private consultarProximoEventoHoje(): void {
+    if (!this.eventoAtivoService) {
+      return;
+    }
+    if (this.auth && !this.auth.hasRole('eventos:ver-ativo')) {
+      return;
+    }
+
+    this.eventoAtivoService.consultar().subscribe({
+      next: (resposta) => {
+        const proximo = resposta.proximoEvento;
+        if (proximo) {
+          this.proximoEventoHoje.set({
+            id: proximo.evento.id,
+            titulo: proximo.evento.titulo,
+            inicio: proximo.evento.data_horario_inicio,
+            aberturaEm: proximo.aberturaEm,
+          });
+        } else if (resposta.eventoAtivo) {
+          this.carregarSessoes();
+        }
+      },
+      error: () => {
+        // Estado fechado da bilheteria permanece íntegro mesmo se a consulta auxiliar falhar.
+      },
     });
   }
 
@@ -434,6 +506,14 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
 
   podeDesbloquear(): boolean {
     return this.auth?.hasRole(ASSENTO_ROLES.blockUnlock) ?? false;
+  }
+
+  podeGerenciarAssentos(): boolean {
+    return this.auth?.hasRole(ASSENTO_ROLES.read) ?? false;
+  }
+
+  podeVerEventos(): boolean {
+    return this.auth?.hasRole('eventos:read') ?? true;
   }
 
   ehAssentoBloqueado(situacao: AssentoMapaView['situacao']): boolean {
@@ -833,7 +913,13 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
 
   irParaProgramacaoEventos(): void {
     void this.router.navigate(['/eventos'], {
-      queryParams: { voltar: 'evento-do-dia' },
+      queryParams: { voltar: 'bilheteria' },
+    });
+  }
+
+  irParaAssentosProximoEvento(eventoId: string): void {
+    void this.router.navigate(['/eventos', eventoId, 'assentos'], {
+      queryParams: { voltar: 'bilheteria' },
     });
   }
 

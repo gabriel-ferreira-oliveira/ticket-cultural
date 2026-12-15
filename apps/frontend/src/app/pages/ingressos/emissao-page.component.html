@@ -14,36 +14,110 @@
       class="mx-auto mt-6 flex w-full max-w-2xl flex-col gap-4 rounded-2xl border border-border bg-surface p-6 text-foreground shadow-card"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <ui-badge variant="secondary">Bilheteria fechada neste momento</ui-badge>
-        <span class="text-xs text-muted-foreground">
-          Nenhuma sessão com janela de emissão aberta agora
-        </span>
-      </div>
-
-      @if (proximoEvento(); as proximo) {
-        <div class="rounded-xl border border-border bg-muted/40 p-4">
-          <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Próximo evento previsto
-          </p>
-          <p class="mt-1 text-base font-semibold text-foreground">
-            {{ proximo.titulo }}
-          </p>
-          <p class="mt-1 text-xs text-muted-foreground tabular-nums">
-            Início: {{ proximo.inicio | date: 'dd/MM/yyyy · HH:mm' }}
-          </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <ui-badge variant="secondary">Bilheteria fechada neste momento</ui-badge>
+          <span class="text-xs text-muted-foreground">
+            Nenhuma sessão com janela de emissão aberta agora
+          </span>
         </div>
-      }
-
-      <div class="flex flex-wrap justify-end gap-2">
         <button
           type="button"
           ui-button
-          variant="outline"
-          (click)="irParaProgramacaoEventos()"
+          variant="ghost"
+          size="sm"
+          data-testid="bilheteria-atualizar"
+          [disabled]="carregandoEventos()"
+          (click)="carregarSessoes()"
         >
-          Ver programação de eventos
+          {{ carregandoEventos() ? 'Atualizando...' : 'Atualizar' }}
         </button>
       </div>
+
+      @if (proximoEventoHoje(); as proximoHoje) {
+        <div
+          data-testid="bilheteria-proximo-hoje"
+          class="rounded-xl border border-border bg-muted/40 p-4"
+        >
+          <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Próximo evento previsto para hoje
+          </p>
+          <p class="mt-1 text-base font-semibold text-foreground">
+            {{ proximoHoje.titulo }}
+          </p>
+          <p class="mt-1 text-xs text-muted-foreground tabular-nums">
+            Início: {{ proximoHoje.inicio | date: 'dd/MM/yyyy · HH:mm' }}
+          </p>
+          <p
+            data-testid="bilheteria-proximo-abertura"
+            class="mt-2 text-sm text-muted-foreground"
+          >
+            A emissão abre em
+            <strong class="font-semibold text-foreground tabular-nums">
+              {{ proximoHoje.aberturaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2">
+          @if (podeGerenciarAssentos()) {
+            <button
+              type="button"
+              ui-button
+              variant="outline"
+              data-testid="bilheteria-assentos-proximo"
+              (click)="irParaAssentosProximoEvento(proximoHoje.id)"
+            >
+              Assentos e bloqueios deste evento →
+            </button>
+          } @else {
+            <span></span>
+          }
+
+          @if (podeVerEventos()) {
+            <button
+              type="button"
+              ui-button
+              variant="default"
+              data-testid="bilheteria-ver-programacao"
+              (click)="irParaProgramacaoEventos()"
+            >
+              Ver programação de eventos
+            </button>
+          }
+        </div>
+      } @else {
+        @if (proximoEvento(); as proximo) {
+          <div class="rounded-xl border border-border bg-muted/40 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Próximo evento previsto
+            </p>
+            <p class="mt-1 text-base font-semibold text-foreground">
+              {{ proximo.titulo }}
+            </p>
+            <p class="mt-1 text-xs text-muted-foreground tabular-nums">
+              Início: {{ proximo.inicio | date: 'dd/MM/yyyy · HH:mm' }}
+            </p>
+          </div>
+        } @else {
+          <p class="text-sm text-muted-foreground">
+            Não há sessão prevista para hoje.
+          </p>
+        }
+
+        <div class="flex flex-wrap justify-end gap-2">
+          @if (podeVerEventos()) {
+            <button
+              type="button"
+              ui-button
+              variant="outline"
+              data-testid="bilheteria-ver-programacao"
+              (click)="irParaProgramacaoEventos()"
+            >
+              Ver programação de eventos
+            </button>
+          }
+        </div>
+      }
     </section>
   } @else if (!evento() && eventosDesempate().length > 1) {
     <section

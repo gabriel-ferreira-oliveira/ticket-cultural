@@ -27,6 +27,8 @@ export interface SidebarMenuItem {
   exact?: boolean;
   /** Lista de roles necessárias para visualizar o item (vazio = visível a qualquer autenticado) */
   roles?: string[];
+  /** Roles que ocultam este item quando presentes (ex.: evita duplicar atalho somente leitura para quem já opera a tela ativa) */
+  excludeRoles?: string[];
   /** Estratégia de avaliação quando houver múltiplas roles (padrão: 'any') */
   roleMatch?: 'any' | 'all';
   /** Badge opcional exibido ao lado do rótulo */
@@ -53,6 +55,7 @@ export const SIDEBAR_MENU_ITEMS: SidebarMenuItem[] = [
     route: '/evento-do-dia',
     exact: true,
     roles: ['eventos:ver-ativo'],
+    excludeRoles: ['ingressos:emitir'],
   },
   {
     id: 'eventos',

@@ -184,17 +184,28 @@ describe('EventosPageComponent', () => {
     expect(assentosLink.urlTree?.toString()).toBe('/eventos/event-1/assentos');
   });
 
-  it('should show return button to Bilheteria (Evento do Dia) when voltar=evento-do-dia', () => {
+  it('should show return button to Evento do Dia when voltar=evento-do-dia and to Bilheteria when voltar=bilheteria', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="eventos-voltar-evento-do-dia"]'),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="eventos-voltar-bilheteria"]'),
     ).toBeNull();
 
     queryParams$.next(convertToParamMap({ voltar: 'evento-do-dia' }));
     fixture.detectChanges();
 
-    const voltarLink = fixture.debugElement
+    const voltarEventoDia = fixture.debugElement
       .query(By.css('[data-testid="eventos-voltar-evento-do-dia"]'))
       .injector.get(RouterLink);
-    expect(voltarLink.urlTree?.toString()).toBe('/evento-do-dia');
+    expect(voltarEventoDia.urlTree?.toString()).toBe('/evento-do-dia');
+
+    queryParams$.next(convertToParamMap({ voltar: 'bilheteria' }));
+    fixture.detectChanges();
+
+    const voltarBilheteria = fixture.debugElement
+      .query(By.css('[data-testid="eventos-voltar-bilheteria"]'))
+      .injector.get(RouterLink);
+    expect(voltarBilheteria.urlTree?.toString()).toBe('/ingressos/emitir');
   });
 });

@@ -19,6 +19,7 @@ import { ToastService } from '../../shared/components/ui/toast.service';
 import { CepApiService } from '../../core/cep/cep-api.service';
 import { AssentosService } from '../assentos/assentos.service';
 import { BloqueioFormModalComponent } from '../assentos/bloqueio-form-modal.component';
+import { EventoAtivoService } from '../eventos/evento-ativo.service';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EmissaoPageComponent } from './emissao-page.component';
 import { EspectadoresIngressoService } from './espectadores-ingresso.service';
@@ -147,6 +148,7 @@ interface Mocks {
     info: ReturnType<typeof vi.fn>;
   };
   dialog: { open: ReturnType<typeof vi.fn> };
+  eventoAtivo: { consultar: ReturnType<typeof vi.fn> };
 }
 
 describe('EmissaoPageComponent', () => {
@@ -188,6 +190,11 @@ describe('EmissaoPageComponent', () => {
       dialog: {
         open: vi.fn().mockReturnValue({ closed: of(false) }),
       },
+      eventoAtivo: {
+        consultar: vi
+          .fn()
+          .mockReturnValue(of({ eventoAtivo: null, proximoEvento: null })),
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -204,6 +211,7 @@ describe('EmissaoPageComponent', () => {
         { provide: Router, useValue: mocks.router },
         { provide: ToastService, useValue: mocks.toast },
         { provide: UiDialogService, useValue: mocks.dialog },
+        { provide: EventoAtivoService, useValue: mocks.eventoAtivo },
         {
           provide: AuthService,
           useValue: {
@@ -378,24 +386,61 @@ describe('EmissaoPageComponent', () => {
     expect(mocks.assentos.consultarMapa).toHaveBeenCalledWith(evento2.id);
   });
 
-  it('exibe estado de bilheteria fechada com próximo evento quando não há janela aberta', async () => {
-    const futuro: EventoResumoDto = {
-      ...evento,
-      janelaEmissaoAberta: false,
-      inicio: new Date(Date.now() + 86_400_000).toISOString(),
-    };
-    mocks.eventos.listar.mockReturnValue(of([futuro]));
+  it('exibe estado de bilheteria fechada com próximo evento de hoje e horário de abertura quando não há janela aberta', async () => {
+    mocks.eventos.listar.mockReturnValue(of([]));
+    mocks.eventoAtivo.consultar.mockReturnValue(
+      of({
+        eventoAtivo: null,
+        proximoEvento: {
+          evento: {
+            id: EVENTO_ID,
+            titulo: 'Concerto da Noite',
+            descricao: 'Apresentação especial',
+            antecedencia_emissao_hora: 2,
+            tempo_tolerancia: 15,
+            status: 'Não Iniciado',
+            data_horario_inicio: '2026-12-15T20:00:00.000Z',
+            data_horario_fim: '2026-12-15T22:00:00.000Z',
+            version: 1,
+            createdAt: '2026-12-01T10:00:00.000Z',
+            updatedAt: '2026-12-01T10:00:00.000Z',
+            deletedAt: null,
+            ultimoUsuarioId: null,
+          },
+          aberturaEm: '2026-12-15T18:00:00.000Z',
+        },
+      }),
+    );
 
     fixture.detectChanges();
     await aguardar();
     fixture.detectChanges();
 
     expect(component.bilheteriaFechada()).toBe(true);
-    expect(component.proximoEvento()?.id).toBe(futuro.id);
-    const fechado = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-testid="bilheteria-fechada"]',
+    expect(component.proximoEventoHoje()?.titulo).toBe('Concerto da Noite');
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="bilheteria-fechada"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="bilheteria-proximo-abertura"]')?.textContent,
+    ).toContain('A emissão abre em');
+
+    const assentosBtn = host.querySelector(
+      '[data-testid="bilheteria-assentos-proximo"]',
+    ) as HTMLButtonElement | null;
+    expect(assentosBtn).not.toBeNull();
+    assentosBtn?.click();
+    expect(mocks.router.navigate).toHaveBeenCalledWith(
+      ['/eventos', EVENTO_ID, 'assentos'],
+      { queryParams: { voltar: 'bilheteria' } },
     );
-    expect(fechado).not.toBeNull();
+
+    const progBtn = host.querySelector(
+      '[data-testid="bilheteria-ver-programacao"]',
+    ) as HTMLButtonElement | null;
+    progBtn?.click();
+    expect(mocks.router.navigate).toHaveBeenCalledWith(['/eventos'], {
+      queryParams: { voltar: 'bilheteria' },
+    });
   });
 
   it('destaca contagem regressiva em alerta quando faltam menos de 15 minutos', async () => {

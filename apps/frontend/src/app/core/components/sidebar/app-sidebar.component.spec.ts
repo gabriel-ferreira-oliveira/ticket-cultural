@@ -101,9 +101,10 @@ describe('AppSidebarComponent', () => {
     expect(host.textContent).not.toContain('Estrutura do Teatro');
   });
 
-  it('should expose Operação before Análise and Conta e acesso and show Teatro directly', () => {
+  it('should expose Operação before Análise and Conta e acesso and hide duplicate Evento do Dia for emitters', () => {
     grantedRoles = new Set([
       'ingressos:emitir',
+      'eventos:ver-ativo',
       'eventos:read',
       'ingressos:read',
       'assentos:create',
@@ -116,6 +117,7 @@ describe('AppSidebarComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     const text = host.textContent ?? '';
     expect(text).toContain('Bilheteria');
+    expect(text).not.toContain('Evento do Dia');
     expect(text).toContain('Eventos');
     expect(text).toContain('Ingressos');
     expect(text).toContain('Estrutura do Teatro');

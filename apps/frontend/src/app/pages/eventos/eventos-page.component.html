@@ -1,4 +1,17 @@
-@if (voltar() === 'evento-do-dia') {
+@if (voltar() === 'bilheteria') {
+  <div class="mx-auto mb-3 max-w-7xl px-1">
+    <button
+      ui-button
+      type="button"
+      variant="outline"
+      size="sm"
+      [routerLink]="['/ingressos/emitir']"
+      data-testid="eventos-voltar-bilheteria"
+    >
+      ← Voltar para Bilheteria
+    </button>
+  </div>
+} @else if (voltar() === 'evento-do-dia') {
   <div class="mx-auto mb-3 max-w-7xl px-1">
     <button
       ui-button
@@ -8,7 +21,7 @@
       [routerLink]="['/evento-do-dia']"
       data-testid="eventos-voltar-evento-do-dia"
     >
-      ← Voltar para Bilheteria (Evento do Dia)
+      ← Voltar para Evento do Dia
     </button>
   </div>
 }

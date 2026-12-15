@@ -174,6 +174,9 @@ END $$;
 
 try {
   await client.connect();
+  const localTimeZone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+  await client.query(`SELECT set_config('TimeZone', $1, false)`, [localTimeZone]);
   if (shouldReset) {
     await client.query(RESET_DEMO_SQL);
   }

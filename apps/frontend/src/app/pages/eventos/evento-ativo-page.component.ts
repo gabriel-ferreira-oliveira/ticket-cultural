@@ -110,6 +110,12 @@ export class EventoAtivoPageComponent implements OnInit {
   }
 
   async carregar(): Promise<void> {
+    if (this.podeEmitir()) {
+      this.carregando.set(false);
+      void this.router.navigate(['/ingressos/emitir'], { replaceUrl: true });
+      return;
+    }
+
     this.carregando.set(true);
     this.erroConsulta.set(false);
     this.eventosSobrepostos.set(false);
@@ -125,13 +131,6 @@ export class EventoAtivoPageComponent implements OnInit {
 
       const eventoId = resposta.eventoAtivo?.evento.id;
       if (eventoId) {
-        if (this.podeEmitir()) {
-          void this.router.navigate(['/ingressos/emitir'], {
-            queryParams: { eventoId },
-            replaceUrl: true,
-          });
-          return;
-        }
         await this.carregarMapa(eventoId);
       }
     } catch (erro: unknown) {

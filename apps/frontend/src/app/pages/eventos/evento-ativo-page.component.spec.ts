@@ -214,17 +214,18 @@ describe('EventoAtivoPageComponent', () => {
     expect(link.urlTree?.toString()).toBe('/ingressos/emitir');
   });
 
-  it('redireciona direto para emissão em horário hábil quando possui permissão de emitir', async () => {
+  it('redireciona imediatamente para a bilheteria unificada quando possui permissão de emitir (mesmo com janela fechada)', async () => {
     grantedRoles.add('ingressos:emitir');
+    eventoService.consultar.mockClear();
     const router = TestBed.inject(Router);
     const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     await fixture.componentInstance.carregar();
 
     expect(navSpy).toHaveBeenCalledWith(['/ingressos/emitir'], {
-      queryParams: { eventoId: 'evento-ativo' },
       replaceUrl: true,
     });
+    expect(eventoService.consultar).not.toHaveBeenCalled();
   });
 
   it('oferece atalhos para programação e assentos do próximo evento quando janela está fechada', async () => {
