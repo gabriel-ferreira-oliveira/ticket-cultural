@@ -1,12 +1,16 @@
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ASSENTO_ROLES, SITUACOES_NO_EVENTO, TIPOS_ASSENTO } from '@repo/utils';
 import type {
@@ -24,7 +28,7 @@ import { BadgeComponent } from '../../shared/components/ui/badge.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import { ToastService } from '../../shared/components/ui/toast.service';
 import { AssentosService } from './assentos.service';
-import { EventosService } from './eventos.service';
+import { EventosService, formatarEtiquetaEvento } from './eventos.service';
 import type { EventoResumo } from './eventos.service';
 import { AssentoFormModalComponent } from './assento-form-modal.component';
 import type { AssentoMapaView } from './assento-mapa.component';
@@ -45,6 +49,8 @@ type Visualizacao = 'lista' | 'mapa';
   imports: [
     ButtonComponent,
     BadgeComponent,
+    DatePipe,
+    RouterLink,
     MapaSelecaoAssentosComponent,
     AssentosResumoComponent,
   ],
@@ -59,6 +65,8 @@ export class AssentosPageComponent implements OnInit {
   private readonly dialogService = inject(UiDialogService);
   private readonly toastService = inject(ToastService);
   private readonly errorHandler = inject(FormErrorHandlerService);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly tipos = TIPOS_ASSENTO;
   readonly situacoes = SITUACOES_NO_EVENTO;
@@ -69,7 +77,16 @@ export class AssentosPageComponent implements OnInit {
   readonly catalogo = signal<AssentoDto[]>([]);
   readonly layout = signal<LayoutAssentoDto[]>([]);
   readonly eventos = signal<EventoResumo[]>([]);
-  readonly eventoId = signal('');
+  readonly eventoDetalhe = signal<EventoResumo | null>(null);
+  readonly modo = signal<'evento' | 'estrutura'>(
+    this.route?.snapshot.paramMap.get('eventoId') ? 'evento' : 'estrutura',
+  );
+  readonly voltarOrigem = signal<string | null>(
+    this.route?.snapshot.queryParamMap.get('voltar') ?? null,
+  );
+  readonly eventoId = signal(
+    this.route?.snapshot.paramMap.get('eventoId') ?? '',
+  );
   readonly visualizacao = signal<Visualizacao>('mapa');
   readonly plantaV4 = signal(this.lerPlantaV4());
 
@@ -94,6 +111,9 @@ export class AssentosPageComponent implements OnInit {
 
   readonly podeCriar = computed(() => this.authService.hasRole(ASSENTO_ROLES.create));
   readonly podeEditar = computed(() => this.authService.hasRole(ASSENTO_ROLES.update));
+  readonly podeEditarFisico = computed(
+    () => this.modo() === 'estrutura' && this.podeEditar(),
+  );
   readonly podeBloquear = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockCreate));
   readonly podeLerBloqueios = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockRead));
   readonly podeEditarBloqueio = computed(() => this.authService.hasRole(ASSENTO_ROLES.blockUpdate));
@@ -134,9 +154,50 @@ export class AssentosPageComponent implements OnInit {
   readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
   readonly mensagemErro = computed(() => this.erro() ?? this.erroBloqueios() ?? this.erroEventos());
 
-  readonly eventoAtual = computed(
-    () => this.eventos().find((evento) => evento.id === this.eventoId()) ?? null,
-  );
+  readonly eventoAtual = computed(() => {
+    const id = this.eventoId();
+    if (!id) {
+      return null;
+    }
+    return (
+      this.eventos().find((evento) => evento.id === id) ??
+      (this.eventoDetalhe()?.id === id ? this.eventoDetalhe() : null)
+    );
+  });
+
+  readonly etiquetaEventoAtual = computed(() => {
+    const atual = this.eventoAtual();
+    return atual ? formatarEtiquetaEvento(atual) : null;
+  });
+
+  readonly linkVoltar = computed<{
+    rotulo: string;
+    comandos: string[];
+    queryParams?: Record<string, string>;
+  } | null>(() => {
+    if (this.modo() !== 'evento') {
+      return null;
+    }
+    const origem = this.voltarOrigem();
+    const id = this.eventoId();
+    if (origem === 'bilheteria') {
+      return {
+        rotulo: '← Voltar para bilheteria',
+        comandos: ['/ingressos/emitir'],
+        queryParams: id ? { eventoId: id } : undefined,
+      };
+    }
+    if (origem === 'evento-do-dia') {
+      return {
+        rotulo: '← Voltar para Bilheteria (Evento do Dia)',
+        comandos: ['/evento-do-dia'],
+      };
+    }
+    return {
+      rotulo: '← Voltar para Eventos',
+      comandos: ['/eventos'],
+    };
+  });
 
   readonly assentosFiltrados = computed(() => {
     const termo = this.filtroIdentificacao().trim().toUpperCase();
@@ -224,10 +285,48 @@ export class AssentosPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.carregarEventos();
+    this.route?.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const paramId = params.get('eventoId') ?? '';
+        if (paramId && paramId !== this.eventoId()) {
+          this.modo.set('evento');
+          this.eventoId.set(paramId);
+          this.selecionados.set(new Set());
+          void this.carregarEventoDetalhe(paramId);
+          void this.carregarCatalogo();
+          void this.carregarMapa();
+        }
+      });
+
+    this.route?.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((query) => {
+        this.voltarOrigem.set(query.get('voltar'));
+      });
+
+    if (this.modo() === 'evento' && this.eventoId()) {
+      void this.carregarEventoDetalhe(this.eventoId());
+      void this.carregarMapa();
+    } else {
+      void this.carregarEventos();
+    }
     void this.carregarLayout();
     void this.carregarCatalogo();
     void this.carregarBloqueios();
+  }
+
+  async carregarEventoDetalhe(id: string): Promise<void> {
+    if (!id || typeof this.eventosService.buscarPorId !== 'function') {
+      return;
+    }
+    try {
+      this.eventoDetalhe.set(
+        await firstValueFrom(this.eventosService.buscarPorId(id)),
+      );
+    } catch {
+      this.eventoDetalhe.set(null);
+    }
   }
 
   async carregarEventos(): Promise<void> {
@@ -499,11 +598,18 @@ export class AssentosPageComponent implements OnInit {
       return;
     }
 
+    const eventoSelecionado = this.eventoAtual();
+    const travarEvento = this.modo() === 'evento' && Boolean(this.eventoId());
+    const travarGlobal = this.modo() === 'estrutura' && !this.eventoId();
+
     const data: BloqueioFormModalData = {
       mode: 'create',
       assentos,
       eventos: this.eventos(),
       eventoIdSelecionado: eventoIdSelecionado ?? (this.eventoId() || undefined),
+      travarEvento,
+      travarGlobal,
+      eventoSelecionado,
     };
     this.dialogService
       .open<boolean, BloqueioFormModalData>(BloqueioFormModalComponent, {
@@ -526,6 +632,9 @@ export class AssentosPageComponent implements OnInit {
       bloqueio,
       identificacao: assento?.identificacao ?? bloqueio.assentoId,
       eventos: this.eventos(),
+      travarEvento: this.modo() === 'evento',
+      travarGlobal: this.modo() === 'estrutura' && bloqueio.abrangencia === 'TODOS',
+      eventoSelecionado: this.eventoAtual(),
     };
     this.dialogService
       .open<boolean, BloqueioFormModalData>(BloqueioFormModalComponent, {
@@ -573,10 +682,20 @@ export class AssentosPageComponent implements OnInit {
       return;
     }
 
-    if (assento.bloqueioId && this.podeEditarBloqueio()) {
+    if (assento.bloqueioId) {
       const bloqueio = this.bloqueios().find((item) => item.id === assento.bloqueioId);
       if (bloqueio) {
-        this.abrirEdicaoBloqueio(bloqueio);
+        if (this.modo() === 'evento' && bloqueio.abrangencia === 'TODOS') {
+          this.toastService.info(
+            'Bloqueio físico global — gerenciado em Estrutura do Teatro.',
+          );
+          return;
+        }
+        if (this.podeEditarBloqueio()) {
+          this.abrirEdicaoBloqueio(bloqueio);
+        } else if (this.podeDesbloquear()) {
+          this.abrirDesbloqueio(bloqueio);
+        }
       }
     }
   }
@@ -666,6 +785,14 @@ export class AssentosPageComponent implements OnInit {
     return assentoId !== null && this.selecionados().has(assentoId);
   }
 
+  removerDaSelecao(assentoId: string): void {
+    this.selecionados.update((atuais) => {
+      const proximos = new Set(atuais);
+      proximos.delete(assentoId);
+      return proximos;
+    });
+  }
+
   limparSelecao(): void {
     this.selecionados.set(new Set());
     this.ultimoSelecionado.set(null);
@@ -732,7 +859,10 @@ export class AssentosPageComponent implements OnInit {
     if (!eventoId) {
       return 'Todos os eventos';
     }
-    return this.eventos().find((evento) => evento.id === eventoId)?.nome ?? eventoId;
+    const encontrado =
+      this.eventos().find((evento) => evento.id === eventoId) ??
+      (this.eventoDetalhe()?.id === eventoId ? this.eventoDetalhe() : null);
+    return encontrado ? formatarEtiquetaEvento(encontrado) : eventoId;
   }
 
   private lerPlantaV4(): boolean {

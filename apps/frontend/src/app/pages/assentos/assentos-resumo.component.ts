@@ -21,9 +21,11 @@ export class AssentosResumoComponent {
   readonly selecionados = input<AssentoDto[]>([]);
   readonly podeCriar = input(false);
   readonly podeBloquear = input(false);
+  readonly mostrarCadastroFisico = input(true);
 
   readonly bloquear = output<void>();
   readonly limpar = output<void>();
+  readonly removerAssento = output<string>();
   readonly novo = output<void>();
   readonly sequencia = output<void>();
 

@@ -154,4 +154,57 @@ describe('BloqueioFormModalComponent', () => {
     component.salvar();
     expect(assentosServiceMock.bloquear).not.toHaveBeenCalled();
   });
+
+  it('oculta abrangência e segundo seletor quando travarEvento está ativo', async () => {
+    await setup({
+      mode: 'create',
+      assentos: [{ id: 'assento-1', identificacao: 'A1' }],
+      eventoIdSelecionado: 'evento-1',
+      travarEvento: true,
+      eventoSelecionado: {
+        id: 'evento-1',
+        nome: 'Quarta Cultural',
+        inicio: '2026-12-29T19:00:00',
+        organizadorSigla: 'CDC',
+      },
+      eventos: [],
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="bloqueio-evento-travado"]')?.textContent).toContain(
+      'Quarta Cultural',
+    );
+    expect(host.querySelector('select[formControlName="eventoId"]')).toBeNull();
+
+    component.salvar();
+    expect(assentosServiceMock.bloquear).toHaveBeenCalledWith({
+      assentoIds: ['assento-1'],
+      motivo: 'RESERVA',
+      abrangencia: 'EVENTO',
+      eventoId: 'evento-1',
+      observacao: null,
+    });
+  });
+
+  it('trava em manutenção global quando travarGlobal está ativo', async () => {
+    await setup({
+      mode: 'create',
+      assentos: [{ id: 'assento-1', identificacao: 'A1' }],
+      travarGlobal: true,
+      eventos: [],
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="bloqueio-global-travado"]')).not.toBeNull();
+    expect(host.querySelector('select[formControlName="eventoId"]')).toBeNull();
+
+    component.salvar();
+    expect(assentosServiceMock.bloquear).toHaveBeenCalledWith({
+      assentoIds: ['assento-1'],
+      motivo: 'MANUTENCAO',
+      abrangencia: 'TODOS',
+      eventoId: null,
+      observacao: null,
+    });
+  });
 });

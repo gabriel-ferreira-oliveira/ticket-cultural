@@ -50,81 +50,103 @@
       </div>
     }
 
-    <fieldset class="flex flex-col gap-2">
-      <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Motivo *</legend>
-      @for (item of motivos; track item) {
-        <label
-          class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
-          [class]="
-            motivo() === item
-              ? 'border-[#1c55c9] bg-[#eaf1ff]'
-              : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
-          "
-        >
-          <input
-            type="radio"
-            formControlName="motivo"
-            [value]="item"
-            class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
-          />
-          <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#0b1f44]">{{
-              item === 'MANUTENCAO' ? 'Manutenção' : 'Reserva'
-            }}</span>
-            <span class="text-xs text-[#3d5173]">{{ descricaoMotivo(item) }}</span>
-          </span>
-        </label>
-      }
-    </fieldset>
+    @if (travarEvento) {
+      <div
+        class="rounded-lg border border-[#c5d4ea] bg-[#eef2f9] px-3.5 py-2.5 text-xs text-[#0b1f44]"
+        data-testid="bloqueio-evento-travado"
+      >
+        <span class="block font-semibold text-[#1c55c9]">Bloqueio válido apenas para este evento</span>
+        <span class="mt-0.5 block font-semibold">{{ etiquetaEventoTravado() }}</span>
+      </div>
+    } @else if (travarGlobal) {
+      <div
+        class="rounded-lg border border-[#e8c2bc] bg-[#fff1ef] px-3.5 py-2.5 text-xs text-[#8f2f28]"
+        data-testid="bloqueio-global-travado"
+      >
+        <span class="block font-semibold">Interdição física global</span>
+        <span class="mt-0.5 block">Válida para todos os eventos atuais e futuros até o desbloqueio.</span>
+      </div>
+    }
 
-    <fieldset class="flex flex-col gap-2">
-      <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Abrangência *</legend>
-      @for (item of abrangencias; track item) {
-        <label
-          class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
-          [class]="
-            abrangencia() === item
-              ? 'border-[#1c55c9] bg-[#eaf1ff]'
-              : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
-          "
-        >
-          <input
-            type="radio"
-            formControlName="abrangencia"
-            [value]="item"
-            class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
-          />
-          <span class="flex flex-col">
-            <span class="text-sm font-semibold text-[#0b1f44]">{{
-              item === 'TODOS' ? 'Todos os eventos' : 'Evento específico'
-            }}</span>
-            <span class="text-xs text-[#3d5173]">{{ descricaoAbrangencia(item) }}</span>
-          </span>
-        </label>
-      }
-    </fieldset>
-
-    @if (abrangencia() === 'EVENTO') {
-      <label class="flex flex-col gap-1 text-sm font-semibold text-[#0b1f44]">
-        Evento *
-        <select
-          formControlName="eventoId"
-          class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
-        >
-          <option value="">Selecione o evento</option>
-          @for (evento of eventosDisponiveis(); track evento.id) {
-            <option [value]="evento.id">{{ evento.nome }}</option>
-          }
-        </select>
-        @if (semEventos()) {
-          <span class="text-xs font-normal text-[#8a5a12]"
-            >Integração com Eventos pendente: não há eventos disponíveis para selecionar.</span
+    @if (!travarGlobal) {
+      <fieldset class="flex flex-col gap-2">
+        <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Motivo *</legend>
+        @for (item of motivos; track item) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
+            [class]="
+              motivo() === item
+                ? 'border-[#1c55c9] bg-[#eaf1ff]'
+                : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
+            "
           >
+            <input
+              type="radio"
+              formControlName="motivo"
+              [value]="item"
+              class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
+            />
+            <span class="flex flex-col">
+              <span class="text-sm font-semibold text-[#0b1f44]">{{
+                item === 'MANUTENCAO' ? 'Manutenção' : 'Reserva'
+              }}</span>
+              <span class="text-xs text-[#3d5173]">{{ descricaoMotivo(item) }}</span>
+            </span>
+          </label>
         }
-        @if (form.hasError('eventoObrigatorio') && form.controls.eventoId.touched) {
-          <span class="text-xs font-normal text-destructive">Selecione o evento do bloqueio.</span>
+      </fieldset>
+    }
+
+    @if (!travarEvento && !travarGlobal) {
+      <fieldset class="flex flex-col gap-2">
+        <legend class="mb-1 text-sm font-semibold text-[#0b1f44]">Abrangência *</legend>
+        @for (item of abrangencias; track item) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors"
+            [class]="
+              abrangencia() === item
+                ? 'border-[#1c55c9] bg-[#eaf1ff]'
+                : 'border-[#e2e9f4] bg-surface hover:bg-[#f7f9fc]'
+            "
+          >
+            <input
+              type="radio"
+              formControlName="abrangencia"
+              [value]="item"
+              class="mt-1 h-4 w-4 border-[#c5d4ea] text-[#1c55c9] focus:ring-[#1c55c9]"
+            />
+            <span class="flex flex-col">
+              <span class="text-sm font-semibold text-[#0b1f44]">{{
+                item === 'TODOS' ? 'Todos os eventos' : 'Evento específico'
+              }}</span>
+              <span class="text-xs text-[#3d5173]">{{ descricaoAbrangencia(item) }}</span>
+            </span>
+          </label>
         }
-      </label>
+      </fieldset>
+
+      @if (abrangencia() === 'EVENTO') {
+        <label class="flex flex-col gap-1 text-sm font-semibold text-[#0b1f44]">
+          Evento *
+          <select
+            formControlName="eventoId"
+            class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
+          >
+            <option value="">Selecione o evento</option>
+            @for (evento of eventosDisponiveis(); track evento.id) {
+              <option [value]="evento.id">{{ formatarEvento(evento) }}</option>
+            }
+          </select>
+          @if (semEventos()) {
+            <span class="text-xs font-normal text-[#8a5a12]"
+              >Integração com Eventos pendente: não há eventos disponíveis para selecionar.</span
+            >
+          }
+          @if (form.hasError('eventoObrigatorio') && form.controls.eventoId.touched) {
+            <span class="text-xs font-normal text-destructive">Selecione o evento do bloqueio.</span>
+          }
+        </label>
+      }
     }
 
     <label class="flex flex-col gap-1 text-sm font-semibold text-[#0b1f44]">
@@ -142,7 +164,7 @@
     </label>
 
     <div class="rounded-lg bg-[#eaf1ff] px-3.5 py-2.5 text-xs text-[#3d5173]">
-      O log guarda os valores anteriores e os novos.
+      Esta alteração ficará registrada no histórico do teatro.
     </div>
 
     @if (form.hasError('reservaExigeEvento')) {

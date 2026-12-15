@@ -55,13 +55,18 @@
     @if (!temSelecao()) {
       <p class="mt-1 text-xs text-muted-foreground">Selecione um assento no mapa.</p>
     } @else {
-      <div class="mt-2 flex max-h-[178px] flex-col gap-1 overflow-y-auto">
+      <div class="mt-2 flex flex-wrap max-h-[178px] gap-1.5 overflow-y-auto">
         @for (assento of selecionados(); track assento.id) {
-          <span
-            class="flex h-8 items-center rounded-md bg-brand-50 px-2.5 text-xs font-semibold text-primary tabular-nums"
+          <button
+            type="button"
+            (click)="removerAssento.emit(assento.id)"
+            [attr.aria-label]="'Remover ' + assento.identificacao + ' da seleção'"
+            [title]="'Remover ' + assento.identificacao + ' da seleção'"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-brand-50 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-brand-100 tabular-nums"
           >
-            {{ assento.identificacao }}
-          </span>
+            <span>{{ assento.identificacao }}</span>
+            <span aria-hidden="true">×</span>
+          </button>
         }
       </div>
 
@@ -89,7 +94,7 @@
     }
   </div>
 
-  @if (podeCriar() && !temSelecao()) {
+  @if (podeCriar() && mostrarCadastroFisico() && !temSelecao()) {
     <div class="mt-auto flex flex-col gap-2 border-t border-border pt-4">
       <button
         ui-button
