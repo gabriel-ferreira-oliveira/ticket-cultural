@@ -22,6 +22,17 @@ import type { EventoDto, OrganizadorDto } from '@repo/utils';
 import { environment } from '../../../environments/environment';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
 import {
+  abrirCalendarioNativo,
+  aplicarMascaraDataBr,
+  aplicarMascaraHora24,
+  dataBrParaIso,
+  dataIsoValidaValidator,
+  hora24hValidaValidator,
+  isoParaDataBr,
+  isValidIsoDate,
+  TIME_24H_RE,
+} from '../../shared/utils/date-br.util';
+import {
   focusElementWithAttention,
   focusFirstInvalidControl,
 } from '../../shared/utils/form-focus.util';
@@ -45,86 +56,9 @@ const DEFAULT_ANTECEDENCIA_HORAS = 1;
 const DEFAULT_TOLERANCIA_MINUTOS = 15;
 const SECULT_SIGLA = 'SECULT';
 const SECULT_NOME_FRAGMENT = 'secretaria de estado da cultura';
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_24H_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
-}
-
-function isValidIsoDate(value: string): boolean {
-  if (!ISO_DATE_RE.test(value)) {
-    return false;
-  }
-  const [yearStr, monthStr, dayStr] = value.split('-');
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const day = Number(dayStr);
-  const parsed = new Date(year, month - 1, day);
-  return (
-    parsed.getFullYear() === year &&
-    parsed.getMonth() + 1 === month &&
-    parsed.getDate() === day
-  );
-}
-
-function isoParaDataBr(iso: string): string {
-  if (!iso) {
-    return '';
-  }
-  if (!isValidIsoDate(iso)) {
-    return iso;
-  }
-  const [year, month, day] = iso.split('-');
-  return `${day}/${month}/${year}`;
-}
-
-function dataBrParaIso(br: string): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br);
-  if (!match) {
-    return null;
-  }
-  const iso = `${match[3]}-${match[2]}-${match[1]}`;
-  return isValidIsoDate(iso) ? iso : null;
-}
-
-function aplicarMascaraDataBr(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8);
-  if (digits.length <= 2) {
-    return digits;
-  }
-  if (digits.length <= 4) {
-    return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  }
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-}
-
-function aplicarMascaraHora24(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
-  if (digits.length <= 2) {
-    return digits;
-  }
-  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-}
-
-function dataIsoValidaValidator(
-  control: AbstractControl,
-): ValidationErrors | null {
-  const val = String(control.value ?? '').trim();
-  if (!val) {
-    return null;
-  }
-  return isValidIsoDate(val) ? null : { dataInvalida: true };
-}
-
-function hora24hValidaValidator(
-  control: AbstractControl,
-): ValidationErrors | null {
-  const val = String(control.value ?? '').trim();
-  if (!val) {
-    return null;
-  }
-  return TIME_24H_RE.test(val) ? null : { horaInvalida: true };
 }
 
 function splitLocalDateTime(
@@ -525,19 +459,7 @@ export class EventoFormModalComponent implements OnInit {
   }
 
   abrirCalendarioNativo(picker: HTMLInputElement): void {
-    try {
-      const pickerConShow = picker as HTMLInputElement & {
-        showPicker?: () => void;
-      };
-      if (typeof pickerConShow.showPicker === 'function') {
-        pickerConShow.showPicker();
-        return;
-      }
-    } catch {
-      // Fallback para ambientes onde showPicker não é suportado
-    }
-    picker.focus();
-    picker.click();
+    abrirCalendarioNativo(picker);
   }
 
   onPickerDateChange(campo: 'dataInicio' | 'dataFim', event: Event): void {

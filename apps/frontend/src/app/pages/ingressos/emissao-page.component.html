@@ -568,12 +568,11 @@
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="flex flex-col gap-1 text-sm font-semibold">
             Data de nascimento *
-            <input
-              type="date"
+            <ui-date-input
               [max]="hoje"
-              class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
               [value]="novoNascimento()"
-              (input)="onInput($event, novoNascimento)"
+              (valueChange)="novoNascimento.set($event)"
+              inputClass="h-11 rounded-lg border-[#c5d4ea] bg-surface px-3 font-normal text-[#0b1f44]"
             />
           </label>
           <label class="flex flex-col gap-1 text-sm font-semibold">
@@ -706,12 +705,11 @@
 
         <label class="flex flex-col gap-1 text-sm font-semibold">
           Data de nascimento *
-          <input
-            type="date"
+          <ui-date-input
             [max]="hoje"
-            class="h-11 rounded-lg border border-[#c5d4ea] bg-surface px-3 text-sm font-normal text-[#0b1f44] focus:border-transparent focus:ring-2 focus:ring-[#1c55c9] focus:outline-hidden"
             [value]="depNascimento()"
-            (input)="onInput($event, depNascimento)"
+            (valueChange)="depNascimento.set($event)"
+            inputClass="h-11 rounded-lg border-[#c5d4ea] bg-surface px-3 font-normal text-[#0b1f44]"
           />
         </label>
 

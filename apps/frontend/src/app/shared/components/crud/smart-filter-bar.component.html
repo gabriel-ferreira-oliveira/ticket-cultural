@@ -276,23 +276,43 @@
             <!-- 3. Input(s) de Valor -->
             @if (row.operator === 'between') {
               <div class="flex items-center gap-2 flex-1 min-w-[220px]">
-                <input
-                  [type]="getAdvancedInputType(selectedField)"
-                  placeholder="Valor inicial"
-                  [value]="row.valueStart"
-                  [attr.data-testid]="'adv-value-start-' + idx"
-                  (input)="onAdvancedValueStartChange(idx, $event)"
-                  class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
-                />
-                <span class="text-xs text-muted-foreground">até</span>
-                <input
-                  [type]="getAdvancedInputType(selectedField)"
-                  placeholder="Valor final"
-                  [value]="row.valueEnd"
-                  [attr.data-testid]="'adv-value-end-' + idx"
-                  (input)="onAdvancedValueEndChange(idx, $event)"
-                  class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
-                />
+                @if (selectedField?.controlType === 'date') {
+                  <div class="flex-1">
+                    <ui-date-input
+                      [value]="row.valueStart"
+                      [inputTestId]="'adv-value-start-' + idx"
+                      inputClass="h-9"
+                      (valueChange)="setAdvancedValueStart(idx, $event)"
+                    />
+                  </div>
+                  <span class="text-xs text-muted-foreground">até</span>
+                  <div class="flex-1">
+                    <ui-date-input
+                      [value]="row.valueEnd"
+                      [inputTestId]="'adv-value-end-' + idx"
+                      inputClass="h-9"
+                      (valueChange)="setAdvancedValueEnd(idx, $event)"
+                    />
+                  </div>
+                } @else {
+                  <input
+                    [type]="getAdvancedInputType(selectedField)"
+                    placeholder="Valor inicial"
+                    [value]="row.valueStart"
+                    [attr.data-testid]="'adv-value-start-' + idx"
+                    (input)="onAdvancedValueStartChange(idx, $event)"
+                    class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  />
+                  <span class="text-xs text-muted-foreground">até</span>
+                  <input
+                    [type]="getAdvancedInputType(selectedField)"
+                    placeholder="Valor final"
+                    [value]="row.valueEnd"
+                    [attr.data-testid]="'adv-value-end-' + idx"
+                    (input)="onAdvancedValueEndChange(idx, $event)"
+                    class="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                  />
+                }
               </div>
             } @else if (
               selectedField &&
@@ -312,6 +332,15 @@
                   </option>
                 }
               </select>
+            } @else if (selectedField?.controlType === 'date') {
+              <div class="flex-1 min-w-[180px]">
+                <ui-date-input
+                  [value]="row.value"
+                  [inputTestId]="'adv-value-' + idx"
+                  inputClass="h-9"
+                  (valueChange)="setAdvancedValue(idx, $event)"
+                />
+              </div>
             } @else {
               <input
                 [type]="getAdvancedInputType(selectedField)"

@@ -21,6 +21,7 @@ import { CrudFilterItem } from '../../../core/crud/generic-crud.service';
 import { withSkipGlobalLoading } from '../../../core/loading/loading.service';
 import { BadgeComponent } from '../ui/badge.component';
 import { ButtonComponent } from '../ui/button.component';
+import { UiDateInputComponent } from '../ui/date-input.component';
 
 interface AdvancedFilterRow {
   id: string;
@@ -46,7 +47,7 @@ const OPERATOR_LABELS: Record<FilterOperator, string> = {
 @Component({
   selector: 'app-smart-filter-bar',
   standalone: true,
-  imports: [ButtonComponent, BadgeComponent],
+  imports: [ButtonComponent, BadgeComponent, UiDateInputComponent],
   templateUrl: './smart-filter-bar.component.html',
   styleUrl: './smart-filter-bar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -385,6 +386,10 @@ export class SmartFilterBarComponent {
 
   onAdvancedValueChange(index: number, event: Event): void {
     const val = (event.target as HTMLInputElement | HTMLSelectElement).value;
+    this.setAdvancedValue(index, val);
+  }
+
+  setAdvancedValue(index: number, val: string): void {
     this.advancedRows.update((rows) => {
       const next = [...rows];
       next[index] = { ...next[index], value: val };
@@ -394,6 +399,10 @@ export class SmartFilterBarComponent {
 
   onAdvancedValueStartChange(index: number, event: Event): void {
     const val = (event.target as HTMLInputElement).value;
+    this.setAdvancedValueStart(index, val);
+  }
+
+  setAdvancedValueStart(index: number, val: string): void {
     this.advancedRows.update((rows) => {
       const next = [...rows];
       next[index] = { ...next[index], valueStart: val };
@@ -403,6 +412,10 @@ export class SmartFilterBarComponent {
 
   onAdvancedValueEndChange(index: number, event: Event): void {
     const val = (event.target as HTMLInputElement).value;
+    this.setAdvancedValueEnd(index, val);
+  }
+
+  setAdvancedValueEnd(index: number, val: string): void {
     this.advancedRows.update((rows) => {
       const next = [...rows];
       next[index] = { ...next[index], valueEnd: val };

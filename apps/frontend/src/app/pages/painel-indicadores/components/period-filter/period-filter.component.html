@@ -17,20 +17,20 @@
     <div class="period-filter__custom">
       <label class="period-filter__date">
         <span>Data inicial</span>
-        <input
-          type="date"
+        <ui-date-input
           [value]="customStart()"
-          (input)="updateStart($event)"
-          aria-label="Data inicial do período"
+          (valueChange)="customStart.set($event)"
+          ariaLabel="Data inicial do período"
+          inputClass="h-9"
         />
       </label>
       <label class="period-filter__date">
         <span>Data final</span>
-        <input
-          type="date"
+        <ui-date-input
           [value]="customEnd()"
-          (input)="updateEnd($event)"
-          aria-label="Data final do período"
+          (valueChange)="customEnd.set($event)"
+          ariaLabel="Data final do período"
+          inputClass="h-9"
         />
       </label>
       <button

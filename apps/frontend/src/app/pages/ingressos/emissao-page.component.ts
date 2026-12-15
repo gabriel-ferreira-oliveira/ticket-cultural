@@ -44,8 +44,10 @@ import {
 import { AuthService } from '../../core/auth/auth.service';
 import { BadgeComponent } from '../../shared/components/ui/badge.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
+import { UiDateInputComponent } from '../../shared/components/ui/date-input.component';
 import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { isValidIsoDate } from '../../shared/utils/date-br.util';
 import { CepApiService } from '../../core/cep/cep-api.service';
 import { AssentosService } from '../assentos/assentos.service';
 import type {
@@ -82,6 +84,7 @@ const NECESSIDADE_LABEL: Record<string, string> = {
     MapaSelecaoAssentosComponent,
     ButtonComponent,
     BadgeComponent,
+    UiDateInputComponent,
     DatePipe,
   ],
   templateUrl: './emissao-page.component.html',
@@ -1014,7 +1017,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     if (
       !nome ||
       cpf.length !== 11 ||
-      !nascimento ||
+      !isValidIsoDate(nascimento) ||
       !telefone ||
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
       cep.length !== 8 ||
@@ -1074,8 +1077,8 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     const nome = this.depNome().trim();
     const nascimento = this.depNascimento();
     const grau = this.depGrau().trim();
-    if (!nome || !nascimento || !grau) {
-      this.depErro.set('Preencha nome, data de nascimento e grau de parentesco.');
+    if (!nome || !isValidIsoDate(nascimento) || !grau) {
+      this.depErro.set('Preencha nome, data de nascimento válida (dd/mm/aaaa) e grau de parentesco.');
       return;
     }
 

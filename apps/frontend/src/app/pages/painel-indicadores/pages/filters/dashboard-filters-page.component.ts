@@ -18,6 +18,11 @@ import type {
 } from '@repo/utils';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ButtonComponent } from '../../../../shared/components/ui/button.component';
+import { UiDateInputComponent } from '../../../../shared/components/ui/date-input.component';
+import {
+  isoParaDataBr,
+  isValidIsoDate,
+} from '../../../../shared/utils/date-br.util';
 import { AGE_BAND_LABELS } from '../../dashboard-labels';
 import {
   DashboardErrorAction,
@@ -33,6 +38,7 @@ import { ErrorStateComponent } from '../../components/error-state/error-state.co
     CommonModule,
     RouterLink,
     ButtonComponent,
+    UiDateInputComponent,
     DashboardFilterFormComponent,
     ErrorStateComponent,
   ],
@@ -202,8 +208,8 @@ export class DashboardFiltersPage {
   addPeriod(): void {
     const start = this.periodStart();
     const end = this.periodEnd();
-    if (!start || !end || start > end) {
-      this.selectionNotice.set('Informe um período válido para comparar.');
+    if (!isValidIsoDate(start) || !isValidIsoDate(end) || start > end) {
+      this.selectionNotice.set('Informe um período válido (dd/mm/aaaa) para comparar.');
       return;
     }
     if (
@@ -223,7 +229,7 @@ export class DashboardFiltersPage {
       {
         startDate: start,
         endDate: end,
-        label: `${start} a ${end}`,
+        label: `${isoParaDataBr(start)} a ${isoParaDataBr(end)}`,
       },
     ]);
     this.periodStart.set('');

@@ -7,11 +7,14 @@ import {
   output,
 } from '@angular/core';
 import type { PeriodPreset } from '@repo/utils';
+import { UiDateInputComponent } from '../../../../shared/components/ui/date-input.component';
+import { isValidIsoDate } from '../../../../shared/utils/date-br.util';
 import { PERIOD_PRESETS_LABELS } from '../../dashboard-labels';
 
 @Component({
   selector: 'app-period-filter',
   standalone: true,
+  imports: [UiDateInputComponent],
   templateUrl: './period-filter.component.html',
   styleUrl: './period-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,8 +34,8 @@ export class PeriodFilterComponent {
   readonly customEnd = linkedSignal(() => this.endDate() ?? '');
   readonly canApplyCustom = computed(
     () =>
-      this.customStart().length > 0 &&
-      this.customEnd().length > 0 &&
+      isValidIsoDate(this.customStart()) &&
+      isValidIsoDate(this.customEnd()) &&
       this.customStart() <= this.customEnd(),
   );
 
