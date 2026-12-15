@@ -152,4 +152,39 @@ describe('AssentoPlantaComponent', () => {
     expect(a3?.querySelector('.assento-icone')).toBeTruthy();
     expect(a3?.querySelector('.assento-numero')).toBeNull();
   });
+
+  it('emite seatContextMenu apenas quando permitirMenuContexto está ativo', async () => {
+    await setup();
+    const emit = vi.fn();
+    component.seatContextMenu.subscribe(emit);
+    const grupo = buscar('A', 1);
+
+    grupo?.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 120,
+        clientY: 240,
+      }),
+    );
+    expect(emit).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('permitirMenuContexto', true);
+    fixture.detectChanges();
+
+    const evento = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 120,
+      clientY: 240,
+    });
+    grupo?.dispatchEvent(evento);
+
+    expect(evento.defaultPrevented).toBe(true);
+    expect(emit).toHaveBeenCalledWith({
+      assento: assentos[0],
+      clientX: 120,
+      clientY: 240,
+    });
+  });
 });

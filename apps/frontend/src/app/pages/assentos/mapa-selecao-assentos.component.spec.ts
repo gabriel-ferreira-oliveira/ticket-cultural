@@ -29,12 +29,13 @@ function assento(
 
 describe('MapaSelecaoAssentosComponent', () => {
   let component: MapaSelecaoAssentosComponent;
+  let fixture: ReturnType<typeof TestBed.createComponent<MapaSelecaoAssentosComponent>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [MapaSelecaoAssentosComponent],
     });
-    const fixture = TestBed.createComponent(MapaSelecaoAssentosComponent);
+    fixture = TestBed.createComponent(MapaSelecaoAssentosComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('assentos', [
       assento('a1', 'A', 1),
@@ -127,5 +128,23 @@ describe('MapaSelecaoAssentosComponent', () => {
 
     expect(component.rotacao()).toBe(90);
     expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it('substitui o assento mais antigo (FIFO) ao ultrapassar limiteSelecao', () => {
+    const lista = [
+      assento('a1', 'A', 1),
+      assento('a2', 'A', 2),
+      assento('a3', 'A', 3),
+    ];
+    fixture.componentRef.setInput('assentos', lista);
+    fixture.componentRef.setInput('limiteSelecao', 2);
+    fixture.detectChanges();
+
+    component.aoClicarAssento({ assento: lista[0], shift: false });
+    component.aoClicarAssento({ assento: lista[1], shift: false });
+    expect(component.selecionados()).toEqual(new Set(['a1', 'a2']));
+
+    component.aoClicarAssento({ assento: lista[2], shift: false });
+    expect(component.selecionados()).toEqual(new Set(['a2', 'a3']));
   });
 });

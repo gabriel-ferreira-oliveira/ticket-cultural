@@ -28,13 +28,15 @@
       </button>
       <button
         type="button"
-        class="ml-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#e2e9f4] bg-surface text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
+        class="ml-1 flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#e2e9f4] bg-surface px-2.5 text-xs font-semibold text-[#3d5173] shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#eef2f9]"
         aria-label="Ajustar mapa"
+        title="Ajustar mapa (100%)"
         (click)="ajustarZoom()"
       >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" stroke-linecap="round" />
         </svg>
+        <span>Ajustar</span>
       </button>
       <button
         type="button"
@@ -86,7 +88,9 @@
           [filtroTipo]="filtroTipo()"
           [filtroSituacao]="filtroSituacao()"
           [rotacaoMapa]="rotacao()"
+          [permitirMenuContexto]="permitirMenuContexto()"
           (seatClick)="aoClicarAssento($event)"
+          (seatContextMenu)="assentoContextMenu.emit($event)"
           (rowSelect)="aoSelecionarFileira($event)"
         />
       } @else {
