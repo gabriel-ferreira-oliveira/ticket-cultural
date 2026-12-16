@@ -134,6 +134,25 @@ export const routes: Routes = [
         (module) => module.AssentosPageComponent,
       ),
     canActivate: [authGuard, roleGuard('assentos:read')],
+    data: { modo: 'estrutura' },
+  },
+  {
+    path: 'estrutura-teatro',
+    loadComponent: () =>
+      import('./pages/assentos/assentos-page.component').then(
+        (module) => module.AssentosPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('assentos:read')],
+    data: { modo: 'estrutura' },
+  },
+  {
+    path: 'eventos/:eventoId/assentos',
+    loadComponent: () =>
+      import('./pages/assentos/assentos-page.component').then(
+        (module) => module.AssentosPageComponent,
+      ),
+    canActivate: [authGuard, roleGuard('assentos:read')],
+    data: { modo: 'evento' },
   },
   {
     path: 'evento-do-dia',

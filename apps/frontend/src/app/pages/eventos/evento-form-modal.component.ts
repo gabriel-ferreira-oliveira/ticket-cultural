@@ -22,6 +22,17 @@ import type { EventoDto, OrganizadorDto } from '@repo/utils';
 import { environment } from '../../../environments/environment';
 import { FormErrorHandlerService } from '../../core/errors/form-error-handler.service';
 import {
+  abrirCalendarioNativo,
+  aplicarMascaraDataBr,
+  aplicarMascaraHora24,
+  dataBrParaIso,
+  dataIsoValidaValidator,
+  hora24hValidaValidator,
+  isoParaDataBr,
+  isValidIsoDate,
+  TIME_24H_RE,
+} from '../../shared/utils/date-br.util';
+import {
   focusElementWithAttention,
   focusFirstInvalidControl,
 } from '../../shared/utils/form-focus.util';
@@ -67,7 +78,7 @@ function splitLocalDateTime(
 }
 
 function combineLocalDateTime(date: string, time: string): Date | null {
-  if (!date || !time) {
+  if (!isValidIsoDate(date) || !TIME_24H_RE.test(time)) {
     return null;
   }
   const parsed = new Date(`${date}T${time}`);
@@ -157,6 +168,11 @@ export class EventoFormModalComponent implements OnInit {
   readonly submitAttempted = signal<boolean>(false);
   private readonly validationTick = signal<number>(0);
 
+  readonly dataInicioTexto = signal(isoParaDataBr(this.initialStart.date));
+  readonly dataFimTexto = signal(isoParaDataBr(this.initialEnd.date));
+  readonly horaInicioTexto = signal(this.initialStart.time);
+  readonly horaFimTexto = signal(this.initialEnd.time);
+
   readonly form = new FormGroup(
     {
       id_organizador: new FormControl(
@@ -173,19 +189,19 @@ export class EventoFormModalComponent implements OnInit {
       }),
       dataInicio: new FormControl(this.initialStart.date, {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [Validators.required, dataIsoValidaValidator],
       }),
       horaInicio: new FormControl(this.initialStart.time, {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [Validators.required, hora24hValidaValidator],
       }),
       dataFim: new FormControl(this.initialEnd.date, {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [Validators.required, dataIsoValidaValidator],
       }),
       horaFim: new FormControl(this.initialEnd.time, {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [Validators.required, hora24hValidaValidator],
       }),
       antecedencia_emissao_hora: new FormControl<number>(
         this.data.initialData?.antecedencia_emissao_hora ??
@@ -314,11 +330,41 @@ export class EventoFormModalComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((newStartDate) => {
         if (!newStartDate) {
+          this.dataInicioTexto.set('');
           return;
         }
-        const currentEndDate = this.form.controls.dataFim.value;
-        if (!this.endDateEditedManually || !currentEndDate) {
-          this.form.controls.dataFim.setValue(newStartDate, { emitEvent: true });
+        if (isValidIsoDate(newStartDate)) {
+          this.dataInicioTexto.set(isoParaDataBr(newStartDate));
+          const currentEndDate = this.form.controls.dataFim.value;
+          if (!this.endDateEditedManually || !currentEndDate) {
+            this.form.controls.dataFim.setValue(newStartDate, { emitEvent: true });
+          }
+        }
+      });
+
+    this.form.controls.dataFim.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((newEndDate) => {
+        if (!newEndDate) {
+          this.dataFimTexto.set('');
+        } else if (isValidIsoDate(newEndDate)) {
+          this.dataFimTexto.set(isoParaDataBr(newEndDate));
+        }
+      });
+
+    this.form.controls.horaInicio.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((newStartTime) => {
+        if (!newStartTime || TIME_24H_RE.test(newStartTime)) {
+          this.horaInicioTexto.set(newStartTime);
+        }
+      });
+
+    this.form.controls.horaFim.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((newEndTime) => {
+        if (!newEndTime || TIME_24H_RE.test(newEndTime)) {
+          this.horaFimTexto.set(newEndTime);
         }
       });
   }
@@ -369,6 +415,64 @@ export class EventoFormModalComponent implements OnInit {
     this.endDateEditedManually = Boolean(this.form.controls.dataFim.value);
   }
 
+  onDataTextoInput(campo: 'dataInicio' | 'dataFim', event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const mascarado = aplicarMascaraDataBr(input.value);
+    input.value = mascarado;
+
+    const textoSignal =
+      campo === 'dataInicio' ? this.dataInicioTexto : this.dataFimTexto;
+    textoSignal.set(mascarado);
+
+    const control = this.form.controls[campo];
+    control.markAsDirty();
+    if (!mascarado) {
+      control.setValue('');
+    } else {
+      const iso = dataBrParaIso(mascarado);
+      control.setValue(iso ?? mascarado);
+    }
+
+    if (campo === 'dataFim') {
+      this.onEndDateUserInput();
+    }
+  }
+
+  onHoraTextoInput(campo: 'horaInicio' | 'horaFim', event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const mascarado = aplicarMascaraHora24(input.value);
+    input.value = mascarado;
+
+    const textoSignal =
+      campo === 'horaInicio' ? this.horaInicioTexto : this.horaFimTexto;
+    textoSignal.set(mascarado);
+
+    const control = this.form.controls[campo];
+    control.markAsDirty();
+    control.setValue(mascarado);
+  }
+
+  onCampoBlur(
+    campo: 'dataInicio' | 'horaInicio' | 'dataFim' | 'horaFim',
+  ): void {
+    this.form.controls[campo].markAsTouched();
+  }
+
+  abrirCalendarioNativo(picker: HTMLInputElement): void {
+    abrirCalendarioNativo(picker);
+  }
+
+  onPickerDateChange(campo: 'dataInicio' | 'dataFim', event: Event): void {
+    const iso = (event.target as HTMLInputElement).value;
+    const control = this.form.controls[campo];
+    control.setValue(iso);
+    control.markAsDirty();
+    control.markAsTouched();
+    if (campo === 'dataFim') {
+      this.onEndDateUserInput();
+    }
+  }
+
   aplicarDuracaoHoras(horas: number): void {
     const start = combineLocalDateTime(
       this.form.controls.dataInicio.value,
@@ -400,6 +504,12 @@ export class EventoFormModalComponent implements OnInit {
     }
     if (control.hasError('required')) {
       return 'Campo obrigatório.';
+    }
+    if (control.hasError('dataInvalida')) {
+      return 'Informe uma data válida (dd/mm/aaaa).';
+    }
+    if (control.hasError('horaInvalida')) {
+      return 'Informe um horário válido (00:00 a 23:59).';
     }
     if (control.hasError('min')) {
       return 'Informe um valor igual ou maior que zero.';

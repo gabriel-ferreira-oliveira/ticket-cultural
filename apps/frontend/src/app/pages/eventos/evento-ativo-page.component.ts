@@ -17,6 +17,7 @@ import type {
 } from '@repo/utils';
 import { AssentoMapaComponent } from '../assentos/assento-mapa.component';
 import type { AssentoMapaView } from '../assentos/assento-mapa.component';
+import { AuthService } from '../../core/auth/auth.service';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
 import {
   CardComponent,
@@ -26,7 +27,7 @@ import {
 } from '../../shared/components/ui/card.component';
 import { EventoAtivoService } from './evento-ativo.service';
 import type { EventoAtivoResposta } from './evento-ativo.service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-evento-ativo-page',
@@ -47,6 +48,20 @@ import { RouterLink } from '@angular/router';
 export class EventoAtivoPageComponent implements OnInit {
   private readonly eventoAtivoService = inject(EventoAtivoService);
   private readonly assentosService = inject(AssentosService);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  podeEmitir(): boolean {
+    return this.authService.hasRole('ingressos:emitir');
+  }
+
+  podeVerEventos(): boolean {
+    return this.authService.hasRole('eventos:read');
+  }
+
+  podeGerenciarAssentos(): boolean {
+    return this.authService.hasRole('assentos:read');
+  }
 
   readonly resposta = signal<EventoAtivoResposta | null>(null);
   readonly carregando = signal(true);
@@ -95,6 +110,12 @@ export class EventoAtivoPageComponent implements OnInit {
   }
 
   async carregar(): Promise<void> {
+    if (this.podeEmitir()) {
+      this.carregando.set(false);
+      void this.router.navigate(['/ingressos/emitir'], { replaceUrl: true });
+      return;
+    }
+
     this.carregando.set(true);
     this.erroConsulta.set(false);
     this.eventosSobrepostos.set(false);

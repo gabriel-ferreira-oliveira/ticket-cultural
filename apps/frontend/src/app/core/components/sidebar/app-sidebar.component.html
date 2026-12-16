@@ -37,8 +37,12 @@
     [class.px-2]="collapsed()"
   >
     <ul class="flex flex-col gap-0.5">
-      @for (item of visibleMenuItems(); track item.id) {
-        @if (item.section && !collapsed()) {
+      @for (item of visibleMenuItems(); track item.id; let idx = $index) {
+        @if (
+          item.section &&
+          !collapsed() &&
+          (idx === 0 || visibleMenuItems()[idx - 1]?.section !== item.section)
+        ) {
           <li class="sidebar-section">{{ item.section }}</li>
         }
         @if (item.unavailable) {

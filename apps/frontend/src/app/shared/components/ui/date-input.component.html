@@ -1,0 +1,52 @@
+<div class="relative w-full">
+  <input
+    [attr.id]="inputId() || null"
+    [attr.data-testid]="inputTestId()"
+    [attr.aria-label]="ariaLabel()"
+    type="text"
+    inputmode="numeric"
+    maxlength="10"
+    autocomplete="off"
+    [placeholder]="placeholder()"
+    [disabled]="isDisabled()"
+    [value]="displayValue()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [class]="resolvedClasses()"
+    (input)="onTextInput($event)"
+    (blur)="onBlur()"
+  />
+  @if (!isDisabled() && showPickerButton()) {
+    <button
+      type="button"
+      aria-label="Abrir calendário"
+      (click)="abrirPicker(nativePicker)"
+      class="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    >
+      <svg
+        class="h-4 w-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.8"
+          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+        />
+      </svg>
+    </button>
+    <input
+      #nativePicker
+      type="date"
+      tabindex="-1"
+      aria-hidden="true"
+      class="sr-only"
+      [value]="isoValue()"
+      [attr.min]="min()"
+      [attr.max]="max()"
+      (change)="onPickerChange($event)"
+    />
+  }
+</div>

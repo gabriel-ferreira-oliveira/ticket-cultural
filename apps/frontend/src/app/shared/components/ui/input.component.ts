@@ -18,6 +18,16 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
+import {
+  abrirCalendarioNativo,
+  aplicarMascaraDataBr,
+  aplicarMascaraDataHoraBr,
+  dataBrParaIso,
+  dataHoraBrParaIsoLocal,
+  isoDateTimeParaBr,
+  isoParaDataBr,
+  isValidIsoDate,
+} from '../../utils/date-br.util';
 import { cn } from '../../utils/cn.util';
 
 @Component({
@@ -53,11 +63,44 @@ export class InputComponent
   showPasswordToggle = input<boolean>(false);
   readonly mostrarSenha = signal(false);
 
-  readonly tipoEfetivo = computed(() =>
-    this.type() === 'password' && this.mostrarSenha()
-      ? 'text'
-      : this.type(),
+  readonly ehDataOuHora = computed(
+    () => this.type() === 'date' || this.type() === 'datetime-local',
   );
+
+  readonly tipoEfetivo = computed(() => {
+    if (this.type() === 'password' && this.mostrarSenha()) {
+      return 'text';
+    }
+    if (this.ehDataOuHora()) {
+      return 'text';
+    }
+    return this.type();
+  });
+
+  readonly placeholderEfetivo = computed(() => {
+    if (this.placeholder()) {
+      return this.placeholder();
+    }
+    if (this.type() === 'date') {
+      return 'dd/mm/aaaa';
+    }
+    if (this.type() === 'datetime-local') {
+      return 'dd/mm/aaaa HH:mm';
+    }
+    return '';
+  });
+
+  readonly maxLengthEfetivo = computed<number | null>(() => {
+    if (this.type() === 'date') {
+      return 10;
+    }
+    if (this.type() === 'datetime-local') {
+      return 16;
+    }
+    return null;
+  });
+
+  readonly pickerIsoValue = signal('');
 
   alternarSenha(): void {
     this.mostrarSenha.update((valor) => !valor);
@@ -72,6 +115,8 @@ export class InputComponent
   inputClasses = computed(() => {
     return cn(
       'flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors',
+      this.ehDataOuHora() ? 'tabular-nums' : '',
+      this.type() === 'date' && !this.disabled() ? 'pr-9' : '',
       this.displayError()
         ? 'border-destructive focus-visible:ring-destructive'
         : '',
@@ -147,6 +192,14 @@ export class InputComponent
       this.controlError.set('Informe um e-mail válido');
       return;
     }
+    if (errors['dataInvalida']) {
+      this.controlError.set('Informe uma data válida (dd/mm/aaaa)');
+      return;
+    }
+    if (errors['horaInvalida']) {
+      this.controlError.set('Informe um horário válido (00:00 a 23:59)');
+      return;
+    }
     if (errors['minlength']) {
       const reqLen = (errors['minlength'] as { requiredLength?: number })
         .requiredLength;
@@ -174,9 +227,51 @@ export class InputComponent
   }
 
   onInputChange(event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
+    const inputEl = event.target as HTMLInputElement;
+    if (this.type() === 'date') {
+      const mascarado = aplicarMascaraDataBr(inputEl.value);
+      inputEl.value = mascarado;
+      this.value.set(mascarado);
+      const iso = mascarado ? dataBrParaIso(mascarado) : '';
+      this.pickerIsoValue.set(iso ?? '');
+      this.onChange(iso ?? mascarado);
+      return;
+    }
+
+    if (this.type() === 'datetime-local') {
+      const mascarado = aplicarMascaraDataHoraBr(inputEl.value);
+      inputEl.value = mascarado;
+      this.value.set(mascarado);
+      const isoLocal = mascarado ? dataHoraBrParaIsoLocal(mascarado) : '';
+      this.onChange(isoLocal ?? mascarado);
+      return;
+    }
+
+    const val = inputEl.value;
     this.value.set(val);
     this.onChange(val);
+  }
+
+  abrirCalendario(picker: HTMLInputElement): void {
+    if (this.disabled()) {
+      return;
+    }
+    abrirCalendarioNativo(picker);
+  }
+
+  onDatePickerChange(event: Event): void {
+    const iso = (event.target as HTMLInputElement).value;
+    if (iso && isValidIsoDate(iso)) {
+      this.pickerIsoValue.set(iso);
+      this.value.set(isoParaDataBr(iso));
+      this.onChange(iso);
+      this.handleBlur();
+    } else if (!iso) {
+      this.pickerIsoValue.set('');
+      this.value.set('');
+      this.onChange('');
+      this.handleBlur();
+    }
   }
 
   handleBlur(): void {
@@ -188,7 +283,29 @@ export class InputComponent
   }
 
   writeValue(val: string | number | null | undefined): void {
-    this.value.set(val !== null && val !== undefined ? String(val) : '');
+    const raw = val !== null && val !== undefined ? String(val) : '';
+    if (this.type() === 'date') {
+      if (!raw) {
+        this.pickerIsoValue.set('');
+        this.value.set('');
+        return;
+      }
+      if (isValidIsoDate(raw)) {
+        this.pickerIsoValue.set(raw);
+        this.value.set(isoParaDataBr(raw));
+      } else {
+        this.pickerIsoValue.set('');
+        this.value.set(raw);
+      }
+      return;
+    }
+
+    if (this.type() === 'datetime-local') {
+      this.value.set(raw ? isoDateTimeParaBr(raw) : '');
+      return;
+    }
+
+    this.value.set(raw);
   }
 
   registerOnChange(fn: (value: string) => void): void {

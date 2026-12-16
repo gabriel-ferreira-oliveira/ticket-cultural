@@ -17,6 +17,8 @@ import { Router, RouterLink } from '@angular/router';
 import type { ReportRequest } from '@repo/utils';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ButtonComponent } from '../../../../shared/components/ui/button.component';
+import { UiDateInputComponent } from '../../../../shared/components/ui/date-input.component';
+import { dataIsoValidaValidator } from '../../../../shared/utils/date-br.util';
 import {
   DashboardErrorAction,
   DashboardStore,
@@ -31,6 +33,7 @@ import { ErrorStateComponent } from '../../components/error-state/error-state.co
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
+    UiDateInputComponent,
     ErrorStateComponent,
   ],
   templateUrl: './dashboard-report-page.component.html',
@@ -67,13 +70,23 @@ export class DashboardReportPage {
   });
 
   readonly form = this.formBuilder.nonNullable.group({
-    startDate: this.formBuilder.nonNullable.control('', Validators.required),
-    endDate: this.formBuilder.nonNullable.control('', Validators.required),
+    startDate: this.formBuilder.nonNullable.control('', [
+      Validators.required,
+      dataIsoValidaValidator,
+    ]),
+    endDate: this.formBuilder.nonNullable.control('', [
+      Validators.required,
+      dataIsoValidaValidator,
+    ]),
     categoryId: this.formBuilder.nonNullable.control(''),
     eventId: this.formBuilder.nonNullable.control(''),
     compare: this.formBuilder.nonNullable.control(false),
-    compareStart: this.formBuilder.nonNullable.control(''),
-    compareEnd: this.formBuilder.nonNullable.control(''),
+    compareStart: this.formBuilder.nonNullable.control('', [
+      dataIsoValidaValidator,
+    ]),
+    compareEnd: this.formBuilder.nonNullable.control('', [
+      dataIsoValidaValidator,
+    ]),
   });
 
   constructor() {

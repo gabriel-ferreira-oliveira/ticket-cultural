@@ -22,6 +22,12 @@ export interface CliqueAssentoMapa {
   shift: boolean;
 }
 
+export interface ContextoAssentoMapa {
+  assento: AssentoMapaView;
+  clientX: number;
+  clientY: number;
+}
+
 interface GrupoFileira {
   chave: string;
   fila: string;

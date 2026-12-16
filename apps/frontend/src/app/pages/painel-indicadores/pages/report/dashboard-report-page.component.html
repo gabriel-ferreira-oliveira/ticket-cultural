@@ -41,22 +41,18 @@
           <div class="report-form__row">
             <label>
               <span>Data inicial *</span>
-              <input
-                type="date"
+              <ui-date-input
                 formControlName="startDate"
-                [class.report-input--error]="
-                  form.controls.startDate.touched && form.controls.startDate.invalid
-                "
+                [invalid]="form.controls.startDate.touched && form.controls.startDate.invalid"
+                inputClass="h-9"
               />
             </label>
             <label>
               <span>Data final *</span>
-              <input
-                type="date"
+              <ui-date-input
                 formControlName="endDate"
-                [class.report-input--error]="
-                  form.controls.endDate.touched && form.controls.endDate.invalid
-                "
+                [invalid]="form.controls.endDate.touched && form.controls.endDate.invalid"
+                inputClass="h-9"
               />
             </label>
           </div>
@@ -90,11 +86,19 @@
             <div class="report-form__row">
               <label>
                 <span>Comparação: data inicial</span>
-                <input type="date" formControlName="compareStart" />
+                <ui-date-input
+                  formControlName="compareStart"
+                  [invalid]="form.controls.compareStart.touched && form.controls.compareStart.invalid"
+                  inputClass="h-9"
+                />
               </label>
               <label>
                 <span>Comparação: data final</span>
-                <input type="date" formControlName="compareEnd" />
+                <ui-date-input
+                  formControlName="compareEnd"
+                  [invalid]="form.controls.compareEnd.touched && form.controls.compareEnd.invalid"
+                  inputClass="h-9"
+                />
               </label>
             </div>
           }

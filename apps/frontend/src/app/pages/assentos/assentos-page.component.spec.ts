@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import type { AssentoDto, BloqueioDto, LayoutAssentoDto, MapaDoEventoDto } from '@repo/utils';
 import { AuthService } from '../../core/auth/auth.service';
@@ -128,7 +129,10 @@ describe('AssentosPageComponent', () => {
     detalhar: ReturnType<typeof vi.fn>;
   };
 
-  const setup = async (roles: string[]): Promise<void> => {
+  const setup = async (
+    roles: string[],
+    routeContext?: { eventoId?: string; voltar?: string },
+  ): Promise<void> => {
     assentosServiceMock = {
       listar: vi.fn().mockReturnValue(
         of({
@@ -151,11 +155,31 @@ describe('AssentosPageComponent', () => {
       detalhar: vi.fn(),
     };
 
+    const paramMap = convertToParamMap(
+      routeContext?.eventoId ? { eventoId: routeContext.eventoId } : {},
+    );
+    const queryParamMap = convertToParamMap(
+      routeContext?.voltar ? { voltar: routeContext.voltar } : {},
+    );
+
     await TestBed.configureTestingModule({
       imports: [AssentosPageComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
+        ...(routeContext
+          ? [
+              {
+                provide: ActivatedRoute,
+                useValue: {
+                  snapshot: { paramMap, queryParamMap },
+                  paramMap: of(paramMap),
+                  queryParamMap: of(queryParamMap),
+                },
+              },
+            ]
+          : []),
         {
           provide: AssentosService,
           useValue: assentosServiceMock,
@@ -163,6 +187,14 @@ describe('AssentosPageComponent', () => {
         {
           provide: EventosService,
           useValue: {
+            buscarPorId: vi.fn().mockReturnValue(
+              of({
+                id: 'evento-1',
+                nome: 'Quarta Cultural',
+                inicio: '2026-12-29T19:00:00',
+                organizadorSigla: 'CDC',
+              }),
+            ),
             listarFuturos: vi.fn().mockReturnValue(
               of([
                 {
@@ -360,5 +392,39 @@ describe('AssentosPageComponent', () => {
 
     component.aoSelecionarFileira('A');
     expect(component.selecionados().size).toBe(0);
+  });
+
+  it('no modo evento trava no evento da rota, oculta cadastro físico e permite remover assento individual', async () => {
+    await setup(todasAsRoles, { eventoId: 'evento-1', voltar: 'bilheteria' });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(component.modo()).toBe('evento');
+    expect(host.querySelector('select#assentos-evento')).toBeNull();
+    expect(host.querySelector('[data-testid="assentos-etiqueta-evento"]')?.textContent).toContain(
+      'Quarta Cultural',
+    );
+    expect(host.querySelector('[data-testid="assentos-voltar"]')?.textContent).toContain(
+      'Voltar para bilheteria',
+    );
+    expect(host.textContent).not.toContain('Novo assento');
+    expect(host.textContent).not.toContain('Cadastrar em sequência');
+
+    component.toggleSelecao('assento-a1');
+    expect(component.estaSelecionado('assento-a1')).toBe(true);
+    component.removerDaSelecao('assento-a1');
+    expect(component.estaSelecionado('assento-a1')).toBe(false);
+  });
+
+  it('no modo evento impede alterar bloqueio físico global e exibe orientação', async () => {
+    await setup(todasAsRoles, { eventoId: 'evento-1' });
+    const toast = TestBed.inject(ToastService);
+    const a2 = component
+      .assentosMapa()
+      .find((item) => item.layout.fila === 'A' && item.layout.numero === 2);
+
+    component.aoClicarAssentoMapa(a2!);
+    expect(toast.info).toHaveBeenCalledWith(
+      'Bloqueio físico global — gerenciado em Estrutura do Teatro.',
+    );
   });
 });

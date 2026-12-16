@@ -200,4 +200,70 @@ describe('EventoFormModalComponent', () => {
     ).toBeTruthy();
     expect(eventosServiceMock.create).not.toHaveBeenCalled();
   });
+
+  it('aplica máscara dd/mm/aaaa e formato 24h independente do idioma do navegador', () => {
+    const dataInput = fixture.nativeElement.querySelector(
+      '[data-testid="input-dataInicio"]',
+    ) as HTMLInputElement;
+    const horaInput = fixture.nativeElement.querySelector(
+      '[data-testid="input-horaInicio"]',
+    ) as HTMLInputElement;
+
+    dataInput.value = '20122026';
+    dataInput.dispatchEvent(new Event('input'));
+    horaInput.value = '2200';
+    horaInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(dataInput.value).toBe('20/12/2026');
+    expect(component.dataInicioTexto()).toBe('20/12/2026');
+    expect(component.form.controls.dataInicio.value).toBe('2026-12-20');
+    expect(component.dataFimTexto()).toBe('20/12/2026');
+
+    expect(horaInput.value).toBe('22:00');
+    expect(component.horaInicioTexto()).toBe('22:00');
+    expect(component.form.controls.horaInicio.value).toBe('22:00');
+    expect(component.getFieldError('horaInicio')).toBeNull();
+
+    component.aplicarDuracaoHoras(2);
+    fixture.detectChanges();
+    expect(component.dataFimTexto()).toBe('21/12/2026');
+    expect(component.horaFimTexto()).toBe('00:00');
+  });
+
+  it('rejeita datas inválidas de calendário e horas acima de 23:59', () => {
+    const dataInput = fixture.nativeElement.querySelector(
+      '[data-testid="input-dataInicio"]',
+    ) as HTMLInputElement;
+    const horaInput = fixture.nativeElement.querySelector(
+      '[data-testid="input-horaInicio"]',
+    ) as HTMLInputElement;
+
+    dataInput.value = '31022026';
+    dataInput.dispatchEvent(new Event('input'));
+    horaInput.value = '2500';
+    horaInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(component.getFieldError('dataInicio')).toBe(
+      'Informe uma data válida (dd/mm/aaaa).',
+    );
+    expect(component.getFieldError('horaInicio')).toBe(
+      'Informe um horário válido (00:00 a 23:59).',
+    );
+  });
+
+  it('sincroniza texto dd/mm/aaaa ao selecionar data pelo seletor de calendário nativo', () => {
+    const picker = fixture.nativeElement.querySelector(
+      '[data-testid="native-picker-dataInicio"]',
+    ) as HTMLInputElement;
+
+    picker.value = '2026-12-25';
+    picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(component.form.controls.dataInicio.value).toBe('2026-12-25');
+    expect(component.dataInicioTexto()).toBe('25/12/2026');
+    expect(component.dataFimTexto()).toBe('25/12/2026');
+  });
 });

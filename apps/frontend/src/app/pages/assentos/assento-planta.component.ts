@@ -9,7 +9,11 @@ import {
   signal,
 } from '@angular/core';
 import type { SituacaoNoEvento, TipoAssento } from '@repo/utils';
-import type { AssentoMapaView, CliqueAssentoMapa } from './assento-mapa.component';
+import type {
+  AssentoMapaView,
+  CliqueAssentoMapa,
+  ContextoAssentoMapa,
+} from './assento-mapa.component';
 import {
   PLANTA_V4,
   gerarPlanta,
@@ -33,7 +37,9 @@ export class AssentoPlantaComponent {
   readonly filtroTipo = input<TipoAssento | ''>('');
   readonly filtroSituacao = input<SituacaoNoEvento | ''>('');
   readonly rotacaoMapa = input(0);
+  readonly permitirMenuContexto = input(false);
   readonly seatClick = output<CliqueAssentoMapa>();
+  readonly seatContextMenu = output<ContextoAssentoMapa>();
   readonly rowSelect = output<string>();
 
   readonly plantaConfig = PLANTA_V4;
@@ -131,6 +137,20 @@ export class AssentoPlantaComponent {
   clicar(assento: AssentoMapaView, event: Event): void {
     const shift = event instanceof MouseEvent ? event.shiftKey : false;
     this.seatClick.emit({ assento, shift });
+  }
+
+  aoAbrirContexto(assento: AssentoMapaView, event: MouseEvent): void {
+    if (!this.permitirMenuContexto()) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.seatContextMenu.emit({
+      assento,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
   }
 
   transformacao(item: AssentoPlantaPosicionado): string {

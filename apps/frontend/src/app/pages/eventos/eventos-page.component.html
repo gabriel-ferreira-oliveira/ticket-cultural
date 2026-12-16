@@ -1,3 +1,31 @@
+@if (voltar() === 'bilheteria') {
+  <div class="mx-auto mb-3 max-w-7xl px-1">
+    <button
+      ui-button
+      type="button"
+      variant="outline"
+      size="sm"
+      [routerLink]="['/ingressos/emitir']"
+      data-testid="eventos-voltar-bilheteria"
+    >
+      ← Voltar para Bilheteria
+    </button>
+  </div>
+} @else if (voltar() === 'evento-do-dia') {
+  <div class="mx-auto mb-3 max-w-7xl px-1">
+    <button
+      ui-button
+      type="button"
+      variant="outline"
+      size="sm"
+      [routerLink]="['/evento-do-dia']"
+      data-testid="eventos-voltar-evento-do-dia"
+    >
+      ← Voltar para Evento do Dia
+    </button>
+  </div>
+}
+
 <app-generic-crud-page [config]="pageConfig">
   <ng-template
     #cardTemplate
@@ -27,8 +55,8 @@
 
         <div class="min-w-0 flex-1 space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <ui-badge [variant]="obterStatusVariant(evento.status)">
-              {{ evento.status }}
+            <ui-badge [variant]="obterStatusVariant(evento)">
+              {{ obterRotuloStatus(evento) }}
             </ui-badge>
             <ui-card-menu [items]="menuItems" ariaLabel="Opções do evento" />
           </div>
@@ -89,20 +117,49 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
         <span class="truncate text-muted-foreground">
           {{ formatarJanelaBilheteria(evento) }}
         </span>
-        @if (canEdit) {
-          <button
-            type="button"
-            data-testid="evento-card-edit"
-            (click)="edit()"
-            class="shrink-0 font-medium text-primary hover:underline cursor-pointer"
-          >
-            Editar evento →
-          </button>
-        }
+        <div class="flex flex-wrap items-center gap-2">
+          @if (estaEmJanelaAberta(evento) && podeEmitir()) {
+            <button
+              ui-button
+              type="button"
+              size="sm"
+              [routerLink]="['/ingressos/emitir']"
+              [queryParams]="{ eventoId: evento.id }"
+              data-testid="evento-card-bilheteria"
+            >
+              Abrir bilheteria
+            </button>
+          }
+          @if (!ehEncerradoOuCancelado(evento) && podeGerenciarAssentos()) {
+            <button
+              ui-button
+              type="button"
+              size="sm"
+              variant="outline"
+              [routerLink]="['/eventos', evento.id, 'assentos']"
+              data-testid="evento-card-assentos"
+            >
+              Assentos e bloqueios →
+            </button>
+          }
+          @if (canEdit) {
+            <button
+              ui-button
+              type="button"
+              size="sm"
+              variant="ghost"
+              data-testid="evento-card-edit"
+              (click)="edit()"
+              class="shrink-0 font-medium text-primary hover:underline cursor-pointer"
+            >
+              Editar evento →
+            </button>
+          }
+        </div>
       </div>
     </article>
   </ng-template>

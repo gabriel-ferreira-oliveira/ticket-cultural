@@ -95,26 +95,46 @@ describe('AppSidebarComponent', () => {
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    host
-      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
-      ?.click();
-    fixture.detectChanges();
+    expect(host.textContent).toContain('Operação');
     expect(host.textContent).toContain('Evento do Dia');
-    expect(host.querySelector('[data-testid="sidebar-item-eventos"]')).toBeNull();
+    expect(host.textContent).not.toContain('Eventos');
+    expect(host.textContent).not.toContain('Estrutura do Teatro');
   });
 
-  it('should expose event-day and event management entries to an administrator', () => {
-    grantedRoles = new Set(['eventos:ver-ativo', 'eventos:read']);
+  it('should expose Operação before Análise and Conta e acesso and hide duplicate Evento do Dia for emitters', () => {
+    grantedRoles = new Set([
+      'ingressos:emitir',
+      'eventos:ver-ativo',
+      'eventos:read',
+      'ingressos:read',
+      'assentos:create',
+      'dashboard:read',
+      'users:read',
+    ]);
     fixture.componentRef.setInput('menuItems', SIDEBAR_MENU_ITEMS);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    host
-      .querySelector<HTMLButtonElement>('[data-testid="sidebar-group-teatro"]')
-      ?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain('Evento do Dia');
-    expect(host.textContent).toContain('Eventos');
+    const text = host.textContent ?? '';
+    expect(text).toContain('Bilheteria');
+    expect(text).not.toContain('Evento do Dia');
+    expect(text).toContain('Eventos');
+    expect(text).toContain('Ingressos');
+    expect(text).toContain('Estrutura do Teatro');
+
+    const opIdx = text.indexOf('Operação');
+    const teatroIdx = text.indexOf('Teatro');
+    const analiseIdx = text.indexOf('Análise');
+    const contaIdx = text.indexOf('Conta e acesso');
+    expect(opIdx).toBeGreaterThanOrEqual(0);
+    expect(opIdx).toBeLessThan(teatroIdx);
+    expect(teatroIdx).toBeLessThan(analiseIdx);
+    expect(analiseIdx).toBeLessThan(contaIdx);
+
+    const sections = Array.from(host.querySelectorAll('.sidebar-section')).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(sections).toEqual(['Operação', 'Teatro', 'Análise', 'Conta e acesso']);
   });
 
   it('should expose dashboard sub-routes inside the unified sidebar menu', () => {

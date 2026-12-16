@@ -12,6 +12,7 @@ import type { SituacaoNoEvento, TipoAssento } from '@repo/utils';
 import type {
   AssentoMapaView,
   CliqueAssentoMapa,
+  ContextoAssentoMapa,
 } from './assento-mapa.component';
 import { AssentoMapaComponent } from './assento-mapa.component';
 import { AssentoPlantaComponent } from './assento-planta.component';
@@ -46,9 +47,11 @@ export class MapaSelecaoAssentosComponent {
   readonly mostrarLegenda = input(false);
   readonly mostrarDicas = input(false);
   readonly atalhosAtivos = input(true);
+  readonly permitirMenuContexto = input(false);
 
   readonly selecaoChange = output<ReadonlySet<string>>();
   readonly assentoAcao = output<CliqueAssentoMapa>();
+  readonly assentoContextMenu = output<ContextoAssentoMapa>();
   readonly limiteAtingido = output<void>();
 
   readonly ultimoSelecionado = signal<string | null>(null);
@@ -195,11 +198,7 @@ export class MapaSelecaoAssentosComponent {
   private assentoParaSubstituir(
     selecao: ReadonlySet<string>,
   ): string | null {
-    const ultimo = this.ultimoSelecionado();
-    if (ultimo && selecao.has(ultimo)) {
-      return ultimo;
-    }
-
+    // FIFO: remove o assento mais antigo da seleção ao atingir o limite máximo.
     return selecao.values().next().value ?? null;
   }
 

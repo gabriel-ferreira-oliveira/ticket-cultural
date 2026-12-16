@@ -87,6 +87,7 @@
           "
           [attr.transform]="transformacao(item)"
           (click)="clicar(assento, $event)"
+          (contextmenu)="aoAbrirContexto(assento, $event)"
           (keydown)="aoTeclar($event, item)"
           (focus)="aoFocar(item)"
           (blur)="aoSairDoFoco()"

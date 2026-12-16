@@ -242,11 +242,21 @@
           <div class="filters-period">
             <label>
               <span>Data inicial</span>
-              <input type="date" [value]="periodStart()" (input)="onPeriodStart($event)" />
+              <ui-date-input
+                [value]="periodStart()"
+                (valueChange)="periodStart.set($event)"
+                ariaLabel="Data inicial"
+                inputClass="h-9"
+              />
             </label>
             <label>
               <span>Data final</span>
-              <input type="date" [value]="periodEnd()" (input)="onPeriodEnd($event)" />
+              <ui-date-input
+                [value]="periodEnd()"
+                (valueChange)="periodEnd.set($event)"
+                ariaLabel="Data final"
+                inputClass="h-9"
+              />
             </label>
             <button ui-button type="button" variant="outline" size="sm" (click)="addPeriod()">
               Adicionar período

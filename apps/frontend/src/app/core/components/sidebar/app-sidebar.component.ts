@@ -185,6 +185,9 @@ export class AppSidebarComponent {
   }
 
   private isItemPermitted(item: SidebarMenuItem): boolean {
+    if (item.excludeRoles?.some((role) => this.authService.hasRole(role))) {
+      return false;
+    }
     if (!item.roles || item.roles.length === 0) {
       return true;
     }

@@ -3,6 +3,8 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  HostListener,
   OnDestroy,
   OnInit,
   WritableSignal,
@@ -11,9 +13,17 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
+  Subject,
+  debounceTime,
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+} from 'rxjs';
+import {
+  ASSENTO_ROLES,
   NECESSIDADES_OPERACIONAIS,
   mascararCpfUltimos3,
   type AssentoDto,
@@ -31,13 +41,31 @@ import {
   sugerirGrupo,
   type AssentoSugestao,
 } from '../../core/ingressos/sugestao-ingressos';
+import { AuthService } from '../../core/auth/auth.service';
+import { BadgeComponent } from '../../shared/components/ui/badge.component';
 import { ButtonComponent } from '../../shared/components/ui/button.component';
+import { UiDateInputComponent } from '../../shared/components/ui/date-input.component';
+import { UiDialogService } from '../../shared/components/ui/dialog/ui-dialog.service';
 import { ToastService } from '../../shared/components/ui/toast.service';
+import { isValidIsoDate } from '../../shared/utils/date-br.util';
 import { CepApiService } from '../../core/cep/cep-api.service';
 import { AssentosService } from '../assentos/assentos.service';
-import type { AssentoMapaView } from '../assentos/assento-mapa.component';
+import type {
+  AssentoMapaView,
+  ContextoAssentoMapa,
+} from '../assentos/assento-mapa.component';
+import {
+  BloqueioFormModalComponent,
+  type BloqueioFormModalData,
+} from '../assentos/bloqueio-form-modal.component';
+import {
+  DesbloqueioModalComponent,
+  type DesbloqueioModalData,
+} from '../assentos/desbloqueio-modal.component';
+import type { EventoResumo } from '../assentos/eventos.service';
 import { MapaSelecaoAssentosComponent } from '../assentos/mapa-selecao-assentos.component';
 import { gerarPlanta } from '../assentos/assento-planta.component.geometry';
+import { EventoAtivoService } from '../eventos/evento-ativo.service';
 import { DestaqueTvService } from './destaque-tv.service';
 import { EspectadoresIngressoService } from './espectadores-ingresso.service';
 import { EventosDisponiveisService } from './eventos-disponiveis.service';
@@ -52,7 +80,13 @@ const NECESSIDADE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-emissao-page',
   standalone: true,
-  imports: [MapaSelecaoAssentosComponent, ButtonComponent, DatePipe],
+  imports: [
+    MapaSelecaoAssentosComponent,
+    ButtonComponent,
+    BadgeComponent,
+    UiDateInputComponent,
+    DatePipe,
+  ],
   templateUrl: './emissao-page.component.html',
   styleUrl: './emissao-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +99,13 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   private readonly cepService = inject(CepApiService);
   private readonly destaque = inject(DestaqueTvService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly auth = inject(AuthService, { optional: true });
+  private readonly dialogService = inject(UiDialogService, { optional: true });
+  private readonly eventoAtivoService = inject(EventoAtivoService, {
+    optional: true,
+  });
+  private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
 
   readonly necessidades = NECESSIDADES_OPERACIONAIS.map((value) => ({
@@ -75,10 +116,20 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   readonly hoje = new Date().toISOString().slice(0, 10);
 
   readonly eventos = signal<EventoResumoDto[]>([]);
+  readonly eventosDesempate = signal<EventoResumoDto[]>([]);
+  readonly bilheteriaFechada = signal(false);
+  readonly carregandoEventos = signal(false);
+  readonly proximoEventoHoje = signal<{
+    id: string;
+    titulo: string;
+    inicio: string;
+    aberturaEm: string;
+  } | null>(null);
   readonly evento = signal<EventoResumoDto | null>(null);
   readonly busca = signal('');
   readonly resultados = signal<EspectadorResumoDto[]>([]);
   readonly buscando = signal(false);
+  readonly buscaSemResultados = signal(false);
   readonly espectador = signal<EspectadorResumoDto | null>(null);
   readonly dependentesSelecionados = signal<ReadonlySet<number>>(new Set());
 
@@ -91,7 +142,15 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   readonly sugestaoMensagem = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
   readonly confirmando = signal(false);
+  readonly menuContexto = signal<{
+    assento: AssentoMapaView;
+    x: number;
+    y: number;
+  } | null>(null);
 
+  private readonly agoraMs = signal(Date.now());
+  private readonly buscaSubject = new Subject<string>();
+  private relogioTimer: ReturnType<typeof setInterval> | null = null;
   private sugestaoAplicadaPara: readonly AssentoSugestao[] | null = null;
   private sugestaoAplicadaN = 0;
 
@@ -192,6 +251,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     return [...this.selecionados()].map((id, indice) => {
       const view = porId.get(id);
       return {
+        assentoId: id,
         identificacao: view
           ? `${view.layout.fila}${view.layout.numero}`
           : id,
@@ -201,6 +261,71 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
             : dependentes[indice - 1]?.nome ?? 'Dependente',
       };
     });
+  });
+
+  readonly proximoEvento = computed<EventoResumoDto | null>(() => {
+    const agora = this.agoraMs();
+    const futuros = [...this.eventos()]
+      .filter((item) => new Date(item.inicio).getTime() >= agora)
+      .sort(
+        (a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime(),
+      );
+    return futuros[0] ?? this.eventos()[0] ?? null;
+  });
+
+  readonly contagemRegressiva = computed<{
+    texto: string;
+    alertaUrgente: boolean;
+  } | null>(() => {
+    const ev = this.evento();
+    if (!ev || !ev.janelaEmissaoAberta) {
+      return null;
+    }
+
+    const limiteMs =
+      new Date(ev.inicio).getTime() +
+      (ev.toleranciaEmissaoMinutos ?? 0) * 60_000;
+    const restanteMs = limiteMs - this.agoraMs();
+    if (Number.isNaN(limiteMs) || restanteMs <= 0) {
+      return null;
+    }
+
+    const totalSeg = Math.floor(restanteMs / 1000);
+    const horas = Math.floor(totalSeg / 3600);
+    const minutos = Math.floor((totalSeg % 3600) / 60);
+    const segundos = totalSeg % 60;
+    const pad = (valor: number) => String(valor).padStart(2, '0');
+    const texto =
+      horas > 0
+        ? `Fecha em ${horas}h ${pad(minutos)}m`
+        : `Fecha em ${pad(minutos)}m ${pad(segundos)}s`;
+
+    return {
+      texto,
+      alertaUrgente: restanteMs <= 15 * 60_000,
+    };
+  });
+
+  readonly sugestaoAtualIds = computed<ReadonlySet<string>>(() => {
+    const grupo = sugerirGrupo(this.assentosSugestao(), this.n());
+    return new Set((grupo ?? []).map((item) => item.id));
+  });
+
+  readonly selecaoDivergeDaSugestao = computed(() => {
+    const sugeridos = this.sugestaoAtualIds();
+    if (sugeridos.size === 0) {
+      return false;
+    }
+    const atuais = this.selecionados();
+    return (
+      atuais.size !== sugeridos.size ||
+      [...sugeridos].some((id) => !atuais.has(id))
+    );
+  });
+
+  readonly cpfDigitadoParaCadastro = computed<string | null>(() => {
+    const digitos = this.busca().replace(/\D/g, '');
+    return digitos.length === 11 ? digitos : null;
   });
 
   readonly podeConfirmar = computed(() => {
@@ -254,42 +379,171 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
         this.destaque.atualizar(evento.id, ids);
       }
     });
+
+    this.buscaSubject
+      .pipe(
+        map((valor) => valor.trim()),
+        debounceTime(250),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((termo) => {
+        if (termo.length < 3) {
+          this.resultados.set([]);
+          this.buscaSemResultados.set(false);
+          return;
+        }
+
+        this.executarBusca(termo, false);
+      });
   }
 
   ngOnInit(): void {
+    this.agoraMs.set(Date.now());
+    this.relogioTimer = setInterval(() => {
+      this.agoraMs.set(Date.now());
+    }, 1000);
+
+    if (this.route?.queryParamMap) {
+      this.route.queryParamMap
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((params) => {
+          this.carregarSessoes(params.get('eventoId'));
+        });
+      return;
+    }
+
+    this.carregarSessoes(
+      this.route?.snapshot.queryParamMap.get('eventoId') ?? null,
+    );
+  }
+
+  carregarSessoes(
+    eventoIdParam: string | null =
+      this.route?.snapshot.queryParamMap.get('eventoId') ?? null,
+  ): void {
+    this.carregandoEventos.set(true);
+    this.erro.set(null);
+    this.proximoEventoHoje.set(null);
+    this.eventosDesempate.set([]);
+
     this.eventosService.listar().subscribe({
       next: (eventos) => {
+        this.carregandoEventos.set(false);
         this.eventos.set(eventos);
-        const selecionado =
-          eventos.find((evento) => evento.janelaEmissaoAberta) ??
-          eventos[0] ??
-          null;
-        this.evento.set(selecionado);
-        if (selecionado) {
-          void this.carregarMapa();
+        if (eventoIdParam) {
+          const alvo =
+            eventos.find(
+              (item) =>
+                item.id === eventoIdParam && item.janelaEmissaoAberta === true,
+            ) ?? null;
+          if (alvo) {
+            this.ativarEvento(alvo);
+            return;
+          }
+        }
+
+        const abertos = eventos.filter((item) => item.janelaEmissaoAberta);
+        if (abertos.length === 1) {
+          this.ativarEvento(abertos[0]);
+          return;
+        }
+
+        if (abertos.length >= 2) {
+          this.eventosDesempate.set(abertos);
+          this.bilheteriaFechada.set(false);
+          this.evento.set(null);
+          return;
+        }
+
+        this.evento.set(null);
+        this.bilheteriaFechada.set(true);
+        this.consultarProximoEventoHoje();
+      },
+      error: (erro: unknown) => {
+        this.carregandoEventos.set(false);
+        this.erro.set(this.mensagemErro(erro));
+      },
+    });
+  }
+
+  private consultarProximoEventoHoje(): void {
+    if (!this.eventoAtivoService) {
+      return;
+    }
+    if (this.auth && !this.auth.hasRole('eventos:ver-ativo')) {
+      return;
+    }
+
+    this.eventoAtivoService.consultar().subscribe({
+      next: (resposta) => {
+        const proximo = resposta.proximoEvento;
+        if (proximo) {
+          this.proximoEventoHoje.set({
+            id: proximo.evento.id,
+            titulo: proximo.evento.titulo,
+            inicio: proximo.evento.data_horario_inicio,
+            aberturaEm: proximo.aberturaEm,
+          });
+        } else if (resposta.eventoAtivo) {
+          this.carregarSessoes();
         }
       },
-      error: (erro: unknown) => this.erro.set(this.mensagemErro(erro)),
+      error: () => {
+        // Estado fechado da bilheteria permanece íntegro mesmo se a consulta auxiliar falhar.
+      },
     });
   }
 
   ngOnDestroy(): void {
+    if (this.relogioTimer) {
+      clearInterval(this.relogioTimer);
+      this.relogioTimer = null;
+    }
     this.destaque.limpar();
   }
 
-  selecionarEvento(event: Event): void {
-    const id = (event.target as HTMLSelectElement).value;
-    if (this.evento()?.id === id) {
-      return;
-    }
+  podeBloquear(): boolean {
+    return this.auth?.hasRole(ASSENTO_ROLES.blockCreate) ?? false;
+  }
 
-    const evento = this.eventos().find((item) => item.id === id) ?? null;
+  podeDesbloquear(): boolean {
+    return this.auth?.hasRole(ASSENTO_ROLES.blockUnlock) ?? false;
+  }
+
+  podeGerenciarAssentos(): boolean {
+    return this.auth?.hasRole(ASSENTO_ROLES.read) ?? false;
+  }
+
+  podeVerEventos(): boolean {
+    return this.auth?.hasRole('eventos:read') ?? true;
+  }
+
+  ehAssentoBloqueado(situacao: AssentoMapaView['situacao']): boolean {
+    return (
+      situacao === 'BLOQUEADO_MANUTENCAO' || situacao === 'BLOQUEADO_RESERVA'
+    );
+  }
+
+  selecionarEventoDesempate(evento: EventoResumoDto): void {
+    this.ativarEvento(evento);
+  }
+
+  voltarDesempate(): void {
+    this.evento.set(null);
+    this.selecionados.set(new Set());
+    this.mapa.set(null);
+    this.destaque.limpar();
+  }
+
+  private ativarEvento(evento: EventoResumoDto): void {
+    this.bilheteriaFechada.set(false);
     this.evento.set(evento);
     this.selecionados.set(new Set());
     this.selecaoValida.set(true);
-    if (evento) {
-      void this.carregarMapa();
-    }
+    this.sugestaoAplicadaPara = null;
+    this.sugestaoAplicadaN = 0;
+    void this.carregarMapa();
   }
 
   private async carregarMapa(): Promise<void> {
@@ -315,7 +569,13 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
   }
 
   onBusca(event: Event): void {
-    this.busca.set((event.target as HTMLInputElement).value);
+    const valor = (event.target as HTMLInputElement).value;
+    this.busca.set(valor);
+    if (valor.trim().length < 3) {
+      this.resultados.set([]);
+      this.buscaSemResultados.set(false);
+    }
+    this.buscaSubject.next(valor);
   }
 
   pesquisar(): void {
@@ -325,13 +585,18 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.executarBusca(termo, true);
+  }
+
+  private executarBusca(termo: string, selecionarSeUnico: boolean): void {
     this.buscando.set(true);
     this.erro.set(null);
     this.espectadoresService.buscar(termo).subscribe({
       next: (resultados) => {
         this.buscando.set(false);
         this.resultados.set(resultados);
-        if (resultados.length === 1) {
+        this.buscaSemResultados.set(resultados.length === 0);
+        if (selecionarSeUnico && resultados.length === 1) {
           this.selecionarEspectador(resultados[0]);
         }
       },
@@ -346,6 +611,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     this.espectador.set(espectador);
     this.dependentesSelecionados.set(new Set());
     this.resultados.set([]);
+    this.buscaSemResultados.set(false);
     this.selecionados.set(new Set());
     this.selecaoValida.set(true);
     this.erro.set(null);
@@ -355,6 +621,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     this.espectador.set(null);
     this.dependentesSelecionados.set(new Set());
     this.resultados.set([]);
+    this.buscaSemResultados.set(false);
     this.selecionados.set(new Set());
     this.selecaoValida.set(true);
     this.erro.set(null);
@@ -389,7 +656,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
 
   onSelecaoChange(selecao: ReadonlySet<string>): void {
     this.selecionados.set(selecao);
-    if (selecao.size === 0 || this.n() === 1) {
+    if (selecao.size === 0) {
       this.selecaoValida.set(true);
       this.erro.set(null);
       return;
@@ -410,14 +677,9 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
 
   private validarSelecaoManual(): void {
     const n = this.n();
-    if (n === 1) {
-      this.selecaoValida.set(true);
-      this.erro.set(null);
-      return;
-    }
-
-    const selecionados = this.assentosSugestao().filter((assento) =>
-      this.selecionados().has(assento.id),
+    const selecionados = this.assentosView().filter(
+      (assento) =>
+        assento.assentoId !== null && this.selecionados().has(assento.assentoId),
     );
     if (selecionados.length !== n) {
       this.selecaoValida.set(false);
@@ -425,36 +687,20 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const linhas = new Set(
-      selecionados.map((assento) => `${assento.fileira}|${assento.bloco}`),
+    const todosDisponiveis = selecionados.every(
+      (assento) => assento.situacao === 'DISPONIVEL',
     );
-    const simples = selecionados.every(
-      (assento) =>
-        assento.tipo === 'SIMPLES' &&
-        !assento.preferencial &&
-        assento.situacao === 'DISPONIVEL',
-    );
-    const numeros = selecionados
-      .map((assento) => assento.numero)
-      .sort((a, b) => a - b);
-    const consecutivos = numeros.every(
-      (numero, indice) =>
-        indice === 0 || numero === numeros[indice - 1] + 1,
-    );
-    const ok = linhas.size === 1 && simples && consecutivos;
-
-    this.selecaoValida.set(ok);
-    if (!ok) {
-      this.erro.set(
-        'Selecione assentos livres, simples, não preferenciais, consecutivos e na mesma fileira/bloco.',
-      );
+    this.selecaoValida.set(todosDisponiveis);
+    if (!todosDisponiveis) {
+      this.erro.set('Selecione apenas assentos disponíveis.');
       return;
     }
 
     this.erro.set(null);
-    this.sugestaoMensagem.set(
-      `Seleção: fileira ${selecionados[0].fileira}, assentos ${numeros[0]} a ${numeros[numeros.length - 1]}`,
+    const rotulos = selecionados.map(
+      (assento) => `${assento.layout.fila}${assento.layout.numero}`,
     );
+    this.sugestaoMensagem.set(`Seleção manual: ${rotulos.join(', ')}`);
   }
 
   private sugerir(n: number, assentos: readonly AssentoSugestao[]): void {
@@ -465,7 +711,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
       }
       this.selecaoValida.set(false);
       this.sugestaoMensagem.set(
-        `Não há ${n} lugares livres juntos nesta sessão`,
+        `Não há ${n} lugares livres juntos; selecione ${n} assentos disponíveis no mapa.`,
       );
       return;
     }
@@ -486,9 +732,224 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     );
   }
 
-  abrirEspForm(): void {
+  abrirEspForm(cpfInicial?: string): void {
     this.espErro.set(null);
+    if (cpfInicial) {
+      this.novoCpf.set(cpfInicial.replace(/\D/g, '').slice(0, 11));
+    }
     this.espFormAberto.set(true);
+  }
+
+  removerAssento(assentoId: string): void {
+    const proximos = new Set(this.selecionados());
+    if (!proximos.delete(assentoId)) {
+      return;
+    }
+    this.onSelecaoChange(proximos);
+  }
+
+  abrirMenuContexto(contexto: ContextoAssentoMapa): void {
+    if (!contexto.assento.assentoId || !this.evento()) {
+      return;
+    }
+    if (!this.podeBloquear() && !this.podeDesbloquear()) {
+      return;
+    }
+    const maxX = typeof window !== 'undefined' ? window.innerWidth - 230 : 800;
+    const maxY = typeof window !== 'undefined' ? window.innerHeight - 120 : 600;
+    this.menuContexto.set({
+      assento: contexto.assento,
+      x: Math.max(12, Math.min(contexto.clientX, maxX)),
+      y: Math.max(12, Math.min(contexto.clientY, maxY)),
+    });
+  }
+
+  fecharMenuContexto(): void {
+    this.menuContexto.set(null);
+  }
+
+  iniciarBloqueioRapido(assento: AssentoMapaView): void {
+    this.menuContexto.set(null);
+    const evento = this.evento();
+    if (
+      !evento ||
+      !assento.assentoId ||
+      assento.situacao !== 'DISPONIVEL' ||
+      !this.podeBloquear() ||
+      !this.dialogService
+    ) {
+      return;
+    }
+
+    const identificacao = `${assento.layout.fila}${assento.layout.numero}`;
+    const eventoResumo: EventoResumo = {
+      id: evento.id,
+      nome: evento.titulo,
+      inicio: evento.inicio,
+      fim: evento.fim,
+      status: evento.status,
+    };
+
+    const data: BloqueioFormModalData = {
+      mode: 'create',
+      assentos: [{ id: assento.assentoId, identificacao }],
+      eventos: [eventoResumo],
+      eventoIdSelecionado: evento.id,
+      travarEvento: true,
+      travarGlobal: false,
+      eventoSelecionado: eventoResumo,
+    };
+
+    this.dialogService
+      .open<boolean, BloqueioFormModalData>(BloqueioFormModalComponent, {
+        data,
+        width: '620px',
+        panelClass: 'assentos-dialog',
+      })
+      .closed.subscribe((salvou) => {
+        if (salvou) {
+          this.selecionados.set(new Set());
+          this.sugestaoAplicadaPara = null;
+          void this.carregarMapa();
+        }
+      });
+  }
+
+  iniciarDesbloqueioRapido(assento: AssentoMapaView): void {
+    this.menuContexto.set(null);
+    const evento = this.evento();
+    if (
+      !evento ||
+      !assento.bloqueioId ||
+      !this.ehAssentoBloqueado(assento.situacao) ||
+      !this.podeDesbloquear() ||
+      !this.dialogService
+    ) {
+      return;
+    }
+
+    const identificacao = `${assento.layout.fila}${assento.layout.numero}`;
+    this.assentosService
+      .listarBloqueios({ ativo: true, page: 1, limit: 100 })
+      .subscribe({
+        next: (pagina) => {
+          const bloqueio = pagina.items.find(
+            (item) => item.id === assento.bloqueioId,
+          );
+          if (!bloqueio) {
+            this.toast.info(
+              'Bloqueio não encontrado — atualizando mapa da sessão.',
+            );
+            void this.carregarMapa();
+            return;
+          }
+
+          if (bloqueio.abrangencia === 'TODOS') {
+            this.toast.info(
+              'Bloqueio físico global — gerencie em Estrutura do Teatro.',
+            );
+            return;
+          }
+
+          const data: DesbloqueioModalData = {
+            bloqueio,
+            identificacao,
+            eventoNome: evento.titulo,
+          };
+
+          this.dialogService
+            ?.open<boolean, DesbloqueioModalData>(DesbloqueioModalComponent, {
+              data,
+              width: '520px',
+              panelClass: 'assentos-dialog',
+            })
+            .closed.subscribe((desbloqueou) => {
+              if (desbloqueou) {
+                this.sugestaoAplicadaPara = null;
+                void this.carregarMapa();
+              }
+            });
+        },
+        error: (erro: unknown) => this.erro.set(this.mensagemErro(erro)),
+      });
+  }
+
+  irParaIngressosDoEvento(): void {
+    const evento = this.evento();
+    if (!evento) {
+      void this.router.navigate(['/ingressos']);
+      return;
+    }
+    void this.router.navigate(['/ingressos'], {
+      queryParams: { eventoId: evento.id, voltar: 'bilheteria' },
+    });
+  }
+
+  irParaBloqueiosDoEvento(): void {
+    const evento = this.evento();
+    if (!evento) {
+      return;
+    }
+    void this.router.navigate(['/eventos', evento.id, 'assentos']);
+  }
+
+  irParaProgramacaoEventos(): void {
+    void this.router.navigate(['/eventos'], {
+      queryParams: { voltar: 'bilheteria' },
+    });
+  }
+
+  irParaAssentosProximoEvento(eventoId: string): void {
+    void this.router.navigate(['/eventos', eventoId, 'assentos'], {
+      queryParams: { voltar: 'bilheteria' },
+    });
+  }
+
+  @HostListener('document:click')
+  onDocumentoClick(): void {
+    if (this.menuContexto()) {
+      this.menuContexto.set(null);
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentoKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      if (this.menuContexto()) {
+        this.menuContexto.set(null);
+        return;
+      }
+      if (this.espFormAberto()) {
+        this.fecharEspForm();
+        return;
+      }
+      if (this.depFormAberto()) {
+        this.fecharDepForm();
+      }
+      return;
+    }
+
+    const alvo = event.target as HTMLElement | null;
+    if (alvo && ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName)) {
+      return;
+    }
+
+    if (event.altKey && !event.ctrlKey && !event.metaKey) {
+      const tecla = event.key.toLowerCase();
+      if (tecla === 's') {
+        event.preventDefault();
+        this.sugerirNovamente();
+      } else if (tecla === 'b' && this.selecionados().size === 1) {
+        const assentoId = this.selecionados().values().next().value;
+        const assento = this.assentosView().find(
+          (item) => item.assentoId === assentoId,
+        );
+        if (assento && assento.situacao === 'DISPONIVEL') {
+          event.preventDefault();
+          this.iniciarBloqueioRapido(assento);
+        }
+      }
+    }
   }
 
   fecharEspForm(): void {
@@ -556,7 +1017,7 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     if (
       !nome ||
       cpf.length !== 11 ||
-      !nascimento ||
+      !isValidIsoDate(nascimento) ||
       !telefone ||
       !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
       cep.length !== 8 ||
@@ -616,8 +1077,8 @@ export class EmissaoPageComponent implements OnInit, OnDestroy {
     const nome = this.depNome().trim();
     const nascimento = this.depNascimento();
     const grau = this.depGrau().trim();
-    if (!nome || !nascimento || !grau) {
-      this.depErro.set('Preencha nome, data de nascimento e grau de parentesco.');
+    if (!nome || !isValidIsoDate(nascimento) || !grau) {
+      this.depErro.set('Preencha nome, data de nascimento válida (dd/mm/aaaa) e grau de parentesco.');
       return;
     }
 

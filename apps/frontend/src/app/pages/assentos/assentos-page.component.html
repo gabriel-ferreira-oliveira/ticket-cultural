@@ -1,7 +1,52 @@
 <section class="flex flex-col gap-5">
-  <header class="flex flex-col gap-1">
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Gerenciar assentos</h1>
-    <p class="text-sm text-muted-foreground">Teatro Municipal · {{ total() }} lugares</p>
+  @if (linkVoltar(); as voltar) {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button
+        ui-button
+        type="button"
+        variant="outline"
+        size="sm"
+        [routerLink]="voltar.comandos"
+        [queryParams]="voltar.queryParams ?? null"
+        data-testid="assentos-voltar"
+      >
+        {{ voltar.rotulo }}
+      </button>
+    </div>
+  }
+
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+        {{ modo() === 'evento' ? 'Assentos e bloqueios do evento' : 'Estrutura do Teatro' }}
+      </h1>
+      <p class="text-sm text-muted-foreground">
+        @if (modo() === 'evento') {
+          Bloqueie ou libere lugares apenas para este evento · {{ total() }} lugares
+        } @else {
+          Teatro Municipal · {{ total() }} lugares · Cadastro físico e manutenção global
+        }
+      </p>
+    </div>
+
+    @if (modo() === 'evento' && eventoAtual(); as eventoSel) {
+      <div
+        class="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs shadow-card"
+        data-testid="assentos-etiqueta-evento"
+      >
+        @if (eventoSel.inicio) {
+          <span class="rounded-md bg-muted px-2 py-1 font-semibold text-foreground tabular-nums">
+            Início: {{ eventoSel.inicio | date: 'dd/MM' }} às {{ eventoSel.inicio | date: 'HH:mm' }}
+          </span>
+        }
+        <span class="font-semibold text-foreground">{{ eventoSel.nome }}</span>
+        @if (eventoSel.organizadorSigla || eventoSel.organizadorNome) {
+          <span class="text-muted-foreground">
+            · {{ eventoSel.organizadorSigla || eventoSel.organizadorNome }}
+          </span>
+        }
+      </div>
+    }
   </header>
 
   <div class="grid w-full grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -11,37 +56,7 @@
         (submit)="pesquisar(); $event.preventDefault()"
       >
         <div class="flex flex-wrap items-end gap-x-3 gap-y-3">
-          <div class="flex min-w-[210px] flex-1 flex-col gap-1.5 xl:max-w-[520px]">
-            <label for="assentos-evento" class="text-xs font-semibold text-muted-foreground">
-              Evento
-            </label>
-            <div class="relative">
-              <select
-                id="assentos-evento"
-                [value]="eventoId()"
-                (change)="onEventoChange($event)"
-                title="Selecione um evento para gerenciar seus assentos."
-                class="h-10 w-full appearance-none rounded-lg border border-border bg-surface px-3 pr-9 text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-ring/20 focus:outline-hidden"
-              >
-                <option value="">Sem evento (catálogo)</option>
-                @for (evento of eventos(); track evento.id) {
-                  <option [value]="evento.id">{{ evento.nome }}</option>
-                }
-              </select>
-              <svg
-                class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-          </div>
-
-          <div class="flex w-[180px] flex-col gap-1.5 min-[1800px]:w-[260px]">
+          <div class="flex w-[200px] flex-1 flex-col gap-1.5 min-[1800px]:w-[260px]">
             <label for="filtro-identificacao" class="text-xs font-semibold text-muted-foreground">
               Identificação
             </label>
@@ -538,7 +553,7 @@
                         </td>
                         <td class="px-5 py-2">
                           <div class="flex flex-wrap justify-end gap-1.5">
-                            @if (podeEditar()) {
+                            @if (podeEditarFisico()) {
                               <button
                                 ui-button
                                 type="button"
@@ -650,8 +665,10 @@
       [selecionados]="selecionadosDetalhes()"
       [podeCriar]="podeCriar()"
       [podeBloquear]="podeBloquear()"
+      [mostrarCadastroFisico]="modo() === 'estrutura'"
       (bloquear)="bloquearSelecionados()"
       (limpar)="limparSelecao()"
+      (removerAssento)="removerDaSelecao($event)"
       (novo)="abrirNovoAssento()"
       (sequencia)="abrirSequencia()"
     ></app-assentos-resumo>

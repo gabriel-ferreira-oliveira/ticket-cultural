@@ -1,7 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap, provideRouter, RouterLink } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { SIDEBAR_MENU_ITEMS } from '../../core/components/sidebar/sidebar-menu.config';
@@ -76,13 +78,23 @@ describe('EventosPageComponent', () => {
   };
 
   let fixture: ComponentFixture<EventosPageComponent>;
+  let queryParams$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
+    queryParams$ = new BehaviorSubject(convertToParamMap({}));
+    eventServiceMock.findAll.mockReturnValue(
+      of({ items: [evento], total: 1, page: 1, limit: 10 }),
+    );
     await TestBed.configureTestingModule({
       imports: [EventosPageComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: queryParams$.asObservable() },
+        },
         { provide: EventosService, useValue: eventServiceMock },
         { provide: AuthService, useValue: { hasRole: () => true } },
         { provide: UiDialogService, useValue: { open: vi.fn(), confirm: vi.fn() } },
@@ -120,10 +132,14 @@ describe('EventosPageComponent', () => {
     expect(route?.loadComponent).toBeTypeOf('function');
   });
 
+  const allMenuItems = SIDEBAR_MENU_ITEMS.flatMap((item) => [
+    item,
+    ...(item.children ?? []),
+  ]);
+
   it('should register event-day access for the operational permission', () => {
     const route = routes.find((candidate) => candidate.path === 'evento-do-dia');
-    const menuItem = SIDEBAR_MENU_ITEMS.flatMap((item) => item.children ?? [])
-      .find((item) => item.id === 'evento-ativo');
+    const menuItem = allMenuItems.find((item) => item.id === 'evento-ativo');
 
     expect(route?.canActivate).toHaveLength(2);
     expect(route?.canActivate?.[1]).toBeTypeOf('function');
@@ -135,12 +151,61 @@ describe('EventosPageComponent', () => {
   });
 
   it('should expose the events route in the menu only to users with events:read', () => {
-    const menuItem = SIDEBAR_MENU_ITEMS.flatMap((item) => item.children ?? [])
-      .find((item) => item.id === 'eventos');
+    const menuItem = allMenuItems.find((item) => item.id === 'eventos');
 
     expect(menuItem).toMatchObject({
       route: '/eventos',
       roles: ['eventos:read'],
     });
+  });
+
+  it('should link card directly to event seats and show Abrir bilheteria when emission window is open', () => {
+    const inicioAberto = new Date(Date.now() + 30 * 60_000).toISOString();
+    const fimAberto = new Date(Date.now() + 150 * 60_000).toISOString();
+    const aberto: EventoDto = {
+      ...evento,
+      id: 'event-open',
+      antecedencia_emissao_hora: 2,
+      tempo_tolerancia: 30,
+      status: 'Não Iniciado',
+      data_horario_inicio: inicioAberto,
+      data_horario_fim: fimAberto,
+    };
+
+    expect(fixture.componentInstance.obterRotuloStatus(aberto)).toBe('Emissão aberta');
+    expect(fixture.componentInstance.obterStatusVariant(aberto)).toBe('success');
+    expect(
+      fixture.componentInstance.obterStatusVariant({ ...evento, status: 'Cancelado' }),
+    ).toBe('destructive');
+
+    const assentosLink = fixture.debugElement
+      .query(By.css('[data-testid="evento-card-assentos"]'))
+      .injector.get(RouterLink);
+    expect(assentosLink.urlTree?.toString()).toBe('/eventos/event-1/assentos');
+  });
+
+  it('should show return button to Evento do Dia when voltar=evento-do-dia and to Bilheteria when voltar=bilheteria', () => {
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="eventos-voltar-evento-do-dia"]'),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="eventos-voltar-bilheteria"]'),
+    ).toBeNull();
+
+    queryParams$.next(convertToParamMap({ voltar: 'evento-do-dia' }));
+    fixture.detectChanges();
+
+    const voltarEventoDia = fixture.debugElement
+      .query(By.css('[data-testid="eventos-voltar-evento-do-dia"]'))
+      .injector.get(RouterLink);
+    expect(voltarEventoDia.urlTree?.toString()).toBe('/evento-do-dia');
+
+    queryParams$.next(convertToParamMap({ voltar: 'bilheteria' }));
+    fixture.detectChanges();
+
+    const voltarBilheteria = fixture.debugElement
+      .query(By.css('[data-testid="eventos-voltar-bilheteria"]'))
+      .injector.get(RouterLink);
+    expect(voltarBilheteria.urlTree?.toString()).toBe('/ingressos/emitir');
   });
 });

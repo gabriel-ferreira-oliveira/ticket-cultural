@@ -36,7 +36,7 @@ import { FormErrorHandlerService } from '../../core/errors/form-error-handler.se
 import { focusFirstInvalidControl } from '../../shared/utils/form-focus.util';
 import { ToastService } from '../../shared/components/ui/toast.service';
 import { AssentosService } from './assentos.service';
-import type { EventoResumo } from './eventos.service';
+import { formatarEtiquetaEvento, type EventoResumo } from './eventos.service';
 
 export interface AssentoResumo {
   id: string;
@@ -50,6 +50,9 @@ export interface BloqueioFormModalData {
   identificacao?: string;
   eventos: EventoResumo[];
   eventoIdSelecionado?: string;
+  travarEvento?: boolean;
+  travarGlobal?: boolean;
+  eventoSelecionado?: EventoResumo | null;
 }
 
 function escopoValido(group: AbstractControl): ValidationErrors | null {
@@ -85,21 +88,31 @@ export class BloqueioFormModalComponent implements UnsavedChangesAware {
 
   readonly motivos = MOTIVOS_BLOQUEIO;
   readonly abrangencias = ABRANGENCIAS_BLOQUEIO;
+  readonly travarEvento = Boolean(this.data.travarEvento && this.data.eventoIdSelecionado);
+  readonly travarGlobal = Boolean(this.data.travarGlobal && !this.travarEvento);
   readonly form = new FormGroup(
     {
       motivo: new FormControl<MotivoBloqueio>(
-        this.data.bloqueio?.motivo ?? 'MANUTENCAO',
+        this.travarGlobal
+          ? 'MANUTENCAO'
+          : (this.data.bloqueio?.motivo ?? (this.travarEvento ? 'RESERVA' : 'MANUTENCAO')),
         { nonNullable: true, validators: [Validators.required] },
       ),
       abrangencia: new FormControl<AbrangenciaBloqueio>(
-        this.data.bloqueio?.abrangencia ??
-          (this.data.eventoIdSelecionado ? 'EVENTO' : 'TODOS'),
+        this.travarGlobal
+          ? 'TODOS'
+          : this.travarEvento
+            ? 'EVENTO'
+            : (this.data.bloqueio?.abrangencia ??
+              (this.data.eventoIdSelecionado ? 'EVENTO' : 'TODOS')),
         { nonNullable: true, validators: [Validators.required] },
       ),
       eventoId: new FormControl(
-        this.data.bloqueio?.eventoId ??
-          this.data.eventoIdSelecionado ??
-          '',
+        this.travarGlobal
+          ? ''
+          : (this.data.bloqueio?.eventoId ??
+            this.data.eventoIdSelecionado ??
+            ''),
         { nonNullable: true },
       ),
       observacao: new FormControl(this.data.bloqueio?.observacao ?? '', {
@@ -138,6 +151,9 @@ export class BloqueioFormModalComponent implements UnsavedChangesAware {
     if (!atual || eventos.some((evento) => evento.id === atual)) {
       return eventos;
     }
+    if (this.data.eventoSelecionado && this.data.eventoSelecionado.id === atual) {
+      return [this.data.eventoSelecionado, ...eventos];
+    }
     return [
       {
         id: atual,
@@ -149,10 +165,22 @@ export class BloqueioFormModalComponent implements UnsavedChangesAware {
       ...eventos,
     ];
   });
+  readonly etiquetaEventoTravado = computed(() => {
+    const atual = this.eventoId();
+    const encontrado =
+      this.data.eventoSelecionado?.id === atual
+        ? this.data.eventoSelecionado
+        : this.eventosDisponiveis().find((evento) => evento.id === atual);
+    return encontrado ? formatarEtiquetaEvento(encontrado) : 'Evento selecionado';
+  });
   readonly semEventos = computed(() => this.data.eventos.length === 0);
   readonly podeSalvar = computed(
     () => this.status() !== 'INVALID' && !this.submitting(),
   );
+
+  formatarEvento(evento: EventoResumo): string {
+    return formatarEtiquetaEvento(evento);
+  }
 
   constructor() {
     this.form.controls.abrangencia.valueChanges

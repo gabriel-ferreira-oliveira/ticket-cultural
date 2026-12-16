@@ -1,10 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { EventoDto } from '@repo/utils';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import { ASSENTO_ROLES, EventoDto, INGRESSO_ROLES } from '@repo/utils';
+import { AuthService } from '../../core/auth/auth.service';
 import {
   CrudPageConfig,
   GenericCrudPageComponent,
 } from '../../shared/components/crud/generic-crud-page.component';
 import { BadgeComponent } from '../../shared/components/ui/badge.component';
+import { ButtonComponent } from '../../shared/components/ui/button.component';
 import { UiCardMenuComponent } from '../../shared/components/ui/card-menu/ui-card-menu.component';
 import { EventoFormModalComponent } from './evento-form-modal.component';
 import { EventosService } from './eventos.service';
@@ -31,13 +36,26 @@ function pad2(valor: number): string {
 @Component({
   selector: 'app-eventos-page',
   standalone: true,
-  imports: [GenericCrudPageComponent, BadgeComponent, UiCardMenuComponent],
+  imports: [
+    GenericCrudPageComponent,
+    BadgeComponent,
+    ButtonComponent,
+    UiCardMenuComponent,
+    RouterLink,
+  ],
   templateUrl: './eventos-page.component.html',
   styleUrl: './eventos-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventosPageComponent {
   private readonly eventosService = inject(EventosService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+
+  readonly voltar = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('voltar'))),
+    { initialValue: null },
+  );
 
   readonly pageConfig: CrudPageConfig<EventoDto> = {
     title: 'Gerenciamento de Eventos',
@@ -123,17 +141,68 @@ export class EventosPageComponent {
     return evento.organizador?.nome?.trim() || 'Organizador vinculado';
   }
 
+  podeEmitir(): boolean {
+    return this.authService.hasRole(INGRESSO_ROLES.emit);
+  }
+
+  podeGerenciarAssentos(): boolean {
+    return this.authService.hasRole(ASSENTO_ROLES.read);
+  }
+
+  ehEncerradoOuCancelado(evento: EventoDto): boolean {
+    const normalizado = evento.status.trim().toLowerCase();
+    return (
+      normalizado.includes('encerr') ||
+      normalizado.includes('finaliz') ||
+      normalizado.includes('conclu') ||
+      normalizado.includes('cancel') ||
+      normalizado.includes('desabilit')
+    );
+  }
+
+  estaEmJanelaAberta(evento: EventoDto): boolean {
+    if (this.ehEncerradoOuCancelado(evento)) {
+      return false;
+    }
+    const inicio = new Date(evento.data_horario_inicio);
+    if (Number.isNaN(inicio.getTime())) {
+      return false;
+    }
+    const abre = inicio.getTime() - evento.antecedencia_emissao_hora * 3_600_000;
+    const fechaTolerancia = inicio.getTime() + evento.tempo_tolerancia * 60_000;
+    const fim = new Date(evento.data_horario_fim);
+    const fecha =
+      !Number.isNaN(fim.getTime()) &&
+      fim.getTime() > inicio.getTime() &&
+      fim.getTime() < fechaTolerancia
+        ? fim.getTime()
+        : fechaTolerancia;
+    const agora = Date.now();
+    return agora >= abre && agora <= fecha;
+  }
+
+  obterRotuloStatus(evento: EventoDto): string {
+    return this.estaEmJanelaAberta(evento) ? 'Emissão aberta' : evento.status;
+  }
+
   obterStatusVariant(
-    status: string,
+    evento: EventoDto,
   ): 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' {
-    const normalizado = status.trim().toLowerCase();
+    if (this.estaEmJanelaAberta(evento)) {
+      return 'success';
+    }
+    const normalizado = evento.status.trim().toLowerCase();
     if (normalizado.includes('andamento') || normalizado.includes('ativo')) {
       return 'success';
     }
     if (normalizado.includes('cancel') || normalizado.includes('desabilit')) {
       return 'destructive';
     }
-    if (normalizado.includes('encerr') || normalizado.includes('finaliz')) {
+    if (
+      normalizado.includes('encerr') ||
+      normalizado.includes('finaliz') ||
+      normalizado.includes('conclu')
+    ) {
       return 'secondary';
     }
     return 'info';
